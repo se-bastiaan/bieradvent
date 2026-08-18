@@ -8,17 +8,15 @@ export const useBeersStore = defineStore('beers', () => {
   const loading = ref<boolean>(false);
   const error = ref<string | null>(null);
 
-  // Simulated date for testing advent experience outside of Dec 1-24
-  // Default to Dec 5th 2026 so days 1-5 are open, 6-24 are locked for demonstration
+  // Development-only controls are rendered only by the Vite dev build.
   const simulatedDate = ref<string>('2026-12-05');
-  const isSimulationActive = ref<boolean>(true);
+  const isSimulationActive = ref<boolean>(import.meta.env.DEV);
   const unlockAllOverride = ref<boolean>(false);
 
   const sortedBeers = computed(() => {
     return [...beers.value].sort((a, b) => a.day - b.day);
   });
 
-  // Returns effective current date as Date object
   const effectiveDate = computed(() => {
     if (isSimulationActive.value && simulatedDate.value) {
       return new Date(simulatedDate.value + 'T00:00:00');
@@ -29,10 +27,10 @@ export const useBeersStore = defineStore('beers', () => {
   // Determines if a specific day is unlocked
   function isBeerUnlocked(beer: Beer): boolean {
     if (unlockAllOverride.value) return true;
-    
+
     const targetDate = new Date(beer.unlock_date + 'T00:00:00');
     const currDate = effectiveDate.value;
-    
+
     // Unlocked if current simulated/real date is on or after the unlock date
     return currDate >= targetDate;
   }

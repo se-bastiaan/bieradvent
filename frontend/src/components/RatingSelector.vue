@@ -45,7 +45,9 @@
         @input="handleInput"
         class="range range-warning range-md w-full"
       />
-      <div class="w-full flex justify-between text-[10px] px-1 text-base-content/50 mt-1 font-mono font-bold">
+      <div
+        class="w-full flex justify-between text-[10px] px-1 text-base-content/50 mt-1 font-mono font-bold"
+      >
         <span>1 (Matig)</span>
         <span>5 (Gemiddeld)</span>
         <span>7.5 (Goed)</span>
@@ -64,7 +66,11 @@
           type="button"
           @click="$emit('update:modelValue', btnScore)"
           class="btn btn-xs rounded-lg transition-all"
-          :class="modelValue === btnScore ? 'btn-warning font-black text-neutral-950 shadow-md' : 'btn-ghost border border-base-content/20 text-base-content hover:border-warning'"
+          :class="
+            modelValue === btnScore
+              ? 'btn-warning font-black text-neutral-950 shadow-md'
+              : 'btn-ghost border border-base-content/20 text-base-content hover:border-warning'
+          "
         >
           {{ btnScore }}
         </button>

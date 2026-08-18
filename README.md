@@ -36,7 +36,7 @@ cd backend
 - REST API: `http://127.0.0.1:8090/api/`
 - PocketBase Beheerpaneel: `http://127.0.0.1:8090/_/`
 
-### 3. Database Seeden (24 Ambachtelijke Bieren & Demo Accounts)
+### 3. Database Seeden (alleen ontwikkeling)
 ```bash
 cd backend
 pnpm seed
@@ -51,15 +51,27 @@ Open [http://localhost:5173/](http://localhost:5173/) in je browser.
 
 ---
 
-## 🔑 Demo Accounts (Invite-Only)
+## 🐳 Productie met Docker
 
-Omdat de adventbox **uitsluitend op uitnodiging** is, kunnen accounts niet openbaar geregistreerd worden. De beheerder maakt proevers aan via `/admin`. Voor testen zijn de volgende accounts direct te gebruiken:
+De Docker-image bevat één proces: PocketBase serveert zowel de API als de gebouwde Vue-app op dezelfde origin. Er is dus geen aparte frontend-host of CORS-configuratie nodig.
 
-| Rol | Naam | E-mail | Wachtwoord |
-| :--- | :--- | :--- | :--- |
-| **Admin / Bierista** | Chris Jager | `chris@egelbier.nl` | `AdventEgel2026!` |
-| **Proever (Deelnemer)** | Tom Proever | `proever@egelbier.nl` | `AdventEgel2026!` |
-| **Proever (Deelnemer)** | Emma Smaakmaker | `emma@egelbier.nl` | `AdventEgel2026!` |
+```bash
+docker compose up -d --build
+```
+
+De compose-configuratie forceert standaard `linux/arm64`. Gebruik voor een x86_64-server:
+
+```bash
+DOCKER_PLATFORM=linux/amd64 docker compose up -d --build
+```
+
+Open daarna `http://<server>:8090`. De named volume `pocketbase_data` bewaart de database, uploads en PocketBase-instellingen tussen deploys. Maak eerst een beheerder aan:
+
+```bash
+docker compose exec adventbox ./pocketbase superuser upsert admin@example.com 'kies-een-sterk-uniek-wachtwoord'
+```
+
+Log vervolgens in via `http://<server>:8090/_/` om de 24 bieren toe te voegen en deelnemers uit te nodigen. Gebruik HTTPS via een reverse proxy (bijvoorbeeld Caddy, Traefik of nginx) en maak periodieke back-ups van de `pocketbase_data` volume.
 
 ---
 
@@ -71,7 +83,6 @@ Omdat de adventbox **uitsluitend op uitnodiging** is, kunnen accounts niet openb
 
 2. **24-Dagen Adventskalender Grid**:
    - Dagen 1 t/m 24 met gesloten/open deuren en statusbadges.
-   - **Advent Simulator Toolbar**: Snel schakelen tussen testdatums (1 Dec, 5 Dec, 12 Dec, 24 Dec) of alles ontgrendelen.
 
 3. **Eerlijk Blind-Review Systeem (Fair Play Rating)**:
    - Score van **0 tot 10** met interactieve cijferknoppen, schuifregelaar en smaaktags.

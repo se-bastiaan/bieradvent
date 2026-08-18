@@ -1,11 +1,18 @@
 import PocketBase from 'pocketbase';
 
-const PB_URL = import.meta.env.VITE_PB_URL || 'http://127.0.0.1:8090';
+const PB_URL =
+  import.meta.env.VITE_PB_URL ||
+  (import.meta.env.PROD ? window.location.origin : 'http://127.0.0.1:8090');
 
 export const pb = new PocketBase(PB_URL);
 
 // Helper to get image URL for a beer record
-export function getBeerImageUrl(beer: { id: string; image?: string; image_url?: string; collectionId?: string }): string {
+export function getBeerImageUrl(beer: {
+  id: string;
+  image?: string;
+  image_url?: string;
+  collectionId?: string;
+}): string {
   if (beer.image) {
     return pb.files.getURL(beer as any, beer.image);
   }

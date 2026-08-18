@@ -40,7 +40,9 @@ export const useAuthStore = defineStore('auth', () => {
         user.value = {
           id: newRecord.id,
           email: newRecord.email || '',
-          name: (newRecord as any).name || ((newRecord as any).email ? (newRecord as any).email.split('@')[0] : 'Gebruiker'),
+          name:
+            (newRecord as any).name ||
+            ((newRecord as any).email ? (newRecord as any).email.split('@')[0] : 'Gebruiker'),
           avatar: (newRecord as any).avatar,
           role: ((newRecord as any).role as any) || 'user',
         };
@@ -75,7 +77,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   // Admin function: Create participant account (invite-only)
-  async function createParticipant(data: { email: string; password: string; name: string; role?: 'admin' | 'user' }) {
+  async function createParticipant(data: {
+    email: string;
+    password: string;
+    name: string;
+    role?: 'admin' | 'user';
+  }) {
     if (!isAdmin.value) throw new Error('Alleen beheerders kunnen deelnemers toevoegen.');
     try {
       const created = await pb.collection('users').create<User>({

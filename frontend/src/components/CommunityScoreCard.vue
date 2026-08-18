@@ -2,7 +2,9 @@
   <!-- DaisyUI Card Component for Community Score -->
   <div class="card bg-base-200 shadow-xl border border-base-content/10">
     <div class="card-body p-6 sm:p-8">
-      <div class="card-title flex items-center justify-between pb-3 border-b border-base-content/10">
+      <div
+        class="card-title flex items-center justify-between pb-3 border-b border-base-content/10"
+      >
         <div class="flex items-center gap-2">
           <SparklesIcon class="w-5 h-5 text-warning" />
           <h3 class="text-base sm:text-lg font-black text-base-content">
@@ -22,7 +24,9 @@
         <div class="md:col-span-5">
           <div class="stats bg-base-100 shadow border border-base-content/10 w-full text-center">
             <div class="stat p-6 flex flex-col items-center">
-              <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+              <div
+                class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60"
+              >
                 Gemiddelde Score
               </div>
               <div class="stat-value text-warning text-4xl sm:text-5xl font-black my-1">
@@ -40,7 +44,9 @@
         </div>
 
         <!-- Score Distribution with DaisyUI Progress Bars (Right) -->
-        <div class="md:col-span-7 space-y-3 bg-base-100 p-5 rounded-2xl border border-base-content/10">
+        <div
+          class="md:col-span-7 space-y-3 bg-base-100 p-5 rounded-2xl border border-base-content/10"
+        >
           <span class="text-xs font-bold uppercase tracking-wider text-base-content/70 block mb-2">
             Score Verdeling
           </span>

@@ -1,5 +1,7 @@
 <template>
-  <div class="border border-amber-500/30 rounded-2xl overflow-hidden bg-neutral/80 focus-within:border-amber-400 transition-colors">
+  <div
+    class="border border-amber-500/30 rounded-2xl overflow-hidden bg-neutral/80 focus-within:border-amber-400 transition-colors"
+  >
     <!-- Toolbar -->
     <div class="bg-neutral border-b border-amber-500/20 p-2 flex flex-wrap items-center gap-1">
       <!-- Bold -->
@@ -147,7 +149,7 @@ watch(
     if (editor.value && editor.value.getHTML() !== value) {
       editor.value.commands.setContent(value || '', { emitUpdate: false });
     }
-  }
+  },
 );
 
 onBeforeUnmount(() => {

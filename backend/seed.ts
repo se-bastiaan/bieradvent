@@ -597,7 +597,7 @@ async function seed() {
         email: 'chris@egelbier.nl',
         password: 'AdventEgel2026!',
         passwordConfirm: 'AdventEgel2026!',
-        name: 'Chris Jager (Bierista)',
+        name: 'Chris Jager',
         role: 'admin',
       });
       console.log('✅ Admin gebruiker Chris Jager aangemaakt.');

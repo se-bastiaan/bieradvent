@@ -2,21 +2,25 @@
   <div class="space-y-8 pb-12">
     <!-- Header with DaisyUI Hero / Panel -->
     <div class="card bg-base-200 shadow-xl border border-base-content/10">
-      <div class="card-body p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        class="card-body p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <div class="flex items-center gap-2">
             <ShieldCheckIcon class="w-6 h-6 text-warning" />
-            <h1 class="card-title text-2xl font-black text-base-content">
-              Bierista Beheerpaneel
-            </h1>
+            <h1 class="card-title text-2xl font-black text-base-content">Bierista Beheerpaneel</h1>
           </div>
           <p class="text-xs text-base-content/70 mt-1">
-            Beheer de 24 bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor de Egel Adventbox.
+            Beheer de 24 bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor
+            de Egel Adventbox.
           </p>
         </div>
 
         <div class="card-actions">
-          <router-link to="/" class="btn btn-sm btn-outline border-warning/40 text-warning hover:bg-warning hover:text-neutral-950 font-bold rounded-xl">
+          <router-link
+            to="/"
+            class="btn btn-sm btn-outline border-warning/40 text-warning hover:bg-warning hover:text-neutral-950 font-bold rounded-xl"
+          >
             <EyeIcon class="w-4 h-4 mr-1" />
             Naar Kalender
           </router-link>
@@ -25,29 +29,50 @@
     </div>
 
     <!-- DaisyUI Stats Component -->
-    <div class="stats stats-vertical sm:stats-horizontal shadow bg-base-200 border border-base-content/10 w-full overflow-hidden">
+    <div
+      class="stats stats-vertical sm:stats-horizontal shadow bg-base-200 border border-base-content/10 w-full overflow-hidden"
+    >
       <div class="stat">
-        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">Totaal Bieren</div>
+        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+          Totaal Bieren
+        </div>
         <div class="stat-value text-warning text-3xl font-black">24</div>
         <div class="stat-desc font-semibold text-[11px] text-base-content/50">Dagen 1 t/m 24</div>
       </div>
 
       <div class="stat">
-        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">Deelnemers (Invite-Only)</div>
-        <div class="stat-value text-base-content text-3xl font-black">{{ authStore.participants.length }}</div>
-        <div class="stat-desc font-semibold text-[11px] text-base-content/50">Geregistreerde proevers</div>
+        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+          Deelnemers (Invite-Only)
+        </div>
+        <div class="stat-value text-base-content text-3xl font-black">
+          {{ authStore.participants.length }}
+        </div>
+        <div class="stat-desc font-semibold text-[11px] text-base-content/50">
+          Geregistreerde proevers
+        </div>
       </div>
 
       <div class="stat">
-        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">Community Reviews</div>
+        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+          Community Reviews
+        </div>
         <div class="stat-value text-warning text-3xl font-black">{{ totalReviewsCount }}</div>
-        <div class="stat-desc font-semibold text-[11px] text-base-content/50">Ingezonden beoordelingen</div>
+        <div class="stat-desc font-semibold text-[11px] text-base-content/50">
+          Ingezonden beoordelingen
+        </div>
       </div>
 
       <div class="stat">
-        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">Gemiddelde Box Score</div>
-        <div class="stat-value text-warning text-3xl font-black">{{ overallAverageScore.toFixed(1) }} <span class="text-xs font-normal text-base-content/50">/ 10</span></div>
-        <div class="stat-desc font-semibold text-[11px] text-base-content/50">Over alle bieren heen</div>
+        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+          Gemiddelde Box Score
+        </div>
+        <div class="stat-value text-warning text-3xl font-black">
+          {{ overallAverageScore.toFixed(1) }}
+          <span class="text-xs font-normal text-base-content/50">/ 10</span>
+        </div>
+        <div class="stat-desc font-semibold text-[11px] text-base-content/50">
+          Over alle bieren heen
+        </div>
       </div>
     </div>
 
@@ -70,7 +95,10 @@
     </div>
 
     <!-- TAB 1: Beers Management Table -->
-    <div v-if="activeTab === 'beers'" class="card bg-base-200 shadow-xl border border-base-content/10 overflow-hidden">
+    <div
+      v-if="activeTab === 'beers'"
+      class="card bg-base-200 shadow-xl border border-base-content/10 overflow-hidden"
+    >
       <div class="card-body p-0">
         <div class="p-6 border-b border-base-content/10 flex items-center justify-between">
           <h2 class="card-title text-lg font-black text-base-content">
@@ -96,11 +124,7 @@
               </tr>
             </thead>
             <tbody class="text-xs">
-              <tr
-                v-for="beer in beersStore.sortedBeers"
-                :key="beer.id"
-                class="hover"
-              >
+              <tr v-for="beer in beersStore.sortedBeers" :key="beer.id" class="hover">
                 <!-- Day -->
                 <td class="py-3 px-4 font-black text-warning text-sm">
                   <span class="badge badge-warning badge-sm font-black text-neutral-950">
@@ -116,12 +140,16 @@
                 <!-- Name & Brewery -->
                 <td>
                   <div class="font-black text-base-content text-sm">{{ beer.name }}</div>
-                  <div class="text-[11px] text-base-content/60 font-semibold">{{ beer.brewery }}</div>
+                  <div class="text-[11px] text-base-content/60 font-semibold">
+                    {{ beer.brewery }}
+                  </div>
                 </td>
 
                 <!-- Style -->
                 <td>
-                  <span class="badge badge-sm badge-neutral border-base-content/20 text-warning text-[10px] font-bold">
+                  <span
+                    class="badge badge-sm badge-neutral border-base-content/20 text-warning text-[10px] font-bold"
+                  >
                     {{ beer.style }}
                   </span>
                 </td>
@@ -180,10 +208,14 @@
             </h2>
           </div>
           <p class="text-xs text-base-content/70">
-            Omdat de Egel Bier Adventbox exclusief op uitnodiging is, maak je hier als beheerder accounts aan voor de proevers.
+            Omdat de Egel Bier Adventbox exclusief op uitnodiging is, maak je hier als beheerder
+            accounts aan voor de proevers.
           </p>
 
-          <form @submit.prevent="handleCreateUser" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end pt-2">
+          <form
+            @submit.prevent="handleCreateUser"
+            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end pt-2"
+          >
             <div class="form-control">
               <label class="label py-1">
                 <span class="label-text text-xs font-bold">Naam proever *</span>
@@ -273,7 +305,9 @@
                 <tr v-for="part in authStore.participants" :key="part.id" class="hover">
                   <td class="py-3 px-4 font-bold text-base-content flex items-center gap-2">
                     <div class="avatar placeholder">
-                      <div class="bg-warning text-neutral-950 rounded-full w-6 text-xs font-black flex items-center justify-center">
+                      <div
+                        class="bg-warning text-neutral-950 rounded-full w-6 text-xs font-black flex items-center justify-center"
+                      >
                         {{ part.name.charAt(0).toUpperCase() }}
                       </div>
                     </div>
@@ -281,13 +315,18 @@
                   </td>
                   <td class="font-mono text-base-content/80 font-semibold">{{ part.email }}</td>
                   <td>
-                    <span class="badge badge-sm font-black" :class="part.role === 'admin' ? 'badge-warning text-neutral-950' : 'badge-neutral text-warning'">
+                    <span
+                      class="badge badge-sm font-black"
+                      :class="
+                        part.role === 'admin'
+                          ? 'badge-warning text-neutral-950'
+                          : 'badge-neutral text-warning'
+                      "
+                    >
                       {{ part.role.toUpperCase() }}
                     </span>
                   </td>
-                  <td class="font-black text-warning">
-                    {{ getUserReviewCount(part.id) }} reviews
-                  </td>
+                  <td class="font-black text-warning">{{ getUserReviewCount(part.id) }} reviews</td>
                   <td class="text-right px-4">
                     <button
                       v-if="part.id !== authStore.user?.id"

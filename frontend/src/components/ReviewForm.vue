@@ -2,7 +2,9 @@
   <!-- DaisyUI Card Component for Review Form -->
   <div id="review-form-anchor" class="card bg-base-200 shadow-xl border border-base-content/10">
     <div class="card-body p-6 sm:p-8 space-y-6">
-      <div class="card-title flex items-center justify-between border-b border-base-content/10 pb-4">
+      <div
+        class="card-title flex items-center justify-between border-b border-base-content/10 pb-4"
+      >
         <div>
           <div class="flex items-center gap-2">
             <PencilSquareIcon class="w-5 h-5 text-warning" />
@@ -21,17 +23,24 @@
       </div>
 
       <!-- If not logged in: DaisyUI Alert -->
-      <div v-if="!authStore.isAuthenticated" class="alert bg-base-100 border border-base-content/10 shadow flex flex-col sm:flex-row items-center justify-between gap-4 p-6">
+      <div
+        v-if="!authStore.isAuthenticated"
+        class="alert bg-base-100 border border-base-content/10 shadow flex flex-col sm:flex-row items-center justify-between gap-4 p-6"
+      >
         <div class="flex items-center gap-3">
           <UserCircleIcon class="w-10 h-10 text-warning flex-shrink-0" />
           <div>
             <h4 class="font-bold text-sm text-base-content">Log in om te beoordelen</h4>
             <p class="text-xs text-base-content/70">
-              Om een review achter te laten en de community score te ontgrendelen, log je in met je uitnodigingsaccount.
+              Om een review achter te laten en de community score te ontgrendelen, log je in met je
+              uitnodigingsaccount.
             </p>
           </div>
         </div>
-        <router-link :to="`/inloggen?redirect=/bier/${beerDay}`" class="btn btn-primary btn-sm text-neutral-950 font-black rounded-xl px-6">
+        <router-link
+          :to="`/inloggen?redirect=/bier/${beerDay}`"
+          class="btn btn-primary btn-sm text-neutral-950 font-black rounded-xl px-6"
+        >
           Inloggen met Account
         </router-link>
       </div>
@@ -62,7 +71,11 @@
               type="button"
               @click="toggleTag(tag)"
               class="btn btn-xs rounded-xl transition-all"
-              :class="selectedTags.includes(tag) ? 'btn-warning font-black text-neutral-950 shadow' : 'btn-outline btn-ghost border-base-content/20 text-base-content hover:border-warning'"
+              :class="
+                selectedTags.includes(tag)
+                  ? 'btn-warning font-black text-neutral-950 shadow'
+                  : 'btn-outline btn-ghost border-base-content/20 text-base-content hover:border-warning'
+              "
             >
               {{ tag }}
             </button>
@@ -173,7 +186,10 @@ function populateForm() {
     formScore.value = Number(existingReview.value.score) || 8.0;
     formComment.value = existingReview.value.comment || '';
     selectedTags.value = existingReview.value.taste_aroma
-      ? existingReview.value.taste_aroma.split(',').map((t) => t.trim()).filter(Boolean)
+      ? existingReview.value.taste_aroma
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
       : [];
   } else {
     formScore.value = 8.0;
@@ -186,9 +202,12 @@ onMounted(() => {
   populateForm();
 });
 
-watch(() => existingReview.value, () => {
-  populateForm();
-});
+watch(
+  () => existingReview.value,
+  () => {
+    populateForm();
+  },
+);
 
 function toggleTag(tag: string) {
   if (selectedTags.value.includes(tag)) {

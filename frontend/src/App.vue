@@ -1,7 +1,6 @@
 <template>
   <div class="min-h-screen flex flex-col bg-base-300 text-base-content font-sans">
-    <!-- Top Advent Date Simulator Bar for testing -->
-    <DateSimulatorBar />
+    <DateSimulatorBar v-if="DateSimulatorBar" />
 
     <!-- Main Navigation Bar -->
     <Navbar />
@@ -21,10 +20,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { defineAsyncComponent, onMounted } from 'vue';
 import Navbar from '@/components/Navbar.vue';
 import Footer from '@/components/Footer.vue';
-import DateSimulatorBar from '@/components/DateSimulatorBar.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -32,6 +30,9 @@ import { useReviewsStore } from '@/stores/reviews';
 const authStore = useAuthStore();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
+const DateSimulatorBar = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('@/components/DateSimulatorBar.vue'))
+  : null;
 
 onMounted(async () => {
   authStore.init();
@@ -43,7 +44,9 @@ onMounted(async () => {
 <style>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .fade-enter-from {

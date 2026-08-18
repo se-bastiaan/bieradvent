@@ -2,7 +2,10 @@
   <div class="max-w-4xl mx-auto space-y-8 pb-16">
     <!-- Header -->
     <div class="flex items-center justify-between">
-      <router-link to="/admin" class="btn btn-sm btn-ghost gap-1.5 border border-amber-500/30 text-stone-200 hover:text-warning font-bold rounded-xl">
+      <router-link
+        to="/admin"
+        class="btn btn-sm btn-ghost gap-1.5 border border-amber-500/30 text-stone-200 hover:text-warning font-bold rounded-xl"
+      >
         <ArrowLeftIcon class="w-4 h-4" />
         Terug naar Admin Overzicht
       </router-link>
@@ -27,10 +30,18 @@
     </div>
 
     <!-- Edit Form -->
-    <form v-else @submit.prevent="handleSave" class="card bg-base-200 p-6 sm:p-10 rounded-3xl border border-amber-500/25 shadow-2xl space-y-8">
-      <div class="border-b border-amber-500/15 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <form
+      v-else
+      @submit.prevent="handleSave"
+      class="card bg-base-200 p-6 sm:p-10 rounded-3xl border border-amber-500/25 shadow-2xl space-y-8"
+    >
+      <div
+        class="border-b border-amber-500/15 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+      >
         <div>
-          <span class="badge badge-warning badge-sm font-black text-neutral-950 uppercase mb-1 shadow">
+          <span
+            class="badge badge-warning badge-sm font-black text-neutral-950 uppercase mb-1 shadow"
+          >
             Dag {{ formData.day }} Bewerken
           </span>
           <h1 class="text-2xl font-black text-white">
@@ -44,7 +55,9 @@
 
       <!-- Section 1: Basis Informatie -->
       <div class="space-y-4">
-        <h2 class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+        <h2
+          class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
+        >
           <SparklesIcon class="w-4 h-4 text-warning" />
           1. Kalender & Basis Gegevens
         </h2>
@@ -121,7 +134,9 @@
 
       <!-- Section 2: Specificaties -->
       <div class="space-y-4 pt-4 border-t border-amber-500/15">
-        <h2 class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+        <h2
+          class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
+        >
           <AdjustmentsHorizontalIcon class="w-4 h-4 text-warning" />
           2. Bierspecificaties & Smaakprofiel
         </h2>
@@ -213,7 +228,9 @@
 
         <div class="form-control">
           <label class="label py-1">
-            <span class="label-text text-xs font-bold text-stone-200">Chris Jager's Citaat / Aanbeveling</span>
+            <span class="label-text text-xs font-bold text-stone-200"
+              >Chris Jager's Citaat / Aanbeveling</span
+            >
           </label>
           <input
             v-model="formData.curator_quote"
@@ -225,7 +242,9 @@
 
         <div class="form-control">
           <label class="label py-1">
-            <span class="label-text text-xs font-bold text-stone-200">Afbeelding URL (Fles / Glas foto)</span>
+            <span class="label-text text-xs font-bold text-stone-200"
+              >Afbeelding URL (Fles / Glas foto)</span
+            >
           </label>
           <input
             v-model="formData.image_url"
@@ -239,23 +258,33 @@
       <!-- Section 3: TipTap WYSIWYG Editor -->
       <div class="space-y-3 pt-4 border-t border-amber-500/15">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+          <h2
+            class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
+          >
             <PencilSquareIcon class="w-4 h-4 text-warning" />
             3. Bierverhaal & Uitgebreide Beschrijving (TipTap WYSIWYG)
           </h2>
-          <span class="badge badge-warning badge-outline text-[11px] font-bold">Rich Text HTML</span>
+          <span class="badge badge-warning badge-outline text-[11px] font-bold"
+            >Rich Text HTML</span
+          >
         </div>
 
         <WysiwygEditor v-model="formData.description" />
       </div>
 
       <!-- Alerts -->
-      <div v-if="successMessage" class="alert alert-success text-xs sm:text-sm rounded-xl py-3 font-bold">
+      <div
+        v-if="successMessage"
+        class="alert alert-success text-xs sm:text-sm rounded-xl py-3 font-bold"
+      >
         <CheckCircleIcon class="w-5 h-5" />
         <span>{{ successMessage }}</span>
       </div>
 
-      <div v-if="errorMessage" class="alert alert-error text-xs sm:text-sm rounded-xl py-3 font-bold">
+      <div
+        v-if="errorMessage"
+        class="alert alert-error text-xs sm:text-sm rounded-xl py-3 font-bold"
+      >
         <span>{{ errorMessage }}</span>
       </div>
 

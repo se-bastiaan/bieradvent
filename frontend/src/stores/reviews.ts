@@ -6,13 +6,13 @@ import type { Review, BeerStats } from '@/services/types';
 
 export const useReviewsStore = defineStore('reviews', () => {
   const authStore = useAuthStore();
-  
+
   // Mapping of beerId -> List of reviews
   const reviewsByBeer = ref<Record<string, Review[]>>({});
-  
+
   // Mapping of beerId -> Current User's own review
   const userReviewsByBeer = ref<Record<string, Review>>({});
-  
+
   const loading = ref<boolean>(false);
   const submitting = ref<boolean>(false);
   const error = ref<string | null>(null);
@@ -114,6 +114,7 @@ export const useReviewsStore = defineStore('reviews', () => {
 
     try {
       const records = await pb.collection('reviews').getFullList<Review>({
+        sort: '-created',
         filter: `user="${authStore.user.id}"`,
       });
       const mapping: Record<string, Review> = {};

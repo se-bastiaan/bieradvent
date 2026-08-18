@@ -7,22 +7,11 @@
     "dev:frontend": "cd frontend && pnpm dev",
     "dev:backend": "cd backend && ./pocketbase serve --http=127.0.0.1:8090",
     "build": "cd frontend && pnpm build",
+    "lint": "pnpm --dir frontend lint",
+    "format": "pnpm --dir frontend format",
+    "format:check": "pnpm --dir frontend format:check",
+    "prepare": "git config core.hooksPath .githooks",
     "seed": "cd backend && pnpm tsx seed.ts",
     "dev": "pnpm --filter frontend dev"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
-  },
-  "keywords": [
-    "beer",
-    "advent-calendar",
-    "pocketbase",
-    "vue",
-    "daisyui",
-    "typescript"
-  ],
-  "author": "Chris Jager / Egel Bier",
-  "license": "MIT"
+  }
 }
