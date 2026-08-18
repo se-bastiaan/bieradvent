@@ -28,7 +28,7 @@
         <!-- DaisyUI Avatar / Mascot Icon -->
         <div class="avatar placeholder">
           <div class="bg-gradient-to-br from-amber-500 to-amber-700 text-neutral-950 rounded-2xl w-10 h-10 shadow-md group-hover:scale-105 transition-transform font-black text-xl text-center">
-            <div class="mt-4">🦔</div>
+            <div class="mt-1">🦔</div>
           </div>
         </div>
         <div>
@@ -75,7 +75,7 @@
           <label tabindex="0" class="btn btn-ghost btn-sm gap-2 normal-case border border-base-content/20 rounded-xl px-2 sm:px-3">
             <!-- DaisyUI Avatar Placeholder -->
             <div class="avatar placeholder">
-              <div class="bg-warning text-neutral-950 rounded-full w-6 text-xs font-black">
+              <div class="bg-warning text-neutral-950 rounded-full w-6 text-xs font-black flex items-center justify-center">
                 {{ authStore.user.name.charAt(0).toUpperCase() }}
               </div>
             </div>

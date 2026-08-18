@@ -6,12 +6,9 @@
         <div class="flex items-center gap-2">
           <ChatBubbleLeftRightIcon class="w-5 h-5 text-warning" />
           <span class="text-base-content font-black">
-            Community Proefnotities ({{ reviews.length }})
+            Proefnotities ({{ reviews.length }})
           </span>
         </div>
-        <span class="badge badge-warning badge-outline text-xs font-bold">
-          Eerlijke Proeverijen
-        </span>
       </div>
 
       <!-- DaisyUI Chat Components List -->
@@ -24,7 +21,7 @@
         >
           <!-- DaisyUI Chat Image Avatar -->
           <div class="chat-image avatar placeholder">
-            <div class="w-10 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 text-neutral-950 font-black text-sm shadow-md">
+            <div class="w-10 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 text-neutral-950 font-black text-sm shadow-md flex items-center justify-center">
               {{ rev.userName ? rev.userName.charAt(0).toUpperCase() : 'P' }}
             </div>
           </div>
@@ -73,7 +70,7 @@
       <!-- Empty State -->
       <div v-else class="text-center py-8 text-base-content/60">
         <p class="text-sm font-bold">Nog geen proefnotities geschreven.</p>
-        <p class="text-xs mt-1">Wees de eerste proever om jouw mening te delen!</p>
+        <p class="text-xs mt-1">Wees de eerste proever met een mening!</p>
       </div>
     </div>
   </div>

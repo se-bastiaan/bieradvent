@@ -273,7 +273,7 @@
                 <tr v-for="part in authStore.participants" :key="part.id" class="hover">
                   <td class="py-3 px-4 font-bold text-base-content flex items-center gap-2">
                     <div class="avatar placeholder">
-                      <div class="w-7 rounded-full bg-warning text-neutral-950 font-black text-xs">
+                      <div class="bg-warning text-neutral-950 rounded-full w-6 text-xs font-black flex items-center justify-center">
                         {{ part.name.charAt(0).toUpperCase() }}
                       </div>
                     </div>
