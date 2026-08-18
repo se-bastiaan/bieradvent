@@ -4,6 +4,8 @@ Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samenge
 
 De applicatie bevat een 24-daagse bier-adventskalender, een beveiligde community reviewmodule met een **eerlijk blind-beoordelingssysteem** (waarbij community-gemiddelden en reviews pas getoond worden nadat een gebruiker zelf een score heeft ingevuld), een **mobiel-eerst design met het bier van vandaag front & center**, en een admin beheerpaneel met **TipTap WYSIWYG-editor** en **invite-only deelnemersbeheer**.
 
+> 📐 Volledig ontwerpdocument met projectarchitectuur, schema's en wijzigingenlog: zie [ARCHITECTURE.md](./ARCHITECTURE.md)
+
 ---
 
 ## 🚀 Technologieën
