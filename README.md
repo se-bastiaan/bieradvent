@@ -1,0 +1,80 @@
+# 🦔 Egel Bier Adventbox
+
+Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samengesteld door bierista **Chris Jager**.
+
+De applicatie bevat een 24-daagse bier-adventskalender, een beveiligde community reviewmodule met een **eerlijk blind-beoordelingssysteem** (waarbij community-gemiddelden en reviews pas getoond worden nadat een gebruiker zelf een score heeft ingevuld), een **mobiel-eerst design met het bier van vandaag front & center**, en een admin beheerpaneel met **TipTap WYSIWYG-editor** en **invite-only deelnemersbeheer**.
+
+---
+
+## 🚀 Technologieën
+
+- **Frontend**: Vue 3 (Composition API met `<script setup>`), TypeScript 7.0.2, Vite, pnpm
+- **Styling & UI**: TailwindCSS v4 + DaisyUI (met een sfeervol, hoog-contrast winter/craftbeer thema)
+- **Visuals & Icons**: Heroicons (`@heroicons/vue`)
+- **WYSIWYG Editor**: TipTap (`@tiptap/vue-3`, `@tiptap/starter-kit`)
+- **State Management & Routing**: Pinia + Vue Router
+- **Feestelijke Animaties**: Canvas Confetti
+- **Backend & Database**: PocketBase (Pocketbase.io) standalone server
+
+---
+
+## 📦 Snelle Start & Uitvoeren
+
+### 1. Repository & Afhankelijkheden
+```bash
+# In de root map van egel-bier-adventbox
+pnpm install
+```
+
+### 2. PocketBase Backend Starten
+```bash
+cd backend
+./pocketbase serve --http=127.0.0.1:8090
+```
+- REST API: `http://127.0.0.1:8090/api/`
+- PocketBase Beheerpaneel: `http://127.0.0.1:8090/_/`
+
+### 3. Database Seeden (24 Ambachtelijke Bieren & Demo Accounts)
+```bash
+cd backend
+pnpm seed
+```
+
+### 4. Frontend Starten
+```bash
+cd frontend
+pnpm dev
+```
+Open [http://localhost:5173/](http://localhost:5173/) in je browser.
+
+---
+
+## 🔑 Demo Accounts (Invite-Only)
+
+Omdat de adventbox **uitsluitend op uitnodiging** is, kunnen accounts niet openbaar geregistreerd worden. De beheerder maakt proevers aan via `/admin`. Voor testen zijn de volgende accounts direct te gebruiken:
+
+| Rol | Naam | E-mail | Wachtwoord |
+| :--- | :--- | :--- | :--- |
+| **Admin / Bierista** | Chris Jager | `chris@egelbier.nl` | `AdventEgel2026!` |
+| **Proever (Deelnemer)** | Tom Proever | `proever@egelbier.nl` | `AdventEgel2026!` |
+| **Proever (Deelnemer)** | Emma Smaakmaker | `emma@egelbier.nl` | `AdventEgel2026!` |
+
+---
+
+## ✨ Belangrijkste Functionaliteiten
+
+1. **Bier van Vandaag Front & Center (100% Mobiel Geoptimaliseerd)**:
+   - Direct bovenaan de pagina staat een grote, touch-friendly actiekaart voor het bier van vandaag met flesfoto, brouwerij, ABV en proefcitaat van Chris Jager.
+   - Hoog contrast (heldere witte/crème tekst op diepe warme achtergronden) voor perfecte leesbaarheid op alle mobiele schermen.
+
+2. **24-Dagen Adventskalender Grid**:
+   - Dagen 1 t/m 24 met gesloten/open deuren en statusbadges.
+   - **Advent Simulator Toolbar**: Snel schakelen tussen testdatums (1 Dec, 5 Dec, 12 Dec, 24 Dec) of alles ontgrendelen.
+
+3. **Eerlijk Blind-Review Systeem (Fair Play Rating)**:
+   - Score van **0 tot 10** met interactieve cijferknoppen, schuifregelaar en smaaktags.
+   - **Fair-Play Regel**: Community score en reviews zijn **vergrendeld** totdat de proever zelf een cijfer heeft ingevuld.
+
+4. **Admin Beheerpaneel & Invite-Only Deelnemersbeheer (`/admin`)**:
+   - **Bierbeheer & TipTap WYSIWYG Editor**: Volledige controle over de 24 bieren, verhalen en specificaties.
+   - **Deelnemers Beheren**: Nieuwe proevers uitnodigen/aanmaken met naam, e-mail en wachtwoord.

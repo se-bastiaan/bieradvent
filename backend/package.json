@@ -1,0 +1,23 @@
+{
+  "name": "egel-bier-adventbox-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "./pocketbase serve --http=127.0.0.1:8090",
+    "seed": "tsx seed.ts"
+  },
+  "dependencies": {
+    "pocketbase": "^0.27.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "tsx": "^4.19.4",
+    "typescript": "^7.0.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* ==========================================================================
+   Egel Bier Adventbox - Unified Craft Beer Theme
+   Warm roasted malt, festive amber gold, and high-contrast typography
+   ========================================================================== */
+
+[data-theme="egelbier"], :root {
+  /* DaisyUI 5 Color Variables */
+  --color-primary: #f59e0b;           /* Amber Gold */
+  --color-primary-content: #120e08;   /* Dark Malt Charcoal */
+  --color-secondary: #d97706;         /* Rich Toffee / Copper */
+  --color-secondary-content: #ffffff;
+  --color-accent: #10b981;            /* Winter Spruce Green */
+  --color-accent-content: #ffffff;
+  --color-neutral: #241e18;           /* Warm Dark Malt */
+  --color-neutral-content: #fdfbf7;   /* Crisp Off-White */
+  --color-base-100: #1a1511;          /* Warm Roast Base 1 */
+  --color-base-200: #130f0c;          /* Deep Base 2 */
+  --color-base-300: #0a0806;          /* Ground Background */
+  --color-base-content: #fdfbf7;      /* Maximum Contrast Text (#fdfbf7 on #1a1511 = 16:1 contrast!) */
+  --color-warning: #f59e0b;           /* Golden Beer */
+  --color-warning-content: #120e08;   /* Dark Charcoal on Warning */
+  --color-success: #22c55e;
+  --color-success-content: #000000;
+  --color-error: #ef4444;
+  --color-error-content: #ffffff;
+  --color-info: #38bdf8;
+  --color-info-content: #000000;
+  --radius-box: 1rem;
+  --radius-btn: 0.75rem;
+  --radius-badge: 9999px;
+}
+
+@layer base {
+  :root {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color-scheme: dark;
+    background-color: var(--color-base-300, #0a0806);
+    color: var(--color-base-content, #fdfbf7);
+  }
+
+  body {
+    background-color: var(--color-base-300, #0a0806);
+    color: var(--color-base-content, #fdfbf7);
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  p, span, div, li, td, th {
+    /* Ensure no text is unintentionally faint */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* High-Contrast Readability Utilities */
+.text-body-bright {
+  color: #fdfbf7 !important;
+}
+
+.text-body-muted {
+  color: #d1d5db !important; /* Tailwind gray-300: 9.5:1 contrast against dark background */
+}
+
+.text-gold-bright {
+  color: #fbbf24 !important; /* Bright amber gold */
+}
+
+/* Custom festive & craft beer aesthetics */
+.glass-panel {
+  background: rgba(26, 21, 17, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-panel-hover:hover {
+  background: rgba(36, 29, 23, 0.95);
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.2);
+  transform: translateY(-2px);
+}
+
+.gold-glow {
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.25);
+}
+
+.door-locked {
+  background: radial-gradient(circle at 50% 30%, rgba(38, 30, 24, 0.95), rgba(16, 13, 10, 0.98));
+  border: 1px dashed rgba(245, 158, 11, 0.3);
+}
+
+/* TipTap Editor Prose Mirror Styling with Crystal Clear Contrast */
+.ProseMirror {
+  outline: none;
+  min-height: 140px;
+  color: #fdfbf7;
+}
+.ProseMirror p {
+  margin-bottom: 0.75rem;
+  line-height: 1.7;
+  color: #e5e7eb; /* gray-200 */
+}
+.ProseMirror h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #fbbf24; /* vibrant gold */
+}
+.ProseMirror h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+  color: #ffffff;
+}
+.ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #e5e7eb;
+}
+.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #e5e7eb;
+}
+.ProseMirror blockquote {
+  border-left: 4px solid #f59e0b;
+  padding-left: 1rem;
+  font-style: italic;
+  color: #fed7aa; /* amber-200 */
+  margin: 1rem 0;
+  background: rgba(245, 158, 11, 0.08);
+  padding: 0.75rem 1rem;
+  border-radius: 0 0.75rem 0.75rem 0;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0a08;
+}
+::-webkit-scrollbar-thumb {
+  background: #33281f;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b;
+}

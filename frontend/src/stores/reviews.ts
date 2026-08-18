@@ -1,0 +1,251 @@
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
+import { pb } from '@/services/pocketbase';
+import { useAuthStore } from './auth';
+import type { Review, BeerStats } from '@/services/types';
+
+export const useReviewsStore = defineStore('reviews', () => {
+  const authStore = useAuthStore();
+  
+  // Mapping of beerId -> List of reviews
+  const reviewsByBeer = ref<Record<string, Review[]>>({});
+  
+  // Mapping of beerId -> Current User's own review
+  const userReviewsByBeer = ref<Record<string, Review>>({});
+  
+  const loading = ref<boolean>(false);
+  const submitting = ref<boolean>(false);
+  const error = ref<string | null>(null);
+
+  // Checks if current user has already submitted a review for this beer
+  function hasUserReviewed(beerId: string): boolean {
+    if (!beerId) return false;
+    return !!userReviewsByBeer.value[beerId];
+  }
+
+  // Determines if scores and community reviews may be revealed
+  // Scores are ONLY visible if the user has entered their own review, or if the user is an admin!
+  function isScoreUnlocked(beerId: string): boolean {
+    if (!beerId) return false;
+    if (authStore.isAdmin) return true;
+    return hasUserReviewed(beerId);
+  }
+
+  // Returns user's own review for a beer
+  function getUserReview(beerId: string): Review | undefined {
+    return userReviewsByBeer.value[beerId];
+  }
+
+  // Calculates aggregated statistics for a beer
+  function getBeerStats(beerId: string): BeerStats {
+    const reviews = reviewsByBeer.value[beerId] || [];
+    if (reviews.length === 0) {
+      return {
+        beerId,
+        averageScore: 0,
+        totalReviews: 0,
+        scoreDistribution: {
+          '9-10': 0,
+          '7-8.9': 0,
+          '5-6.9': 0,
+          '0-4.9': 0,
+        },
+      };
+    }
+
+    const total = reviews.length;
+    const sum = reviews.reduce((acc, r) => acc + (Number(r.score) || 0), 0);
+    const avg = Math.round((sum / total) * 10) / 10;
+
+    const distribution: Record<string, number> = {
+      '9-10': 0,
+      '7-8.9': 0,
+      '5-6.9': 0,
+      '0-4.9': 0,
+    };
+
+    reviews.forEach((r) => {
+      const s = Number(r.score) || 0;
+      if (s >= 9) distribution['9-10']++;
+      else if (s >= 7) distribution['7-8.9']++;
+      else if (s >= 5) distribution['5-6.9']++;
+      else distribution['0-4.9']++;
+    });
+
+    return {
+      beerId,
+      averageScore: avg,
+      totalReviews: total,
+      scoreDistribution: distribution,
+    };
+  }
+
+  // Fetch reviews for a specific beer
+  async function fetchReviewsForBeer(beerId: string) {
+    if (!beerId) return;
+    loading.value = true;
+    try {
+      const records = await pb.collection('reviews').getFullList<Review>({
+        filter: `beer="${beerId}"`,
+        sort: '-created',
+      });
+      reviewsByBeer.value[beerId] = records;
+
+      // Update user review reference if current user is in the list
+      if (authStore.user) {
+        const myReview = records.find((r) => r.user === authStore.user?.id);
+        if (myReview) {
+          userReviewsByBeer.value[beerId] = myReview;
+        }
+      }
+    } catch (err: any) {
+      console.error(`Error fetching reviews for beer ${beerId}:`, err);
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  // Fetch all reviews written by current user across all beers
+  async function fetchUserReviews() {
+    if (!authStore.user) {
+      userReviewsByBeer.value = {};
+      return;
+    }
+
+    try {
+      const records = await pb.collection('reviews').getFullList<Review>({
+        filter: `user="${authStore.user.id}"`,
+      });
+      const mapping: Record<string, Review> = {};
+      records.forEach((r) => {
+        mapping[r.beer] = r;
+      });
+      userReviewsByBeer.value = mapping;
+    } catch (err) {
+      console.error('Error fetching user reviews:', err);
+    }
+  }
+
+  // Fetch all reviews in database (useful for admin or preloading stats)
+  async function fetchAllReviews() {
+    try {
+      const records = await pb.collection('reviews').getFullList<Review>({
+        sort: '-created',
+      });
+      const grouped: Record<string, Review[]> = {};
+      const userGrouped: Record<string, Review> = {};
+
+      records.forEach((r) => {
+        if (!grouped[r.beer]) grouped[r.beer] = [];
+        grouped[r.beer].push(r);
+
+        if (authStore.user && r.user === authStore.user.id) {
+          userGrouped[r.beer] = r;
+        }
+      });
+
+      reviewsByBeer.value = grouped;
+      if (authStore.user) {
+        userReviewsByBeer.value = userGrouped;
+      }
+    } catch (err) {
+      console.error('Error fetching all reviews:', err);
+    }
+  }
+
+  // Submit or update a review
+  async function submitReview(payload: {
+    beerId: string;
+    score: number;
+    comment?: string;
+    taste_aroma?: string;
+  }): Promise<{ success: boolean; review?: Review; error?: string }> {
+    if (!authStore.user) {
+      return { success: false, error: 'Je moet ingelogd zijn om een beoordeling te geven.' };
+    }
+
+    submitting.value = true;
+    error.value = null;
+
+    try {
+      const existing = userReviewsByBeer.value[payload.beerId];
+      let savedReview: Review;
+
+      const reviewData = {
+        beer: payload.beerId,
+        user: authStore.user.id,
+        userName: authStore.user.name || authStore.user.email.split('@')[0],
+        userAvatar: authStore.user.avatar || '',
+        score: Math.min(10, Math.max(0, Number(payload.score))),
+        comment: payload.comment || '',
+        taste_aroma: payload.taste_aroma || '',
+      };
+
+      if (existing) {
+        // Update existing review
+        savedReview = await pb.collection('reviews').update<Review>(existing.id, reviewData);
+      } else {
+        // Create new review
+        savedReview = await pb.collection('reviews').create<Review>(reviewData);
+      }
+
+      // Update local state immediately
+      userReviewsByBeer.value[payload.beerId] = savedReview;
+
+      // Update reviews list for this beer
+      if (!reviewsByBeer.value[payload.beerId]) {
+        reviewsByBeer.value[payload.beerId] = [];
+      }
+      const list = reviewsByBeer.value[payload.beerId];
+      const index = list.findIndex((r) => r.id === savedReview.id);
+      if (index !== -1) {
+        list[index] = savedReview;
+      } else {
+        list.unshift(savedReview);
+      }
+
+      return { success: true, review: savedReview };
+    } catch (err: any) {
+      console.error('Error submitting review:', err);
+      const msg = err.message || 'Kon beoordeling niet opslaan. Probeer het opnieuw.';
+      error.value = msg;
+      return { success: false, error: msg };
+    } finally {
+      submitting.value = false;
+    }
+  }
+
+  // Delete a review
+  async function deleteReview(reviewId: string, beerId: string): Promise<boolean> {
+    try {
+      await pb.collection('reviews').delete(reviewId);
+      if (userReviewsByBeer.value[beerId]?.id === reviewId) {
+        delete userReviewsByBeer.value[beerId];
+      }
+      if (reviewsByBeer.value[beerId]) {
+        reviewsByBeer.value[beerId] = reviewsByBeer.value[beerId].filter((r) => r.id !== reviewId);
+      }
+      return true;
+    } catch (err) {
+      console.error('Error deleting review:', err);
+      return false;
+    }
+  }
+
+  return {
+    reviewsByBeer,
+    userReviewsByBeer,
+    loading,
+    submitting,
+    error,
+    hasUserReviewed,
+    isScoreUnlocked,
+    getUserReview,
+    getBeerStats,
+    fetchReviewsForBeer,
+    fetchUserReviews,
+    fetchAllReviews,
+    submitReview,
+    deleteReview,
+  };
+});
