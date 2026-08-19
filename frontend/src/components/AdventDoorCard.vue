@@ -1,8 +1,7 @@
 <template>
   <div
-    class="card bg-base-100 shadow-xl border border-amber-500/25 hover:border-primary transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer select-none overflow-hidden group"
+    class="card bg-base-100 shadow-xl border border-amber-500/25 hover:border-primary transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer select-none overflow-hidden group door-locked opacity-95 hover:opacity-100"
     :class="[
-      isUnlocked ? 'hover:shadow-primary/20' : 'door-locked opacity-95 hover:opacity-100',
       isToday ? 'ring-2 ring-primary ring-offset-2 ring-offset-base-300 shadow-primary/30' : '',
     ]"
     @click="handleClick"
@@ -102,9 +101,6 @@
               class="w-7 h-7 text-amber-400 group-hover:text-amber-300 transition-colors"
             />
           </div>
-          <p class="text-[11px] text-stone-300 font-medium mt-0.5">
-            {{ countdownText }}
-          </p>
         </div>
       </div>
     </template>
@@ -148,24 +144,6 @@ const isToday = computed(() => {
 const userReview = computed(() =>
   props.beer ? reviewsStore.getUserReview(props.beer.id) : undefined,
 );
-
-const formattedUnlockDay = computed(() => {
-  if (props.beer === undefined) {
-    return 'Onbekend bier!';
-  }
-  const d = new Date(props.beer.unlock_date);
-  return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
-});
-
-const countdownText = computed(() => {
-  if (props.beer === undefined) {
-    return 'Onbekend bier!';
-  }
-  const days = beersStore.daysUntilBeer(props.beer);
-  if (days <= 0) return 'Binnenkort ontgrendeld';
-  if (days === 1) return 'Morgen beschikbaar!';
-  return `Ontgrendelt over ${days} dagen`;
-});
 
 function handleClick() {
   if (props.beer === undefined) {

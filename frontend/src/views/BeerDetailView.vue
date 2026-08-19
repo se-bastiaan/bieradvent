@@ -42,24 +42,9 @@
       <p class="text-xs sm:text-sm text-stone-300 mt-3 font-bold">Biergegevens ophalen...</p>
     </div>
 
-    <!-- 404 / Beer Not Found -->
-    <div
-      v-else-if="!beer"
-      class="card bg-base-200 p-12 text-center rounded-3xl border border-amber-500/20 shadow-xl"
-    >
-      <div class="text-4xl mb-3">🍺</div>
-      <h2 class="text-xl font-black text-white mb-2">Bier niet gevonden</h2>
-      <p class="text-xs sm:text-sm text-stone-300 mb-6 font-medium">
-        Er is geen bier geregistreerd voor dag {{ currentDayNumber }}.
-      </p>
-      <router-link to="/" class="btn btn-primary btn-sm text-neutral-950 font-black rounded-xl"
-        >Naar de Kalender</router-link
-      >
-    </div>
-
     <!-- Locked State Screen -->
     <div
-      v-else-if="!isUnlocked"
+      v-else-if="!beer"
       class="card bg-base-200 p-8 sm:p-16 rounded-3xl border border-amber-500/40 text-center relative overflow-hidden shadow-2xl"
     >
       <div
@@ -80,29 +65,20 @@
             Nog Even Geduld
           </span>
           <h2 class="text-2xl sm:text-3xl font-black text-white">
-            Dag {{ beer.day }} is Vergrendeld
+            Dag {{ currentDayNumber }} is vergrendeld
           </h2>
         </div>
 
         <p class="text-xs sm:text-sm text-stone-200 leading-relaxed font-medium">
-          Dit bier wordt officieel ontgrendeld op
-          <strong class="text-warning">{{ formattedUnlockDate }}</strong
-          >. We houden de verrassing nog even geheim zodat iedereen tegelijkertijd kan genieten!
+          We houden de verrassing nog even geheim zodat iedereen tegelijkertijd kan genieten!
         </p>
-
-        <div
-          class="p-4 rounded-2xl bg-neutral border border-amber-500/25 flex items-center justify-center gap-2 text-xs sm:text-sm text-amber-300 font-bold shadow-inner"
-        >
-          <ClockIcon class="w-4 h-4 text-warning flex-shrink-0" />
-          <span>{{ countdownMessage }}</span>
-        </div>
 
         <div class="pt-4 flex items-center justify-center">
           <router-link
             to="/"
             class="btn btn-outline border-amber-500/40 text-stone-200 hover:text-warning btn-sm w-full sm:w-auto font-bold rounded-xl"
           >
-            Terug naar Kalender
+            Terug naar kalender
           </router-link>
         </div>
       </div>
@@ -132,7 +108,7 @@
             <div
               class="absolute top-4 left-4 badge badge-warning badge-lg font-black text-neutral-950 text-sm shadow-lg"
             >
-              Dag {{ beer.day }}
+              Dag {{ currentDayNumber }}
             </div>
             <div
               class="absolute bottom-4 left-4 badge badge-neutral bg-neutral/90 text-amber-300 border border-amber-500/30 text-xs font-black"
@@ -210,18 +186,23 @@
         </div>
 
         <!-- 1. If user HAS NOT reviewed yet and is NOT admin: Show Blind Review Lock Prompt -->
-        <template v-if="!isScoreUnlocked">
-          <BlindReviewPrompt />
+        <template v-if="isScoreUnlocked && authStore.isAuthenticated">
+          <CommunityScoreCard :stats="beerStats" />
+          <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id"
+        />
         </template>
 
         <!-- 2. If user HAS reviewed (or is Admin): Show Community Score Card and Reviews List -->
-        <template v-else>
-          <CommunityScoreCard :stats="beerStats" />
-          <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
+        <template v-else-if="authStore.isAuthenticated">
+          <BlindReviewPrompt />
         </template>
 
         <!-- 3. Review Submission Form (Always accessible to submit or update rating) -->
-        <ReviewForm :beer-id="beer.id" :beer-day="beer.day" @submitted="handleReviewSubmitted" />
+        <ReviewForm
+          :beer-id="beer.id"
+          :beer-day="currentDayNumber"
+          @submitted="handleReviewSubmitted"
+        />
       </section>
     </template>
   </div>
@@ -264,11 +245,6 @@ const beer = ref<Beer | null>(null);
 
 const currentDayNumber = computed(() => Number(props.day || route.params.day || 1));
 
-const isUnlocked = computed(() => {
-  if (!beer.value) return false;
-  return beersStore.isBeerUnlocked(beer.value);
-});
-
 const isScoreUnlocked = computed(() => {
   if (!beer.value) return false;
   return reviewsStore.isScoreUnlocked(beer.value.id);
@@ -292,14 +268,6 @@ const formattedUnlockDate = computed(() => {
     month: 'long',
     year: 'numeric',
   });
-});
-
-const countdownMessage = computed(() => {
-  if (!beer.value) return '';
-  const days = beersStore.daysUntilBeer(beer.value);
-  if (days <= 0) return 'Dit bier ontgrendelt vandaag!';
-  if (days === 1) return 'Nog 1 dag te gaan tot de onthulling!';
-  return `Nog ${days} dagen tot de officiële ontgrendeling.`;
 });
 
 async function loadBeerData() {

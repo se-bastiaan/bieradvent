@@ -19,7 +19,6 @@
     </div>
     <!-- 24 Doors Grid -->
     <div
-      v-if="beersStore.beers.length > 0"
       class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"
     >
       <AdventDoorCard
@@ -28,11 +27,11 @@
         :day="index + 1"
         :beer="beer"
       />
-    </div>
 
-    <!-- Empty State -->
-    <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-      <AdventDoorCard v-for="(beer, index) in Array(24).fill(0)" :day="index + 1" />
+      <AdventDoorCard
+        v-for="(beer, index) in Array(24 - beersStore.beers.length).fill(0)"
+        :day="beersStore.beers.length + index + 1"
+      />
     </div>
   </section>
 </template>

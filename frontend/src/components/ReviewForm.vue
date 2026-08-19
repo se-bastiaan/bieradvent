@@ -9,11 +9,11 @@
           <div class="flex items-center gap-2">
             <PencilSquareIcon class="w-5 h-5 text-warning" />
             <h3 class="text-base sm:text-lg font-black text-base-content">
-              {{ isEditing ? 'Jouw Beoordeling Bewerken' : 'Jouw Review & Cijfer Indienen' }}
+              {{ isEditing ? 'Beoordeling bewerken' : 'Jouw beoordeling' }}
             </h3>
           </div>
           <p class="text-xs text-base-content/60 font-normal mt-0.5">
-            Geef jouw eerlijke oordeel voor bier van dag {{ beerDay }}.
+            Geef jouw eerlijke oordeel voor het bier van dag {{ beerDay }}.
           </p>
         </div>
 
@@ -32,8 +32,8 @@
           <div>
             <h4 class="font-bold text-sm text-base-content">Log in om te beoordelen</h4>
             <p class="text-xs text-base-content/70">
-              Om een review achter te laten en de community score te ontgrendelen, log je in met je
-              uitnodigingsaccount.
+              Om een review achter te laten en de groepsscore te ontgrendelen, log je in met je
+              account.
             </p>
           </div>
         </div>
@@ -41,7 +41,7 @@
           :to="`/inloggen?redirect=/bier/${beerDay}`"
           class="btn btn-primary btn-sm text-neutral-950 font-black rounded-xl px-6"
         >
-          Inloggen met Account
+          Inloggen
         </router-link>
       </div>
 
@@ -61,7 +61,7 @@
         <div class="form-control">
           <label class="label">
             <span class="label-text font-black text-xs uppercase tracking-wider text-warning">
-              2. Smaakkarakter & Aroma's (Optioneel)
+              2. Smaakkarakter & aroma's (optioneel)
             </span>
           </label>
           <div class="flex flex-wrap gap-1.5 pt-1">
@@ -86,7 +86,7 @@
         <div class="form-control">
           <label class="label">
             <span class="label-text font-black text-xs uppercase tracking-wider text-warning">
-              3. Jouw Proefnotities & Toelichting (Optioneel)
+              3. Jouw proefnotities & toelichting (optioneel)
             </span>
           </label>
           <!-- DaisyUI Textarea -->
@@ -106,24 +106,13 @@
         <!-- Submit & Delete Actions -->
         <div class="card-actions justify-between items-center pt-2">
           <button
-            v-if="isEditing"
-            type="button"
-            @click="handleDelete"
-            class="btn btn-ghost btn-sm text-error hover:bg-error/10 text-xs font-bold"
-          >
-            <TrashIcon class="w-4 h-4 mr-1" />
-            Review Verwijderen
-          </button>
-          <div v-else></div>
-
-          <button
             type="submit"
             :disabled="reviewsStore.submitting"
             class="btn btn-primary rounded-xl px-8 font-black text-neutral-950 shadow-lg shadow-warning/25"
           >
             <span v-if="reviewsStore.submitting" class="loading loading-spinner loading-xs"></span>
             <CheckCircleIcon v-else class="w-4 h-4 mr-1.5" />
-            {{ isEditing ? 'Beoordeling Opslaan' : 'Beoordeling Indienen & Ontgrendelen 🎉' }}
+            {{ isEditing ? 'Beoordeling aanpassen' : 'Beoordeling versturen' }}
           </button>
         </div>
       </form>

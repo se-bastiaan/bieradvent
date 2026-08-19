@@ -31,15 +31,6 @@ export const useBeersStore = defineStore('beers', () => {
     return currDate >= new Date(targetDate);
   }
 
-  // Returns days remaining until a locked beer opens
-  function daysUntilBeer(beer: Beer): number {
-    const targetDate = beer.unlock_date;
-    const currDate = effectiveDate.value;
-    const diffTime = new Date(targetDate).getTime() - currDate.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return Math.max(0, diffDays);
-  }
-
   // Fetch all 24 beers from PocketBase
   async function fetchBeers() {
     loading.value = true;
@@ -120,7 +111,6 @@ export const useBeersStore = defineStore('beers', () => {
     unlockAllOverride,
     effectiveDate,
     isBeerUnlocked,
-    daysUntilBeer,
     fetchBeers,
     getBeerByDay,
     getBeerById,

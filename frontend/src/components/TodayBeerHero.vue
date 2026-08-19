@@ -89,7 +89,7 @@
                 Beoordeeld: {{ Number(userReview.score).toFixed(1) }}/10
               </span>
               <span
-                v-else
+                v-else-if="authStore.isAuthenticated"
                 class="badge badge-warning badge-outline badge-md text-amber-300 border-amber-400 gap-1 text-xs p-4 font-bold bg-neutral/60"
               >
                 <SparklesIcon class="w-4 h-4 text-amber-400" />
@@ -138,13 +138,15 @@
 import { computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { useAuthStore } from '@/stores/auth.ts';
 import { getBeerImageUrl } from '@/services/pocketbase';
-import { SparklesIcon, CheckCircleIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
+import { SparklesIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
+const authStore = useAuthStore();
 
 const started = computed(() => {
   const unlocked = beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b));

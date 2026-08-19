@@ -19,14 +19,8 @@
         <LockClosedIcon class="w-8 h-8" />
       </div>
 
-      <span
-        class="badge badge-warning badge-outline uppercase tracking-wider text-[10px] font-black mb-2"
-      >
-        🔒 Eerlijk Proeven & Blind Rating
-      </span>
-
       <h3 class="card-title text-xl font-black text-white text-center mb-2">
-        Community Score & Reviews zijn Vergrendeld
+        Groepsscore is vergrendeld
       </h3>
 
       <p class="text-xs sm:text-sm text-stone-200 leading-relaxed font-medium mb-4">
@@ -44,14 +38,6 @@
           ontgrendelen.</span
         >
       </div>
-
-      <a
-        href="#review-form-anchor"
-        class="btn btn-primary btn-md rounded-2xl font-black text-neutral-950 shadow-lg shadow-amber-500/30 px-8"
-      >
-        <PencilSquareIcon class="w-5 h-5 mr-1.5" />
-        Schrijf Mijn Review
-      </a>
     </div>
   </div>
 </template>
