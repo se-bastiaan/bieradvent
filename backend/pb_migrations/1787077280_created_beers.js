@@ -111,6 +111,20 @@ migrate((app) => {
       {
         "autogeneratePattern": "",
         "hidden": false,
+        "id": "text3910136301",
+        "max": 0,
+        "min": 0,
+        "name": "serving_temp",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
         "id": "text3347656900",
         "max": 0,
         "min": 0,
