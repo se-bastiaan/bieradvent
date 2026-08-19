@@ -9,7 +9,7 @@
         Alcohol
       </div>
       <div class="stat-value text-warning text-lg sm:text-xl font-black">{{ abv }}%</div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">ABV Volume</div>
+      <div class="stat-desc font-semibold text-[10px] text-base-content/50">ABV</div>
     </div>
 
     <!-- IBU -->
@@ -20,7 +20,7 @@
       <div class="stat-value text-base-content text-lg sm:text-xl font-black">
         {{ ibu || '—' }}
       </div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">IBU Waarde</div>
+      <div class="stat-desc font-semibold text-[10px] text-base-content/50">IBU</div>
     </div>
 
     <!-- EBC -->
@@ -37,7 +37,7 @@
           :style="{ background: convertEbcToHex(ebc) }"
         ></div>
       </div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">EBC Schaal</div>
+      <div class="stat-desc font-semibold text-[10px] text-base-content/50">EBC</div>
     </div>
 
     <!-- Serving Temp -->
@@ -46,7 +46,7 @@
         Schenktemp.
       </div>
       <div class="stat-value text-warning text-sm sm:text-base font-bold truncate">
-        {{ servingTemp || '8-10 °C' }}
+        {{ servingTemp || '-' }}
       </div>
       <div class="stat-desc font-semibold text-[10px] text-base-content/50">Optimaal</div>
     </div>

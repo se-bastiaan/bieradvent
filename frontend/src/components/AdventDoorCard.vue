@@ -59,7 +59,7 @@
         <span
           class="absolute bottom-2 left-3 badge badge-neutral badge-sm bg-neutral/90 text-amber-300 font-bold text-[10px] border border-amber-500/30"
         >
-          {{ beer.abv }}% Vol.
+          {{ beer.abv }}% ABV
         </span>
       </figure>
 

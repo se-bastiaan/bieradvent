@@ -48,11 +48,6 @@
           >
             Dag {{ day }}
           </div>
-          <div
-            class="absolute bottom-2.5 left-2.5 badge badge-neutral badge-sm bg-neutral/90 text-amber-300 border border-amber-500/30 text-[10px] font-bold"
-          >
-            {{ todayBeer.abv }}% ABV
-          </div>
         </div>
 
         <!-- Details & CTA -->
