@@ -77,7 +77,9 @@
     </div>
 
     <!-- DaisyUI Tabs Lifted Component -->
-    <div class="tabs tabs-box tabs-lg bg-base-200 shadow-xl border border-base-content/10 overflow-hidden">
+    <div
+      class="tabs tabs-box tabs-lg bg-base-200 shadow-xl border border-base-content/10 overflow-hidden"
+    >
       <button
         @click="activeTab = 'beers'"
         class="tab font-black text-sm transition-all"
@@ -123,7 +125,13 @@
               <tr v-for="(beer, index) in beersStore.beers" :key="beer.id" class="hover">
                 <!-- Date -->
                 <td class="font-mono text-base-content/80 font-bold">
-                  {{ new Date(beer.unlock_date).toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+                  {{
+                    new Date(beer.unlock_date).toLocaleDateString('nl-NL', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  }}
                 </td>
 
                 <!-- Name & Brewery -->
@@ -191,9 +199,7 @@
       <div class="card bg-base-200 shadow-xl border border-base-content/10">
         <div class="card-body space-y-4">
           <div class="card-title flex items-center gap-2">
-            <h2>
-              Nieuwe deelnemer uitnodigen
-            </h2>
+            <h2>Nieuwe deelnemer uitnodigen</h2>
           </div>
           <p class="text-base-content/70">
             Omdat de Egel Bier Adventbox exclusief op uitnodiging is, maak je hier als beheerder

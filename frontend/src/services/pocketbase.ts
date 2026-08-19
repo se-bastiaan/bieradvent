@@ -7,10 +7,7 @@ const PB_URL =
 export const pb = new PocketBase(PB_URL);
 
 // Helper to get image URL for a beer record
-export function getBeerImageUrl(beer: {
-  id: string;
-  image?: string;
-}): string {
+export function getBeerImageUrl(beer: { id: string; image?: string }): string {
   if (beer.image) {
     return pb.files.getURL(beer as any, beer.image);
   }

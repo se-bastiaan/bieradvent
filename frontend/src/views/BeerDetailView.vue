@@ -192,9 +192,7 @@
       >
         <div class="flex items-center gap-2 mb-4 pb-3 border-b border-amber-500/15">
           <BookOpenIcon class="w-5 h-5 text-warning" />
-          <h2 class="card-title text-lg font-black text-white">
-            Bierverhaal
-          </h2>
+          <h2 class="card-title text-lg font-black text-white">Bierverhaal</h2>
         </div>
         <div
           class="prose prose-invert prose-amber max-w-none text-xs sm:text-sm text-stone-200 leading-relaxed font-medium"

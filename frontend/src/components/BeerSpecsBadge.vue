@@ -31,7 +31,11 @@
       <div class="stat-value text-base-content text-lg sm:text-xl font-black">
         {{ ebc || '—' }}
 
-        <div v-if="ebc" class="w-4 h-4 rounded-4xl inline-block ml-1" :style="{ background: convertEbcToHex(ebc) }"></div>
+        <div
+          v-if="ebc"
+          class="w-4 h-4 rounded-4xl inline-block ml-1"
+          :style="{ background: convertEbcToHex(ebc) }"
+        ></div>
       </div>
       <div class="stat-desc font-semibold text-[10px] text-base-content/50">EBC Schaal</div>
     </div>
