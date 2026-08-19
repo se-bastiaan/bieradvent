@@ -172,7 +172,8 @@ const userReview = computed(() => {
 });
 
 const formattedTodayDate = computed(() => {
-  const d = beersStore.effectiveDate;
+  if (!todayBeer.value) return undefined;
+  const d = new Date(todayBeer.value?.unlock_date);
   return d.toLocaleDateString('nl-NL', {
     day: 'numeric',
     month: 'long',
