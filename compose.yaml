@@ -1,7 +1,6 @@
 services:
   adventbox:
-    build: .
-    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    image: git.wolkk.nl/sebastiaan/bieradvent:latest
     ports:
       - "7090:8090"
     volumes:
