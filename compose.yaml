@@ -4,7 +4,7 @@ services:
     ports:
       - "7090:8090"
     volumes:
-      - pocketbase_data:/pb/pb_data
+      - pocketbase_data:/home/nonroot/app/pb_data
     restart: unless-stopped
 
 volumes:
