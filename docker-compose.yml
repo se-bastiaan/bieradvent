@@ -3,7 +3,7 @@ services:
     build: .
     platform: ${DOCKER_PLATFORM:-linux/arm64}
     ports:
-      - "8090:8090"
+      - "7090:8090"
     volumes:
       - pocketbase_data:/pb/pb_data
     restart: unless-stopped
