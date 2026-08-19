@@ -23,9 +23,7 @@ RUN mkdir -p /home/nonroot
 # -G = Add user to group
 RUN addgroup -S nonroot && adduser -S -D -h /home/nonroot -G nonroot nonroot
 
-# Set the home directory to our nonroot user's home.
-ENV HOME=/home/nonroot
-ENV APP_HOME=/home/nonroot/app
+ENV APP_HOME=/pb
 
 RUN mkdir $APP_HOME
 WORKDIR $APP_HOME
