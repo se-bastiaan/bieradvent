@@ -18,7 +18,7 @@
             class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"
           >
             <SparklesIcon class="w-4 h-4 text-amber-400" />
-            Bier van Vandaag • Dag {{ todayBeer.day }}
+            Bier van Vandaag • Dag {{ day }}
           </span>
         </div>
 
@@ -46,7 +46,7 @@
           <div
             class="absolute top-2.5 left-2.5 badge badge-warning badge-md font-black text-neutral-950 text-xs shadow-md"
           >
-            Dag {{ todayBeer.day }}
+            Dag {{ day }}
           </div>
           <div
             class="absolute bottom-2.5 left-2.5 badge badge-neutral badge-sm bg-neutral/90 text-amber-300 border border-amber-500/30 text-[10px] font-bold"
@@ -70,28 +70,15 @@
               >
                 {{ todayBeer.style }}
               </span>
-              <span
-                v-if="todayBeer.serving_temp"
-                class="text-xs font-semibold text-stone-200 bg-neutral/60 px-2.5 py-1 rounded-lg border border-amber-500/15"
-              >
-                🌡️ {{ todayBeer.serving_temp }}
-              </span>
-              <span
-                v-if="todayBeer.glass_type"
-                class="text-xs font-semibold text-stone-200 bg-neutral/60 px-2.5 py-1 rounded-lg border border-amber-500/15"
-              >
-                🍺 {{ todayBeer.glass_type }}
-              </span>
             </div>
-
-            <!-- Curator quote snippet -->
-            <p
-              v-if="todayBeer.curator_quote"
-              class="text-xs sm:text-sm text-stone-100 font-medium italic bg-neutral/90 p-3.5 rounded-xl border border-amber-500/20 line-clamp-2"
-            >
-              "{{ todayBeer.curator_quote }}"
-            </p>
           </div>
+
+          <BeerSpecsBadge
+            :abv="todayBeer.abv"
+            :ibu="todayBeer.ibu"
+            :ebc="todayBeer.ebc"
+            :serving-temp="todayBeer.serving_temp"
+          />
 
           <!-- Rating Status & Big Touch-Friendly Button -->
           <div
@@ -101,10 +88,10 @@
             <div>
               <span
                 v-if="userReview"
-                class="badge badge-success badge-sm font-black text-neutral-950 gap-1 text-xs py-2 px-3 shadow"
+                class="badge badge-success badge-md font-black text-neutral-950 gap-1 text-xs shadow"
               >
-                <CheckCircleIcon class="w-4 h-4" />
-                Al beoordeeld: {{ Number(userReview.score).toFixed(1) }}/10
+                <StarIconSolid class="w-4 h-4" />
+                Beoordeeld: {{ Number(userReview.score).toFixed(1) }}/10
               </span>
               <span
                 v-else
@@ -117,7 +104,7 @@
 
             <!-- Big Action Button (Optimized for Mobile Tapping) -->
             <router-link
-              :to="`/bier/${todayBeer.day}`"
+              :to="`/bier/${day}`"
               class="btn btn-primary btn-md rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3"
             >
               Bekijk bier van vandaag
@@ -158,6 +145,8 @@ import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { getBeerImageUrl } from '@/services/pocketbase';
 import { SparklesIcon, CheckCircleIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
+import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
+import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
@@ -169,15 +158,16 @@ const started = computed(() => {
 
 const todayBeer = computed(() => {
   const eff = beersStore.effectiveDate;
-  const dayOfMonth = eff.getDate();
-  const month = eff.getMonth(); // 11 = December
 
-  if (month === 11 && dayOfMonth >= 1 && dayOfMonth <= 24) {
-    return beersStore.beers.find((b) => b.day === dayOfMonth);
-  }
-
-  return null;
+  return (
+    beersStore.beers.find((b) => {
+      console.log(new Date(b.unlock_date).getTime() - eff.getTime());
+      return new Date(b.unlock_date).getTime() - eff.getTime() < 0;
+    }) ?? null
+  );
 });
+
+const day = computed(() => beersStore.beers.findIndex((b) => b.id === todayBeer.value?.id) + 1);
 
 const userReview = computed(() => {
   if (!todayBeer.value) return undefined;

@@ -10,7 +10,6 @@ export interface User {
 
 export interface Beer {
   id: string;
-  day: number;
   unlock_date: string;
   name: string;
   brewery: string;
@@ -19,11 +18,7 @@ export interface Beer {
   ibu?: number;
   ebc?: number;
   serving_temp?: string;
-  glass_type?: string;
-  food_pairing?: string;
-  curator_quote?: string;
   tasting_notes?: string;
-  image_url?: string;
   image?: string;
   description?: string;
   created?: string;

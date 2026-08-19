@@ -154,22 +154,9 @@
                 </span>
               </div>
 
-              <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight mb-4">
+              <h1 class="text-2xl sm:text-4xl sm:mt-4 font-black text-white tracking-tight mb-4">
                 {{ beer.name }}
               </h1>
-
-              <!-- Curator quote -->
-              <div
-                v-if="beer.curator_quote"
-                class="bg-neutral p-4 rounded-2xl border-l-4 border-warning mb-6 shadow-md"
-              >
-                <p class="text-xs sm:text-sm text-stone-100 italic leading-relaxed font-medium">
-                  "{{ beer.curator_quote }}"
-                </p>
-                <span class="block text-xs font-black text-amber-400 mt-1.5">
-                  — Chris Jager (Bierista)
-                </span>
-              </div>
 
               <!-- Tasting notes snippet -->
               <div
@@ -192,8 +179,6 @@
                 :ibu="beer.ibu"
                 :ebc="beer.ebc"
                 :serving-temp="beer.serving_temp"
-                :glass-type="beer.glass_type"
-                :food-pairing="beer.food_pairing"
               />
             </div>
           </div>
@@ -208,7 +193,7 @@
         <div class="flex items-center gap-2 mb-4 pb-3 border-b border-amber-500/15">
           <BookOpenIcon class="w-5 h-5 text-warning" />
           <h2 class="card-title text-lg font-black text-white">
-            Het Bierverhaal door Bierista Chris Jager
+            Bierverhaal
           </h2>
         </div>
         <div
@@ -222,7 +207,7 @@
         <div class="flex items-center justify-between pb-2 border-b border-amber-500/15">
           <div class="flex items-center gap-2">
             <StarIconSolid class="w-6 h-6 text-warning" />
-            <h2 class="text-xl font-black text-white">Proeven & Community Beoordelingen</h2>
+            <h2 class="text-xl font-black text-white">Proeven & Beoordelen</h2>
           </div>
         </div>
 
@@ -303,7 +288,7 @@ const beerReviews = computed(() => {
 
 const formattedUnlockDate = computed(() => {
   if (!beer.value) return '';
-  const d = new Date(beer.value.unlock_date + 'T00:00:00');
+  const d = new Date(beer.value.unlock_date);
   return d.toLocaleDateString('nl-NL', {
     day: 'numeric',
     month: 'long',

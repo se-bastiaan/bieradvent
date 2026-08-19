@@ -1,8 +1,8 @@
 /// <reference path="../pb_data/types.d.ts" />
 migrate((app) => {
   const collection = new Collection({
-    "createRule": "@request.auth.role = \"admin\" || @request.auth.id != \"\"",
-    "deleteRule": "@request.auth.role = \"admin\"",
+    "createRule": "@request.auth.role:lower = \"admin\" || @request.auth.id != \"\"",
+    "deleteRule": "@request.auth.role:lower = \"admin\"",
     "fields": [
       {
         "autogeneratePattern": "[a-z0-9]{15}",
@@ -19,30 +19,16 @@ migrate((app) => {
         "type": "text"
       },
       {
+        "help": "",
         "hidden": false,
-        "id": "number3852478864",
-        "max": null,
-        "min": null,
-        "name": "day",
-        "onlyInt": false,
-        "presentable": false,
-        "required": true,
-        "system": false,
-        "type": "number"
-      },
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "text1907663524",
-        "max": 0,
-        "min": 0,
+        "id": "date2862495610",
+        "max": "",
+        "min": "",
         "name": "unlock_date",
-        "pattern": "",
         "presentable": false,
-        "primaryKey": false,
-        "required": true,
+        "required": false,
         "system": false,
-        "type": "text"
+        "type": "date"
       },
       {
         "autogeneratePattern": "",
@@ -125,52 +111,10 @@ migrate((app) => {
       {
         "autogeneratePattern": "",
         "hidden": false,
-        "id": "text3910136301",
-        "max": 0,
-        "min": 0,
-        "name": "serving_temp",
-        "pattern": "",
-        "presentable": false,
-        "primaryKey": false,
-        "required": false,
-        "system": false,
-        "type": "text"
-      },
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "text826851356",
-        "max": 0,
-        "min": 0,
-        "name": "glass_type",
-        "pattern": "",
-        "presentable": false,
-        "primaryKey": false,
-        "required": false,
-        "system": false,
-        "type": "text"
-      },
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
         "id": "text3347656900",
         "max": 0,
         "min": 0,
         "name": "food_pairing",
-        "pattern": "",
-        "presentable": false,
-        "primaryKey": false,
-        "required": false,
-        "system": false,
-        "type": "text"
-      },
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "text389539213",
-        "max": 0,
-        "min": 0,
-        "name": "curator_quote",
         "pattern": "",
         "presentable": false,
         "primaryKey": false,
@@ -198,13 +142,21 @@ migrate((app) => {
         "id": "text2895943165",
         "max": 0,
         "min": 0,
-        "name": "image_url",
+        "name": "image",
         "pattern": "",
+        "mimeTypes": [
+          "image/png",
+          "image/jpeg",
+          "image/jpg",
+          "image/gif",
+          "image/webp"
+        ],
+        "thumbs": ['600x150'],
         "presentable": false,
         "primaryKey": false,
         "required": false,
         "system": false,
-        "type": "text"
+        "type": "file"
       },
       {
         "convertURLs": false,
@@ -219,13 +171,15 @@ migrate((app) => {
       }
     ],
     "id": "pbc_2021087443",
-    "indexes": [],
-    "listRule": "",
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_vznfczh3et` ON `beers` (`unlock_date`)"
+    ],
+    "listRule": "@request.auth.role:lower = \"admin\" || @now > unlock_date",
     "name": "beers",
     "system": false,
     "type": "base",
-    "updateRule": "@request.auth.role = \"admin\"",
-    "viewRule": ""
+    "updateRule": "@request.auth.role:lower = \"admin\"",
+    "viewRule": "@request.auth.role:lower = \"admin\" || @now > unlock_date"
   });
 
   return app.save(collection);

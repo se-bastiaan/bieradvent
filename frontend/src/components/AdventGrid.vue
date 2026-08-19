@@ -17,37 +17,22 @@
         </div>
       </div>
     </div>
-
     <!-- 24 Doors Grid -->
     <div
-      v-if="filteredBeers.length > 0"
+      v-if="beersStore.beers.length > 0"
       class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"
     >
-      <AdventDoorCard v-for="beer in filteredBeers" :key="beer.id" :beer="beer" />
+      <AdventDoorCard
+        v-for="(beer, index) in beersStore.beers"
+        :key="beer.id"
+        :day="index + 1"
+        :beer="beer"
+      />
     </div>
 
     <!-- Empty State -->
-    <div
-      v-else
-      class="card bg-base-200 text-center py-16 px-4 rounded-3xl border border-dashed border-amber-500/30 shadow-xl"
-    >
-      <div class="card-body items-center">
-        <div
-          class="w-16 h-16 rounded-full bg-neutral text-warning mx-auto flex items-center justify-center mb-2 text-2xl border border-amber-500/20 shadow"
-        >
-          🔍
-        </div>
-        <h3 class="card-title text-base font-black text-white">Geen bieren gevonden</h3>
-        <p class="text-xs sm:text-sm text-stone-300 max-w-md mx-auto mb-4 font-medium">
-          Er zijn geen bieren die voldoen aan je huidige zoekopdracht of filter.
-        </p>
-        <button
-          @click="resetFilters"
-          class="btn btn-sm btn-outline border-warning/40 text-warning font-bold rounded-xl"
-        >
-          Reset filters
-        </button>
-      </div>
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+      <AdventDoorCard v-for="(beer, index) in Array(24).fill(0)" :day="index + 1" />
     </div>
   </section>
 </template>
@@ -61,9 +46,6 @@ import { SparklesIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/vue/24/
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
-
-const activeFilter = ref<'all' | 'unlocked' | 'reviewed' | 'to-review'>('all');
-const searchQuery = ref<string>('');
 
 const unlockedBeersCount = computed(() => {
   return beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length;
@@ -85,37 +67,4 @@ const filterTabs = computed(() => [
   { id: 'reviewed' as const, label: 'Mijn Reviews', count: reviewedCount.value },
   { id: 'to-review' as const, label: 'Nog te Proeven', count: toReviewCount.value },
 ]);
-
-const filteredBeers = computed(() => {
-  return beersStore.sortedBeers.filter((beer) => {
-    const isUnlocked = beersStore.isBeerUnlocked(beer);
-    const hasReviewed = reviewsStore.hasUserReviewed(beer.id);
-
-    if (activeFilter.value === 'unlocked' && !isUnlocked) return false;
-    if (activeFilter.value === 'reviewed' && !hasReviewed) return false;
-    if (activeFilter.value === 'to-review' && (!isUnlocked || hasReviewed)) return false;
-
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.toLowerCase().trim();
-      const matchDay = beer.day.toString() === q || `dag ${beer.day}`.includes(q);
-      if (matchDay) return true;
-
-      if (isUnlocked) {
-        return (
-          beer.name.toLowerCase().includes(q) ||
-          beer.brewery.toLowerCase().includes(q) ||
-          beer.style.toLowerCase().includes(q)
-        );
-      }
-      return false;
-    }
-
-    return true;
-  });
-});
-
-function resetFilters() {
-  activeFilter.value = 'all';
-  searchQuery.value = '';
-}
 </script>

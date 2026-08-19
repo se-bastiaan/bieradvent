@@ -18,7 +18,7 @@
         </div>
 
         <span v-if="isEditing" class="badge badge-warning badge-sm font-black text-neutral-950">
-          Al Beoordeeld
+          Beoordeeld
         </span>
       </div>
 

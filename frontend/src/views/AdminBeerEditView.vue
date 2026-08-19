@@ -12,8 +12,8 @@
 
       <div class="flex items-center gap-2">
         <router-link
-          v-if="formData.day"
-          :to="`/bier/${formData.day}`"
+          v-if="day"
+          :to="`/bier/${day}`"
           class="btn btn-sm btn-outline border-warning/40 text-warning hover:bg-warning hover:text-neutral-950 font-bold rounded-xl"
           target="_blank"
         >
@@ -26,7 +26,7 @@
     <!-- Loading State -->
     <div v-if="loading" class="text-center py-20">
       <span class="loading loading-spinner loading-lg text-warning"></span>
-      <p class="text-xs sm:text-sm text-stone-300 mt-2 font-bold">Biergegevens inladen...</p>
+      <p class="text-sm sm:text-sm text-stone-300 mt-2 font-bold">Biergegevens inladen...</p>
     </div>
 
     <!-- Edit Form -->
@@ -40,15 +40,15 @@
       >
         <div>
           <span
-            class="badge badge-warning badge-sm font-black text-neutral-950 uppercase mb-1 shadow"
+            class="badge badge-warning badge-md font-black text-neutral-950 uppercase mb-1 shadow"
           >
-            Dag {{ formData.day }} Bewerken
+            Bewerken
           </span>
           <h1 class="text-2xl font-black text-white">
             {{ formData.name || 'Bier Bewerken' }}
           </h1>
         </div>
-        <p class="text-xs text-stone-300 font-medium">
+        <p class="text-sm text-stone-300 font-medium">
           Pas de gegevens, het brouwverhaal en de specificaties aan.
         </p>
       </div>
@@ -62,36 +62,23 @@
           1. Kalender & Basis Gegevens
         </h2>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="form-control">
+        <div class="grid grid-cols-1 sm:grid-cols-2">
+          <fieldset class="form-control">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Advent Dag (1-24) *</span>
+              <span class="label-text text-sm font-bold text-stone-200">Ontgrendeldatum *</span>
             </label>
-            <input
-              v-model.number="formData.day"
-              type="number"
-              min="1"
-              max="24"
-              required
-              class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
-            />
-          </div>
-
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Ontgrendeldatum *</span>
-            </label>
+            {{ formData.unlock_date }}
             <input
               v-model="formData.unlock_date"
               type="date"
               required
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
-          </div>
+          </fieldset>
 
-          <div class="sm:col-span-2 form-control">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Brouwerij *</span>
+              <span class="label-text text-sm font-bold text-stone-200">Brouwerij *</span>
             </label>
             <input
               v-model="formData.brewery"
@@ -100,13 +87,10 @@
               placeholder="Bijv. Brouwerij De Molen"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="form-control">
+          </fieldset>
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Biernaam *</span>
+              <span class="label-text text-sm font-bold text-stone-200">Biernaam *</span>
             </label>
             <input
               v-model="formData.name"
@@ -115,11 +99,11 @@
               placeholder="Bijv. Winter Warmte Tripel"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
-          </div>
+          </fieldset>
 
-          <div class="form-control">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Bierstijl *</span>
+              <span class="label-text text-sm font-bold text-stone-200">Bierstijl *</span>
             </label>
             <input
               v-model="formData.style"
@@ -128,7 +112,7 @@
               placeholder="Bijv. Kruidige Tripel, Imperial Stout..."
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
-          </div>
+          </fieldset>
         </div>
       </div>
 
@@ -141,10 +125,10 @@
           2. Bierspecificaties & Smaakprofiel
         </h2>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-          <div class="form-control">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">ABV (%) *</span>
+              <span class="label-text text-sm font-bold text-stone-200">ABV (%) *</span>
             </label>
             <input
               v-model.number="formData.abv"
@@ -153,33 +137,33 @@
               required
               class="input input-sm input-bordered bg-base-100 text-warning font-bold rounded-xl"
             />
-          </div>
+          </fieldset>
 
-          <div class="form-control">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">IBU</span>
+              <span class="label-text text-sm font-bold text-stone-200">IBU</span>
             </label>
             <input
               v-model.number="formData.ibu"
               type="number"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
-          </div>
+          </fieldset>
 
-          <div class="form-control">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">EBC</span>
+              <span class="label-text text-sm font-bold text-stone-200">EBC</span>
             </label>
             <input
               v-model.number="formData.ebc"
               type="number"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
-          </div>
+          </fieldset>
 
-          <div class="form-control">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Schenktemp.</span>
+              <span class="label-text text-sm font-bold text-stone-200">Schenktemp.</span>
             </label>
             <input
               v-model="formData.serving_temp"
@@ -187,71 +171,31 @@
               placeholder="8 - 10 °C"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
-          </div>
+          </fieldset>
 
-          <div class="form-control">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Glasadvies</span>
+              <span class="label-text text-sm font-bold text-stone-200">Korte Smaaknotities</span>
             </label>
             <input
-              v-model="formData.glass_type"
+              v-model="formData.tasting_notes"
               type="text"
-              placeholder="Tulpglas"
-              class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
+              placeholder="Bijv. Rijpe banaan, sinaasappelschil, steranijs en honing"
+              class="input input-sm input-bordered bg-base-100 text-stone-100 rounded-xl"
             />
-          </div>
+          </fieldset>
 
-          <div class="form-control">
+          <fieldset class="fieldset">
             <label class="label py-1">
-              <span class="label-text text-xs font-bold text-stone-200">Food Pairing</span>
+              <span class="label-text text-sm font-bold text-stone-200">Afbeelding URL</span>
             </label>
             <input
-              v-model="formData.food_pairing"
-              type="text"
-              placeholder="Oude kaas"
-              class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
+              @change="handleFileSelect"
+              type="file"
+              class="file-input file-input-sm input-bordered bg-base-100 font-mono text-xsmtext-stone-100 rounded-xl"
             />
-          </div>
-        </div>
-
-        <div class="form-control">
-          <label class="label py-1">
-            <span class="label-text text-xs font-bold text-stone-200">Korte Smaaknotities</span>
-          </label>
-          <input
-            v-model="formData.tasting_notes"
-            type="text"
-            placeholder="Bijv. Rijpe banaan, sinaasappelschil, steranijs en honing"
-            class="input input-sm input-bordered bg-base-100 text-stone-100 rounded-xl"
-          />
-        </div>
-
-        <div class="form-control">
-          <label class="label py-1">
-            <span class="label-text text-xs font-bold text-stone-200"
-              >Chris Jager's Citaat / Aanbeveling</span
-            >
-          </label>
-          <input
-            v-model="formData.curator_quote"
-            type="text"
-            placeholder="Bijv. Een verwarmende klassieker voor koude decemberavonden!"
-            class="input input-sm input-bordered bg-base-100 text-stone-100 rounded-xl"
-          />
-        </div>
-
-        <div class="form-control">
-          <label class="label py-1">
-            <span class="label-text text-xs font-bold text-stone-200"
-              >Afbeelding URL (Fles / Glas foto)</span
-            >
-          </label>
-          <input
-            v-model="formData.image_url"
-            type="url"
-            placeholder="https://images.unsplash.com/..."
-            class="input input-sm input-bordered bg-base-100 font-mono text-xs text-stone-100 rounded-xl"
-          />
+            <img width="200" v-if="imagePreview" :src="imagePreview" />
+          </fieldset>
         </div>
       </div>
 
@@ -262,11 +206,8 @@
             class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
           >
             <PencilSquareIcon class="w-4 h-4 text-warning" />
-            3. Bierverhaal & Uitgebreide Beschrijving (TipTap WYSIWYG)
+            3. Bierverhaal & Uitgebreide beschrijving
           </h2>
-          <span class="badge badge-warning badge-outline text-[11px] font-bold"
-            >Rich Text HTML</span
-          >
         </div>
 
         <WysiwygEditor v-model="formData.description" />
@@ -275,7 +216,7 @@
       <!-- Alerts -->
       <div
         v-if="successMessage"
-        class="alert alert-success text-xs sm:text-sm rounded-xl py-3 font-bold"
+        class="alert alert-success text-sm sm:text-sm rounded-xl py-3 font-bold"
       >
         <CheckCircleIcon class="w-5 h-5" />
         <span>{{ successMessage }}</span>
@@ -283,7 +224,7 @@
 
       <div
         v-if="errorMessage"
-        class="alert alert-error text-xs sm:text-sm rounded-xl py-3 font-bold"
+        class="alert alert-error text-sm sm:text-sm rounded-xl py-3 font-bold"
       >
         <span>{{ errorMessage }}</span>
       </div>
@@ -309,7 +250,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import WysiwygEditor from '@/components/WysiwygEditor.vue';
@@ -321,10 +262,23 @@ import {
   PencilSquareIcon,
   CheckCircleIcon,
 } from '@heroicons/vue/24/outline';
+import { getBeerImageUrl } from '@/services/pocketbase.ts';
 
 const route = useRoute();
 const beersStore = useBeersStore();
 
+const day = computed(() => {
+  beersStore.beers.findIndex((b) => b.id === beerId);
+});
+
+const imagePreview = computed(() => {
+  if (formData.image) {
+    return URL.createObjectURL(formData.image);
+  }
+
+  const beer = beersStore.beers.find((b) => b.id === beerId);
+  return beer ? getBeerImageUrl(beer) : undefined;
+});
 const loading = ref<boolean>(true);
 const saving = ref<boolean>(false);
 const successMessage = ref<string | null>(null);
@@ -334,8 +288,7 @@ const beerId = route.params.id as string;
 
 const formData = reactive({
   id: '',
-  day: 1,
-  unlock_date: '',
+  unlock_date: new Date(),
   name: '',
   brewery: '',
   style: '',
@@ -343,11 +296,9 @@ const formData = reactive({
   ibu: 30,
   ebc: 20,
   serving_temp: '8 - 10 °C',
-  glass_type: 'Tulpglas',
-  food_pairing: '',
-  curator_quote: '',
   tasting_notes: '',
-  image_url: '',
+  image: null,
+  image_url: null,
   description: '',
 });
 
@@ -358,8 +309,7 @@ onMounted(async () => {
     if (b) {
       Object.assign(formData, {
         id: b.id,
-        day: b.day,
-        unlock_date: b.unlock_date,
+        unlock_date: new Date(b.unlock_date).toISOString().substring(0, 10),
         name: b.name,
         brewery: b.brewery,
         style: b.style,
@@ -367,11 +317,8 @@ onMounted(async () => {
         ibu: b.ibu || 0,
         ebc: b.ebc || 0,
         serving_temp: b.serving_temp || '',
-        glass_type: b.glass_type || '',
-        food_pairing: b.food_pairing || '',
-        curator_quote: b.curator_quote || '',
         tasting_notes: b.tasting_notes || '',
-        image_url: b.image_url || '',
+        image_url: b.image || null,
         description: b.description || '',
       });
     }
@@ -380,6 +327,12 @@ onMounted(async () => {
   }
 });
 
+function handleFileSelect(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const filesAsArray = Array.from(input?.files || []);
+  formData.image = filesAsArray[0];
+}
+
 async function handleSave() {
   saving.value = true;
   successMessage.value = null;
@@ -387,7 +340,6 @@ async function handleSave() {
 
   try {
     await beersStore.updateBeer(beerId, {
-      day: formData.day,
       unlock_date: formData.unlock_date,
       name: formData.name,
       brewery: formData.brewery,
@@ -396,15 +348,12 @@ async function handleSave() {
       ibu: formData.ibu,
       ebc: formData.ebc,
       serving_temp: formData.serving_temp,
-      glass_type: formData.glass_type,
-      food_pairing: formData.food_pairing,
-      curator_quote: formData.curator_quote,
       tasting_notes: formData.tasting_notes,
-      image_url: formData.image_url,
+      image: formData.image,
       description: formData.description,
     });
 
-    successMessage.value = `Bier voor dag ${formData.day} ("${formData.name}") is succesvol opgeslagen!`;
+    successMessage.value = `Bier ("${formData.name}") is succesvol opgeslagen!`;
     setTimeout(() => {
       successMessage.value = null;
     }, 4000);

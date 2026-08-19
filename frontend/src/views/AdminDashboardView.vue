@@ -7,7 +7,7 @@
       >
         <div>
           <div class="flex items-center gap-2">
-            <ShieldCheckIcon class="w-6 h-6 text-warning" />
+            <ShieldCheckIcon class="w-6 h-6 text-primary" />
             <h1 class="card-title text-2xl font-black text-base-content">Bierista Beheerpaneel</h1>
           </div>
           <p class="text-xs text-base-content/70 mt-1">
@@ -19,7 +19,7 @@
         <div class="card-actions">
           <router-link
             to="/"
-            class="btn btn-sm btn-outline border-warning/40 text-warning hover:bg-warning hover:text-neutral-950 font-bold rounded-xl"
+            class="btn btn-sm btn-outline border-primary/40 text-primary hover:bg-primary hover:text-neutral-950 font-bold rounded-xl"
           >
             <EyeIcon class="w-4 h-4 mr-1" />
             Naar Kalender
@@ -36,7 +36,7 @@
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
           Totaal Bieren
         </div>
-        <div class="stat-value text-warning text-3xl font-black">24</div>
+        <div class="stat-value text-primary text-3xl font-black">24</div>
         <div class="stat-desc font-semibold text-[11px] text-base-content/50">Dagen 1 t/m 24</div>
       </div>
 
@@ -56,7 +56,7 @@
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
           Community Reviews
         </div>
-        <div class="stat-value text-warning text-3xl font-black">{{ totalReviewsCount }}</div>
+        <div class="stat-value text-primary text-3xl font-black">{{ totalReviewsCount }}</div>
         <div class="stat-desc font-semibold text-[11px] text-base-content/50">
           Ingezonden beoordelingen
         </div>
@@ -66,7 +66,7 @@
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
           Gemiddelde Box Score
         </div>
-        <div class="stat-value text-warning text-3xl font-black">
+        <div class="stat-value text-primary text-3xl font-black">
           {{ overallAverageScore.toFixed(1) }}
           <span class="text-xs font-normal text-base-content/50">/ 10</span>
         </div>
@@ -77,20 +77,20 @@
     </div>
 
     <!-- DaisyUI Tabs Lifted Component -->
-    <div class="tabs tabs-lifted tabs-lg">
+    <div class="tabs tabs-box tabs-lg bg-base-200 shadow-xl border border-base-content/10 overflow-hidden">
       <button
         @click="activeTab = 'beers'"
         class="tab font-black text-sm transition-all"
-        :class="{ 'tab-active text-warning font-black': activeTab === 'beers' }"
+        :class="{ 'tab-active text-primary font-black': activeTab === 'beers' }"
       >
-        🍺 24 Advent Bieren Beheer
+        Bierbeheer
       </button>
       <button
         @click="activeTab = 'users'"
         class="tab font-black text-sm transition-all"
-        :class="{ 'tab-active text-warning font-black': activeTab === 'users' }"
+        :class="{ 'tab-active text-primary font-black': activeTab === 'users' }"
       >
-        👥 Deelnemers & Uitnodigingen (Invite-Only)
+        Deelnemers
       </button>
     </div>
 
@@ -102,19 +102,15 @@
       <div class="card-body p-0">
         <div class="p-6 border-b border-base-content/10 flex items-center justify-between">
           <h2 class="card-title text-lg font-black text-base-content">
-            Overzicht van alle 24 Advent Bieren
+            Overzicht van alle Advent Bieren
           </h2>
-          <span class="badge badge-warning badge-outline text-xs font-bold">
-            Klik op 'Bewerken' voor TipTap WYSIWYG
-          </span>
         </div>
 
         <!-- DaisyUI Table Component -->
         <div class="overflow-x-auto">
           <table class="table table-zebra table-sm w-full">
-            <thead class="bg-base-300 text-warning text-xs uppercase tracking-wider">
+            <thead class="bg-base-300 text-primary text-xs uppercase tracking-wider">
               <tr>
-                <th class="py-3 px-4">Dag</th>
                 <th>Ontgrendeldatum</th>
                 <th>Biernaam & Brouwerij</th>
                 <th>Stijl</th>
@@ -124,17 +120,10 @@
               </tr>
             </thead>
             <tbody class="text-xs">
-              <tr v-for="beer in beersStore.sortedBeers" :key="beer.id" class="hover">
-                <!-- Day -->
-                <td class="py-3 px-4 font-black text-warning text-sm">
-                  <span class="badge badge-warning badge-sm font-black text-neutral-950">
-                    Dag {{ beer.day }}
-                  </span>
-                </td>
-
+              <tr v-for="(beer, index) in beersStore.beers" :key="beer.id" class="hover">
                 <!-- Date -->
                 <td class="font-mono text-base-content/80 font-bold">
-                  {{ beer.unlock_date }}
+                  {{ new Date(beer.unlock_date).toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' }) }}
                 </td>
 
                 <!-- Name & Brewery -->
@@ -148,7 +137,7 @@
                 <!-- Style -->
                 <td>
                   <span
-                    class="badge badge-sm badge-neutral border-base-content/20 text-warning text-[10px] font-bold"
+                    class="badge badge-sm badge-neutral border-base-content/20 text-primary font-bold"
                   >
                     {{ beer.style }}
                   </span>
@@ -161,7 +150,7 @@
 
                 <!-- Rating Stats -->
                 <td>
-                  <div class="flex items-center gap-1.5 font-black text-warning">
+                  <div class="flex items-center gap-1.5 font-black text-primary">
                     <span>⭐ {{ getAvgScoreForBeer(beer.id) }}</span>
                     <span class="text-[10px] text-base-content/50 font-normal">
                       ({{ getReviewCountForBeer(beer.id) }} rev.)
@@ -173,16 +162,16 @@
                 <td class="text-right px-4">
                   <div class="join">
                     <router-link
-                      :to="`/bier/${beer.day}`"
-                      class="btn btn-xs join-item btn-ghost text-base-content/70 hover:text-warning"
+                      :to="`/bier/${index + 1}`"
+                      class="btn btn-xs join-item btn-accent text-black"
                       title="Bekijk detailpagina"
                     >
                       <EyeIcon class="w-3.5 h-3.5" />
                     </router-link>
                     <router-link
                       :to="`/admin/bier/${beer.id}`"
-                      class="btn btn-xs join-item btn-warning font-black text-neutral-950 shadow-sm"
-                      title="Bewerken met WYSIWYG editor"
+                      class="btn btn-xs join-item btn-primary"
+                      title="Bewerken"
                     >
                       <PencilSquareIcon class="w-3.5 h-3.5 mr-1" />
                       Bewerken
@@ -200,14 +189,13 @@
     <div v-else class="space-y-6">
       <!-- Create / Invite Participant Form -->
       <div class="card bg-base-200 shadow-xl border border-base-content/10">
-        <div class="card-body p-6 sm:p-8 space-y-4">
-          <div class="card-title flex items-center gap-2 pb-3 border-b border-base-content/10">
-            <UserPlusIcon class="w-5 h-5 text-warning" />
-            <h2 class="text-lg font-black text-base-content">
-              Nieuwe Deelnemer Aanmaken (Invite-Only)
+        <div class="card-body space-y-4">
+          <div class="card-title flex items-center gap-2">
+            <h2>
+              Nieuwe deelnemer uitnodigen
             </h2>
           </div>
-          <p class="text-xs text-base-content/70">
+          <p class="text-base-content/70">
             Omdat de Egel Bier Adventbox exclusief op uitnodiging is, maak je hier als beheerder
             accounts aan voor de proevers.
           </p>
@@ -218,41 +206,27 @@
           >
             <div class="form-control">
               <label class="label py-1">
-                <span class="label-text text-xs font-bold">Naam proever *</span>
+                <span class="label-text font-bold">Naam proever*</span>
               </label>
               <input
                 v-model="newUser.name"
                 type="text"
                 required
                 placeholder="Bijv. Sander Bierkenner"
-                class="input input-sm input-bordered bg-base-100 rounded-xl"
+                class="input input-bordered bg-base-100 rounded-xl"
               />
             </div>
 
             <div class="form-control">
               <label class="label py-1">
-                <span class="label-text text-xs font-bold">E-mailadres *</span>
+                <span class="label-text font-bold">E-mailadres *</span>
               </label>
               <input
                 v-model="newUser.email"
                 type="email"
                 required
                 placeholder="sander@voorbeeld.nl"
-                class="input input-sm input-bordered bg-base-100 rounded-xl"
-              />
-            </div>
-
-            <div class="form-control">
-              <label class="label py-1">
-                <span class="label-text text-xs font-bold">Initieel Wachtwoord *</span>
-              </label>
-              <input
-                v-model="newUser.password"
-                type="text"
-                required
-                minlength="8"
-                placeholder="AdventEgel2026!"
-                class="input input-sm input-bordered bg-base-100 rounded-xl font-mono text-xs"
+                class="input input-bordered bg-base-100 rounded-xl"
               />
             </div>
 
@@ -260,19 +234,18 @@
               <button
                 type="submit"
                 :disabled="creatingUser"
-                class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 shadow-md"
+                class="btn btn-primary rounded-xl font-black text-neutral-950 shadow-md"
               >
                 <span v-if="creatingUser" class="loading loading-spinner loading-xs"></span>
-                <UserPlusIcon v-else class="w-4 h-4 mr-1" />
-                Deelnemer Toevoegen
+                Deelnemer toevoegen
               </button>
             </div>
           </form>
 
-          <div v-if="userSuccessMsg" class="alert alert-success text-xs rounded-xl py-2 mt-2">
+          <div v-if="userSuccessMsg" class="alert alert-success rounded-xl py-2 mt-2">
             <span>{{ userSuccessMsg }}</span>
           </div>
-          <div v-if="userErrorMsg" class="alert alert-error text-xs rounded-xl py-2 mt-2">
+          <div v-if="userErrorMsg" class="alert alert-error rounded-xl py-2 mt-2">
             <span>{{ userErrorMsg }}</span>
           </div>
         </div>
@@ -292,7 +265,7 @@
 
           <div class="overflow-x-auto">
             <table class="table table-zebra table-sm w-full">
-              <thead class="bg-base-300 text-warning text-xs uppercase tracking-wider">
+              <thead class="bg-base-300 text-primary text-xs uppercase tracking-wider">
                 <tr>
                   <th class="py-3 px-4">Proever</th>
                   <th>E-mailadres</th>
@@ -304,13 +277,6 @@
               <tbody class="text-xs">
                 <tr v-for="part in authStore.participants" :key="part.id" class="hover">
                   <td class="py-3 px-4 font-bold text-base-content flex items-center gap-2">
-                    <div class="avatar placeholder">
-                      <div
-                        class="bg-warning text-neutral-950 rounded-full w-6 text-xs font-black flex items-center justify-center"
-                      >
-                        {{ part.name.charAt(0).toUpperCase() }}
-                      </div>
-                    </div>
                     {{ part.name }}
                   </td>
                   <td class="font-mono text-base-content/80 font-semibold">{{ part.email }}</td>
@@ -319,19 +285,19 @@
                       class="badge badge-sm font-black"
                       :class="
                         part.role === 'admin'
-                          ? 'badge-warning text-neutral-950'
-                          : 'badge-neutral text-warning'
+                          ? 'badge-primary text-neutral-950'
+                          : 'badge-neutral text-primary'
                       "
                     >
                       {{ part.role.toUpperCase() }}
                     </span>
                   </td>
-                  <td class="font-black text-warning">{{ getUserReviewCount(part.id) }} reviews</td>
+                  <td class="font-black text-primary">{{ getUserReviewCount(part.id) }} reviews</td>
                   <td class="text-right px-4">
                     <button
                       v-if="part.id !== authStore.user?.id"
                       @click="handleDeleteUser(part.id, part.name)"
-                      class="btn btn-xs btn-ghost text-error hover:bg-error/10"
+                      class="btn btn-xs btn-error"
                       title="Verwijder deelnemer"
                     >
                       <TrashIcon class="w-3.5 h-3.5" />

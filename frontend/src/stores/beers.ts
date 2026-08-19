@@ -13,10 +13,6 @@ export const useBeersStore = defineStore('beers', () => {
   const isSimulationActive = ref<boolean>(import.meta.env.DEV);
   const unlockAllOverride = ref<boolean>(false);
 
-  const sortedBeers = computed(() => {
-    return [...beers.value].sort((a, b) => a.day - b.day);
-  });
-
   const effectiveDate = computed(() => {
     if (isSimulationActive.value && simulatedDate.value) {
       return new Date(simulatedDate.value + 'T00:00:00');
@@ -28,18 +24,18 @@ export const useBeersStore = defineStore('beers', () => {
   function isBeerUnlocked(beer: Beer): boolean {
     if (unlockAllOverride.value) return true;
 
-    const targetDate = new Date(beer.unlock_date + 'T00:00:00');
+    const targetDate = beer.unlock_date;
     const currDate = effectiveDate.value;
 
     // Unlocked if current simulated/real date is on or after the unlock date
-    return currDate >= targetDate;
+    return currDate >= new Date(targetDate);
   }
 
   // Returns days remaining until a locked beer opens
   function daysUntilBeer(beer: Beer): number {
-    const targetDate = new Date(beer.unlock_date + 'T00:00:00');
+    const targetDate = beer.unlock_date;
     const currDate = effectiveDate.value;
-    const diffTime = targetDate.getTime() - currDate.getTime();
+    const diffTime = new Date(targetDate).getTime() - currDate.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return Math.max(0, diffDays);
   }
@@ -50,7 +46,7 @@ export const useBeersStore = defineStore('beers', () => {
     error.value = null;
     try {
       const records = await pb.collection('beers').getFullList<Beer>({
-        sort: 'day',
+        sort: 'unlock_date',
       });
       beers.value = records;
     } catch (err: any) {
@@ -62,12 +58,12 @@ export const useBeersStore = defineStore('beers', () => {
   }
 
   async function getBeerByDay(day: number): Promise<Beer | null> {
-    const cached = beers.value.find((b) => b.day === Number(day));
-    if (cached) return cached;
+    if (beers.value.length < 1) {
+      await fetchBeers();
+    }
 
     try {
-      const record = await pb.collection('beers').getFirstListItem<Beer>(`day=${day}`);
-      return record;
+      return beers.value[day - 1];
     } catch (err) {
       console.error(`Beer for day ${day} not found:`, err);
       return null;
@@ -117,7 +113,6 @@ export const useBeersStore = defineStore('beers', () => {
 
   return {
     beers,
-    sortedBeers,
     loading,
     error,
     simulatedDate,

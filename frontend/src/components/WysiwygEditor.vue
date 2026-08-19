@@ -80,7 +80,7 @@
         @click="editor?.chain().focus().toggleBlockquote().run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('blockquote') }"
         class="btn btn-xs btn-ghost rounded-lg italic"
-        title="Citaat (bijv. van Chris Jager)"
+        title="Citaat"
       >
         “ Citaat
       </button>

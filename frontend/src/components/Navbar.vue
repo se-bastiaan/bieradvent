@@ -1,7 +1,7 @@
 <template>
   <!-- DaisyUI Navbar Component -->
   <div
-    class="navbar bg-base-200 border-b border-base-content/10 shadow-lg sticky top-[37px] z-40 px-4 sm:px-6"
+    class="navbar bg-base-200 border-b border-base-content/10 shadow-lg sticky z-40 px-4 sm:px-6"
   >
     <!-- Navbar Start: Brand Logo & Title -->
     <div class="navbar-start gap-3">

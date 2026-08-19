@@ -30,6 +30,8 @@
       </div>
       <div class="stat-value text-base-content text-lg sm:text-xl font-black">
         {{ ebc || '—' }}
+
+        <div v-if="ebc" class="w-4 h-4 rounded-4xl inline-block ml-1" :style="{ background: convertEbcToHex(ebc) }"></div>
       </div>
       <div class="stat-desc font-semibold text-[10px] text-base-content/50">EBC Schaal</div>
     </div>
@@ -44,30 +46,16 @@
       </div>
       <div class="stat-desc font-semibold text-[10px] text-base-content/50">Optimaal</div>
     </div>
-
-    <!-- Glassware -->
-    <div class="stat py-3 px-4 text-center sm:text-left">
-      <div class="stat-title text-[11px] font-bold uppercase tracking-wider text-base-content/60">
-        Glasadvies
-      </div>
-      <div
-        class="stat-value text-base-content text-xs sm:text-sm font-bold truncate"
-        :title="glassType"
-      >
-        {{ glassType || 'Tulp / Kelk' }}
-      </div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">Aanbevolen</div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { convertEbcToHex } from '@/services/ebcColor.ts';
+
 defineProps<{
   abv: number;
   ibu?: number;
   ebc?: number;
   servingTemp?: string;
-  glassType?: string;
-  foodPairing?: string;
 }>();
 </script>

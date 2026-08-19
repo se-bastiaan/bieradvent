@@ -174,9 +174,6 @@ egel-bier-adventbox/
 | `ibu` | Number | Bitterheidswaarde |
 | `ebc` | Number | Kleurwaarde |
 | `serving_temp` | Text | Schenktemperatuur (bijv. "8–10 °C") |
-| `glass_type` | Text | Aanbevolen glaswerk |
-| `food_pairing` | Text | Spijsbegeleiding |
-| `curator_quote` | Text | Chris Jager's persoonlijke aanbeveling |
 | `tasting_notes` | Text | Korte smaaknotities |
 | `description` | Text | Volledig brouwverhaal (HTML via TipTap) |
 | `image_url` | URL | Foto van fles of glas |

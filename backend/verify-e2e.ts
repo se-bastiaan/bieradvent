@@ -8,7 +8,7 @@ async function verifyAll() {
 
   // 1. Check all 24 beers
   console.log('1️⃣ Controleren van 24 bieren in PocketBase...');
-  const beers = await pb.collection('beers').getFullList({ sort: 'day' });
+  const beers = await pb.collection('beers').getFullList({ sort: 'unlock_date' });
   console.log(`✅ ${beers.length} bieren gevonden in database.`);
   if (beers.length !== 24) {
     throw new Error(`Verwacht 24 bieren maar vond er ${beers.length}`);
