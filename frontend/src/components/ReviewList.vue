@@ -110,8 +110,8 @@ function wasUpdated(review: Review): boolean {
   if (!review.created || !review.updated) return false;
 
   return (
-    Temporal.ZonedDateTime.from(review.updated).getTime() -
-      Temporal.ZonedDateTime.from(review.created).getTime() >
+    Temporal.Instant.from(review.updated).epochMilliseconds -
+      Temporal.Instant.from(review.created).epochMilliseconds >
     1000
   );
 }
