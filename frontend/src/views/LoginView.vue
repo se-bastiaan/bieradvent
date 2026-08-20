@@ -8,9 +8,6 @@
           🦔
         </div>
         <h1 class="text-2xl font-black text-amber-200">Inloggen</h1>
-        <p class="text-xs text-neutral-content/70 mt-1">
-          Egel Bier Adventbox Community • Exclusief op Uitnodiging
-        </p>
       </div>
 
       <!-- Invite-Only Callout -->
@@ -19,7 +16,7 @@
       >
         <InformationCircleIcon class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
         <div>
-          <span class="font-bold text-amber-300 block mb-1">Exclusieve Deelname</span>
+          <span class="font-bold text-amber-300 block mb-1">Exclusieve deelname</span>
           De adventbox is uitsluitend toegankelijk voor deelnemers met een account.
         </div>
       </div>
