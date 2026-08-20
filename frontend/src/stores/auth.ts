@@ -76,19 +76,31 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  function generatePassword(length: number = 16): string {
+    const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~";
+    const array = new Uint8Array(length);
+    window.crypto.getRandomValues(array);
+
+    let password = "";
+    for (let i = 0; i < length; i++) {
+      password += charset[array[i] % charset.length];
+    }
+    return password;
+  }
+
   // Admin function: Create participant account (invite-only)
   async function createParticipant(data: {
     email: string;
-    password: string;
     name: string;
     role?: 'admin' | 'user';
   }) {
     if (!isAdmin.value) throw new Error('Alleen beheerders kunnen deelnemers toevoegen.');
+    const randomPassword = generatePassword();
     try {
       const created = await pb.collection('users').create<User>({
         email: data.email,
-        password: data.password,
-        passwordConfirm: data.password,
+        password: randomPassword,
+        passwordConfirm: randomPassword,
         name: data.name,
         role: data.role || 'user',
       });

@@ -30,6 +30,7 @@ WORKDIR $APP_HOME
 
 # Copy the built application from the build stage
 COPY backend/pb_migrations $APP_HOME/pb_migrations
+COPY backend/pb_hooks $APP_HOME/pb_hooks
 COPY --from=frontend-build /app/frontend/dist $APP_HOME/pb_public
 
 ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip /tmp/pb.zip

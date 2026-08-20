@@ -22,7 +22,7 @@
             class="btn btn-sm btn-outline border-primary/40 text-primary hover:bg-primary hover:text-neutral-950 font-bold rounded-xl"
           >
             <EyeIcon class="w-4 h-4 mr-1" />
-            Naar Kalender
+            Naar kalender
           </router-link>
         </div>
       </div>
@@ -34,15 +34,7 @@
     >
       <div class="stat">
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-          Totaal Bieren
-        </div>
-        <div class="stat-value text-primary text-3xl font-black">24</div>
-        <div class="stat-desc font-semibold text-[11px] text-base-content/50">Dagen 1 t/m 24</div>
-      </div>
-
-      <div class="stat">
-        <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-          Deelnemers (Invite-Only)
+          Deelnemers
         </div>
         <div class="stat-value text-base-content text-3xl font-black">
           {{ authStore.participants.length }}
@@ -54,7 +46,7 @@
 
       <div class="stat">
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-          Community Reviews
+          Reviews
         </div>
         <div class="stat-value text-primary text-3xl font-black">{{ totalReviewsCount }}</div>
         <div class="stat-desc font-semibold text-[11px] text-base-content/50">
@@ -64,10 +56,10 @@
 
       <div class="stat">
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-          Gemiddelde Box Score
+          Gemiddelde score
         </div>
         <div class="stat-value text-primary text-3xl font-black">
-          {{ overallAverageScore.toFixed(1) }}
+          {{ overallAverageScore }}
           <span class="text-xs font-normal text-base-content/50">/ 10</span>
         </div>
         <div class="stat-desc font-semibold text-[11px] text-base-content/50">
@@ -338,8 +330,7 @@ const userErrorMsg = ref<string | null>(null);
 
 const newUser = reactive({
   name: '',
-  email: '',
-  password: 'AdventEgel2026!',
+  email: ''
 });
 
 onMounted(async () => {
@@ -369,7 +360,7 @@ const overallAverageScore = computed(() => {
       totalCount++;
     }
   }
-  return totalCount > 0 ? totalSum / totalCount : 8.5;
+  return totalCount > 0 ? (totalSum / totalCount).toFixed(1) : '?';
 });
 
 function getAvgScoreForBeer(beerId: string): string {
@@ -400,13 +391,11 @@ async function handleCreateUser() {
     await authStore.createParticipant({
       name: newUser.name,
       email: newUser.email,
-      password: newUser.password,
       role: 'user',
     });
     userSuccessMsg.value = `Deelnemer "${newUser.name}" (${newUser.email}) succesvol aangemaakt!`;
     newUser.name = '';
     newUser.email = '';
-    newUser.password = 'AdventEgel2026!';
     setTimeout(() => {
       userSuccessMsg.value = null;
     }, 4000);
