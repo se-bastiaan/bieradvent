@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-4xl mx-auto space-y-8 pb-16">
+  <div class="mx-auto space-y-8 pb-16">
     <!-- Header -->
     <div class="flex items-center justify-between">
       <router-link
@@ -38,19 +38,9 @@
       <div
         class="border-b border-amber-500/15 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
       >
-        <div>
-          <span
-            class="badge badge-warning badge-md font-black text-neutral-950 uppercase mb-1 shadow"
-          >
-            Bewerken
-          </span>
-          <h1 class="text-2xl font-black text-white">
-            {{ formData.name || 'Bier Bewerken' }}
-          </h1>
-        </div>
-        <p class="text-sm text-stone-300 font-medium">
-          Pas de gegevens, het brouwverhaal en de specificaties aan.
-        </p>
+        <h1 class="text-2xl font-black text-white">
+          Bewerken: {{ formData.name || 'Bier Bewerken' }}
+        </h1>
       </div>
 
       <!-- Section 1: Basis Informatie -->
@@ -59,13 +49,13 @@
           class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
         >
           <SparklesIcon class="w-4 h-4 text-warning" />
-          1. Kalender & Basis Gegevens
+          1. Kalender & Basisgegevens
         </h2>
 
         <div class="grid grid-cols-1 sm:grid-cols-2">
-          <fieldset class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">Ontgrendeldatum *</span>
+          <fieldset class="fieldset">
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">
+              Ontgrendeldatum *
             </label>
             <input
               v-model="formData.unlock_date"
@@ -76,8 +66,8 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">Brouwerij *</span>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
+              >Brouwerij *
             </label>
             <input
               v-model="formData.brewery"
@@ -88,8 +78,8 @@
             />
           </fieldset>
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">Biernaam *</span>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
+              >Biernaam *
             </label>
             <input
               v-model="formData.name"
@@ -101,8 +91,8 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">Bierstijl *</span>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
+              >Bierstijl *
             </label>
             <input
               v-model="formData.style"
@@ -126,22 +116,20 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">ABV (%) *</span>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
+              >ABV (%)
             </label>
             <input
               v-model.number="formData.abv"
               type="number"
               step="0.1"
               required
-              class="input input-sm input-bordered bg-base-100 text-warning font-bold rounded-xl"
+              class="input input-sm input-bordered bg-base-100 font-bold rounded-xl"
             />
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">IBU</span>
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">IBU </label>
             <input
               v-model.number="formData.ibu"
               type="number"
@@ -150,9 +138,7 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">EBC</span>
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">EBC </label>
             <input
               v-model.number="formData.ebc"
               type="number"
@@ -161,8 +147,8 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">Schenktemp.</span>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
+              >Schenktemp.
             </label>
             <input
               v-model="formData.serving_temp"
@@ -173,8 +159,8 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">Korte Smaaknotities</span>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
+              >Korte Smaaknotities
             </label>
             <input
               v-model="formData.tasting_notes"
@@ -185,8 +171,8 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label py-1">
-              <span class="label-text text-sm font-bold text-stone-200">Afbeelding URL</span>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
+              >Afbeelding URL
             </label>
             <input
               @change="handleFileSelect"
@@ -205,7 +191,7 @@
             class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
           >
             <PencilSquareIcon class="w-4 h-4 text-warning" />
-            3. Bierverhaal & Uitgebreide beschrijving
+            3. Bierverhaal
           </h2>
         </div>
 

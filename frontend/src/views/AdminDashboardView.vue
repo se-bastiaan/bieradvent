@@ -109,7 +109,7 @@
                 <th>Biernaam & Brouwerij</th>
                 <th>Stijl</th>
                 <th>ABV / IBU / EBC</th>
-                <th>Community Score</th>
+                <th>Groepsscore</th>
                 <th class="text-right px-4">Acties</th>
               </tr>
             </thead>

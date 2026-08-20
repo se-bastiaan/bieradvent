@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-5xl mx-auto space-y-8 pb-12">
+  <div class="mx-auto space-y-8 pb-12">
     <!-- Top Navigation Bar -->
     <div class="flex items-center justify-between">
       <router-link

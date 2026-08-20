@@ -50,7 +50,7 @@
         <!-- 1. Score Selector (DaisyUI component) -->
         <div class="form-control">
           <label class="label">
-            <span class="label-text font-black text-xs uppercase tracking-wider text-warning">
+            <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
               1. Kies jouw score (0 - 10) *
             </span>
           </label>
@@ -60,17 +60,17 @@
         <!-- 2. Tasting Aroma Tags (DaisyUI badges / buttons) -->
         <div class="form-control">
           <label class="label">
-            <span class="label-text font-black text-xs uppercase tracking-wider text-warning">
+            <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
               2. Smaakkarakter & aroma's (optioneel)
             </span>
           </label>
-          <div class="flex flex-wrap gap-1.5 pt-1">
+          <div class="flex flex-wrap gap-1.5">
             <button
               v-for="tag in availableTags"
               :key="tag"
               type="button"
               @click="toggleTag(tag)"
-              class="btn btn-xs rounded-xl transition-all"
+              class="btn btn-sm rounded-xl transition-all"
               :class="
                 selectedTags.includes(tag)
                   ? 'btn-warning font-black text-neutral-950 shadow'
@@ -85,7 +85,7 @@
         <!-- 3. Review Comment / Proefnotities -->
         <div class="form-control">
           <label class="label">
-            <span class="label-text font-black text-xs uppercase tracking-wider text-warning">
+            <span class="label-text font-black text-xs uppercase tracking-wider text-warning mb-4">
               3. Jouw proefnotities & toelichting (optioneel)
             </span>
           </label>
@@ -146,20 +146,30 @@ const authStore = useAuthStore();
 const reviewsStore = useReviewsStore();
 
 const availableTags = [
-  'Kruidig',
-  'Moutig',
-  'Hoppig',
-  'Fruitig',
-  'Chocolade',
-  'Koffie',
-  'Karamel',
-  'Banaan',
-  'Dennen / Hars',
-  'Gerookt',
-  'Ziltig',
-  'Fris & Doordrinkbaar',
-  'Vol & Verwarmend',
-  'Zacht & Romig',
+  '🍋 Citrus',
+  '🥭 Tropisch Fruit',
+  '🍇 Donker Fruit',
+  '🍎 Rood Fruit',
+  '🌲 Dennen & Hars',
+  '🌾 Brood & Graan',
+  '🍯 Karamel & Honing',
+  '🍫 Chocolade & Cacao',
+  '☕ Koffie & Espresso',
+  '🛢️ Hout & Vanille',
+  '🍌 Rijp fruit',
+  '🌿 Kruidig & Peperig',
+  '🧪 Zuurtje',
+  '🪵 Gerookt',
+  '🧂 Ziltig',
+  '🌸 Bloemig',
+  '💦 Fris & Doordrinkbaar',
+  '🔥 Vol & Verwarmend',
+  '🥛 Zacht & Romig',
+  '⚡ Strak & Droog',
+  '💥 Uitgesproken Bitter',
+  '🍭 Zoet & Rijk',
+  '⚖️ Goed In Balans',
+  '🌊 Waterig / Dun',
 ];
 
 const formScore = ref<number>(8.0);

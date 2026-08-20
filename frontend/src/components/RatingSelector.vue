@@ -46,12 +46,12 @@
         class="range range-warning range-md w-full"
       />
       <div
-        class="w-full flex justify-between text-[10px] px-1 text-base-content/50 mt-1 font-mono font-bold"
+        class="w-full hidden sm:flex justify-between text-[10px] px-1 text-base-content/50 mt-1 font-mono font-bold"
       >
-        <span>1 (Matig)</span>
+        <span>1 (Spoelwater)</span>
+        <span>3 (Niet mijn smaak)</span>
         <span>5 (Gemiddeld)</span>
-        <span>7.5 (Goed)</span>
-        <span>8.5 (Erg Goed)</span>
+        <span>7.0 (Lekker bier)</span>
         <span>10 (Legendarisch)</span>
       </div>
     </div>
@@ -97,10 +97,17 @@ function handleInput(event: Event) {
 
 function getScoreDescription(score: number): string {
   if (score >= 9.5) return '👑 Legendarisch meesterwerk!';
+  if (score >= 9.0) return '🏆 Wereldklasse / Absoluut topniveau';
   if (score >= 8.5) return '⭐ Uitstekend & complex speciaalbier';
+  if (score >= 8.0) return '🔥 Erg goed, een echte aanrader!';
   if (score >= 7.5) return '👍 Zeer smakelijk / Boven gemiddeld';
+  if (score >= 7.0) return '👌 Lekker bier, fijne balans';
   if (score >= 6.5) return '🍺 Prima bier, lekker doordrinkbaar';
+  if (score >= 6.0) return '🙂 Voldoende, niks mis mee';
+  if (score >= 5.5) return '🤔 Matig / Kan ermee door';
   if (score >= 5.0) return '😐 Gemiddeld / Niet heel bijzonder';
-  return '👎 Niet mijn smaak';
+  if (score >= 4.0) return '🌾 Smaakloos of uit balans';
+  if (score >= 3.0) return '👎 Niet mijn smaak / Tegenvaller';
+  return '🤮 Niet te drinken / Is net Heineken';
 }
 </script>

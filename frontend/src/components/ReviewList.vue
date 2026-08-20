@@ -6,7 +6,7 @@
         class="card-title text-base sm:text-lg flex items-center justify-between border-b border-base-content/10 pb-3"
       >
         <div class="flex items-center gap-2">
-          <ChatBubbleLeftRightIcon class="w-5 h-5 text-warning" />
+          <ChatBubbleLeftRightIcon class="w-5 h-5 text-primary" />
           <span class="text-base-content font-black"> Proefnotities ({{ reviews.length }}) </span>
         </div>
       </div>
@@ -22,9 +22,9 @@
           <!-- DaisyUI Chat Image Avatar -->
           <div class="chat-image avatar placeholder">
             <div
-              class="w-10 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 text-neutral-950 font-black text-sm shadow-md flex items-center justify-center"
+              class="w-10 rounded-full bg-linear-to-br from-amber-500 to-amber-700 text-neutral-950 font-black text-sm shadow-md flex items-center justify-center"
             >
-              {{ rev.userName ? rev.userName.charAt(0).toUpperCase() : 'P' }}
+              {{ rev.userName ? rev.userName.charAt(0).toUpperCase() : 'B' }}
             </div>
           </div>
 
@@ -33,56 +33,41 @@
             class="chat-header text-xs text-base-content/80 font-bold mb-1 flex items-center gap-2"
           >
             <span>{{ rev.userName || 'Bierliefhebber' }}</span>
-            <span
-              v-if="rev.user === currentUserId"
-              class="badge badge-warning badge-xs font-black text-neutral-950"
-            >
-              Jij
-            </span>
-            <time class="text-[10px] text-base-content/50 font-normal">
-              {{ formatDate(rev.created) }}
-            </time>
-            <span v-if="wasUpdated(rev)" class="badge badge-ghost badge-xs text-[9px]">
-              bewerkt
+            <span class="text-[10px] text-base-content/50 font-normal">
+              {{ formatDate(rev.updated) }}
+
+              <span v-if="wasUpdated(rev)">(bewerkt)</span>
             </span>
           </div>
 
           <!-- DaisyUI Chat Bubble -->
           <div
-            class="chat-bubble shadow-md text-xs sm:text-sm font-medium"
+            class="chat-bubble py-4 sm:text-sm font-semibold"
             :class="
               rev.user === currentUserId
-                ? 'chat-bubble-warning text-neutral-950 font-semibold'
-                : 'bg-base-100 text-base-content border border-base-content/10'
+                ? 'chat-bubble-primary'
+                : 'chat-bubble-secondary text-secondary-content'
             "
           >
             <!-- Score & Tags Header inside bubble -->
-            <div
-              class="flex items-center justify-between gap-3 mb-1.5 pb-1 border-b border-current/15"
-            >
-              <span
-                class="badge badge-neutral badge-xs font-black text-[10px] text-warning bg-neutral-950/80"
-              >
-                ⭐ {{ Number(rev.score).toFixed(1) }} / 10
+            <div class="flex items-center justify-between gap-3 mb-1 pb-1">
+              <span class="badge text-xs">
+                <StarIcon class="w-3 h-3 mr-0" /> {{ Number(rev.score).toFixed(1) }}
               </span>
-              <div v-if="rev.taste_aroma" class="flex flex-wrap gap-1">
-                <span
-                  v-for="tag in rev.taste_aroma.split(',')"
-                  :key="tag"
-                  class="badge badge-xs text-[9px] font-bold"
-                  :class="
-                    rev.user === currentUserId
-                      ? 'badge-neutral bg-neutral-950/40 text-neutral-950'
-                      : 'badge-ghost text-warning'
-                  "
-                >
-                  {{ tag.trim() }}
-                </span>
-              </div>
             </div>
 
             <!-- Comment text -->
-            <p v-if="rev.comment" class="leading-relaxed italic">"{{ rev.comment }}"</p>
+            <p v-if="rev.comment" class="leading-relaxed">{{ rev.comment }}</p>
+
+            <div v-if="rev.taste_aroma" class="flex flex-wrap gap-0.5 mt-2">
+              <span
+                v-for="tag in rev.taste_aroma.split(',')"
+                :key="tag"
+                class="badge text-[9px] font-bold"
+              >
+                {{ tag.trim() }}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -99,6 +84,7 @@
 <script setup lang="ts">
 import type { Review } from '@/services/types';
 import { ChatBubbleLeftRightIcon } from '@heroicons/vue/24/outline';
+import { StarIcon } from '@heroicons/vue/24/solid';
 import { formatDate } from '@/services/dates.ts';
 
 defineProps<{
