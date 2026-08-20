@@ -37,7 +37,7 @@
           class="sm:col-span-4 relative h-48 sm:h-52 rounded-2xl overflow-hidden bg-base-300 border border-amber-500/30 shadow-md"
         >
           <img
-            :src="getBeerImageUrl(todayBeer)"
+            :src="getBeerImageUrl(todayBeer, '600x0')"
             :alt="todayBeer.name"
             class="w-full h-full object-cover object-center filter brightness-95 hover:scale-105 transition-transform duration-500"
           />

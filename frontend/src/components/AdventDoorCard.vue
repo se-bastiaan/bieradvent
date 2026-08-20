@@ -47,7 +47,7 @@
     <template v-if="isUnlocked && beer">
       <figure class="relative h-32 w-full bg-base-300 overflow-hidden">
         <img
-          :src="getBeerImageUrl(beer)"
+          :src="getBeerImageUrl(beer, '600x0')"
           :alt="beer.name"
           class="w-full h-full object-cover object-center filter brightness-95 group-hover:brightness-100 group-hover:scale-105 transition-all duration-300"
           loading="lazy"

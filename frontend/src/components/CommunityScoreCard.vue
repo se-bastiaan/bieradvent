@@ -8,7 +8,7 @@
         <div class="flex items-center gap-2">
           <SparklesIcon class="w-5 h-5 text-warning" />
           <h3 class="text-base sm:text-lg font-black text-base-content">
-            Community Oordeel & Scorekaart
+            Groepsoordeel
           </h3>
         </div>
 
@@ -83,10 +83,10 @@ defineProps<{
 }>();
 
 function getSummaryVerdict(score: number, total: number): string {
-  if (total === 0) return 'Nog geen reviews';
+  if (total === 0) return 'Nog geen beoordelingen';
   if (score >= 9.0) return '👑 Uitzonderlijk gewaardeerd!';
   if (score >= 8.0) return '⭐ Zeer hoog aangeschreven';
-  if (score >= 7.0) return '👍 Populair onder proevers';
+  if (score >= 7.0) return '👍 Populair onder deelnemers';
   if (score >= 6.0) return '🍺 Gewaardeerd doordrinkbier';
   return '😐 Wisselende meningen';
 }

@@ -96,7 +96,7 @@
             class="md:col-span-5 relative min-h-[300px] md:min-h-[420px] bg-base-300 overflow-hidden"
           >
             <img
-              :src="getBeerImageUrl(beer)"
+              :src="getBeerImageUrl(beer, '0x600')"
               :alt="beer.name"
               class="w-full h-full object-cover object-center filter brightness-95"
             />
