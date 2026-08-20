@@ -7,7 +7,7 @@
         class="btn btn-sm btn-ghost gap-1.5 border border-amber-500/30 text-stone-200 hover:text-warning hover:bg-neutral font-bold rounded-xl"
       >
         <ArrowLeftIcon class="w-4 h-4" />
-        Terug naar Kalender
+        Terug naar kalender
       </router-link>
 
       <!-- Day Switcher (1 to 24) -->
@@ -22,7 +22,7 @@
         </router-link>
 
         <span class="badge badge-warning badge-lg font-black text-neutral-950 px-4 py-3 shadow">
-          Dag {{ currentDayNumber }} van 24
+          {{ currentDayNumber }} / 24
         </span>
 
         <router-link

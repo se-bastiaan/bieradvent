@@ -35,11 +35,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import AdventDoorCard from './AdventDoorCard.vue';
-import { SparklesIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/vue/24/outline';
+import { SparklesIcon } from '@heroicons/vue/24/outline';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
@@ -51,17 +51,4 @@ const unlockedBeersCount = computed(() => {
 const reviewedCount = computed(() => {
   return Object.keys(reviewsStore.userReviewsByBeer).length;
 });
-
-const toReviewCount = computed(() => {
-  return beersStore.beers.filter(
-    (b) => beersStore.isBeerUnlocked(b) && !reviewsStore.hasUserReviewed(b.id),
-  ).length;
-});
-
-const filterTabs = computed(() => [
-  { id: 'all' as const, label: 'Alle 24 Dagen', count: beersStore.beers.length },
-  { id: 'unlocked' as const, label: 'Ontgrendeld', count: unlockedBeersCount.value },
-  { id: 'reviewed' as const, label: 'Mijn Reviews', count: reviewedCount.value },
-  { id: 'to-review' as const, label: 'Nog te Proeven', count: toReviewCount.value },
-]);
 </script>
