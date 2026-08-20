@@ -2,7 +2,7 @@
   <div v-if="todayBeer" class="w-full">
     <!-- Today's Beer Card (Front and Center) -->
     <div
-      @click="this.$router.push(`/bier/${day}`)"
+      @click="router.push(`/bier/${day}`)"
       class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 border-2 border-warning/50 shadow-2xl p-5 sm:p-8 gold-glow"
     >
       <!-- Ambient Glow Behind Card -->
@@ -145,7 +145,9 @@ import { SparklesIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 import { formatDate } from '@/services/dates.ts';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
