@@ -27,7 +27,7 @@
       <DevLoginButtons v-if="DevLoginButtons" @login="handleLogin" />
 
       <!-- Login Form -->
-      <form @submit.prevent="handleLogin" class="space-y-4">
+      <form @submit.prevent="() => handleLogin()" class="space-y-4">
         <div>
           <label
             class="block text-xs font-bold text-neutral-content/70 uppercase tracking-wider mb-1.5"
@@ -92,7 +92,7 @@ const DevLoginButtons = import.meta.env.DEV
   : null;
 
 async function handleLogin(demoCredentials?: { email: string; password: string }) {
-  if (demoCredentials) {
+  if (demoCredentials && demoCredentials.email) {
     email.value = demoCredentials.email;
     password.value = demoCredentials.password;
   }

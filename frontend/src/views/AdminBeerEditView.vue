@@ -67,7 +67,6 @@
             <label class="label py-1">
               <span class="label-text text-sm font-bold text-stone-200">Ontgrendeldatum *</span>
             </label>
-            {{ formData.unlock_date }}
             <input
               v-model="formData.unlock_date"
               type="date"
