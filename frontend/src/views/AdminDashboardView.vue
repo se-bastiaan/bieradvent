@@ -15,16 +15,6 @@
             de Egel Adventbox.
           </p>
         </div>
-
-        <div class="card-actions">
-          <router-link
-            to="/"
-            class="btn btn-sm btn-outline border-primary/40 text-primary hover:bg-primary hover:text-neutral-950 font-bold rounded-xl"
-          >
-            <EyeIcon class="w-4 h-4 mr-1" />
-            Naar kalender
-          </router-link>
-        </div>
       </div>
     </div>
 
@@ -48,7 +38,7 @@
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
           Reviews
         </div>
-        <div class="stat-value text-primary text-3xl font-black">{{ totalReviewsCount }}</div>
+        <div class="stat-value text-3xl font-black">{{ totalReviewsCount }}</div>
         <div class="stat-desc font-semibold text-[11px] text-base-content/50">
           Ingezonden beoordelingen
         </div>
@@ -58,7 +48,7 @@
         <div class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
           Gemiddelde score
         </div>
-        <div class="stat-value text-primary text-3xl font-black">
+        <div class="stat-value text-3xl font-black">
           {{ overallAverageScore }}
           <span class="text-xs font-normal text-base-content/50">/ 10</span>
         </div>
@@ -330,7 +320,7 @@ const userErrorMsg = ref<string | null>(null);
 
 const newUser = reactive({
   name: '',
-  email: ''
+  email: '',
 });
 
 onMounted(async () => {

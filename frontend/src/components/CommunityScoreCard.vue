@@ -7,9 +7,7 @@
       >
         <div class="flex items-center gap-2">
           <SparklesIcon class="w-5 h-5 text-warning" />
-          <h3 class="text-base sm:text-lg font-black text-base-content">
-            Groepsoordeel
-          </h3>
+          <h3 class="text-base sm:text-lg font-black text-base-content">Groepsoordeel</h3>
         </div>
 
         <span class="badge badge-success badge-sm font-black text-neutral-950 gap-1">
