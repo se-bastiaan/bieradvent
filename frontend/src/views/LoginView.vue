@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, ref } from 'vue';
+import { defineAsyncComponent, onMounted, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter, useRoute } from 'vue-router';
 import { InformationCircleIcon } from '@heroicons/vue/24/outline';
@@ -100,4 +100,10 @@ async function handleLogin(demoCredentials?: { email: string; password: string }
     router.push(target);
   }
 }
+
+onMounted(async () => {
+  if (authStore.isAuthenticated) {
+    router.push('/');
+  }
+});
 </script>

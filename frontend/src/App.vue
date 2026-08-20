@@ -16,6 +16,8 @@
 
     <!-- Festive Craft Beer Footer -->
     <Footer />
+
+    <ChangePasswordModal />
   </div>
 </template>
 
@@ -23,6 +25,7 @@
 import { defineAsyncComponent, onMounted } from 'vue';
 import Navbar from '@/components/Navbar.vue';
 import Footer from '@/components/Footer.vue';
+import ChangePasswordModal from '@/components/ChangePasswordModal.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';

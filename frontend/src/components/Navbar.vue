@@ -118,6 +118,12 @@
             </li>
             <div class="divider my-1"></div>
             <li>
+              <button @click="handleChangePassword" class="font-bold">
+                <KeyIcon class="w-4 h-4" />
+                Wachtwoord wijzigen
+              </button>
+            </li>
+            <li>
               <button @click="handleLogout" class="text-error hover:bg-error/10 font-bold">
                 <ArrowLeftOnRectangleIcon class="w-4 h-4" />
                 Uitloggen
@@ -150,10 +156,19 @@ import {
   UserCircleIcon,
   ArrowLeftOnRectangleIcon,
   Bars3Icon,
+  KeyIcon,
 } from '@heroicons/vue/24/outline';
 
 const authStore = useAuthStore();
 const router = useRouter();
+
+function handleChangePassword() {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement) {
+    active.blur();
+  }
+  authStore.openChangePasswordModal();
+}
 
 function handleLogout() {
   authStore.logout();
