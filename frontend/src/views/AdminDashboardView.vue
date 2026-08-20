@@ -116,7 +116,7 @@
                 <th>Ontgrendeldatum</th>
                 <th>Biernaam & Brouwerij</th>
                 <th>Stijl</th>
-                <th>ABV / IBU</th>
+                <th>ABV / IBU / EBC</th>
                 <th>Community Score</th>
                 <th class="text-right px-4">Acties</th>
               </tr>
@@ -125,13 +125,7 @@
               <tr v-for="(beer, index) in beersStore.beers" :key="beer.id" class="hover">
                 <!-- Date -->
                 <td class="font-mono text-base-content/80 font-bold">
-                  {{
-                    new Date(beer.unlock_date).toLocaleDateString('nl-NL', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })
-                  }}
+                  {{ formatDate(beer.unlock_date) }}
                 </td>
 
                 <!-- Name & Brewery -->
@@ -153,7 +147,7 @@
 
                 <!-- Specs -->
                 <td class="font-bold text-base-content/80">
-                  {{ beer.abv }}% • {{ beer.ibu || '—' }} IBU
+                  {{ beer.abv }}% / {{ beer.ibu || '—' }} IBU / {{ beer.ebc || '—' }} EBC
                 </td>
 
                 <!-- Rating Stats -->
@@ -331,6 +325,7 @@ import {
   UserPlusIcon,
   TrashIcon,
 } from '@heroicons/vue/24/outline';
+import { formatDate } from '@/services/dates.ts';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();

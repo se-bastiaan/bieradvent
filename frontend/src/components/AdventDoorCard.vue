@@ -133,12 +133,8 @@ const isToday = computed(() => {
     return false;
   }
   const eff = beersStore.effectiveDate;
-  const target = new Date(props.beer.unlock_date);
-  return (
-    eff.getFullYear() === target.getFullYear() &&
-    eff.getMonth() === target.getMonth() &&
-    eff.getDate() === target.getDate()
-  );
+  const target = Temporal.Instant.from(props.beer.unlock_date);
+  return eff.year === target.year && eff.month === target.month && eff.day === target.day;
 });
 
 const userReview = computed(() =>

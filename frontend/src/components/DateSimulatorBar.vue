@@ -43,18 +43,6 @@
         </button>
       </div>
 
-      <button
-        @click="beersStore.toggleUnlockAll()"
-        class="btn btn-xs font-bold rounded-lg"
-        :class="
-          beersStore.unlockAllOverride ? 'btn-accent text-neutral-950' : 'btn-outline btn-accent'
-        "
-        title="Forceer ontgrendeling van alle deuren voor testen"
-      >
-        <LockOpenIcon class="w-3.5 h-3.5 mr-1" />
-        {{ beersStore.unlockAllOverride ? 'Alles Open' : 'Ontgrendel Alles' }}
-      </button>
-
       <input
         type="date"
         :value="beersStore.simulatedDate"
@@ -83,7 +71,7 @@ const presets = [
 ];
 
 const formattedEffectiveDate = computed(() =>
-  beersStore.effectiveDate.toLocaleDateString('nl-NL', {
+  beersStore.effectiveDate.toLocaleString('nl-NL', {
     day: 'numeric',
     month: 'long',
   }),

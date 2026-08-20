@@ -188,8 +188,7 @@
         <!-- 1. If user HAS NOT reviewed yet and is NOT admin: Show Blind Review Lock Prompt -->
         <template v-if="isScoreUnlocked && authStore.isAuthenticated">
           <CommunityScoreCard :stats="beerStats" />
-          <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id"
-        />
+          <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
         </template>
 
         <!-- 2. If user HAS reviewed (or is Admin): Show Community Score Card and Reviews List -->
@@ -262,8 +261,8 @@ const beerReviews = computed(() => {
 
 const formattedUnlockDate = computed(() => {
   if (!beer.value) return '';
-  const d = new Date(beer.value.unlock_date);
-  return d.toLocaleDateString('nl-NL', {
+  const d = Temporal.Instant.from(beer.value.unlock_date).toZonedDateTimeISO('Europe/Amsterdam');
+  return d.toLocaleString('nl-NL', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

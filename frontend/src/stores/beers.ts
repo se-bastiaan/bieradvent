@@ -11,24 +11,23 @@ export const useBeersStore = defineStore('beers', () => {
   // Development-only controls are rendered only by the Vite dev build.
   const simulatedDate = ref<string>('2026-12-05');
   const isSimulationActive = ref<boolean>(import.meta.env.DEV);
-  const unlockAllOverride = ref<boolean>(false);
 
   const effectiveDate = computed(() => {
     if (isSimulationActive.value && simulatedDate.value) {
-      return new Date(simulatedDate.value + 'T00:00:00');
+      return Temporal.ZonedDateTime.from(simulatedDate.value + 'T00:00:00[Europe/Amsterdam]');
     }
-    return new Date();
+    return Temporal.Now.zonedDateTimeISO();
   });
 
   // Determines if a specific day is unlocked
   function isBeerUnlocked(beer: Beer): boolean {
-    if (unlockAllOverride.value) return true;
-
-    const targetDate = beer.unlock_date;
+    const targetDate = Temporal.Instant.from(beer.unlock_date).toZonedDateTimeISO(
+      Temporal.Now.timeZoneId(),
+    );
     const currDate = effectiveDate.value;
 
     // Unlocked if current simulated/real date is on or after the unlock date
-    return currDate >= new Date(targetDate);
+    return Temporal.ZonedDateTime.compare(currDate, targetDate) > -1;
   }
 
   // Fetch all 24 beers from PocketBase
@@ -83,23 +82,9 @@ export const useBeersStore = defineStore('beers', () => {
     return updated;
   }
 
-  async function createBeer(data: Partial<Beer> | FormData): Promise<Beer> {
-    const created = await pb.collection('beers').create<Beer>(data);
-    beers.value.push(created);
-    return created;
-  }
-
   function setSimulatedDate(dateStr: string) {
     simulatedDate.value = dateStr;
     isSimulationActive.value = true;
-  }
-
-  function useRealTime() {
-    isSimulationActive.value = false;
-  }
-
-  function toggleUnlockAll() {
-    unlockAllOverride.value = !unlockAllOverride.value;
   }
 
   return {
@@ -108,16 +93,12 @@ export const useBeersStore = defineStore('beers', () => {
     error,
     simulatedDate,
     isSimulationActive,
-    unlockAllOverride,
     effectiveDate,
     isBeerUnlocked,
     fetchBeers,
     getBeerByDay,
     getBeerById,
     updateBeer,
-    createBeer,
     setSimulatedDate,
-    useRealTime,
-    toggleUnlockAll,
   };
 });

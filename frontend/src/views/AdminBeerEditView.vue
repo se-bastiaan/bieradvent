@@ -308,7 +308,12 @@ onMounted(async () => {
     if (b) {
       Object.assign(formData, {
         id: b.id,
-        unlock_date: new Date(b.unlock_date).toISOString().substring(0, 10),
+        unlock_date: b.unlock_date
+          ? Temporal.Instant.from(b.unlock_date)
+              .toZonedDateTimeISO('Europe/Amsterdam')
+              .toString({ timeZoneName: 'never' })
+              .substring(0, 10)
+          : undefined,
         name: b.name,
         brewery: b.brewery,
         style: b.style,
@@ -338,8 +343,17 @@ async function handleSave() {
   errorMessage.value = null;
 
   try {
+    console.log(
+      Temporal.PlainDate.from(formData.unlock_date)
+        .toPlainDateTime('00:00')
+        .toZonedDateTime('Europe/Amsterdam')
+        .toString({ timeZoneName: 'never' }),
+    );
     await beersStore.updateBeer(beerId, {
-      unlock_date: formData.unlock_date,
+      unlock_date: Temporal.PlainDate.from(formData.unlock_date)
+        .toPlainDateTime('00:00')
+        .toZonedDateTime('Europe/Amsterdam')
+        .toString({ timeZoneName: 'never' }),
       name: formData.name,
       brewery: formData.brewery,
       style: formData.style,

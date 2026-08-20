@@ -143,6 +143,7 @@ import { getBeerImageUrl } from '@/services/pocketbase';
 import { SparklesIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
+import { formatDate } from '@/services/dates.ts';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
@@ -158,8 +159,7 @@ const todayBeer = computed(() => {
 
   return (
     beersStore.beers.find((b) => {
-      console.log(new Date(b.unlock_date).getTime() - eff.getTime());
-      return new Date(b.unlock_date).getTime() - eff.getTime() < 0;
+      return Temporal.Instant.from(b.unlock_date).epochMilliseconds - eff.epochMilliseconds < 0;
     }) ?? null
   );
 });
@@ -173,10 +173,6 @@ const userReview = computed(() => {
 
 const formattedTodayDate = computed(() => {
   if (!todayBeer.value) return undefined;
-  const d = new Date(todayBeer.value?.unlock_date);
-  return d.toLocaleDateString('nl-NL', {
-    day: 'numeric',
-    month: 'long',
-  });
+  return formatDate(todayBeer.value?.unlock_date);
 });
 </script>

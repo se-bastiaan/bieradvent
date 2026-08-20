@@ -99,30 +99,20 @@
 <script setup lang="ts">
 import type { Review } from '@/services/types';
 import { ChatBubbleLeftRightIcon } from '@heroicons/vue/24/outline';
+import { formatDate } from '@/services/dates.ts';
 
 defineProps<{
   reviews: Review[];
   currentUserId?: string;
 }>();
 
-function formatDate(dateStr?: string): string {
-  if (!dateStr) return 'Onlangs';
-  try {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('nl-NL', {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return dateStr;
-  }
-}
-
 function wasUpdated(review: Review): boolean {
   if (!review.created || !review.updated) return false;
 
-  return new Date(review.updated).getTime() - new Date(review.created).getTime() > 1000;
+  return (
+    Temporal.ZonedDateTime.from(review.updated).getTime() -
+      Temporal.ZonedDateTime.from(review.created).getTime() >
+    1000
+  );
 }
 </script>
