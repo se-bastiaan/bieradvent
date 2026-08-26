@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Review } from '@/services/types';
+import type { Review } from '@/types';
 import { ChatBubbleLeftRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';
 import { formatDate } from '@/services/dates.ts';

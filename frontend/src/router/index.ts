@@ -42,6 +42,12 @@ const router = createRouter({
       meta: { requiresAdmin: true },
     },
     {
+      path: '/wrapped',
+      name: 'wrapped',
+      component: () => import('@/views/WrappedView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },
@@ -62,6 +68,10 @@ router.beforeEach((to, _from, next) => {
     }
     if (!authStore.isAdmin) {
       return next({ name: 'home' });
+    }
+  } else if (to.meta.requiresAuth) {
+    if (!authStore.isAuthenticated) {
+      return next({ name: 'login', query: { redirect: to.fullPath } });
     }
   }
   next();

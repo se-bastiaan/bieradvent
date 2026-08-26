@@ -16,7 +16,7 @@
           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3 tracking-wide uppercase"
         >
           <SparklesIcon class="w-4 h-4 text-amber-400" />
-          Exclusieve Adventskalender 2026
+          Exclusieve Adventskalender {{ wrappedYear }}
         </div>
 
         <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-3">
@@ -35,24 +35,43 @@
       </div>
     </section>
 
-    <!-- Front and Center: Bier van Vandaag -->
-    <TodayBeerHero />
-
-    <!-- 24-Door Advent Grid -->
+    <WrappedHero v-if="isWrappedReady" />
+    <TodayBeerHero v-if="!isAdventFinished || beersStore.isSimulationActive" />
     <AdventGrid />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { useAuthStore } from '@/stores/auth';
+import { getWrappedYear } from '@/services/wrapped';
 import TodayBeerHero from '@/components/TodayBeerHero.vue';
 import AdventGrid from '@/components/AdventGrid.vue';
 import { SparklesIcon } from '@heroicons/vue/24/outline';
+import WrappedHero from '@/components/WrappedHero.vue';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
+const authStore = useAuthStore();
+
+const wrappedYear = computed(() => getWrappedYear(beersStore.beers));
+
+const unlockedCount = computed(
+  () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,
+);
+
+const isAdventFinished = computed(() => {
+  return unlockedCount.value >= beersStore.beers.length;
+});
+
+const isWrappedReady = computed(() => {
+  return (
+    isAdventFinished.value &&
+    beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))
+  );
+});
 
 onMounted(async () => {
   if (beersStore.beers.length === 0) {

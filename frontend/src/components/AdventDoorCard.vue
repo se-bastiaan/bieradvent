@@ -113,7 +113,7 @@ import { useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { getBeerImageUrl } from '@/services/pocketbase';
-import type { Beer } from '@/services/types';
+import type { Beer } from '@/types';
 import { LockClosedIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';
 

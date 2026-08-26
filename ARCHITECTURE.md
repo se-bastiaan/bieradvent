@@ -135,7 +135,6 @@ egel-bier-adventbox/
         │   └── reviews.ts          # Reviews + blind rating logica
         ├── services/
         │   ├── pocketbase.ts       # PocketBase client + helpers
-        │   └── types.ts            # TypeScript interfaces
         ├── components/
         │   ├── Navbar.vue          # DaisyUI navbar + dropdown + avatar
         │   ├── Footer.vue          # Chris Jager bio + NIX18

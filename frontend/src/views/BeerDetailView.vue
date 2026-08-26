@@ -213,13 +213,13 @@ import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
+import type { Beer } from '@/types';
 import { getBeerImageUrl } from '@/services/pocketbase';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 import BlindReviewPrompt from '@/components/BlindReviewPrompt.vue';
 import ReviewForm from '@/components/ReviewForm.vue';
 import CommunityScoreCard from '@/components/CommunityScoreCard.vue';
 import ReviewList from '@/components/ReviewList.vue';
-import type { Beer } from '@/services/types';
 import {
   ArrowLeftIcon,
   ChevronLeftIcon,

@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import type { BeerStats } from '@/services/types';
+import type { BeerStats } from '@/types';
 import { SparklesIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
 
 defineProps<{

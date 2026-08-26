@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { pb } from '@/services/pocketbase';
 import { useAuthStore } from './auth';
-import type { Review, BeerStats } from '@/services/types';
+import type { Review, BeerStats } from '@/types';
 
 export const useReviewsStore = defineStore('reviews', () => {
   const authStore = useAuthStore();
@@ -18,7 +18,7 @@ export const useReviewsStore = defineStore('reviews', () => {
   const error = ref<string | null>(null);
 
   // Checks if current user has already submitted a review for this beer
-  function hasUserReviewed(beerId: string): boolean {
+  function hasUserReviewed(beerId: string | undefined): boolean {
     if (!beerId) return false;
     return !!userReviewsByBeer.value[beerId];
   }

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { pb } from '@/services/pocketbase';
-import type { Beer } from '@/services/types';
+import type { Beer } from '@/types';
 
 export const useBeersStore = defineStore('beers', () => {
   const beers = ref<Beer[]>([]);

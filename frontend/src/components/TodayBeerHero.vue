@@ -1,5 +1,5 @@
 <template>
-  <div v-if="todayBeer" class="w-full">
+  <section v-if="todayBeer" class="w-full">
     <!-- Today's Beer Card (Front and Center) -->
     <div
       @click="router.push(`/bier/${day}`)"
@@ -19,7 +19,7 @@
             class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"
           >
             <SparklesIcon class="w-4 h-4 text-amber-400" />
-            Bier van Vandaag • Dag {{ day }}
+            Bier van vandaag • Dag {{ day }}
           </span>
         </div>
 
@@ -101,7 +101,7 @@
             <!-- Big Action Button (Optimized for Mobile Tapping) -->
             <router-link
               :to="`/bier/${day}`"
-              class="btn btn-primary btn-md rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3"
+              class="btn btn-primary btn-md sm:btn-lg rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3"
             >
               Bekijk bier van vandaag
               <ArrowRightIcon class="w-5 h-5" />
@@ -110,7 +110,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </section>
   <div v-else-if="!started" class="w-full">
     <!-- Today's Beer Card (Front and Center) -->
     <div

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { ClientResponseError } from 'pocketbase';
 import { pb } from '@/services/pocketbase';
-import type { User } from '@/services/types';
+import type { User } from '@/types';
 
 function mapUser(rec: {
   id: string;
