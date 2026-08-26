@@ -277,9 +277,10 @@ async function loadBeerData() {
       await beersStore.fetchBeers();
     }
     const found = await beersStore.getBeerByDay(currentDayNumber.value);
-    beer.value = found;
 
-    if (found) {
+    if (found && beersStore.isBeerUnlocked(found)) {
+      beer.value = found;
+
       await reviewsStore.fetchReviewsForBeer(found.id);
       await reviewsStore.fetchUserReviews();
     }
