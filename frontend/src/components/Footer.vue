@@ -1,3 +1,5 @@
+<!-- eslint-disable vue/multi-word-component-names -->
+
 <template>
   <footer class="bg-base-200 border-t border-amber-500/20 text-stone-200 mt-20 shadow-inner">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">

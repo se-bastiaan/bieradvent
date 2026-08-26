@@ -39,7 +39,7 @@ export const useBeersStore = defineStore('beers', () => {
         sort: 'unlock_date',
       });
       beers.value = records;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching beers:', err);
       error.value = err.message || 'Kon bieren niet laden van de server.';
     } finally {

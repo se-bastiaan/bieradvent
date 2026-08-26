@@ -14,14 +14,42 @@ describe('Wrapped Calculation Service', () => {
   describe('Helper & Utility Functions', () => {
     it('determines dynamic year from beer unlock dates', () => {
       const sampleBeers2026: Beer[] = [
-        { id: 'b1', name: 'Bier 1', brewery: 'Brouwerij A', style: 'Blond', abv: 6, unlock_date: '2026-12-01' },
-        { id: 'b24', name: 'Bier 24', brewery: 'Brouwerij B', style: 'Stout', abv: 11, unlock_date: '2026-12-24' },
+        {
+          id: 'b1',
+          name: 'Bier 1',
+          brewery: 'Brouwerij A',
+          style: 'Blond',
+          abv: 6,
+          unlock_date: '2026-12-01',
+        },
+        {
+          id: 'b24',
+          name: 'Bier 24',
+          brewery: 'Brouwerij B',
+          style: 'Stout',
+          abv: 11,
+          unlock_date: '2026-12-24',
+        },
       ];
       expect(getWrappedYear(sampleBeers2026)).toBe(2026);
 
       const sampleBeers2027: Beer[] = [
-        { id: 'b1', name: 'Bier 1', brewery: 'Brouwerij A', style: 'Blond', abv: 6, unlock_date: '2027-12-01' },
-        { id: 'b24', name: 'Bier 24', brewery: 'Brouwerij B', style: 'Stout', abv: 11, unlock_date: '2027-12-24' },
+        {
+          id: 'b1',
+          name: 'Bier 1',
+          brewery: 'Brouwerij A',
+          style: 'Blond',
+          abv: 6,
+          unlock_date: '2027-12-01',
+        },
+        {
+          id: 'b24',
+          name: 'Bier 24',
+          brewery: 'Brouwerij B',
+          style: 'Stout',
+          abv: 11,
+          unlock_date: '2027-12-24',
+        },
       ];
       expect(getWrappedYear(sampleBeers2027)).toBe(2027);
     });
@@ -59,8 +87,18 @@ describe('Wrapped Calculation Service', () => {
   });
 
   describe('Comprehensive Wrapped Calculations', () => {
-    const testUser: User = { id: 'u1', name: 'Tom Proever', email: 'proever@egelbier.nl', role: 'user' };
-    const chrisUser: User = { id: 'u_chris', name: 'Chris Jager', email: 'chris@egelbier.nl', role: 'admin' };
+    const testUser: User = {
+      id: 'u1',
+      name: 'Tom Proever',
+      email: 'proever@egelbier.nl',
+      role: 'user',
+    };
+    const chrisUser: User = {
+      id: 'u_chris',
+      name: 'Chris Jager',
+      email: 'chris@egelbier.nl',
+      role: 'admin',
+    };
 
     const beers: Beer[] = Array.from({ length: 24 }, (_, i) => {
       const day = i + 1;
@@ -92,9 +130,33 @@ describe('Wrapped Calculation Service', () => {
     };
     allReviewsMap[b1Id] = [
       userReviewsMap[b1Id],
-      { id: 'r_chris_b1', beer: b1Id, user: chrisUser.id, userName: chrisUser.name, score: 9.0, created: '2026-12-01T17:00:00Z', updated: '2026-12-01T17:00:00Z' },
-      { id: 'r_u2_b1', beer: b1Id, user: 'u2', userName: 'Emma', score: 8.0, created: '2026-12-02T19:00:00Z', updated: '2026-12-02T19:00:00Z' },
-      { id: 'r_u3_b1', beer: b1Id, user: 'u3', userName: 'Lars', score: 7.5, created: '2026-12-02T20:00:00Z', updated: '2026-12-02T20:00:00Z' },
+      {
+        id: 'r_chris_b1',
+        beer: b1Id,
+        user: chrisUser.id,
+        userName: chrisUser.name,
+        score: 9.0,
+        created: '2026-12-01T17:00:00Z',
+        updated: '2026-12-01T17:00:00Z',
+      },
+      {
+        id: 'r_u2_b1',
+        beer: b1Id,
+        user: 'u2',
+        userName: 'Emma',
+        score: 8.0,
+        created: '2026-12-02T19:00:00Z',
+        updated: '2026-12-02T19:00:00Z',
+      },
+      {
+        id: 'r_u3_b1',
+        beer: b1Id,
+        user: 'u3',
+        userName: 'Lars',
+        score: 7.5,
+        created: '2026-12-02T20:00:00Z',
+        updated: '2026-12-02T20:00:00Z',
+      },
     ];
 
     // Beer 2: User score 4.0 (Nope of year), 3 ratings: 4.0, 5.0, 4.5. Average = 4.5 (Lowest community rating)
@@ -111,8 +173,24 @@ describe('Wrapped Calculation Service', () => {
     };
     allReviewsMap[b2Id] = [
       userReviewsMap[b2Id],
-      { id: 'r_u2_b2', beer: b2Id, user: 'u2', userName: 'Emma', score: 5.0, created: '2026-12-02T18:00:00Z', updated: '2026-12-02T18:00:00Z' },
-      { id: 'r_u3_b2', beer: b2Id, user: 'u3', userName: 'Lars', score: 4.5, created: '2026-12-02T21:00:00Z', updated: '2026-12-02T21:00:00Z' },
+      {
+        id: 'r_u2_b2',
+        beer: b2Id,
+        user: 'u2',
+        userName: 'Emma',
+        score: 5.0,
+        created: '2026-12-02T18:00:00Z',
+        updated: '2026-12-02T18:00:00Z',
+      },
+      {
+        id: 'r_u3_b2',
+        beer: b2Id,
+        user: 'u3',
+        userName: 'Lars',
+        score: 4.5,
+        created: '2026-12-02T21:00:00Z',
+        updated: '2026-12-02T21:00:00Z',
+      },
     ];
 
     // Beer 3: Divisive beer! Scores: 3.0, 10.0, 9.0 (High std dev)
@@ -129,8 +207,24 @@ describe('Wrapped Calculation Service', () => {
     };
     allReviewsMap[b3Id] = [
       userReviewsMap[b3Id],
-      { id: 'r_u2_b3', beer: b3Id, user: 'u2', userName: 'Emma', score: 10.0, created: '2026-12-03T20:00:00Z', updated: '2026-12-03T20:00:00Z' },
-      { id: 'r_u3_b3', beer: b3Id, user: 'u3', userName: 'Lars', score: 3.0, created: '2026-12-03T22:00:00Z', updated: '2026-12-03T22:00:00Z' },
+      {
+        id: 'r_u2_b3',
+        beer: b3Id,
+        user: 'u2',
+        userName: 'Emma',
+        score: 10.0,
+        created: '2026-12-03T20:00:00Z',
+        updated: '2026-12-03T20:00:00Z',
+      },
+      {
+        id: 'r_u3_b3',
+        beer: b3Id,
+        user: 'u3',
+        userName: 'Lars',
+        score: 3.0,
+        created: '2026-12-03T22:00:00Z',
+        updated: '2026-12-03T22:00:00Z',
+      },
     ];
 
     // Beer 4: User score 8.5
@@ -147,8 +241,24 @@ describe('Wrapped Calculation Service', () => {
     };
     allReviewsMap[b4Id] = [
       userReviewsMap[b4Id],
-      { id: 'r_u2_b4', beer: b4Id, user: 'u2', userName: 'Emma', score: 8.5, created: '2026-12-04T18:00:00Z', updated: '2026-12-04T18:00:00Z' },
-      { id: 'r_u3_b4', beer: b4Id, user: 'u3', userName: 'Lars', score: 8.0, created: '2026-12-04T21:00:00Z', updated: '2026-12-04T21:00:00Z' },
+      {
+        id: 'r_u2_b4',
+        beer: b4Id,
+        user: 'u2',
+        userName: 'Emma',
+        score: 8.5,
+        created: '2026-12-04T18:00:00Z',
+        updated: '2026-12-04T18:00:00Z',
+      },
+      {
+        id: 'r_u3_b4',
+        beer: b4Id,
+        user: 'u3',
+        userName: 'Lars',
+        score: 8.0,
+        created: '2026-12-04T21:00:00Z',
+        updated: '2026-12-04T21:00:00Z',
+      },
     ];
 
     // Beer 5: User score 8.0 (late review: submitted on 6 Dec instead of 5 Dec)
@@ -165,15 +275,47 @@ describe('Wrapped Calculation Service', () => {
     };
     allReviewsMap[b5Id] = [
       userReviewsMap[b5Id],
-      { id: 'r_u2_b5', beer: b5Id, user: 'u2', userName: 'Emma', score: 8.0, created: '2026-12-05T19:00:00Z', updated: '2026-12-05T19:00:00Z' },
-      { id: 'r_u3_b5', beer: b5Id, user: 'u3', userName: 'Lars', score: 8.0, created: '2026-12-05T20:00:00Z', updated: '2026-12-05T20:00:00Z' },
+      {
+        id: 'r_u2_b5',
+        beer: b5Id,
+        user: 'u2',
+        userName: 'Emma',
+        score: 8.0,
+        created: '2026-12-05T19:00:00Z',
+        updated: '2026-12-05T19:00:00Z',
+      },
+      {
+        id: 'r_u3_b5',
+        beer: b5Id,
+        user: 'u3',
+        userName: 'Lars',
+        score: 8.0,
+        created: '2026-12-05T20:00:00Z',
+        updated: '2026-12-05T20:00:00Z',
+      },
     ];
 
     // Beer 6: Only 2 reviews in community (does NOT qualify for favorite / divisive due to min 3 ratings rule)
     const b6Id = 'beer_6';
     allReviewsMap[b6Id] = [
-      { id: 'r_u2_b6', beer: b6Id, user: 'u2', userName: 'Emma', score: 10.0, created: '2026-12-06T18:00:00Z', updated: '2026-12-06T18:00:00Z' },
-      { id: 'r_u3_b6', beer: b6Id, user: 'u3', userName: 'Lars', score: 10.0, created: '2026-12-06T19:00:00Z', updated: '2026-12-06T19:00:00Z' },
+      {
+        id: 'r_u2_b6',
+        beer: b6Id,
+        user: 'u2',
+        userName: 'Emma',
+        score: 10.0,
+        created: '2026-12-06T18:00:00Z',
+        updated: '2026-12-06T18:00:00Z',
+      },
+      {
+        id: 'r_u3_b6',
+        beer: b6Id,
+        user: 'u3',
+        userName: 'Lars',
+        score: 10.0,
+        created: '2026-12-06T19:00:00Z',
+        updated: '2026-12-06T19:00:00Z',
+      },
     ];
 
     const stats = calculateWrappedStats(testUser, beers, userReviewsMap, allReviewsMap);
@@ -244,7 +386,12 @@ describe('Wrapped Calculation Service', () => {
           updated: `${beer.unlock_date}T20:00:00Z`,
         };
       });
-      const perfectStats = calculateWrappedStats(testUser, beers, perfectUserReviews, allReviewsMap);
+      const perfectStats = calculateWrappedStats(
+        testUser,
+        beers,
+        perfectUserReviews,
+        allReviewsMap,
+      );
       expect(perfectStats.sameDayCount).toBe(24);
       expect(perfectStats.longestSameDayStreak).toBe(24);
       expect(perfectStats.isWareAdventist).toBe(true);
@@ -269,7 +416,9 @@ describe('Wrapped Calculation Service', () => {
           updated: '2026-12-01T20:00:00Z',
         },
       };
-      const lonelyStats = calculateWrappedStats(testUser, beers, lonelyReviews, { beer_1: [lonelyReviews.beer_1] });
+      const lonelyStats = calculateWrappedStats(testUser, beers, lonelyReviews, {
+        beer_1: [lonelyReviews.beer_1],
+      });
       expect(lonelyStats.punctuality.classification).toBe('insufficient_data');
       expect(lonelyStats.punctuality.fastest).toBeNull();
     });

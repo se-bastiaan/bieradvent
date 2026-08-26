@@ -102,11 +102,13 @@ export function calculateSampleStandardDeviation(scores: number[]): number {
   return Math.sqrt(sumSquaredDiffs / (n - 1));
 }
 
-
-function getBeerCommunityStats(allReviewsByBeer: Record<string, Review[]>, beerId: string, excludeUserId?: string) {
-  const reviews = (allReviewsByBeer[beerId] ?? []).filter(
-    (review) => review.user !== excludeUserId,
-  ) || [];
+function getBeerCommunityStats(
+  allReviewsByBeer: Record<string, Review[]>,
+  beerId: string,
+  excludeUserId?: string,
+) {
+  const reviews =
+    (allReviewsByBeer[beerId] ?? []).filter((review) => review.user !== excludeUserId) || [];
   if (reviews.length === 0) {
     return { count: 0, average: 0, scores: [] as number[], reviews };
   }
@@ -161,7 +163,7 @@ export function calculateWrappedStats(
   // 2. User Average Score
   const userAverageScore = hasReviews
     ? userReviewedBeers.reduce((sum, item) => sum + Number(item.review.score), 0) /
-    reviewedBeersCount
+      reviewedBeersCount
     : 0;
 
   // 3. User Top 5
@@ -269,7 +271,8 @@ export function calculateWrappedStats(
     .map(([tag, count]) => ({
       tag,
       count,
-      percentage: userReviewsWithTagsCount > 0 ? Math.round((count / userReviewsWithTagsCount) * 100) : 0,
+      percentage:
+        userReviewsWithTagsCount > 0 ? Math.round((count / userReviewsWithTagsCount) * 100) : 0,
     }))
     .sort((a, b) => {
       const diff = b.count - a.count;
@@ -285,7 +288,8 @@ export function calculateWrappedStats(
     if (diff !== 0) return diff;
     return a.tags.join('').localeCompare(b.tags.join(''));
   });
-  const topCombination: TastingTagCombination | null = sortedPairs.length > 0 ? sortedPairs[0] : null;
+  const topCombination: TastingTagCombination | null =
+    sortedPairs.length > 0 ? sortedPairs[0] : null;
 
   const tastingProfile: TastingProfile = {
     mostUsedTag,
@@ -377,7 +381,9 @@ export function calculateWrappedStats(
   userReviewedBeers.forEach(({ beer, review }) => {
     const allBeerReviews = allReviewsByBeer[beer.id] || [];
     // Exclude current user's review
-    const otherReviews = allBeerReviews.filter((r) => r.id !== review.id && (!userId || r.user !== userId));
+    const otherReviews = allBeerReviews.filter(
+      (r) => r.id !== review.id && (!userId || r.user !== userId),
+    );
     if (otherReviews.length === 0) return;
 
     const userTime = Temporal.Instant.from(review.created).epochMilliseconds;
@@ -422,19 +428,19 @@ export function calculateWrappedStats(
     const fastestTasting = [...punctualityDiffs].sort((a, b) => a.diffMs - b.diffMs);
     const furthestAheadItem = fastestTasting[0];
     const furthestAhead: TimingExtremeBeer | null = {
-          beer: furthestAheadItem.beer,
-          diffMs: furthestAheadItem.diffMs,
-          formattedDuration: formatDurationDutch(Math.abs(furthestAheadItem.diffMs)),
-        };
+      beer: furthestAheadItem.beer,
+      diffMs: furthestAheadItem.diffMs,
+      formattedDuration: formatDurationDutch(Math.abs(furthestAheadItem.diffMs)),
+    };
 
     // Furthest behind (most positive diff)
     const sortedBehind = [...punctualityDiffs].sort((a, b) => b.diffMs - a.diffMs);
     const furthestBehindItem = sortedBehind[0];
     const furthestBehind: TimingExtremeBeer | null = {
-          beer: furthestBehindItem.beer,
-          diffMs: furthestBehindItem.diffMs,
-          formattedDuration: formatDurationDutch(Math.abs(furthestBehindItem.diffMs)),
-        };
+      beer: furthestBehindItem.beer,
+      diffMs: furthestBehindItem.diffMs,
+      formattedDuration: formatDurationDutch(Math.abs(furthestBehindItem.diffMs)),
+    };
 
     punctuality = {
       medianDiffMs,
@@ -462,9 +468,9 @@ export function calculateWrappedStats(
     let isOnTime = false;
 
     if (userRev && userRev.created && beer.unlock_date) {
-      const reviewDate = Temporal.Instant.from(userRev.created).toZonedDateTimeISO(
-        'Europe/Amsterdam'
-      ).toPlainDate();
+      const reviewDate = Temporal.Instant.from(userRev.created)
+        .toZonedDateTimeISO('Europe/Amsterdam')
+        .toPlainDate();
       const unlockDate = Temporal.Instant.from(beer.unlock_date)
         .toZonedDateTimeISO('Europe/Amsterdam')
         .toPlainDate();

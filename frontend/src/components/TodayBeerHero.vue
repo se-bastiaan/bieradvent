@@ -2,8 +2,8 @@
   <section v-if="todayBeer" class="w-full">
     <!-- Today's Beer Card (Front and Center) -->
     <div
-      @click="router.push(`/bier/${day}`)"
       class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 border-2 border-warning/50 shadow-2xl p-5 sm:p-8 gold-glow"
+      @click="router.push(`/bier/${day}`)"
     >
       <!-- Ambient Glow Behind Card -->
       <div

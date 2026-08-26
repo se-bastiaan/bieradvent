@@ -44,7 +44,6 @@
 import { computed, onMounted } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
-import { useAuthStore } from '@/stores/auth';
 import { getWrappedYear } from '@/services/wrapped';
 import TodayBeerHero from '@/components/TodayBeerHero.vue';
 import AdventGrid from '@/components/AdventGrid.vue';
@@ -53,7 +52,6 @@ import WrappedHero from '@/components/WrappedHero.vue';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
-const authStore = useAuthStore();
 
 const wrappedYear = computed(() => getWrappedYear(beersStore.beers));
 
@@ -62,14 +60,14 @@ const unlockedCount = computed(
 );
 
 const isAdventFinished = computed(() => {
-  return (
-    unlockedCount.value >= beersStore.beers.length &&
-    beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))
-  );
+  return unlockedCount.value >= beersStore.beers.length;
 });
 
 const isWrappedReady = computed(() => {
-  return unlockedCount.value >= beersStore.beers.length;
+  return (
+    isAdventFinished.value &&
+    beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))
+  );
 });
 
 onMounted(async () => {

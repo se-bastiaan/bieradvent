@@ -7,10 +7,10 @@
       <!-- Bold -->
       <button
         type="button"
-        @click="editor?.chain().focus().toggleBold().run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('bold') }"
         class="btn btn-xs btn-ghost rounded-lg font-bold"
         title="Vetgedrukt"
+        @click="editor?.chain().focus().toggleBold().run()"
       >
         B
       </button>
@@ -18,10 +18,10 @@
       <!-- Italic -->
       <button
         type="button"
-        @click="editor?.chain().focus().toggleItalic().run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('italic') }"
         class="btn btn-xs btn-ghost rounded-lg italic"
         title="Cursief"
+        @click="editor?.chain().focus().toggleItalic().run()"
       >
         I
       </button>
@@ -31,10 +31,10 @@
       <!-- H2 -->
       <button
         type="button"
-        @click="editor?.chain().focus().toggleHeading({ level: 2 }).run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('heading', { level: 2 }) }"
         class="btn btn-xs btn-ghost rounded-lg font-extrabold"
         title="Kop 2"
+        @click="editor?.chain().focus().toggleHeading({ level: 2 }).run()"
       >
         H2
       </button>
@@ -42,10 +42,10 @@
       <!-- H3 -->
       <button
         type="button"
-        @click="editor?.chain().focus().toggleHeading({ level: 3 }).run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('heading', { level: 3 }) }"
         class="btn btn-xs btn-ghost rounded-lg font-bold"
         title="Kop 3"
+        @click="editor?.chain().focus().toggleHeading({ level: 3 }).run()"
       >
         H3
       </button>
@@ -55,10 +55,10 @@
       <!-- Bullet List -->
       <button
         type="button"
-        @click="editor?.chain().focus().toggleBulletList().run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('bulletList') }"
         class="btn btn-xs btn-ghost rounded-lg"
         title="Opsomming"
+        @click="editor?.chain().focus().toggleBulletList().run()"
       >
         • Lijst
       </button>
@@ -66,10 +66,10 @@
       <!-- Ordered List -->
       <button
         type="button"
-        @click="editor?.chain().focus().toggleOrderedList().run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('orderedList') }"
         class="btn btn-xs btn-ghost rounded-lg"
         title="Genummerde lijst"
+        @click="editor?.chain().focus().toggleOrderedList().run()"
       >
         1. Lijst
       </button>
@@ -77,10 +77,10 @@
       <!-- Blockquote -->
       <button
         type="button"
-        @click="editor?.chain().focus().toggleBlockquote().run()"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('blockquote') }"
         class="btn btn-xs btn-ghost rounded-lg italic"
         title="Citaat"
+        @click="editor?.chain().focus().toggleBlockquote().run()"
       >
         “ Citaat
       </button>
@@ -90,19 +90,19 @@
       <!-- Undo / Redo -->
       <button
         type="button"
-        @click="editor?.chain().focus().undo().run()"
         :disabled="!editor?.can().undo()"
         class="btn btn-xs btn-ghost rounded-lg"
         title="Ongedaan maken"
+        @click="editor?.chain().focus().undo().run()"
       >
         ↩
       </button>
       <button
         type="button"
-        @click="editor?.chain().focus().redo().run()"
         :disabled="!editor?.can().redo()"
         class="btn btn-xs btn-ghost rounded-lg"
         title="Opnieuw uitvoeren"
+        @click="editor?.chain().focus().redo().run()"
       >
         ↪
       </button>

@@ -24,7 +24,7 @@
       <DevLoginButtons v-if="DevLoginButtons" @login="handleLogin" />
 
       <!-- Login Form -->
-      <form @submit.prevent="() => handleLogin()" class="space-y-4">
+      <form class="space-y-4" @submit.prevent="() => handleLogin()">
         <div>
           <label
             class="block text-xs font-bold text-neutral-content/70 uppercase tracking-wider mb-1.5"

@@ -42,8 +42,8 @@
         max="10"
         step="0.5"
         :value="modelValue"
-        @input="handleInput"
         class="range range-warning range-md w-full"
+        @input="handleInput"
       />
       <div
         class="w-full hidden sm:flex justify-between text-[10px] px-1 text-base-content/50 mt-1 font-mono font-bold"
@@ -64,13 +64,13 @@
           v-for="btnScore in quickScores"
           :key="btnScore"
           type="button"
-          @click="$emit('update:modelValue', btnScore)"
           class="btn btn-xs rounded-lg transition-all"
           :class="
             modelValue === btnScore
               ? 'btn-warning font-black text-neutral-950 shadow-md'
               : 'btn-ghost border border-base-content/20 text-base-content hover:border-warning'
           "
+          @click="$emit('update:modelValue', btnScore)"
         >
           {{ btnScore }}
         </button>

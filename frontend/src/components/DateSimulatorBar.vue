@@ -31,13 +31,13 @@
         <button
           v-for="preset in presets"
           :key="preset.value"
-          @click="setPreset(preset.value)"
           class="btn btn-xs join-item font-bold"
           :class="
             beersStore.simulatedDate === preset.value && beersStore.isSimulationActive
               ? 'btn-warning text-neutral-950'
               : 'btn-ghost border border-base-content/15'
           "
+          @click="setPreset(preset.value)"
         >
           {{ preset.label }}
         </button>
@@ -46,10 +46,10 @@
       <input
         type="date"
         :value="beersStore.simulatedDate"
-        @change="handleDateChange"
         min="2026-12-01"
         max="2026-12-25"
         class="input input-xs input-bordered bg-base-100 border-warning/40 text-warning w-32 focus:border-warning font-bold rounded-lg ml-1"
+        @change="handleDateChange"
       />
     </div>
   </div>
@@ -58,7 +58,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
-import { AdjustmentsHorizontalIcon, LockOpenIcon } from '@heroicons/vue/24/outline';
+import { AdjustmentsHorizontalIcon } from '@heroicons/vue/24/outline';
 
 const beersStore = useBeersStore();
 const presets = [

@@ -1,3 +1,5 @@
+<!-- eslint-disable vue/multi-word-component-names -->
+
 <template>
   <div
     class="navbar bg-base-200 border-b border-base-content/10 shadow-lg sticky z-40 px-4 sm:px-6"
@@ -5,7 +7,7 @@
     <!-- Navbar Start: Brand Logo & Title -->
     <div class="navbar-start gap-3">
       <!-- Mobile Dropdown Menu -->
-      <div class="dropdown lg:hidden" v-if="authStore.isAdmin">
+      <div v-if="authStore.isAdmin" class="dropdown lg:hidden">
         <label tabindex="0" class="btn btn-ghost btn-circle btn-sm">
           <Bars3Icon class="w-5 h-5" />
         </label>
@@ -57,7 +59,7 @@
     </div>
 
     <!-- Navbar Center: Desktop Menu Links -->
-    <div class="navbar-center hidden lg:flex" v-if="authStore.isAdmin">
+    <div v-if="authStore.isAdmin" class="navbar-center hidden lg:flex">
       <!-- DaisyUI Menu Horizontal -->
       <ul class="menu menu-horizontal px-1 gap-2 font-bold text-sm">
         <li>
@@ -117,13 +119,13 @@
             </li>
             <div class="divider my-1"></div>
             <li>
-              <button @click="handleChangePassword" class="font-bold">
+              <button class="font-bold" @click="handleChangePassword">
                 <KeyIcon class="w-4 h-4" />
                 Wachtwoord wijzigen
               </button>
             </li>
             <li>
-              <button @click="handleLogout" class="text-error hover:bg-error/10 font-bold">
+              <button class="text-error hover:bg-error/10 font-bold" @click="handleLogout">
                 <ArrowLeftOnRectangleIcon class="w-4 h-4" />
                 Uitloggen
               </button>

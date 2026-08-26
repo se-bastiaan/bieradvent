@@ -10,7 +10,7 @@
             <h2 class="text-lg sm:text-xl font-black text-white">Jouw Advent Ontdekkingsreis</h2>
           </div>
           <p class="text-xs sm:text-sm text-stone-300 font-medium">
-            <span class="text-warning font-bold">{{ unlockedBeersCount }}</span> van {{ beersStore.beers.length }} bieren
+            <span class="text-warning font-bold">{{ unlockedBeersCount }}</span> van 24 bieren
             ontgrendeld • <span class="text-warning font-bold">{{ reviewedCount }}</span> bieren
             door jou beoordeeld
           </p>
@@ -25,12 +25,9 @@
         :day="index + 1"
         :beer="beer"
       />
-
-      <AdventDoorCard
-        v-if="beersStore.beers.length === 0"
-        v-for="(beer, index) in Array(24).fill(0)"
-        :day="index + 1"
-      />
+      <template v-if="beersStore.beers.length === 0">
+        <AdventDoorCard v-for="(beer, index) in Array(24).fill(0)" :key="index" :day="index + 1" />
+      </template>
     </div>
   </section>
 </template>

@@ -98,7 +98,7 @@ export const useReviewsStore = defineStore('reviews', () => {
           userReviewsByBeer.value[beerId] = myReview;
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(`Error fetching reviews for beer ${beerId}:`, err);
     } finally {
       loading.value = false;
@@ -206,7 +206,7 @@ export const useReviewsStore = defineStore('reviews', () => {
       }
 
       return { success: true, review: savedReview };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error submitting review:', err);
       const msg = err.message || 'Kon beoordeling niet opslaan. Probeer het opnieuw.';
       error.value = msg;

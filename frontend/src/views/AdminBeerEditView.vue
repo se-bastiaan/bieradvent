@@ -32,8 +32,8 @@
     <!-- Edit Form -->
     <form
       v-else
-      @submit.prevent="handleSave"
       class="card bg-base-200 p-6 sm:p-10 rounded-3xl border border-amber-500/25 shadow-2xl space-y-8"
+      @submit.prevent="handleSave"
     >
       <div
         class="border-b border-amber-500/15 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
@@ -175,11 +175,11 @@
               >Afbeelding URL
             </label>
             <input
-              @change="handleFileSelect"
               type="file"
               class="file-input file-input-sm input-bordered bg-base-100 font-mono text-xsmtext-stone-100 rounded-xl"
+              @change="handleFileSelect"
             />
-            <img width="200" v-if="imagePreview" :src="imagePreview" />
+            <img v-if="imagePreview" width="200" :src="imagePreview" />
           </fieldset>
         </div>
       </div>
@@ -252,9 +252,7 @@ import { getBeerImageUrl } from '@/services/pocketbase.ts';
 const route = useRoute();
 const beersStore = useBeersStore();
 
-const day = computed(() => {
-  beersStore.beers.findIndex((b) => b.id === beerId);
-});
+const day = computed(() => beersStore.beers.findIndex((b) => b.id === beerId));
 
 const imagePreview = computed(() => {
   if (formData.image) {
@@ -331,7 +329,7 @@ async function handleSave() {
   try {
     await beersStore.updateBeer(beerId, {
       unlock_date: Temporal.PlainDate.from(formData.unlock_date)
-        .toPlainDateTime('05:00')
+        .toPlainDateTime('00:00')
         .toZonedDateTime('Europe/Amsterdam')
         .toString({ timeZoneName: 'never' }),
       name: formData.name,
@@ -350,7 +348,7 @@ async function handleSave() {
     setTimeout(() => {
       successMessage.value = null;
     }, 4000);
-  } catch (err: any) {
+  } catch (err: unknown) {
     errorMessage.value = err.message || 'Fout bij opslaan van de gegevens.';
   } finally {
     saving.value = false;

@@ -43,5 +43,5 @@
 </template>
 
 <script setup lang="ts">
-import { LockClosedIcon, SparklesIcon, PencilSquareIcon } from '@heroicons/vue/24/outline';
+import { LockClosedIcon, SparklesIcon } from '@heroicons/vue/24/outline';
 </script>

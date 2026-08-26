@@ -170,10 +170,12 @@
           <BookOpenIcon class="w-5 h-5 text-warning" />
           <h2 class="card-title text-lg font-black text-white">Bierverhaal</h2>
         </div>
+        <!-- eslint-disable vue/no-v-html -->
         <div
           class="prose prose-invert prose-amber max-w-none text-xs sm:text-sm text-stone-200 leading-relaxed font-medium"
           v-html="beer.description"
         ></div>
+        <!-- eslint-enable vue/no-v-html -->
       </section>
 
       <!-- Review & Community Section -->
@@ -225,7 +227,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   LockClosedIcon,
-  ClockIcon,
   BookOpenIcon,
 } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';

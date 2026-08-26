@@ -406,7 +406,7 @@ async function seed() {
         listRule: '@request.auth.role = "admin"',   // Only admins can list all users
       } as any);
       console.log('✅ Users collection bijgewerkt met invite-only regels.');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('⚠️ Users schema check:', err.message);
     }
 
@@ -616,7 +616,7 @@ async function seed() {
     }
 
     console.log('🎉 Seeding succesvol voltooid! Alle 24 bieren, demo accounts en data staan klaar.');
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('❌ Fout tijdens seeden:', err);
     process.exit(1);
   }

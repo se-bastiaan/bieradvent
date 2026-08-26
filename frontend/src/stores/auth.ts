@@ -169,7 +169,7 @@ export const useAuthStore = defineStore('auth', () => {
       });
       participants.value.push(created);
       return created;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error creating participant:', err);
       throw err;
     }
@@ -184,7 +184,7 @@ export const useAuthStore = defineStore('auth', () => {
         sort: '-created',
       });
       participants.value = records;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching participants:', err);
     } finally {
       loadingParticipants.value = false;

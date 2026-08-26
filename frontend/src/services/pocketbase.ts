@@ -12,7 +12,7 @@ export function getBeerImageUrl(
   thumbnail?: '600x0' | '0x600',
 ): string {
   if (beer.image) {
-    return pb.files.getURL(beer as any, beer.image, thumbnail ? { thumb: thumbnail } : undefined);
+    return pb.files.getURL(beer, beer.image, thumbnail ? { thumb: thumbnail } : undefined);
   }
   // Festive fallback image
   return 'https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=800&auto=format&fit=crop&q=80';

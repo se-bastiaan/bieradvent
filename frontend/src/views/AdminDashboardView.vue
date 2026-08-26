@@ -11,7 +11,7 @@
             <h1 class="card-title text-2xl font-black text-base-content">Bierista Beheerpaneel</h1>
           </div>
           <p class="text-xs text-base-content/70 mt-1">
-            Beheer alle bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor
+            Beheer de 24 bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor
             de Egel Adventbox.
           </p>
         </div>
@@ -63,16 +63,16 @@
       class="tabs tabs-box tabs-lg bg-base-200 shadow-xl border border-base-content/10 overflow-hidden"
     >
       <button
-        @click="activeTab = 'beers'"
         class="tab font-black text-sm transition-all"
         :class="{ 'tab-active text-primary font-black': activeTab === 'beers' }"
+        @click="activeTab = 'beers'"
       >
         Bierbeheer
       </button>
       <button
-        @click="activeTab = 'users'"
         class="tab font-black text-sm transition-all"
         :class="{ 'tab-active text-primary font-black': activeTab === 'users' }"
+        @click="activeTab = 'users'"
       >
         Deelnemers
       </button>
@@ -183,8 +183,8 @@
           </p>
 
           <form
-            @submit.prevent="handleCreateUser"
             class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end pt-2"
+            @submit.prevent="handleCreateUser"
           >
             <div class="form-control">
               <label class="label py-1">
@@ -278,9 +278,9 @@
                   <td class="text-right px-4">
                     <button
                       v-if="part.id !== authStore.user?.id"
-                      @click="handleDeleteUser(part.id, part.name)"
                       class="btn btn-xs btn-error"
                       title="Verwijder deelnemer"
+                      @click="handleDeleteUser(part.id, part.name)"
                     >
                       <TrashIcon class="w-3.5 h-3.5" />
                     </button>
@@ -300,13 +300,7 @@ import { ref, reactive, computed, onMounted } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
-import {
-  ShieldCheckIcon,
-  EyeIcon,
-  PencilSquareIcon,
-  UserPlusIcon,
-  TrashIcon,
-} from '@heroicons/vue/24/outline';
+import { ShieldCheckIcon, EyeIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline';
 import { formatDate } from '@/services/dates.ts';
 
 const beersStore = useBeersStore();
@@ -389,7 +383,7 @@ async function handleCreateUser() {
     setTimeout(() => {
       userSuccessMsg.value = null;
     }, 4000);
-  } catch (err: any) {
+  } catch (err: unknown) {
     userErrorMsg.value = err.message || 'Fout bij aanmaken van deelnemer.';
   } finally {
     creatingUser.value = false;

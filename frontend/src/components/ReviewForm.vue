@@ -46,7 +46,7 @@
       </div>
 
       <!-- Review Form -->
-      <form v-else @submit.prevent="handleSubmit" class="space-y-6">
+      <form v-else class="space-y-6" @submit.prevent="handleSubmit">
         <!-- 1. Score Selector (DaisyUI component) -->
         <div class="form-control">
           <label class="label">
@@ -69,13 +69,13 @@
               v-for="tag in availableTags"
               :key="tag"
               type="button"
-              @click="toggleTag(tag)"
               class="btn btn-sm rounded-xl transition-all"
               :class="
                 selectedTags.includes(tag)
                   ? 'btn-warning font-black text-neutral-950 shadow'
                   : 'btn-outline btn-ghost border-base-content/20 text-base-content hover:border-warning'
               "
+              @click="toggleTag(tag)"
             >
               {{ tag }}
             </button>
@@ -126,12 +126,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useReviewsStore } from '@/stores/reviews';
 import RatingSelector from './RatingSelector.vue';
 import confetti from 'canvas-confetti';
-import {
-  PencilSquareIcon,
-  UserCircleIcon,
-  CheckCircleIcon,
-  TrashIcon,
-} from '@heroicons/vue/24/outline';
+import { PencilSquareIcon, UserCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps<{
   beerId: string;
@@ -235,14 +230,6 @@ async function handleSubmit() {
     emit('submitted');
   } else {
     errorMessage.value = res.error || 'Er is een fout opgetreden bij het indienen.';
-  }
-}
-
-async function handleDelete() {
-  if (!existingReview.value) return;
-  if (confirm('Weet je zeker dat je jouw review wilt verwijderen?')) {
-    await reviewsStore.deleteReview(existingReview.value.id, props.beerId);
-    populateForm();
   }
 }
 </script>
