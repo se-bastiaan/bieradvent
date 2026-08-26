@@ -224,13 +224,6 @@
                     >
                   </div>
                 </div>
-
-                <p
-                  v-if="wrappedStats.reviewedBeers < wrappedStats.totalBeers"
-                  class="text-[11px] text-center text-base-content/50 italic"
-                >
-                  Je hebt {{ wrappedStats.reviewedBeers }} van de 24 bieren beoordeeld.
-                </p>
               </div>
 
               <div v-else-if="currentSlide === 2" class="space-y-4">
@@ -267,7 +260,7 @@
                               ? 'bg-slate-300 text-neutral-950'
                               : item.rank === 3
                                 ? 'bg-amber-700 text-white'
-                                : 'bg-base-300 text-base-content/80'
+                                : 'bg-white/20 text-base-content/80'
                         "
                       >
                         {{ item.rank }}
@@ -302,9 +295,7 @@
                   <span class="badge badge-error badge-sm font-black uppercase text-white">
                     Eerlijk is eerlijk
                   </span>
-                  <h3 class="text-2xl sm:text-3xl font-black text-white">
-                    🫣 De tegenvaller van deze advent
-                  </h3>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">'t was net Heineken</h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
                     Iedere proever heeft zijn grenzen. Dit was jouw minst gewaardeerde bier.
                   </p>
@@ -321,7 +312,7 @@
                   <div
                     class="w-16 h-16 rounded-2xl bg-error/15 text-error flex items-center justify-center text-3xl mx-auto"
                   >
-                    💀
+                    😭
                   </div>
 
                   <div class="space-y-1">
@@ -353,7 +344,7 @@
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Smaakpapillen
                   </span>
-                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw smaakprofiel 🌶️</h3>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw smaakprofiel️</h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
                     Gebaseerd op jouw ingevulde smaaknotities en aroma-tags.
                   </p>
@@ -429,11 +420,11 @@
               <div v-else-if="currentSlide === 5" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
-                    Groepswinnaar
+                    Grote winnaar
                   </span>
-                  <h3 class="text-2xl sm:text-3xl font-black text-white">De publieksfavoriet 🏆</h3>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">De publieksfavoriet</h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
-                    Het hoogst gewaardeerde bier door het voltallige publiek.
+                    Het hoogst gewaardeerde bier volgens alle proevers.
                   </p>
                 </div>
 
@@ -451,7 +442,7 @@
                   <div
                     class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl mx-auto shadow"
                   >
-                    👑
+                    🏆
                   </div>
 
                   <div class="space-y-1">
@@ -480,14 +471,13 @@
 
               <div v-else-if="currentSlide === 6" class="text-center space-y-5">
                 <div class="space-y-1">
-                  <span class="badge badge-error badge-outline badge-sm font-black uppercase">
-                    Groepsoordeel
+                  <span class="badge badge-error badge-sm font-black uppercase">
+                    Grote verliezer
                   </span>
-                  <h3 class="text-2xl sm:text-3xl font-black text-white">
-                    Minst populaire bier 💀
-                  </h3>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Minst populaire bier</h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
-                    Het bier dat over de hele groep gemiddeld het laagst scoorde.
+                    Het bier dat over de hele groep gemiddeld het laagst
+                    scoorde.
                   </p>
                 </div>
 
@@ -503,7 +493,7 @@
                   class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-base-content/10 shadow-xl space-y-4"
                 >
                   <div
-                    class="w-14 h-14 rounded-2xl bg-base-300 flex items-center justify-center text-2xl mx-auto text-base-content/60"
+                    class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-2xl mx-auto text-base-content/60"
                   >
                     📉
                   </div>
@@ -537,11 +527,11 @@
 
               <div v-else-if="currentSlide === 7" class="text-center space-y-5">
                 <div class="space-y-1">
-                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                  <span class="badge badge-info badge-sm font-black uppercase text-neutral-950">
                     Controversieel
                   </span>
                   <h3 class="text-2xl sm:text-3xl font-black text-white">
-                    Meest verdeelde bier ⚡
+                    Meest polariserende bier
                   </h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
                     Het bier met de grootste meningsverschillen.
@@ -604,9 +594,9 @@
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Timing & Snelheid
                   </span>
-                  <h3 class="text-2xl sm:text-3xl font-black text-white">Punctualiteit 🏎️</h3>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Punctualiteit️</h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
-                    Hoe snel reviewde jij vergeleken met andere proevers?
+                    Hoe snel had jij je mening klaar vergeleken met andere proevers?
                   </p>
                 </div>
 
@@ -687,7 +677,7 @@
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Discipline
                   </span>
-                  <h3 class="text-2xl sm:text-3xl font-black text-white">Advent streak 🔥</h3>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Advent streak</h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
                     Bieren geproefd op de ontgrendeldag.
                   </p>
@@ -700,7 +690,7 @@
                   <span class="text-4xl block">👑</span>
                   <h4 class="text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
                   <p class="text-sm font-bold leading-relaxed">
-                    Wauw! Je proefde alle 24 bieren op hun eigen Adventdag. Een legendarische
+                    Wauw! Je proefde alle bieren op hun eigen Adventdag. Een legendarische
                     prestatie!
                   </p>
                 </div>
@@ -749,9 +739,9 @@
               <div v-else-if="currentSlide === 10" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
-                    Mening
+                    Ieder z'n eigen mening
                   </span>
-                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jij vs. de rest ❤️</h3>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jij vs. de rest</h3>
                   <p class="text-xs sm:text-sm text-base-content/70">
                     Jouw scoregemiddelde vergeleken met het groepsgemiddelde.
                   </p>
@@ -842,7 +832,7 @@
                         Officiële terugblik
                       </span>
                       <h4 class="text-lg sm:text-xl font-black text-white">
-                        {{ authStore.user?.name.split(' ')[0] || 'Bierproever' }}
+                        {{ authStore.user?.name || 'Bierproever' }}
                       </h4>
                     </div>
                     <span class="text-3xl">🦔🍺</span>
@@ -1016,7 +1006,7 @@
           v-if="wrappedStats.communityLeastFavorite"
           class="bg-base-200 rounded-2xl p-5 border border-primary/30 space-y-2"
         >
-          <span class="text-xs font-black uppercase text-primary">💀 Minst populaire bier</span>
+          <span class="text-xs font-black uppercase text-primary">📉 Minst populaire bier</span>
           <h4 class="text-base font-black text-white">
             {{ wrappedStats.communityLeastFavorite.beer.name }}
           </h4>
@@ -1145,7 +1135,7 @@ const wrappedStats = computed(() => {
 const verdictText = computed(() => {
   const stats = wrappedStats.value;
   if (stats.isWareAdventist) {
-    return '👑 Ware Adventist: 24/24 bieren op tijd geproefd!';
+    return '👑 Ware Adventist: alle bieren op tijd geproefd!';
   }
   if (stats.punctuality.classification === 'early') {
     return '🏎️ Jij was officieel een vroege Adventist 🦔🍺';
@@ -1220,7 +1210,7 @@ async function copySummary() {
   const stats = wrappedStats.value;
   const text = `🎄 Egel Bier Wrapped ${stats.year} 🦔🍺
 👤 ${authStore.user?.name || 'Proever'}
-📊 ${stats.reviewedBeers}/24 bieren · Gemiddelde score: ${formatScore(stats.averageScore)}
+📊 Gemiddelde score: ${formatScore(stats.averageScore)}
 🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak
 ${verdictText.value}`;
 

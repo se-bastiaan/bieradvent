@@ -10,7 +10,7 @@
             <h2 class="text-lg sm:text-xl font-black text-white">Jouw Advent Ontdekkingsreis</h2>
           </div>
           <p class="text-xs sm:text-sm text-stone-300 font-medium">
-            <span class="text-warning font-bold">{{ unlockedBeersCount }}</span> van 24 bieren
+            <span class="text-warning font-bold">{{ unlockedBeersCount }}</span> van {{ beersStore.beers.length }} bieren
             ontgrendeld • <span class="text-warning font-bold">{{ reviewedCount }}</span> bieren
             door jou beoordeeld
           </p>

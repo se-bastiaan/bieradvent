@@ -11,7 +11,7 @@
             <h1 class="card-title text-2xl font-black text-base-content">Bierista Beheerpaneel</h1>
           </div>
           <p class="text-xs text-base-content/70 mt-1">
-            Beheer de 24 bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor
+            Beheer alle bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor
             de Egel Adventbox.
           </p>
         </div>

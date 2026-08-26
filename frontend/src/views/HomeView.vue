@@ -62,14 +62,14 @@ const unlockedCount = computed(
 );
 
 const isAdventFinished = computed(() => {
-  return unlockedCount.value >= beersStore.beers.length;
+  return (
+    unlockedCount.value >= beersStore.beers.length &&
+    beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))
+  );
 });
 
 const isWrappedReady = computed(() => {
-  return (
-    isAdventFinished.value &&
-    beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))
-  );
+  return unlockedCount.value >= beersStore.beers.length;
 });
 
 onMounted(async () => {

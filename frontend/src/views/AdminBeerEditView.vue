@@ -329,15 +329,9 @@ async function handleSave() {
   errorMessage.value = null;
 
   try {
-    console.log(
-      Temporal.PlainDate.from(formData.unlock_date)
-        .toPlainDateTime('00:00')
-        .toZonedDateTime('Europe/Amsterdam')
-        .toString({ timeZoneName: 'never' }),
-    );
     await beersStore.updateBeer(beerId, {
       unlock_date: Temporal.PlainDate.from(formData.unlock_date)
-        .toPlainDateTime('00:00')
+        .toPlainDateTime('05:00')
         .toZonedDateTime('Europe/Amsterdam')
         .toString({ timeZoneName: 'never' }),
       name: formData.name,
