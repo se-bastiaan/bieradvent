@@ -36,7 +36,8 @@
 
     <WrappedHero v-if="isWrappedReady" />
     <TodayBeerHero v-if="!isAdventFinished || beersStore.isSimulationActive" />
-    <AdventGrid />
+    <AdventGrid v-if="hasAdventStarted" />
+    <AdventCountdown v-else />
   </div>
 </template>
 
@@ -49,6 +50,7 @@ import TodayBeerHero from '@/components/TodayBeerHero.vue';
 import AdventGrid from '@/components/AdventGrid.vue';
 import { SparklesIcon } from '@heroicons/vue/24/outline';
 import WrappedHero from '@/components/WrappedHero.vue';
+import AdventCountdown from '@/components/AdventCountdown.vue';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
@@ -58,6 +60,10 @@ const wrappedYear = computed(() => getWrappedYear(beersStore.beers));
 const unlockedCount = computed(
   () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,
 );
+
+const hasAdventStarted = computed(() => {
+  return unlockedCount.value > 0;
+});
 
 const isAdventFinished = computed(() => {
   return unlockedCount.value >= beersStore.beers.length;

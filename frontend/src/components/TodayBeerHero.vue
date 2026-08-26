@@ -111,28 +111,6 @@
       </div>
     </div>
   </section>
-  <div v-else-if="!started" class="w-full">
-    <!-- Today's Beer Card (Front and Center) -->
-    <div
-      class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 border-2 border-warning/50 shadow-2xl p-5 sm:p-8 gold-glow"
-    >
-      <!-- Ambient Glow Behind Card -->
-      <div
-        class="absolute -top-12 -right-12 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"
-      ></div>
-
-      <!-- Top Header Badge -->
-      <div class="flex flex-wrap items-center justify-center">
-        <div class="flex items-center">
-          <span
-            class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"
-          >
-            Nog even geduld, het is nog geen 1 december.
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
 </template>
 
 <script setup lang="ts">
@@ -151,11 +129,6 @@ const router = useRouter();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
-
-const started = computed(() => {
-  const unlocked = beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b));
-  return unlocked.length > 0;
-});
 
 const todayBeer = computed(() => {
   const eff = beersStore.effectiveDate;
