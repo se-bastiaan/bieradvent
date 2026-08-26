@@ -33,7 +33,7 @@
               CJ
             </div>
             <div>
-              <h4 class="font-black text-sm text-white">Gecureerd door Chris Jager</h4>
+              <h4 class="font-black text-sm text-white">Gecureerd door Chris</h4>
               <p class="text-xs text-amber-300 font-bold">Bierista</p>
             </div>
           </div>
