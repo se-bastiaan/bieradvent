@@ -27,8 +27,9 @@
       />
 
       <AdventDoorCard
-        v-for="(beer, index) in Array(24 - beersStore.beers.length).fill(0)"
-        :day="beersStore.beers.length + index + 1"
+        v-if="beersStore.beers.length === 0"
+        v-for="(beer, index) in Array(24).fill(0)"
+        :day="index + 1"
       />
     </div>
   </section>

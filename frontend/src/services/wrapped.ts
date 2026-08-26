@@ -104,7 +104,7 @@ export function calculateSampleStandardDeviation(scores: number[]): number {
 
 
 function getBeerCommunityStats(allReviewsByBeer: Record<string, Review[]>, beerId: string, excludeUserId?: string) {
-  const reviews = allReviewsByBeer[beerId].filter(
+  const reviews = (allReviewsByBeer[beerId] ?? []).filter(
     (review) => review.user !== excludeUserId,
   ) || [];
   if (reviews.length === 0) {

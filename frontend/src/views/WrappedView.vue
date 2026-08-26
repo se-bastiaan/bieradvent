@@ -1,1121 +1,1097 @@
 <template>
-    <div
-      v-if="isLocked && !authStore.isAdmin"
-      class="card glass-panel border border-warning/30 shadow-2xl p-6 sm:p-10 text-center space-y-6"
-    >
-      <div class="avatar placeholder mx-auto">
-        <div
-          class="bg-gradient-to-br from-amber-500 to-amber-800 text-neutral-950 rounded-3xl w-20 h-20 shadow-xl flex items-center justify-center text-4xl"
-        >
-          🎁
-        </div>
-      </div>
-
-      <div class="space-y-2 max-w-lg mx-auto">
-        <span
-          class="badge badge-warning badge-outline font-black uppercase tracking-wider text-xs px-3 py-1"
-        >
-          Binnenkort beschikbaar
-        </span>
-        <h1 class="text-2xl sm:text-4xl font-black text-white">
-          Egel Bier Wrapped {{ wrappedStats.year }}
-        </h1>
-        <p class="text-sm sm:text-base text-base-content/80 leading-relaxed">
-          De Wrapped-terugblik ontgrendelt automatisch zodra alle adventsdeurtjes zijn geopend en je
-          ratings hebt voltooid.
-        </p>
-      </div>
-
-      <div class="bg-base-200/80 rounded-2xl p-4 max-w-sm mx-auto border border-base-content/10">
-        <div class="flex items-center justify-between text-xs font-bold mb-2">
-          <span>Adventsvoortgang</span>
-          <span class="text-warning"
-            >{{ unlockedCount }} / {{ beersStore.beers.length }} Bieren</span
-          >
-        </div>
-        <progress
-          class="progress progress-warning w-full"
-          :value="unlockedCount"
-          :max="beersStore.beers.length"
-        ></progress>
-      </div>
-
-      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <router-link
-          to="/"
-          class="btn btn-primary btn-sm sm:btn-md font-black text-neutral-950 rounded-xl px-6"
-        >
-          <ArrowLeftIcon class="w-4 h-4 mr-1" />
-          Terug naar kalender
-        </router-link>
+  <div
+    v-if="isLocked && !authStore.isAdmin"
+    class="card glass-panel border border-warning/30 shadow-2xl p-6 sm:p-10 text-center space-y-6"
+  >
+    <div class="avatar placeholder mx-auto">
+      <div
+        class="bg-gradient-to-br from-amber-500 to-amber-800 text-neutral-950 rounded-3xl w-20 h-20 shadow-xl flex items-center justify-center text-4xl"
+      >
+        🎁
       </div>
     </div>
 
-    <div v-else class="space-y-4 sm:space-y-6">
-      <div class="flex items-center justify-between gap-2 px-1">
-        <router-link
-          to="/"
-          class="btn btn-ghost btn-xs sm:btn-sm gap-1.5 text-base-content/70 hover:text-white rounded-xl"
+    <div class="space-y-2 max-w-lg mx-auto">
+      <span
+        class="badge badge-warning badge-outline font-black uppercase tracking-wider text-xs px-3 py-1"
+      >
+        Binnenkort beschikbaar
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-black text-white">
+        Egel Bier Wrapped {{ wrappedStats.year }}
+      </h1>
+      <p class="text-sm sm:text-base text-base-content/80 leading-relaxed">
+        De Wrapped-terugblik ontgrendelt automatisch zodra alle adventsdeurtjes zijn geopend en je
+        ratings hebt voltooid.
+      </p>
+    </div>
+
+    <div class="bg-base-200/80 rounded-2xl p-4 max-w-sm mx-auto border border-base-content/10">
+      <div class="flex items-center justify-between text-xs font-bold mb-2">
+        <span>Adventsvoortgang</span>
+        <span class="text-warning">{{ unlockedCount }} / {{ beersStore.beers.length }} Bieren</span>
+      </div>
+      <progress
+        class="progress progress-warning w-full"
+        :value="unlockedCount"
+        :max="beersStore.beers.length"
+      ></progress>
+    </div>
+
+    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <router-link
+        to="/"
+        class="btn btn-primary btn-sm sm:btn-md font-black text-neutral-950 rounded-xl px-6"
+      >
+        <ArrowLeftIcon class="w-4 h-4 mr-1" />
+        Terug naar kalender
+      </router-link>
+    </div>
+  </div>
+
+  <div v-else class="space-y-4 sm:space-y-6">
+    <div class="flex items-center justify-between gap-2 px-1">
+      <router-link
+        to="/"
+        class="btn btn-ghost btn-xs sm:btn-sm gap-1.5 text-base-content/70 hover:text-white rounded-xl"
+      >
+        <ArrowLeftIcon class="w-4 h-4" />
+        <span class="hidden xs:inline">Kalender</span>
+      </router-link>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          @click="isOverviewMode = !isOverviewMode"
+          class="btn btn-xs sm:btn-sm rounded-xl font-bold border border-base-content/15"
+          :class="isOverviewMode ? 'btn-warning text-neutral-950' : 'btn-ghost'"
         >
-          <ArrowLeftIcon class="w-4 h-4" />
-          <span class="hidden xs:inline">Kalender</span>
-        </router-link>
+          <Squares2X2Icon class="w-4 h-4" />
+          <span class="text-xs">{{ isOverviewMode ? 'Statistieken' : 'Overzicht' }}</span>
+        </button>
 
-        <div class="flex items-center gap-1.5">
-          <button
-            @click="isOverviewMode = !isOverviewMode"
-            class="btn btn-xs sm:btn-sm rounded-xl font-bold border border-base-content/15"
-            :class="isOverviewMode ? 'btn-warning text-neutral-950' : 'btn-ghost'"
-          >
-            <Squares2X2Icon class="w-4 h-4" />
-            <span class="text-xs">{{ isOverviewMode ? 'Statistieken' : 'Overzicht' }}</span>
-          </button>
+        <button
+          @click="triggerConfetti"
+          class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
+          title="Confetti!"
+          aria-label="Vuur confetti af"
+        >
+          🎉
+        </button>
+      </div>
+    </div>
 
-          <button
-            @click="triggerConfetti"
-            class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
-            title="Confetti!"
-            aria-label="Vuur confetti af"
-          >
-            🎉
-          </button>
-        </div>
+    <div v-if="!isOverviewMode" class="relative">
+      <div class="flex items-center gap-1 sm:gap-1.5 mb-3 sm:mb-4 px-1">
+        <button
+          v-for="(_, idx) in slides"
+          :key="idx"
+          @click="goToSlide(idx)"
+          class="h-1.5 sm:h-2 flex-1 rounded-full transition-all duration-300 relative overflow-hidden"
+          :class="
+            idx === currentSlide
+              ? 'bg-amber-400 shadow-sm shadow-amber-400/50'
+              : idx < currentSlide
+                ? 'bg-amber-500/60'
+                : 'bg-base-content/20'
+          "
+          :aria-label="`Ga naar kaart ${idx + 1}`"
+        ></button>
       </div>
 
-      <div v-if="!isOverviewMode" class="relative">
-        <div class="flex items-center gap-1 sm:gap-1.5 mb-3 sm:mb-4 px-1">
-          <button
-            v-for="(_, idx) in slides"
-            :key="idx"
-            @click="goToSlide(idx)"
-            class="h-1.5 sm:h-2 flex-1 rounded-full transition-all duration-300 relative overflow-hidden"
-            :class="
-              idx === currentSlide
-                ? 'bg-amber-400 shadow-sm shadow-amber-400/50'
-                : idx < currentSlide
-                  ? 'bg-amber-500/60'
-                  : 'bg-base-content/20'
-            "
-            :aria-label="`Ga naar kaart ${idx + 1}`"
-          ></button>
-        </div>
+      <div
+        class="relative rounded-3xl overflow-hidden glass-panel border border-amber-500/30 shadow-2xl min-h-[540px] sm:min-h-[580px] flex flex-col justify-between p-5 sm:p-8"
+      >
+        <div
+          class="absolute -top-24 -right-24 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"
+        ></div>
+        <div
+          class="absolute -bottom-24 -left-24 w-80 h-80 bg-amber-700/15 rounded-full blur-3xl pointer-events-none"
+        ></div>
 
         <div
-          class="relative rounded-3xl overflow-hidden glass-panel border border-amber-500/30 shadow-2xl min-h-[540px] sm:min-h-[580px] flex flex-col justify-between p-5 sm:p-8 select-none"
+          class="relative z-10 flex items-center justify-between text-xs text-base-content/60 font-bold mb-4"
         >
-          <div
-            class="absolute -top-24 -right-24 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"
-          ></div>
-          <div
-            class="absolute -bottom-24 -left-24 w-80 h-80 bg-amber-700/15 rounded-full blur-3xl pointer-events-none"
-          ></div>
-
-          <div
-            class="relative z-10 flex items-center justify-between text-xs text-base-content/60 font-bold mb-4"
+          <span
+            class="flex items-center gap-1.5 text-warning transition-all"
+            v-if="currentSlide > 0"
           >
-            <span
-              class="flex items-center gap-1.5 text-warning transition-all"
-              v-if="currentSlide > 0"
-            >
-              <SparklesIcon class="w-4 h-4" />
-              Egel Bier Wrapped {{ wrappedStats.year }}
-            </span>
-            <span v-else></span>
-            <span
-              class="badge badge-sm badge-ghost border-base-content/15 font-mono justify-self-end"
-            >
-              {{ currentSlide + 1 }} / {{ slides.length }}
-            </span>
-          </div>
+            <SparklesIcon class="w-4 h-4" />
+            Egel Bier Wrapped {{ wrappedStats.year }}
+          </span>
+          <span v-else></span>
+          <span
+            class="badge badge-sm badge-ghost border-base-content/15 font-mono justify-self-end"
+          >
+            {{ currentSlide + 1 }} / {{ slides.length }}
+          </span>
+        </div>
 
-          <div class="relative z-10 flex-1 flex flex-col justify-center my-auto">
-            <transition name="slide-fade" mode="out-in">
-              <div :key="currentSlide" class="w-full">
-                <div v-if="currentSlide === 0" class="text-center space-y-6 py-4">
-                  <div class="relative inline-block mx-auto">
-                    <div
-                      class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 text-neutral-950 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl shadow-amber-500/40 transform"
-                    >
-                      <HedgehogIcon class="w-20 h-20" />
-                    </div>
-                  </div>
-
-                  <div class="space-y-2">
-                    <h2
-                      class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight"
-                    >
-                      Egel Bier Wrapped
-                      <span
-                        class="block text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500"
-                      >
-                        {{ wrappedStats.year }}
-                      </span>
-                    </h2>
-                  </div>
-
+        <div class="relative z-10 flex-1 flex flex-col justify-center my-auto">
+          <transition name="slide-fade" mode="out-in">
+            <div :key="currentSlide" class="w-full">
+              <div v-if="currentSlide === 0" class="text-center space-y-6 py-4">
+                <div class="relative inline-block mx-auto">
                   <div
-                    class="bg-base-200/70 backdrop-blur rounded-2xl p-4 max-w-sm mx-auto border border-base-content/10"
+                    class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl sm:rounded-4xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 text-neutral-950 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl shadow-amber-500/40 transform"
                   >
-                    <p class="text-xs sm:text-sm text-base-content/80">
-                      Hallo
-                      <strong class="text-white">{{
-                        authStore.user?.name.split(' ')[0] || 'Proever'
-                      }}</strong
-                      >! Laten we ontdekken hoe jouw adventsavontuur eruitzag.
-                    </p>
+                    <HedgehogIcon class="w-20 h-20" />
                   </div>
                 </div>
 
-                <div v-else-if="currentSlide === 1" class="space-y-5">
-                  <div class="text-center space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Overzicht
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">
-                      Jouw advent in cijfers
-                    </h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Jouw persoonlijke proefstatistieken van de adventbox.
-                    </p>
-                  </div>
-
-                  <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto pt-2">
-                    <div
-                      class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
-                    >
-                      <span class="text-3xl sm:text-4xl font-black text-warning block">
-                        {{ wrappedStats.reviewedBeers }}
-                        <span class="text-sm text-base-content/50 font-normal"
-                          >/ {{ wrappedStats.totalBeers }}</span
-                        >
-                      </span>
-                      <span class="text-xs font-bold text-base-content/80 mt-1 block"
-                        >Bieren beoordeeld</span
-                      >
-                    </div>
-
-                    <div
-                      class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
-                    >
-                      <span class="text-3xl sm:text-4xl font-black text-amber-400 block">
-                        {{ wrappedStats.hasReviews ? formatScore(wrappedStats.averageScore) : '—' }}
-                      </span>
-                      <span class="text-xs font-bold text-base-content/80 mt-1 block"
-                        >Gemiddelde score</span
-                      >
-                    </div>
-
-                    <div
-                      class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
-                    >
-                      <span class="text-3xl sm:text-4xl font-black text-emerald-400 block">
-                        {{ wrappedStats.sameDayCount }}
-                      </span>
-                      <span class="text-xs font-bold text-base-content/80 mt-1 block"
-                        >Op de adventdag</span
-                      >
-                    </div>
-
-                    <div
-                      class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
-                    >
-                      <span class="text-3xl sm:text-4xl font-black text-orange-400 block">
-                        {{ wrappedStats.longestSameDayStreak }}
-                        <span class="text-xs font-normal text-base-content/60">dg</span>
-                      </span>
-                      <span class="text-xs font-bold text-base-content/80 mt-1 block"
-                        >Langste streak</span
-                      >
-                    </div>
-                  </div>
-
-                  <p
-                    v-if="wrappedStats.reviewedBeers < wrappedStats.totalBeers"
-                    class="text-[11px] text-center text-base-content/50 italic"
+                <div class="space-y-2">
+                  <h2
+                    class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight"
                   >
-                    Je hebt {{ wrappedStats.reviewedBeers }} van de 24 bieren beoordeeld.
+                    Egel Bier Wrapped
+                    <span
+                      class="block text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500"
+                    >
+                      {{ wrappedStats.year }}
+                    </span>
+                  </h2>
+                </div>
+
+                <div
+                  class="bg-base-200/70 backdrop-blur rounded-2xl p-4 max-w-sm mx-auto border border-base-content/10"
+                >
+                  <p class="text-xs sm:text-sm text-base-content/80">
+                    Hallo
+                    <strong class="text-white">{{
+                      authStore.user?.name.split(' ')[0] || 'Proever'
+                    }}</strong
+                    >! Laten we ontdekken hoe jouw adventsavontuur eruitzag.
+                  </p>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 1" class="space-y-5">
+                <div class="text-center space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Overzicht
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw advent in cijfers</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Jouw persoonlijke proefstatistieken van de adventbox.
                   </p>
                 </div>
 
-                <div v-else-if="currentSlide === 2" class="space-y-4">
-                  <div class="text-center space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Jouw favorieten
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw top 5 bieren</h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Strikt gerangschikt op jouw persoonlijke scores.
-                    </p>
-                  </div>
-
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto pt-2">
                   <div
-                    v-if="wrappedStats.topFive.length === 0"
-                    class="text-center py-8 text-base-content/60 text-sm"
+                    class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
                   >
-                    Nog geen reviews achtergelaten.
-                  </div>
-
-                  <div v-else class="space-y-2.5 max-w-lg mx-auto">
-                    <div
-                      v-for="item in wrappedStats.topFive"
-                      :key="item.beer.id"
-                      class="bg-base-200/90 rounded-2xl p-3 sm:p-4 border border-base-content/10 flex items-center justify-between gap-3 shadow-md"
-                    >
-                      <div class="flex items-center gap-3 min-w-0">
-                        <span
-                          class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-xs sm:text-sm flex-shrink-0"
-                          :class="
-                            item.rank === 1
-                              ? 'bg-amber-400 text-neutral-950 shadow-md'
-                              : item.rank === 2
-                                ? 'bg-slate-300 text-neutral-950'
-                                : item.rank === 3
-                                  ? 'bg-amber-700 text-white'
-                                  : 'bg-base-300 text-base-content/80'
-                          "
-                        >
-                          {{ item.rank }}
-                        </span>
-                        <div class="min-w-0">
-                          <h4 class="font-extrabold text-sm sm:text-base text-white truncate">
-                            {{ item.beer.name }}
-                          </h4>
-                          <p class="text-[11px] text-base-content/60 truncate">
-                            {{ item.beer.brewery }}
-                          </p>
-                          <p class="text-[10px] text-amber-300/80 mt-0.5">
-                            {{ formatScoreComparison(item.scoreDiff) }}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div class="text-right flex-shrink-0">
-                        <span
-                          class="badge badge-warning font-black text-neutral-950 text-xs sm:text-sm px-2.5 py-1"
-                        >
-                          ★ {{ formatScore(item.userScore) }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div v-else-if="currentSlide === 3" class="text-center space-y-5">
-                  <div class="space-y-1">
-                    <span class="badge badge-error badge-sm font-black uppercase text-white">
-                      Eerlijk is eerlijk
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">
-                      🫣 De tegenvaller van deze advent
-                    </h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Iedere proever heeft zijn grenzen. Dit was jouw minst gewaardeerde bier.
-                    </p>
-                  </div>
-
-                  <div v-if="!wrappedStats.lowestRated" class="py-8 text-base-content/60 text-sm">
-                    Geen reviews beschikbaar.
-                  </div>
-
-                  <div
-                    v-else
-                    class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-error/30 shadow-xl space-y-4"
-                  >
-                    <div
-                      class="w-16 h-16 rounded-2xl bg-error/15 text-error flex items-center justify-center text-3xl mx-auto"
-                    >
-                      💀
-                    </div>
-
-                    <div class="space-y-1">
-                      <h4 class="text-xl sm:text-2xl font-black text-white">
-                        {{ wrappedStats.lowestRated.beer.name }}
-                      </h4>
-                      <p class="text-xs text-base-content/60 font-semibold">
-                        {{ wrappedStats.lowestRated.beer.brewery }} ·
-                        {{ wrappedStats.lowestRated.beer.style }}
-                      </p>
-                    </div>
-
-                    <div class="pt-2">
-                      <span
-                        class="badge badge-error badge-lg font-black text-white text-base px-4 py-2 shadow"
+                    <span class="text-3xl sm:text-4xl font-black text-warning block">
+                      {{ wrappedStats.reviewedBeers }}
+                      <span class="text-sm text-base-content/50 font-normal"
+                        >/ {{ wrappedStats.totalBeers }}</span
                       >
-                        Jouw score: {{ formatScore(wrappedStats.lowestRated.userScore) }} / 10
-                      </span>
-                    </div>
-
-                    <p class="text-xs text-base-content/60 italic pt-1">
-                      Gelukkig stonden er andere meesterwerken in de doos!
-                    </p>
-                  </div>
-                </div>
-
-                <div v-else-if="currentSlide === 4" class="space-y-5">
-                  <div class="text-center space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Smaakpapillen
                     </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw smaakprofiel 🌶️</h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Gebaseerd op jouw ingevulde smaaknotities en aroma-tags.
-                    </p>
+                    <span class="text-xs font-bold text-base-content/80 mt-1 block"
+                      >Bieren beoordeeld</span
+                    >
                   </div>
 
                   <div
-                    v-if="wrappedStats.tastingProfile.topTags.length === 0"
-                    class="text-center py-8 text-base-content/60 text-sm"
+                    class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
                   >
-                    Geen aroma-tags toegevoegd in je beoordelingen.
+                    <span class="text-3xl sm:text-4xl font-black text-amber-400 block">
+                      {{ wrappedStats.hasReviews ? formatScore(wrappedStats.averageScore) : '—' }}
+                    </span>
+                    <span class="text-xs font-bold text-base-content/80 mt-1 block"
+                      >Gemiddelde score</span
+                    >
                   </div>
 
-                  <div v-else class="space-y-4 max-w-md mx-auto">
-                    <div
-                      v-if="wrappedStats.tastingProfile.mostUsedTag"
-                      class="bg-gradient-to-r from-amber-500/20 via-base-200 to-base-200 rounded-2xl p-4 border border-amber-500/30 flex items-center justify-between"
+                  <div
+                    class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
+                  >
+                    <span class="text-3xl sm:text-4xl font-black text-emerald-400 block">
+                      {{ wrappedStats.sameDayCount }}
+                    </span>
+                    <span class="text-xs font-bold text-base-content/80 mt-1 block"
+                      >Op de adventdag</span
                     >
-                      <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider text-warning">
-                          Meest genoemde smaakprofiel
-                        </span>
-                        <h4 class="text-lg font-black text-white mt-0.5">
-                          {{ wrappedStats.tastingProfile.mostUsedTag.tag }}
+                  </div>
+
+                  <div
+                    class="bg-base-200/80 rounded-2xl p-4 text-center border border-base-content/10"
+                  >
+                    <span class="text-3xl sm:text-4xl font-black text-orange-400 block">
+                      {{ wrappedStats.longestSameDayStreak }}
+                      <span class="text-xs font-normal text-base-content/60">dg</span>
+                    </span>
+                    <span class="text-xs font-bold text-base-content/80 mt-1 block"
+                      >Langste streak</span
+                    >
+                  </div>
+                </div>
+
+                <p
+                  v-if="wrappedStats.reviewedBeers < wrappedStats.totalBeers"
+                  class="text-[11px] text-center text-base-content/50 italic"
+                >
+                  Je hebt {{ wrappedStats.reviewedBeers }} van de 24 bieren beoordeeld.
+                </p>
+              </div>
+
+              <div v-else-if="currentSlide === 2" class="space-y-4">
+                <div class="text-center space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Jouw favorieten
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw top 5 bieren</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Strikt gerangschikt op jouw persoonlijke scores.
+                  </p>
+                </div>
+
+                <div
+                  v-if="wrappedStats.topFive.length === 0"
+                  class="text-center py-8 text-base-content/60 text-sm"
+                >
+                  Nog geen reviews achtergelaten.
+                </div>
+
+                <div v-else class="space-y-2.5 max-w-lg mx-auto">
+                  <div
+                    v-for="item in wrappedStats.topFive"
+                    :key="item.beer.id"
+                    class="bg-base-200/90 rounded-2xl p-3 sm:p-4 border border-base-content/10 flex items-center justify-between gap-3 shadow-md"
+                  >
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span
+                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-xs sm:text-sm flex-shrink-0"
+                        :class="
+                          item.rank === 1
+                            ? 'bg-amber-400 text-neutral-950 shadow-md'
+                            : item.rank === 2
+                              ? 'bg-slate-300 text-neutral-950'
+                              : item.rank === 3
+                                ? 'bg-amber-700 text-white'
+                                : 'bg-base-300 text-base-content/80'
+                        "
+                      >
+                        {{ item.rank }}
+                      </span>
+                      <div class="min-w-0">
+                        <h4 class="font-extrabold text-sm sm:text-base text-white truncate">
+                          {{ item.beer.name }}
                         </h4>
+                        <p class="text-[11px] text-base-content/60 truncate">
+                          {{ item.beer.brewery }}
+                        </p>
+                        <p class="text-[10px] text-amber-300/80 mt-0.5">
+                          {{ formatScoreComparison(item.scoreDiff) }} van
+                          {{ formatScore(item.communityScore) }}
+                        </p>
                       </div>
-                      <span class="badge badge-warning font-black text-neutral-950">
-                        {{ wrappedStats.tastingProfile.mostUsedTag.count }}x gekozen
-                      </span>
                     </div>
 
-                    <div
-                      class="bg-base-200/80 rounded-2xl p-4 border border-base-content/10 space-y-3"
-                    >
+                    <div class="text-right flex-shrink-0">
                       <span
-                        class="text-xs font-black uppercase tracking-wider text-base-content/70 block"
+                        class="badge badge-warning font-black text-neutral-950 text-xs sm:text-sm px-2.5 py-1 flex items-center"
                       >
-                        Jouw top aroma's
+                        <StarIcon class="w-4 h-4" /> {{ formatScore(item.userScore) }}
                       </span>
-                      <div
-                        v-for="item in wrappedStats.tastingProfile.topTags"
-                        :key="item.tag"
-                        class="space-y-1"
-                      >
-                        <div class="flex justify-between text-xs font-bold text-base-content/90">
-                          <span>{{ item.tag }}</span>
-                          <span class="text-warning"
-                            >{{ item.count }} bieren ({{ item.percentage }}%)</span
-                          >
-                        </div>
-                        <progress
-                          class="progress progress-warning w-full"
-                          :value="item.percentage"
-                          max="100"
-                        ></progress>
-                      </div>
-                    </div>
-
-                    <div
-                      v-if="wrappedStats.tastingProfile.topCombination"
-                      class="bg-base-200/80 rounded-2xl p-3.5 border border-base-content/10 text-center"
-                    >
-                      <span class="text-[10px] uppercase font-bold text-base-content/60 block">
-                        Meest genoemde smaakcombinatie
-                      </span>
-                      <p class="text-sm font-black text-amber-300 mt-0.5">
-                        {{ wrappedStats.tastingProfile.topCombination.tags[0] }} +
-                        {{ wrappedStats.tastingProfile.topCombination.tags[1] }}
-                      </p>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <div v-else-if="currentSlide === 5" class="text-center space-y-5">
+              <div v-else-if="currentSlide === 3" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-error badge-sm font-black uppercase text-white">
+                    Eerlijk is eerlijk
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">
+                    🫣 De tegenvaller van deze advent
+                  </h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Iedere proever heeft zijn grenzen. Dit was jouw minst gewaardeerde bier.
+                  </p>
+                </div>
+
+                <div v-if="!wrappedStats.lowestRated" class="py-8 text-base-content/60 text-sm">
+                  Geen reviews beschikbaar.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-error/30 shadow-xl space-y-4"
+                >
+                  <div
+                    class="w-16 h-16 rounded-2xl bg-error/15 text-error flex items-center justify-center text-3xl mx-auto"
+                  >
+                    💀
+                  </div>
+
                   <div class="space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Groepswinnaar
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">
-                      De publieksfavoriet 🏆
-                    </h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Het hoogst gewaardeerde bier door het voltallige publiek.
-                    </p>
-                  </div>
-
-                  <div
-                    v-if="!wrappedStats.communityFavorite"
-                    class="py-8 text-base-content/60 text-sm"
-                  >
-                    Er zijn nog onvoldoende beoordelingen om deze statistiek te bepalen.
-                  </div>
-
-                  <div
-                    v-else
-                    class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-warning/40 shadow-2xl space-y-4 relative overflow-hidden"
-                  >
-                    <div
-                      class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl mx-auto shadow"
-                    >
-                      👑
-                    </div>
-
-                    <div class="space-y-1">
-                      <h4 class="text-xl sm:text-2xl font-black text-white">
-                        {{ wrappedStats.communityFavorite.beer.name }}
-                      </h4>
-                      <p class="text-xs text-base-content/60 font-semibold">
-                        {{ wrappedStats.communityFavorite.beer.brewery }} ·
-                        {{ wrappedStats.communityFavorite.beer.style }}
-                      </p>
-                    </div>
-
-                    <div
-                      class="inline-flex items-center gap-2 bg-neutral-950/80 px-4 py-2 rounded-2xl border border-warning/30"
-                    >
-                      <span class="text-2xl font-black text-warning">
-                        ★ {{ formatScore(wrappedStats.communityFavorite.averageScore) }}
-                      </span>
-                      <span class="text-xs text-base-content/60 font-semibold">
-                        ({{ wrappedStats.communityFavorite.totalRatings }} reviews)
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div v-else-if="currentSlide === 6" class="text-center space-y-5">
-                  <div class="space-y-1">
-                    <span class="badge badge-error badge-outline badge-sm font-black uppercase">
-                      Groepsoordeel
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">
-                      Minst populaire bier 💀
-                    </h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Het bier dat over de hele groep gemiddeld het laagst scoorde.
-                    </p>
-                  </div>
-
-                  <div
-                    v-if="!wrappedStats.communityLeastFavorite"
-                    class="py-8 text-base-content/60 text-sm"
-                  >
-                    Er zijn nog onvoldoende beoordelingen om deze statistiek te bepalen.
-                  </div>
-
-                  <div
-                    v-else
-                    class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-base-content/10 shadow-xl space-y-4"
-                  >
-                    <div
-                      class="w-14 h-14 rounded-2xl bg-base-300 flex items-center justify-center text-2xl mx-auto text-base-content/60"
-                    >
-                      📉
-                    </div>
-
-                    <div class="space-y-1">
-                      <h4 class="text-lg sm:text-xl font-black text-white">
-                        {{ wrappedStats.communityLeastFavorite.beer.name }}
-                      </h4>
-                      <p class="text-xs text-base-content/60 font-semibold">
-                        {{ wrappedStats.communityLeastFavorite.beer.brewery }}
-                      </p>
-                    </div>
-
-                    <div
-                      class="inline-flex items-center gap-2 bg-neutral-950 px-4 py-2 rounded-2xl border border-base-content/10"
-                    >
-                      <span class="text-xl font-black text-base-content/80">
-                        ★ {{ formatScore(wrappedStats.communityLeastFavorite.averageScore) }}
-                      </span>
-                      <span class="text-xs text-base-content/50">
-                        ({{ wrappedStats.communityLeastFavorite.totalRatings }} reviews)
-                      </span>
-                    </div>
-
-                    <p class="text-[11px] text-base-content/50">
-                      Over smaak valt niet te twisten — smaken verschillen gelukkig!
-                    </p>
-                  </div>
-                </div>
-
-                <div v-else-if="currentSlide === 7" class="text-center space-y-5">
-                  <div class="space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Controversieel
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">
-                      Meest verdeelde bier ⚡
-                    </h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Het bier met de grootste meningsverschillen.
-                    </p>
-                  </div>
-
-                  <div v-if="!wrappedStats.mostDivisive" class="py-8 text-base-content/60 text-sm">
-                    Er zijn nog onvoldoende beoordelingen om deze statistiek te bepalen.
-                  </div>
-
-                  <div
-                    v-else
-                    class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/30 shadow-xl space-y-4"
-                  >
-                    <div
-                      class="w-14 h-14 rounded-2xl bg-amber-500/15 text-warning flex items-center justify-center text-3xl mx-auto"
-                    >
-                      ⚡
-                    </div>
-
-                    <div class="space-y-1">
-                      <h4 class="text-xl sm:text-2xl font-black text-white">
-                        {{ wrappedStats.mostDivisive.beer.name }}
-                      </h4>
-                      <p class="text-xs text-base-content/60 font-semibold">
-                        {{ wrappedStats.mostDivisive.beer.brewery }}
-                      </p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 pt-2">
-                      <div
-                        class="bg-base-300 rounded-xl p-3 text-center border border-base-content/10"
-                      >
-                        <span class="text-xs font-bold text-base-content/60 block"
-                          >De wiskunde</span
-                        >
-                        <span class="text-lg font-black text-warning">
-                          σ = {{ formatScore(wrappedStats.mostDivisive.standardDeviation, 2) }}
-                        </span>
-                      </div>
-
-                      <div
-                        class="bg-base-300 rounded-xl p-3 text-center border border-base-content/10"
-                      >
-                        <span class="text-xs font-bold text-base-content/60 block"
-                          >De scores lagen tussen</span
-                        >
-                        <span class="text-lg font-black text-white">
-                          {{ wrappedStats.mostDivisive.scoreRangeFormatted }}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p class="text-xs text-base-content/70 italic">
-                      Je hield ervan of vond het niks: dit bier zette de groep op scherp!
-                    </p>
-                  </div>
-                </div>
-
-                <div v-else-if="currentSlide === 8" class="space-y-5">
-                  <div class="text-center space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Timing & Snelheid
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">Punctualiteit 🏎️</h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Hoe snel reviewde jij vergeleken met andere proevers?
-                    </p>
-                  </div>
-
-                  <div
-                    v-if="wrappedStats.punctuality.classification === 'insufficient_data'"
-                    class="text-center py-8 text-base-content/60 text-sm"
-                  >
-                    Geen vergelijkbare data beschikbaar.
-                  </div>
-
-                  <div v-else class="space-y-4 max-w-md mx-auto">
-                    <div
-                      class="rounded-3xl p-6 text-center border shadow-xl space-y-2"
-                      :class="
-                        wrappedStats.punctuality.classification === 'early'
-                          ? 'bg-gradient-to-br from-amber-500/20 via-base-200 to-base-200 border-amber-500/40'
-                          : 'bg-gradient-to-br from-blue-500/20 via-base-200 to-base-200 border-blue-500/30'
-                      "
-                    >
-                      <span class="text-3xl sm:text-4xl block">
-                        {{ wrappedStats.punctuality.classification === 'early' ? '🏎️' : '🐌' }}
-                      </span>
-                      <h4 class="text-xl font-black text-white">
-                        {{
-                          wrappedStats.punctuality.classification === 'early'
-                            ? 'Jij was een vroege vogel!'
-                            : 'Jij nam rustig de tijd'
-                        }}
-                      </h4>
-                      <p class="text-xs sm:text-sm text-base-content/90 leading-relaxed">
-                        Je beoordeelde bieren gemiddeld
-                        <strong class="text-warning font-black">{{
-                          wrappedStats.punctuality.formattedDuration
-                        }}</strong>
-                        {{
-                          wrappedStats.punctuality.classification === 'early' ? 'eerder' : 'later'
-                        }}
-                        dan de andere proevers.
-                      </p>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div
-                        v-if="wrappedStats.punctuality.fastest"
-                        class="bg-base-200/80 rounded-2xl p-3.5 border border-base-content/10 text-xs"
-                      >
-                        <span class="text-[10px] font-black uppercase text-emerald-400 block">
-                          🚀 Je beste timing
-                        </span>
-                        <h5 class="font-bold text-white truncate mt-1">
-                          {{ wrappedStats.punctuality.fastest.beer.name }}
-                        </h5>
-                        <p class="text-base-content/60 text-[11px]">
-                          {{ wrappedStats.punctuality.fastest.formattedDuration }}
-                          {{ wrappedStats.punctuality.fastest?.diffMs < 0 ? 'eerder' : 'later' }}
-                        </p>
-                      </div>
-
-                      <div
-                        v-if="wrappedStats.punctuality.slowest"
-                        class="bg-base-200/80 rounded-2xl p-3.5 border border-base-content/10 text-xs"
-                      >
-                        <span class="text-[10px] font-black uppercase text-amber-400 block">
-                          ⏳ Je grootste vertraging
-                        </span>
-                        <h5 class="font-bold text-white truncate mt-1">
-                          {{ wrappedStats.punctuality.slowest.beer.name }}
-                        </h5>
-                        <p class="text-base-content/60 text-[11px]">
-                          {{ wrappedStats.punctuality.slowest.formattedDuration }}
-                          {{ wrappedStats.punctuality.fastest?.diffMs < 0 ? 'eerder' : 'later' }}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div v-else-if="currentSlide === 9" class="text-center space-y-5">
-                  <div class="space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Discipline
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">Advent streak 🔥</h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Bieren geproefd op de ontgrendeldag.
-                    </p>
-                  </div>
-
-                  <div
-                    v-if="wrappedStats.isWareAdventist"
-                    class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 text-neutral-950 rounded-3xl p-6 sm:p-8 max-w-md mx-auto shadow-2xl space-y-3"
-                  >
-                    <span class="text-4xl block">👑</span>
-                    <h4 class="text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
-                    <p class="text-sm font-bold leading-relaxed">
-                      Wauw! Je proefde alle 24 bieren op hun eigen Adventdag. Een legendarische
-                      prestatie!
-                    </p>
-                  </div>
-
-                  <div
-                    v-else
-                    class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/30 shadow-xl space-y-4"
-                  >
-                    <div
-                      class="w-16 h-16 rounded-2xl bg-orange-500/20 text-orange-400 flex items-center justify-center text-4xl mx-auto"
-                    >
-                      🔥
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 pt-2">
-                      <div class="bg-base-300 rounded-2xl p-4 text-center">
-                        <span class="text-3xl font-black text-white block">
-                          {{ wrappedStats.sameDayCount }}
-                          <span class="text-sm text-base-content/50">/ 24</span>
-                        </span>
-                        <span class="text-xs font-bold text-base-content/70 mt-1 block"
-                          >Op tijd geproefd</span
-                        >
-                      </div>
-
-                      <div class="bg-base-300 rounded-2xl p-4 text-center">
-                        <span class="text-3xl font-black text-orange-400 block">
-                          {{ wrappedStats.longestSameDayStreak }}
-                        </span>
-                        <span class="text-xs font-bold text-base-content/70 mt-1 block"
-                          >Dagen streak</span
-                        >
-                      </div>
-                    </div>
-
-                    <p class="text-xs text-base-content/70 italic">
-                      {{
-                        wrappedStats.longestSameDayStreak >= 7
-                          ? 'Een ijzersterke reeks van opeenvolgende proefdagen!'
-                          : 'Ieder bier op zijn eigen moment geproefd en gewaardeerd.'
-                      }}
-                    </p>
-                  </div>
-                </div>
-
-                <div v-else-if="currentSlide === 10" class="text-center space-y-5">
-                  <div class="space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Mening
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">Jij vs. de rest ❤️</h3>
-                    <p class="text-xs sm:text-sm text-base-content/70">
-                      Jouw scoregemiddelde vergeleken met het groepsgemiddelde.
-                    </p>
-                  </div>
-
-                  <div
-                    v-if="wrappedStats.generosity.classification === 'no_data'"
-                    class="py-8 text-base-content/60 text-sm"
-                  >
-                    Geen vergelijkbare reviews.
-                  </div>
-
-                  <div
-                    v-else
-                    class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/30 shadow-xl space-y-4"
-                  >
-                    <span class="text-4xl block">
-                      {{
-                        wrappedStats.generosity.classification === 'generous'
-                          ? '❤️'
-                          : wrappedStats.generosity.classification === 'critical'
-                            ? '😈'
-                            : '⚖️'
-                      }}
-                    </span>
-
                     <h4 class="text-xl sm:text-2xl font-black text-white">
+                      {{ wrappedStats.lowestRated.beer.name }}
+                    </h4>
+                    <p class="text-xs text-base-content/60 font-semibold">
+                      {{ wrappedStats.lowestRated.beer.brewery }} ·
+                      {{ wrappedStats.lowestRated.beer.style }}
+                    </p>
+                  </div>
+
+                  <div class="pt-2">
+                    <span
+                      class="badge badge-error badge-lg font-black text-white text-base px-4 py-2 shadow"
+                    >
+                      Jouw score: {{ formatScore(wrappedStats.lowestRated.userScore) }} / 10
+                    </span>
+                  </div>
+
+                  <p class="text-xs text-base-content/60 italic pt-1">
+                    Gelukkig stonden er andere meesterwerken in de doos!
+                  </p>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 4" class="space-y-5">
+                <div class="text-center space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Smaakpapillen
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw smaakprofiel 🌶️</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Gebaseerd op jouw ingevulde smaaknotities en aroma-tags.
+                  </p>
+                </div>
+
+                <div
+                  v-if="wrappedStats.tastingProfile.topTags.length === 0"
+                  class="text-center py-8 text-base-content/60 text-sm"
+                >
+                  Geen aroma-tags toegevoegd in je beoordelingen.
+                </div>
+
+                <div v-else class="space-y-4 max-w-md mx-auto">
+                  <div
+                    v-if="wrappedStats.tastingProfile.mostUsedTag"
+                    class="bg-gradient-to-r from-amber-500/20 via-base-200 to-base-200 rounded-2xl p-4 border border-amber-500/30 flex items-center justify-between"
+                  >
+                    <div>
+                      <span class="text-[10px] font-black uppercase tracking-wider text-warning">
+                        Meest genoemde smaakprofiel
+                      </span>
+                      <h4 class="text-lg font-black text-white mt-0.5">
+                        {{ wrappedStats.tastingProfile.mostUsedTag.tag }}
+                      </h4>
+                    </div>
+                    <span class="badge badge-warning font-black text-neutral-950">
+                      {{ wrappedStats.tastingProfile.mostUsedTag.count }}x gekozen
+                    </span>
+                  </div>
+
+                  <div
+                    class="bg-base-200/80 rounded-2xl p-4 border border-base-content/10 space-y-3"
+                  >
+                    <span
+                      class="text-xs font-black uppercase tracking-wider text-base-content/70 block"
+                    >
+                      Jouw top aroma's
+                    </span>
+                    <div
+                      v-for="item in wrappedStats.tastingProfile.topTags"
+                      :key="item.tag"
+                      class="space-y-1"
+                    >
+                      <div class="flex justify-between text-xs font-bold text-base-content/90">
+                        <span>{{ item.tag }}</span>
+                        <span class="text-warning"
+                          >{{ item.count }} bieren ({{ item.percentage }}%)</span
+                        >
+                      </div>
+                      <progress
+                        class="progress progress-warning w-full"
+                        :value="item.percentage"
+                        max="100"
+                      ></progress>
+                    </div>
+                  </div>
+
+                  <div
+                    v-if="wrappedStats.tastingProfile.topCombination"
+                    class="bg-base-200/80 rounded-2xl p-3.5 border border-base-content/10 text-center"
+                  >
+                    <span class="text-[10px] uppercase font-bold text-base-content/60 block">
+                      Meest genoemde smaakcombinatie
+                    </span>
+                    <p class="text-sm font-black text-amber-300 mt-0.5">
+                      {{ wrappedStats.tastingProfile.topCombination.tags[0] }} +
+                      {{ wrappedStats.tastingProfile.topCombination.tags[1] }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 5" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Groepswinnaar
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">De publieksfavoriet 🏆</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Het hoogst gewaardeerde bier door het voltallige publiek.
+                  </p>
+                </div>
+
+                <div
+                  v-if="!wrappedStats.communityFavorite"
+                  class="py-8 text-base-content/60 text-sm"
+                >
+                  Er zijn nog onvoldoende beoordelingen om deze statistiek te bepalen.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-warning/40 shadow-2xl space-y-4 relative overflow-hidden"
+                >
+                  <div
+                    class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl mx-auto shadow"
+                  >
+                    👑
+                  </div>
+
+                  <div class="space-y-1">
+                    <h4 class="text-xl sm:text-2xl font-black text-white">
+                      {{ wrappedStats.communityFavorite.beer.name }}
+                    </h4>
+                    <p class="text-xs text-base-content/60 font-semibold">
+                      {{ wrappedStats.communityFavorite.beer.brewery }} ·
+                      {{ wrappedStats.communityFavorite.beer.style }}
+                    </p>
+                  </div>
+
+                  <div
+                    class="inline-flex items-center gap-2 bg-neutral-950/80 px-4 py-2 rounded-2xl border border-warning/30"
+                  >
+                    <span class="text-2xl font-black text-warning flex items-center justify-center">
+                      <StarIcon class="w-5 h-5 mr-1" />
+                      {{ formatScore(wrappedStats.communityFavorite.averageScore) }}
+                    </span>
+                    <span class="text-xs text-base-content/60 font-semibold">
+                      ({{ wrappedStats.communityFavorite.totalRatings }} reviews)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 6" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-error badge-outline badge-sm font-black uppercase">
+                    Groepsoordeel
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">
+                    Minst populaire bier 💀
+                  </h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Het bier dat over de hele groep gemiddeld het laagst scoorde.
+                  </p>
+                </div>
+
+                <div
+                  v-if="!wrappedStats.communityLeastFavorite"
+                  class="py-8 text-base-content/60 text-sm"
+                >
+                  Er zijn nog onvoldoende beoordelingen om deze statistiek te bepalen.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-base-content/10 shadow-xl space-y-4"
+                >
+                  <div
+                    class="w-14 h-14 rounded-2xl bg-base-300 flex items-center justify-center text-2xl mx-auto text-base-content/60"
+                  >
+                    📉
+                  </div>
+
+                  <div class="space-y-1">
+                    <h4 class="text-lg sm:text-xl font-black text-white">
+                      {{ wrappedStats.communityLeastFavorite.beer.name }}
+                    </h4>
+                    <p class="text-xs text-base-content/60 font-semibold">
+                      {{ wrappedStats.communityLeastFavorite.beer.brewery }}
+                    </p>
+                  </div>
+
+                  <div
+                    class="inline-flex items-center gap-2 bg-neutral-950 px-4 py-2 rounded-2xl border border-base-content/10"
+                  >
+                    <span class="text-xl font-black text-base-content/80 flex items-center">
+                      <StarIcon class="w-5 h-5 mr-1" />
+                      {{ formatScore(wrappedStats.communityLeastFavorite.averageScore) }}
+                    </span>
+                    <span class="text-xs text-base-content/50">
+                      ({{ wrappedStats.communityLeastFavorite.totalRatings }} reviews)
+                    </span>
+                  </div>
+
+                  <p class="text-[11px] text-base-content/50">
+                    Over smaak valt niet te twisten — smaken verschillen gelukkig!
+                  </p>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 7" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Controversieel
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">
+                    Meest verdeelde bier ⚡
+                  </h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Het bier met de grootste meningsverschillen.
+                  </p>
+                </div>
+
+                <div v-if="!wrappedStats.mostDivisive" class="py-8 text-base-content/60 text-sm">
+                  Er zijn nog onvoldoende beoordelingen om deze statistiek te bepalen.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/30 shadow-xl space-y-4"
+                >
+                  <div
+                    class="w-14 h-14 rounded-2xl bg-amber-500/15 text-warning flex items-center justify-center text-3xl mx-auto"
+                  >
+                    ⚡
+                  </div>
+
+                  <div class="space-y-1">
+                    <h4 class="text-xl sm:text-2xl font-black text-white">
+                      {{ wrappedStats.mostDivisive.beer.name }}
+                    </h4>
+                    <p class="text-xs text-base-content/60 font-semibold">
+                      {{ wrappedStats.mostDivisive.beer.brewery }}
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div
+                      class="bg-base-300 rounded-xl p-3 text-center border border-base-content/10"
+                    >
+                      <span class="text-xs font-bold text-base-content/60 block">De wiskunde</span>
+                      <span class="text-lg font-black text-warning">
+                        σ = {{ formatScore(wrappedStats.mostDivisive.standardDeviation, 2) }}
+                      </span>
+                    </div>
+
+                    <div
+                      class="bg-base-300 rounded-xl p-3 text-center border border-base-content/10"
+                    >
+                      <span class="text-xs font-bold text-base-content/60 block"
+                        >De scores lagen tussen</span
+                      >
+                      <span class="text-lg font-black text-white">
+                        {{ wrappedStats.mostDivisive.scoreRangeFormatted }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-base-content/70 italic">
+                    Je hield ervan of vond het niks: dit bier zette de groep op scherp!
+                  </p>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 8" class="space-y-5">
+                <div class="text-center space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Timing & Snelheid
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Punctualiteit 🏎️</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Hoe snel reviewde jij vergeleken met andere proevers?
+                  </p>
+                </div>
+
+                <div
+                  v-if="wrappedStats.punctuality.classification === 'insufficient_data'"
+                  class="text-center py-8 text-base-content/60 text-sm"
+                >
+                  Geen vergelijkbare data beschikbaar.
+                </div>
+
+                <div v-else class="space-y-4 max-w-md mx-auto">
+                  <div
+                    class="rounded-3xl p-6 text-center border shadow-xl space-y-2"
+                    :class="
+                      wrappedStats.punctuality.classification === 'early'
+                        ? 'bg-gradient-to-br from-amber-500/20 via-base-200 to-base-200 border-amber-500/40'
+                        : 'bg-gradient-to-br from-blue-500/20 via-base-200 to-base-200 border-blue-500/30'
+                    "
+                  >
+                    <span class="text-3xl sm:text-4xl block">
+                      {{ wrappedStats.punctuality.classification === 'early' ? '🏎️' : '🐌' }}
+                    </span>
+                    <h4 class="text-xl font-black text-white">
                       {{
-                        wrappedStats.generosity.classification === 'generous'
-                          ? 'Je bent een gulle proever'
-                          : wrappedStats.generosity.classification === 'critical'
-                            ? 'Je bent een kritische proever'
-                            : 'Jij en de groep zitten aardig gelijk'
+                        wrappedStats.punctuality.classification === 'early'
+                          ? 'Jij was een vroege vogel!'
+                          : 'Jij nam rustig de tijd'
                       }}
                     </h4>
-
-                    <div class="grid grid-cols-2 gap-3 pt-2">
-                      <div class="bg-base-300 rounded-xl p-3 text-center">
-                        <span class="text-xs font-bold text-base-content/60 block"
-                          >Jouw gemiddelde</span
-                        >
-                        <span class="text-lg font-black text-warning">
-                          ★ {{ formatScore(wrappedStats.generosity.userAverage) }}
-                        </span>
-                      </div>
-
-                      <div class="bg-base-300 rounded-xl p-3 text-center">
-                        <span class="text-xs font-bold text-base-content/60 block"
-                          >Groepsgemiddelde (excl. jou)</span
-                        >
-                        <span class="text-lg font-black text-white">
-                          ★ {{ formatScore(wrappedStats.generosity.communityAverage) }}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p class="text-xs text-base-content/80 leading-relaxed">
-                      {{
-                        wrappedStats.generosity.classification === 'generous'
-                          ? `Je gaf gemiddeld ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten méér dan je mede-proevers.`
-                          : wrappedStats.generosity.classification === 'critical'
-                            ? `Je gaf gemiddeld ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten minder dan je mede-proevers.`
-                            : 'Jouw smaak zit precies op één lijn met andere proevers.'
-                      }}
+                    <p class="text-xs sm:text-sm text-base-content/90 leading-relaxed">
+                      Je beoordeelde bieren gemiddeld
+                      <strong class="text-warning font-black">{{
+                        wrappedStats.punctuality.formattedDuration
+                      }}</strong>
+                      {{ wrappedStats.punctuality.classification === 'early' ? 'eerder' : 'later' }}
+                      dan de andere proevers.
                     </p>
                   </div>
-                </div>
 
-                <div v-else-if="currentSlide === 11" class="text-center space-y-5">
-                  <div class="space-y-1">
-                    <span
-                      class="badge badge-warning badge-sm font-black uppercase text-neutral-950"
-                    >
-                      Dat was het!
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-black text-white">
-                      🎄 Egel Bier Wrapped {{ wrappedStats.year }}
-                    </h3>
-                  </div>
-
-                  <div
-                    id="wrapped-summary-card"
-                    class="bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border-2 border-amber-500/40 shadow-2xl space-y-5 text-left relative overflow-hidden"
-                  >
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div
-                      class="flex items-center justify-between border-b border-amber-500/20 pb-4"
+                      v-if="wrappedStats.punctuality.fastest"
+                      class="bg-base-200/80 rounded-2xl p-3.5 border border-base-content/10 text-xs"
                     >
-                      <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider text-warning">
-                          Officiële terugblik
-                        </span>
-                        <h4 class="text-lg sm:text-xl font-black text-white">
-                          {{ authStore.user?.name.split(' ')[0] || 'Bierproever' }}
-                        </h4>
-                      </div>
-                      <span class="text-3xl">🦔🍺</span>
-                    </div>
-
-                    <div class="space-y-2 text-xs sm:text-sm font-bold text-base-content/90">
-                      <p class="text-base sm:text-lg text-white font-black">
-                        {{ wrappedStats.reviewedBeers }} bieren ·
-                        {{ formatScore(wrappedStats.averageScore) }} score ·
-                        {{ wrappedStats.sameDayCount }} op tijd ·
-                        {{ wrappedStats.longestSameDayStreak }} dg streak
+                      <span class="text-[10px] font-black uppercase text-emerald-400 block">
+                        🚀 Je beste timing
+                      </span>
+                      <h5 class="font-bold text-white truncate mt-1">
+                        {{ wrappedStats.punctuality.fastest.beer.name }}
+                      </h5>
+                      <p class="text-base-content/60 text-[11px]">
+                        {{ wrappedStats.punctuality.fastest.formattedDuration }}
+                        {{ wrappedStats.punctuality.fastest?.diffMs < 0 ? 'eerder' : 'later' }}
                       </p>
+                    </div>
 
-                      <div
-                        class="bg-base-200/80 rounded-xl p-3 border border-base-content/10 space-y-1"
+                    <div
+                      v-if="wrappedStats.punctuality.slowest"
+                      class="bg-base-200/80 rounded-2xl p-3.5 border border-base-content/10 text-xs"
+                    >
+                      <span class="text-[10px] font-black uppercase text-amber-400 block">
+                        ⏳ Je grootste vertraging
+                      </span>
+                      <h5 class="font-bold text-white truncate mt-1">
+                        {{ wrappedStats.punctuality.slowest.beer.name }}
+                      </h5>
+                      <p class="text-base-content/60 text-[11px]">
+                        {{ wrappedStats.punctuality.slowest.formattedDuration }}
+                        {{ wrappedStats.punctuality.fastest?.diffMs < 0 ? 'eerder' : 'later' }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 9" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Discipline
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Advent streak 🔥</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Bieren geproefd op de ontgrendeldag.
+                  </p>
+                </div>
+
+                <div
+                  v-if="wrappedStats.isWareAdventist"
+                  class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 text-neutral-950 rounded-3xl p-6 sm:p-8 max-w-md mx-auto shadow-2xl space-y-3"
+                >
+                  <span class="text-4xl block">👑</span>
+                  <h4 class="text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
+                  <p class="text-sm font-bold leading-relaxed">
+                    Wauw! Je proefde alle 24 bieren op hun eigen Adventdag. Een legendarische
+                    prestatie!
+                  </p>
+                </div>
+
+                <div
+                  v-else
+                  class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/30 shadow-xl space-y-4"
+                >
+                  <div
+                    class="w-16 h-16 rounded-2xl bg-orange-500/20 text-orange-400 flex items-center justify-center text-4xl mx-auto"
+                  >
+                    🔥
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div class="bg-base-300 rounded-2xl p-4 text-center">
+                      <span class="text-3xl font-black text-white block">
+                        {{ wrappedStats.sameDayCount }}
+                        <span class="text-sm text-base-content/50">/ 24</span>
+                      </span>
+                      <span class="text-xs font-bold text-base-content/70 mt-1 block"
+                        >Op tijd geproefd</span
                       >
-                        <p class="text-warning font-extrabold text-xs sm:text-sm">
-                          {{ verdictText }}
-                        </p>
-                      </div>
+                    </div>
+
+                    <div class="bg-base-300 rounded-2xl p-4 text-center">
+                      <span class="text-3xl font-black text-orange-400 block">
+                        {{ wrappedStats.longestSameDayStreak }}
+                      </span>
+                      <span class="text-xs font-bold text-base-content/70 mt-1 block"
+                        >Dagen streak</span
+                      >
                     </div>
                   </div>
 
-                  <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
-                    <button
-                      @click="copySummary"
-                      class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 px-5 shadow-lg shadow-warning/20"
-                    >
-                      <ShareIcon class="w-4 h-4 mr-1.5" />
-                      {{ copiedToast ? 'Gekopieerd! 🎉' : 'Deel jouw Wrapped' }}
-                    </button>
+                  <p class="text-xs text-base-content/70 italic">
+                    {{
+                      wrappedStats.longestSameDayStreak >= 7
+                        ? 'Een ijzersterke reeks van opeenvolgende proefdagen!'
+                        : 'Ieder bier op zijn eigen moment geproefd en gewaardeerd.'
+                    }}
+                  </p>
+                </div>
+              </div>
 
-                    <button
-                      @click="goToSlide(0)"
-                      class="btn btn-ghost btn-sm rounded-xl font-bold border border-base-content/15"
+              <div v-else-if="currentSlide === 10" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Mening
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jij vs. de rest ❤️</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Jouw scoregemiddelde vergeleken met het groepsgemiddelde.
+                  </p>
+                </div>
+
+                <div
+                  v-if="wrappedStats.generosity.classification === 'no_data'"
+                  class="py-8 text-base-content/60 text-sm"
+                >
+                  Geen vergelijkbare reviews.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-base-200/90 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/30 shadow-xl space-y-4"
+                >
+                  <span class="text-4xl block">
+                    {{
+                      wrappedStats.generosity.classification === 'generous'
+                        ? '❤️'
+                        : wrappedStats.generosity.classification === 'critical'
+                          ? '😈'
+                          : '⚖️'
+                    }}
+                  </span>
+
+                  <h4 class="text-xl sm:text-2xl font-black text-white">
+                    {{
+                      wrappedStats.generosity.classification === 'generous'
+                        ? 'Je bent een gulle proever'
+                        : wrappedStats.generosity.classification === 'critical'
+                          ? 'Je bent een kritische proever'
+                          : 'Jij en de groep zitten aardig gelijk'
+                    }}
+                  </h4>
+
+                  <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div class="bg-base-300 rounded-xl p-3 text-center">
+                      <span class="text-xs font-bold text-base-content/60 block"
+                        >Jouw gemiddelde</span
+                      >
+                      <span
+                        class="text-lg font-black text-warning flex justify-center items-center"
+                      >
+                        <StarIcon class="w-5 h-5 mr-1.5" />
+                        {{ formatScore(wrappedStats.generosity.userAverage) }}
+                      </span>
+                    </div>
+
+                    <div class="bg-base-300 rounded-xl p-3 text-center">
+                      <span class="text-xs font-bold text-base-content/60 block">De rest</span>
+                      <span class="text-lg font-black text-white flex justify-center items-center">
+                        <StarIcon class="w-5 h-5 mr-1.5" />
+                        {{ formatScore(wrappedStats.generosity.communityAverage) }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-base-content/80 leading-relaxed">
+                    {{
+                      wrappedStats.generosity.classification === 'generous'
+                        ? `Je gaf gemiddeld ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten méér dan je mede-proevers.`
+                        : wrappedStats.generosity.classification === 'critical'
+                          ? `Je gaf gemiddeld ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten minder dan je mede-proevers.`
+                          : 'Jouw smaak zit precies op één lijn met andere proevers.'
+                    }}
+                  </p>
+                </div>
+              </div>
+
+              <div v-else-if="currentSlide === 11" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Dat was het!
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">
+                    🎄 Egel Bier Wrapped {{ wrappedStats.year }}
+                  </h3>
+                </div>
+
+                <div
+                  id="wrapped-summary-card"
+                  class="bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border-2 border-amber-500/40 shadow-2xl space-y-5 text-left relative overflow-hidden"
+                >
+                  <div class="flex items-center justify-between border-b border-amber-500/20 pb-4">
+                    <div>
+                      <span class="text-[10px] font-black uppercase tracking-wider text-warning">
+                        Officiële terugblik
+                      </span>
+                      <h4 class="text-lg sm:text-xl font-black text-white">
+                        {{ authStore.user?.name.split(' ')[0] || 'Bierproever' }}
+                      </h4>
+                    </div>
+                    <span class="text-3xl">🦔🍺</span>
+                  </div>
+
+                  <div class="space-y-2 text-xs sm:text-sm font-bold text-base-content/90">
+                    <p class="text-base sm:text-lg text-white font-black">
+                      {{ wrappedStats.reviewedBeers }} bieren ·
+                      {{ formatScore(wrappedStats.averageScore) }} score ·
+                      {{ wrappedStats.sameDayCount }} op tijd ·
+                      {{ wrappedStats.longestSameDayStreak }} dg streak
+                    </p>
+
+                    <div
+                      class="bg-base-200/80 rounded-xl p-3 border border-base-content/10 space-y-1"
                     >
-                      <ArrowPathIcon class="w-4 h-4 mr-1" />
-                      Opnieuw bekijken
-                    </button>
+                      <p class="text-warning font-extrabold text-xs sm:text-sm">
+                        {{ verdictText }}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </transition>
-          </div>
 
-          <div
-            class="relative z-10 flex items-center justify-between pt-4 border-t border-base-content/10 mt-4"
-          >
-            <button
-              @click="prevSlide"
-              :disabled="currentSlide === 0"
-              class="btn btn-sm btn-ghost rounded-xl text-base-content/80 hover:text-white disabled:opacity-30"
-              aria-label="Vorige kaart"
-            >
-              <ChevronLeftIcon class="w-5 h-5 mr-1" />
-              Vorige
-            </button>
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+                  <button
+                    @click="copySummary"
+                    class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 px-5 shadow-lg shadow-warning/20"
+                  >
+                    <ShareIcon class="w-4 h-4 mr-1.5" />
+                    {{ copiedToast ? 'Gekopieerd! 🎉' : 'Deel jouw Wrapped' }}
+                  </button>
 
-            <div class="hidden xs:flex items-center gap-1">
-              <span
-                v-for="(_, idx) in slides"
-                :key="idx"
-                class="w-1.5 h-1.5 rounded-full transition-all"
-                :class="idx === currentSlide ? 'bg-warning w-3' : 'bg-base-content/30'"
-              ></span>
-            </div>
-
-            <button
-              v-if="currentSlide < slides.length - 1"
-              @click="nextSlide"
-              class="btn btn-sm btn-primary rounded-xl font-black text-neutral-950 px-4"
-              aria-label="Volgende kaart"
-            >
-              Volgende
-              <ChevronRightIcon class="w-5 h-5 ml-1" />
-            </button>
-            <button
-              v-else
-              @click="isOverviewMode = true"
-              class="btn btn-sm btn-warning rounded-xl font-black text-neutral-950 px-4"
-            >
-              Overzicht
-              <Squares2X2Icon class="w-4 h-4 ml-1" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div v-else class="space-y-6">
-        <div
-          class="glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-3 border border-amber-500/30"
-        >
-          <h2 class="text-3xl sm:text-4xl font-black text-white">
-            Egel Bier Wrapped {{ wrappedStats.year }}
-          </h2>
-          <p class="text-sm text-base-content/70 max-w-md mx-auto">
-            Hieronder vind je statistieken en groepshoogtepunten in één overzicht.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-3 gap-3">
-          <div class="bg-base-200 rounded-2xl p-4 text-center border border-base-content/10">
-            <span class="text-3xl font-black text-amber-400 block">{{
-              formatScore(wrappedStats.averageScore)
-            }}</span>
-            <span class="text-xs font-bold text-base-content/70 mt-1 block">Gemiddelde score</span>
-          </div>
-          <div class="bg-base-200 rounded-2xl p-4 text-center border border-base-content/10">
-            <span class="text-3xl font-black text-emerald-400 block">{{
-              wrappedStats.sameDayCount
-            }}</span>
-            <span class="text-xs font-bold text-base-content/70 mt-1 block">Op de adventdag</span>
-          </div>
-          <div class="bg-base-200 rounded-2xl p-4 text-center border border-base-content/10">
-            <span class="text-3xl font-black text-orange-400 block"
-              >{{ wrappedStats.longestSameDayStreak }} dg</span
-            >
-            <span class="text-xs font-bold text-base-content/70 mt-1 block">Langste streak</span>
-          </div>
-        </div>
-
-        <div class="card glass-panel border border-base-content/10 p-5 sm:p-6 space-y-4">
-          <h3 class="font-black text-lg text-white flex items-center gap-2">
-            <span>❤️</span> Jouw top 5 bieren
-          </h3>
-          <div class="space-y-2">
-            <div
-              v-for="item in wrappedStats.topFive"
-              :key="item.beer.id"
-              class="bg-base-200/80 rounded-xl p-3 flex items-center justify-between gap-3 border border-base-content/10"
-            >
-              <div class="flex items-center gap-3">
-                <span class="badge badge-sm badge-warning font-black text-neutral-950">{{
-                  item.rank
-                }}</span>
-                <div>
-                  <h4 class="font-bold text-sm text-white">{{ item.beer.name }}</h4>
-                  <p class="text-[11px] text-base-content/60">{{ item.beer.brewery }}</p>
+                  <button
+                    @click="goToSlide(0)"
+                    class="btn btn-ghost btn-sm rounded-xl font-bold border border-base-content/15"
+                  >
+                    <ArrowPathIcon class="w-4 h-4 mr-1" />
+                    Opnieuw bekijken
+                  </button>
                 </div>
               </div>
-              <span class="badge badge-warning font-black text-neutral-950 text-xs">
-                ★ {{ formatScore(item.userScore) }}
-              </span>
             </div>
-          </div>
+          </transition>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div
-            v-if="wrappedStats.communityFavorite"
-            class="bg-base-200 rounded-2xl p-5 border border-primary/30 space-y-2"
-          >
-            <span class="text-xs font-black uppercase text-primary">🏆 Publieksfavoriet</span>
-            <h4 class="text-base font-black text-white">
-              {{ wrappedStats.communityFavorite.beer.name }}
-            </h4>
-            <p class="text-xs text-base-content/60">
-              {{ wrappedStats.communityFavorite.beer.brewery }}
-            </p>
-            <p class="text-sm font-bold text-primary pt-1">
-              Gemiddelde: ★ {{ formatScore(wrappedStats.communityFavorite.averageScore) }} ({{
-                wrappedStats.communityFavorite.totalRatings
-              }}
-              stemmen)
-            </p>
-          </div>
-
-          <div
-            v-if="wrappedStats.communityLeastFavorite"
-            class="bg-base-200 rounded-2xl p-5 border border-primary/30 space-y-2"
-          >
-            <span class="text-xs font-black uppercase text-primary">💀 Minst populaire bier</span>
-            <h4 class="text-base font-black text-white">
-              {{ wrappedStats.communityLeastFavorite.beer.name }}
-            </h4>
-            <p class="text-xs text-base-content/60">
-              {{ wrappedStats.communityLeastFavorite.beer.brewery }}
-            </p>
-            <p class="text-sm font-bold text-primary pt-1">
-              Gemiddelde: ★ {{ formatScore(wrappedStats.communityLeastFavorite.averageScore) }} ({{
-                wrappedStats.communityLeastFavorite.totalRatings
-              }}
-              stemmen)
-            </p>
-          </div>
-
-          <div
-            v-if="wrappedStats.mostDivisive"
-            class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
-          >
-            <span class="text-xs font-black uppercase text-amber-400">⚡ Meest verdeeld</span>
-            <h4 class="text-base font-black text-white">
-              {{ wrappedStats.mostDivisive.beer.name }}
-            </h4>
-            <p class="text-xs text-base-content/60">{{ wrappedStats.mostDivisive.beer.brewery }}</p>
-            <p class="text-sm font-bold text-primary pt-1">
-              Scores tussen: {{ wrappedStats.mostDivisive.scoreRangeFormatted }}
-            </p>
-          </div>
-
-          <div
-            v-if="wrappedStats.generosity"
-            class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
-          >
-            <span class="text-xs font-black uppercase text-amber-400">❤️ Jij vs. de rest</span>
-            <h4 class="text-base font-black text-white">
-              {{
-                wrappedStats.generosity.classification === 'generous'
-                  ? 'Je bent een gulle proever'
-                  : wrappedStats.generosity.classification === 'critical'
-                    ? 'Je bent een kritische proever'
-                    : 'Jij en de groep zitten aardig gelijk'
-              }}
-            </h4>
-            <p class="text-xs text-base-content/60">
-              {{
-                wrappedStats.generosity.classification === 'generous'
-                  ? `Je gaf gemiddeld
-              ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten méér dan je
-              mede-proevers.`
-                  : wrappedStats.generosity.classification === 'critical'
-                    ? `Je gaf
-              gemiddeld ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten minder dan je
-              mede-proevers.`
-                    : 'Jouw smaak zit precies op één lijn met de groep.'
-              }}
-            </p>
-            <p class="text-sm font-bold text-primary pt-1">
-              Groepsgemiddelde (excl. jou):
-              {{ formatScore(wrappedStats.generosity.communityAverage) }}
-            </p>
-          </div>
-        </div>
-
-        <div class="text-center pt-4">
+        <div
+          class="relative z-10 flex items-center justify-between pt-4 border-t border-base-content/10 mt-4"
+        >
           <button
-            @click="
-              isOverviewMode = false;
-              currentSlide = 0;
-            "
-            class="btn btn-primary font-black text-neutral-950 rounded-xl px-8"
+            @click="prevSlide"
+            :disabled="currentSlide === 0"
+            class="btn btn-sm btn-ghost rounded-xl text-base-content/80 hover:text-white disabled:opacity-30"
+            aria-label="Vorige kaart"
           >
-            <ArrowPathIcon class="w-4 h-4 mr-1" />
-            Bekijk statistieken opnieuw
+            <ChevronLeftIcon class="w-5 h-5 mr-1" />
+            Vorige
+          </button>
+
+          <div class="hidden xs:flex items-center gap-1">
+            <span
+              v-for="(_, idx) in slides"
+              :key="idx"
+              class="w-1.5 h-1.5 rounded-full transition-all"
+              :class="idx === currentSlide ? 'bg-warning w-3' : 'bg-base-content/30'"
+            ></span>
+          </div>
+
+          <button
+            v-if="currentSlide < slides.length - 1"
+            @click="nextSlide"
+            class="btn btn-sm btn-primary rounded-xl font-black text-neutral-950 px-4"
+            aria-label="Volgende kaart"
+          >
+            Volgende
+            <ChevronRightIcon class="w-5 h-5 ml-1" />
+          </button>
+          <button
+            v-else
+            @click="isOverviewMode = true"
+            class="btn btn-sm btn-warning rounded-xl font-black text-neutral-950 px-4"
+          >
+            Overzicht
+            <Squares2X2Icon class="w-4 h-4 ml-1" />
           </button>
         </div>
       </div>
     </div>
+
+    <div v-else class="space-y-6">
+      <div
+        class="glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-3 border border-amber-500/30"
+      >
+        <h2 class="text-3xl sm:text-4xl font-black text-white">
+          Egel Bier Wrapped {{ wrappedStats.year }}
+        </h2>
+        <p class="text-sm text-base-content/70 max-w-md mx-auto">
+          Hieronder vind je statistieken en groepshoogtepunten in één overzicht.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-base-200 rounded-2xl p-4 text-center border border-base-content/10">
+          <span class="text-3xl font-black text-amber-400 block">{{
+            formatScore(wrappedStats.averageScore)
+          }}</span>
+          <span class="text-xs font-bold text-base-content/70 mt-1 block">Gemiddelde score</span>
+        </div>
+        <div class="bg-base-200 rounded-2xl p-4 text-center border border-base-content/10">
+          <span class="text-3xl font-black text-emerald-400 block">{{
+            wrappedStats.sameDayCount
+          }}</span>
+          <span class="text-xs font-bold text-base-content/70 mt-1 block">Op de adventdag</span>
+        </div>
+        <div class="bg-base-200 rounded-2xl p-4 text-center border border-base-content/10">
+          <span class="text-3xl font-black text-orange-400 block"
+            >{{ wrappedStats.longestSameDayStreak }} dg</span
+          >
+          <span class="text-xs font-bold text-base-content/70 mt-1 block">Langste streak</span>
+        </div>
+      </div>
+
+      <div class="card glass-panel border border-base-content/10 p-5 sm:p-6 space-y-4">
+        <h3 class="font-black text-lg text-white flex items-center gap-2">
+          <span>❤️</span> Jouw top 5 bieren
+        </h3>
+        <div class="space-y-2">
+          <div
+            v-for="item in wrappedStats.topFive"
+            :key="item.beer.id"
+            class="bg-base-200/80 rounded-xl p-3 flex items-center justify-between gap-3 border border-base-content/10"
+          >
+            <div class="flex items-center gap-3">
+              <span class="badge badge-sm badge-warning font-black text-neutral-950">{{
+                item.rank
+              }}</span>
+              <div>
+                <h4 class="font-bold text-sm text-white">{{ item.beer.name }}</h4>
+                <p class="text-[11px] text-base-content/60">{{ item.beer.brewery }}</p>
+              </div>
+            </div>
+            <span class="badge badge-warning font-black text-neutral-950 text-xs flex items-center">
+              <StarIcon class="w-4 h-4" /> {{ formatScore(item.userScore) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          v-if="wrappedStats.communityFavorite"
+          class="bg-base-200 rounded-2xl p-5 border border-primary/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-primary">🏆 Publieksfavoriet</span>
+          <h4 class="text-base font-black text-white">
+            {{ wrappedStats.communityFavorite.beer.name }}
+          </h4>
+          <p class="text-xs text-base-content/60">
+            {{ wrappedStats.communityFavorite.beer.brewery }}
+          </p>
+          <p class="text-sm font-bold text-primary pt-1 flex items-center">
+            Gemiddelde:
+            <StarIcon class="w-4 h-4 mx-1" />
+            {{ formatScore(wrappedStats.communityFavorite.averageScore) }} ({{
+              wrappedStats.communityFavorite.totalRatings
+            }}
+            stemmen)
+          </p>
+        </div>
+
+        <div
+          v-if="wrappedStats.communityLeastFavorite"
+          class="bg-base-200 rounded-2xl p-5 border border-primary/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-primary">💀 Minst populaire bier</span>
+          <h4 class="text-base font-black text-white">
+            {{ wrappedStats.communityLeastFavorite.beer.name }}
+          </h4>
+          <p class="text-xs text-base-content/60">
+            {{ wrappedStats.communityLeastFavorite.beer.brewery }}
+          </p>
+          <p class="text-sm font-bold text-primary pt-1 flex items-center">
+            Gemiddelde:
+            <StarIcon class="w-4 h-4 mx-1" />
+            {{ formatScore(wrappedStats.communityLeastFavorite.averageScore) }}
+          </p>
+        </div>
+
+        <div
+          v-if="wrappedStats.mostDivisive"
+          class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-amber-400">⚡ Meest verdeeld</span>
+          <h4 class="text-base font-black text-white">
+            {{ wrappedStats.mostDivisive.beer.name }}
+          </h4>
+          <p class="text-xs text-base-content/60">{{ wrappedStats.mostDivisive.beer.brewery }}</p>
+          <p class="text-sm font-bold text-primary pt-1 flex items-center">
+            Scores tussen: {{ wrappedStats.mostDivisive.scoreRangeFormatted }}
+          </p>
+        </div>
+
+        <div
+          v-if="wrappedStats.generosity"
+          class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-amber-400">❤️ Jij vs. de rest</span>
+          <h4 class="text-base font-black text-white">
+            {{
+              wrappedStats.generosity.classification === 'generous'
+                ? 'Je bent een gulle proever'
+                : wrappedStats.generosity.classification === 'critical'
+                  ? 'Je bent een kritische proever'
+                  : 'Jij en de groep zitten aardig gelijk'
+            }}
+          </h4>
+          <p class="text-xs text-base-content/60">
+            {{
+              wrappedStats.generosity.classification === 'generous'
+                ? `Je gaf gemiddeld
+              ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten méér dan je
+              mede-proevers.`
+                : wrappedStats.generosity.classification === 'critical'
+                  ? `Je gaf
+              gemiddeld ${formatScore(Math.abs(wrappedStats.generosity.diff))} punten minder dan je
+              mede-proevers.`
+                  : 'Jouw smaak zit precies op één lijn met de groep.'
+            }}
+          </p>
+          <p class="text-sm font-bold text-primary pt-1 flex items-center">
+            Groepsgemiddelde (excl. jou): <StarIcon class="w-4 h-4 mx-1" />
+            {{ formatScore(wrappedStats.generosity.communityAverage) }}
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center pt-4">
+        <button
+          @click="
+            isOverviewMode = false;
+            currentSlide = 0;
+          "
+          class="btn btn-primary font-black text-neutral-950 rounded-xl px-8"
+        >
+          <ArrowPathIcon class="w-4 h-4 mr-1" />
+          Bekijk statistieken opnieuw
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -1125,6 +1101,7 @@ import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { calculateWrappedStats, formatScore } from '@/services/wrapped';
 import confetti from 'canvas-confetti';
+import { StarIcon } from '@heroicons/vue/24/solid';
 import {
   SparklesIcon,
   ArrowLeftIcon,

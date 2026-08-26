@@ -3,9 +3,9 @@
     <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/20 shadow-2xl space-y-6">
       <div class="text-center">
         <div
-          class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-amber-500/20"
+          class="w-14 h-14 rounded-3xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-amber-500/20"
         >
-          🦔
+          <HedgehogIcon class="h-9 w-9" />
         </div>
         <h1 class="text-2xl font-black text-amber-200">Inloggen</h1>
       </div>
@@ -77,6 +77,7 @@ import { defineAsyncComponent, onMounted, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter, useRoute } from 'vue-router';
 import { InformationCircleIcon } from '@heroicons/vue/24/outline';
+import HedgehogIcon from '@/components/HedgehogIcon.vue';
 
 const authStore = useAuthStore();
 const router = useRouter();
