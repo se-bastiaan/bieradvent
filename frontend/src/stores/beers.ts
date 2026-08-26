@@ -38,7 +38,15 @@ export const useBeersStore = defineStore('beers', () => {
       const records = await pb.collection('beers').getFullList<Beer>({
         sort: 'unlock_date',
       });
-      beers.value = records;
+
+      const secretRecords = await pb.send<Beer[]>('/api/custom/secret-beers', {});
+
+      beers.value = [
+        ...records,
+        ...secretRecords.filter(
+          (secretRecord: Beer) => !records.find((record) => record.id === secretRecord.id),
+        ),
+      ];
     } catch (err: unknown) {
       console.error('Error fetching beers:', err);
       error.value = err.message || 'Kon bieren niet laden van de server.';
