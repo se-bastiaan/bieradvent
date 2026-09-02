@@ -23,23 +23,21 @@ RUN mkdir -p /home/nonroot
 # -G = Add user to group
 RUN addgroup -S nonroot && adduser -S -D -h /home/nonroot -G nonroot nonroot
 
-ENV APP_HOME=/pb
-
-RUN mkdir $APP_HOME
-WORKDIR $APP_HOME
+RUN mkdir /pb
+WORKDIR /pb
 
 # Copy the built application from the build stage
-COPY backend/pb_migrations $APP_HOME/pb_migrations
-COPY backend/pb_hooks $APP_HOME/pb_hooks
-COPY --from=frontend-build /app/frontend/dist $APP_HOME/pb_public
+COPY backend/pb_migrations /pb/pb_migrations
+COPY backend/pb_hooks /pb/pb_hooks
+COPY --from=frontend-build /app/frontend/dist /pb/pb_public
 
 ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip /tmp/pb.zip
-RUN unzip /tmp/pb.zip -d $APP_HOME
+RUN unzip /tmp/pb.zip -d /pb
 
-RUN chown -R nonroot:nonroot $APP_HOME
+RUN chown -R nonroot:nonroot /pb
 
 EXPOSE 8090
-VOLUME ["/$APP_HOME/pb_data"]
+VOLUME ["/pb/pb_data"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8090/api/health || exit 1
