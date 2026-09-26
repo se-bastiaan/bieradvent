@@ -50,17 +50,21 @@ onMailerRecordOTPSend((e) => {
             <td style="background: linear-gradient(135deg, #241c14 0%, #1a1511 100%); padding: 28px 24px 24px; text-align: center; border-bottom: 1px solid #2e2218;">
               <table role="presentation" border="0" cellspacing="0" cellpadding="0" align="center">
                 <tr>
-                  <td align="center" style="vertical-align: middle; padding-right: 14px;">
-                    <!-- Mascot Badge -->
-                    <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); padding: 6px; box-sizing: border-box; text-align: center; line-height: 0; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);">
-                      <img src="${logoUrl}" alt="🦔" width="36" height="36" style="display: block; width: 36px; height: 36px; border: 0; outline: none; margin: 0 auto;" />
-                    </div>
+                  <td align="center" valign="middle" style="vertical-align: middle; padding-right: 16px;">
+                    <!-- Mascot Badge Table for universal client support -->
+                    <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="width: 56px; height: 56px; border-collapse: separate; border-radius: 16px; background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); background-color: #d97706; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);">
+                      <tr>
+                        <td align="center" valign="middle" style="width: 56px; height: 56px; text-align: center; vertical-align: middle; padding: 0;">
+                          <img src="${logoUrl}" alt="🦔" width="46" height="46" style="display: block; width: 46px; height: 46px; border: 0; outline: none; margin: 0 auto;" />
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                   <td style="vertical-align: middle; text-align: left;">
-                    <div style="font-size: 20px; font-weight: 900; color: #fbbf24; letter-spacing: 0.5px; text-transform: uppercase;">
+                    <div style="font-size: 22px; font-weight: 900; color: #fbbf24; letter-spacing: 0.5px; text-transform: uppercase; line-height: 1.2;">
                       Egel Bier
                     </div>
-                    <div style="font-size: 11px; font-weight: 700; color: #fed7aa; letter-spacing: 1.5px; text-transform: uppercase;">
+                    <div style="font-size: 11px; font-weight: 700; color: #fed7aa; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px;">
                       Adventbox 2026
                     </div>
                   </td>
@@ -93,8 +97,7 @@ onMailerRecordOTPSend((e) => {
           <!-- Footer -->
           <tr>
             <td style="background-color: #130f0c; padding: 20px 24px; text-align: center; border-top: 1px solid #281d14; font-size: 12px; color: #7c7267; line-height: 1.6;">
-              <p style="margin: 0 0 4px 0; font-weight: 700; color: #a89f91;">Egel Bier Adventbox &bull; Exclusieve bier-adventskalender</p>
-              <p style="margin: 0; font-size: 11px;"><a href="${appUrl}" style="color: #f59e0b; text-decoration: none;">${appUrl}</a></p>
+              <p style="margin: 0 0 4px 0; font-weight: 700; color: #a89f91;">Egel Bier Adventbox &bull; Exclusieve bier-adventskalender</p>        
             </td>
           </tr>
         </table>
