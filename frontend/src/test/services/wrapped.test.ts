@@ -7,7 +7,7 @@ import {
   formatScoreDiff,
   formatDurationDutch,
   getWrappedYear,
-} from './wrapped';
+} from '@/services/wrapped';
 import type { Beer, Review, User } from '@/types';
 
 describe('Wrapped Calculation Service', () => {

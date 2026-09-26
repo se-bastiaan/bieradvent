@@ -115,8 +115,7 @@ egel-bier-adventbox/
 │   │   ├── 1787077280_created_reviews.js
 │   │   └── 1787077280_updated_users.js
 │   ├── package.json
-│   ├── seed.ts                     # 24 bieren, demo accounts & voorbeeldreviews
-│   └── verify-e2e.ts              # End-to-end verificatiescript
+│   └── seed.ts                     # 24 bieren, demo accounts & voorbeeldreviews
 │
 └── frontend/
     ├── index.html                  # data-theme="egelbier"
@@ -137,7 +136,6 @@ egel-bier-adventbox/
         │   ├── pocketbase.ts       # PocketBase client + helpers
         ├── components/
         │   ├── Navbar.vue          # DaisyUI navbar + dropdown + avatar
-        │   ├── Footer.vue          # Chris Jager bio + NIX18
         │   ├── DateSimulatorBar.vue # Test toolbar (DaisyUI alert + join)
         │   ├── TodayBeerHero.vue   # Bier van vandaag front & center
         │   ├── AdventGrid.vue      # 24-deurs grid met filters/zoeken
@@ -211,13 +209,12 @@ egel-bier-adventbox/
 
 ## Verificatieplan
 
-### Geautomatiseerd (E2E)
-`backend/verify-e2e.ts` verifieert automatisch:
-1. ✅ 24 bieren aanwezig in PocketBase
-2. ✅ Proever-login via PocketBase auth
-3. ✅ Blind review mechanisme (review aanmaken, score en community gemiddelde)
-4. ✅ Admin-login en bier-update via API
-5. ✅ Frontend Vite-server reageert met HTTP 200
+### Geautomatiseerd (Vitest Unit- & Integratietesten)
+`pnpm test` voert de volledige Vitest test suite uit in < 1 seconde:
+1. ✅ **Services**: `authService` (OTP request, verify, refresh, participant management), `dates`, `ebcColor`, `pocketbase`, `wrapped`
+2. ✅ **Stores**: `useAuthStore` (login flows, session state), `useBeersStore` (ontgrendeling op datum, simulatie), `useReviewsStore` (blind review fair-play regel, score distributie)
+3. ✅ **Componenten & Views**: `LoginView` (2-staps OTP), `AdventDoorCard` (vergrendeld/ontgrendeld, vandaag badge), `BlindReviewPrompt`, `TodayBeerHero`
+4. ✅ **End-to-End User Journey**: `adventFlow.test.ts` (OTP login → kalender ontgrendeling op datum → blind beoordelen → directe onthulling van scores & stats)
 
 ### Build
 ```bash
@@ -251,3 +248,4 @@ pnpm --filter frontend build
 | 7 | `vue-tsc` vervangen door `tsc --noEmit` | `vue-tsc 3.x` heeft bekende bug met TS 7 subpath exports |
 | 8 | `RegisterView.vue` verwijderd | Geen openbare registratie |
 | 9 | DaisyUI componenten consequent gebruikt | Gebruiker: "I don't see any usage of DaisyUI at all" |
+| 10 | 100% Wachtwoordloze OTP Login & Branded E-mails | Wachtwoord-authenticatie volledig verwijderd ten gunste van PocketBase OTP met 6-cijferige verificatiecodes, responsieve feestelijke e-mails in warme mout/amber tinten, en eenvoudige 30-dagen sessies via PocketBase authToken.duration met background refresh. |

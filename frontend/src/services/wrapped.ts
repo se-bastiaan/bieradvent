@@ -25,8 +25,7 @@ export function getWrappedYear(beers: Beer[]): number {
     return Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
   }
 
-  const instant = Temporal.Instant.from(beers[0].unlock_date);
-  return instant.toZonedDateTimeISO('Europe/Amsterdam').year;
+  return Temporal.PlainDate.from(beers[0].unlock_date.slice(0, 10)).year;
 }
 
 /**
@@ -471,9 +470,7 @@ export function calculateWrappedStats(
       const reviewDate = Temporal.Instant.from(userRev.created)
         .toZonedDateTimeISO('Europe/Amsterdam')
         .toPlainDate();
-      const unlockDate = Temporal.Instant.from(beer.unlock_date)
-        .toZonedDateTimeISO('Europe/Amsterdam')
-        .toPlainDate();
+      const unlockDate = Temporal.PlainDate.from(beer.unlock_date.slice(0, 10));
       if (reviewDate.equals(unlockDate)) {
         isOnTime = true;
       }

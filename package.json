@@ -5,7 +5,7 @@
   "description": "Egel Bier Adventbox - 24 Dagen Bier Adventskalender samengesteld door bierista Chris Jager",
   "scripts": {
     "dev:frontend": "cd frontend && pnpm dev",
-    "dev:backend": "cd backend && ./pocketbase serve --http=127.0.0.1:8090",
+    "dev:backend": "cd backend && ./pocketbase serve --http=127.0.0.1:8090 --dev",
     "build": "cd frontend && pnpm build",
     "lint": "pnpm --dir frontend lint",
     "format": "pnpm --dir frontend format",

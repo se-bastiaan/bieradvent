@@ -1,0 +1,208 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useReviewsStore } from '@/stores/reviews';
+import { useAuthStore } from '@/stores/auth';
+import { pb } from '@/services/pocketbase';
+import { mockUsers, mockReviews } from '../mocks/testData';
+
+describe('useReviewsStore', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('Blind Review Mechanism (Fair-Play)', () => {
+    it('locks scores for regular users until they submit their own review', () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user1; // regular user
+      const reviewsStore = useReviewsStore();
+
+      // Beer 1 has not been reviewed by user1 yet
+      expect(reviewsStore.hasUserReviewed('beer_01')).toBe(false);
+      expect(reviewsStore.isScoreUnlocked('beer_01')).toBe(false);
+
+      // Simulate user submitting a review for Beer 1
+      reviewsStore.userReviewsByBeer['beer_01'] = {
+        id: 'rev_user1',
+        beer: 'beer_01',
+        user: mockUsers.user1.id,
+        userName: mockUsers.user1.name,
+        score: 8.0,
+        created: '2026-12-01T20:00:00Z',
+        updated: '2026-12-01T20:00:00Z',
+      };
+
+      // Now scores should be unlocked!
+      expect(reviewsStore.hasUserReviewed('beer_01')).toBe(true);
+      expect(reviewsStore.isScoreUnlocked('beer_01')).toBe(true);
+    });
+
+    it('always unlocks scores for admins regardless of whether they reviewed the beer', () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.admin; // admin user
+      const reviewsStore = useReviewsStore();
+
+      expect(reviewsStore.hasUserReviewed('beer_01')).toBe(false);
+      expect(reviewsStore.isScoreUnlocked('beer_01')).toBe(true);
+    });
+  });
+
+  describe('getBeerStats', () => {
+    it('returns empty stats with zeroes when no reviews exist', () => {
+      const reviewsStore = useReviewsStore();
+      const stats = reviewsStore.getBeerStats('beer_99');
+
+      expect(stats.beerId).toBe('beer_99');
+      expect(stats.averageScore).toBe(0);
+      expect(stats.totalReviews).toBe(0);
+      expect(stats.scoreDistribution['9-10']).toBe(0);
+    });
+
+    it('accurately calculates average score and distribution across buckets', () => {
+      const reviewsStore = useReviewsStore();
+      reviewsStore.reviewsByBeer['beer_01'] = [
+        { ...mockReviews[0], score: 9.5 }, // 9-10
+        { ...mockReviews[1], score: 8.0 }, // 7-8.9
+        { ...mockReviews[2], score: 6.0 }, // 5-6.9
+        { ...mockReviews[0], id: 'r4', score: 4.0 }, // 0-4.9
+      ];
+
+      const stats = reviewsStore.getBeerStats('beer_01');
+      // Sum: 9.5 + 8.0 + 6.0 + 4.0 = 27.5 / 4 = 6.875 -> 6.9
+      expect(stats.averageScore).toBe(6.9);
+      expect(stats.totalReviews).toBe(4);
+      expect(stats.scoreDistribution['9-10']).toBe(1);
+      expect(stats.scoreDistribution['7-8.9']).toBe(1);
+      expect(stats.scoreDistribution['5-6.9']).toBe(1);
+      expect(stats.scoreDistribution['0-4.9']).toBe(1);
+    });
+  });
+
+  describe('fetchReviewsForBeer', () => {
+    it('populates reviews and identifies current user review', async () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user2; // Emma
+      const reviewsStore = useReviewsStore();
+
+      const getFullListSpy = vi.fn().mockResolvedValue([mockReviews[0], mockReviews[1]]);
+      pb.collection = vi.fn().mockReturnValue({ getFullList: getFullListSpy });
+
+      await reviewsStore.fetchReviewsForBeer('beer_01');
+
+      expect(getFullListSpy).toHaveBeenCalledWith({
+        filter: 'beer="beer_01"',
+        sort: '-created',
+      });
+      expect(reviewsStore.reviewsByBeer['beer_01'].length).toBe(2);
+      expect(reviewsStore.userReviewsByBeer['beer_01']).toBeDefined();
+      expect(reviewsStore.userReviewsByBeer['beer_01'].user).toBe(mockUsers.user2.id);
+    });
+  });
+
+  describe('submitReview', () => {
+    it('rejects submission if user is not authenticated', async () => {
+      const authStore = useAuthStore();
+      authStore.user = null;
+      const reviewsStore = useReviewsStore();
+
+      const res = await reviewsStore.submitReview({
+        beerId: 'beer_01',
+        score: 8.5,
+      });
+
+      expect(res.success).toBe(false);
+      expect(res.error).toContain('ingelogd zijn');
+    });
+
+    it('creates new review and unlocks scores for that beer', async () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user1;
+      const reviewsStore = useReviewsStore();
+
+      const createdReview = {
+        id: 'rev_new',
+        beer: 'beer_01',
+        user: mockUsers.user1.id,
+        userName: mockUsers.user1.name,
+        score: 9.0,
+        comment: 'Heerlijk!',
+        taste_aroma: 'Citrus',
+        created: '2026-12-01T20:00:00Z',
+        updated: '2026-12-01T20:00:00Z',
+      };
+
+      const createSpy = vi.fn().mockResolvedValue(createdReview);
+      pb.collection = vi.fn().mockReturnValue({ create: createSpy });
+
+      const res = await reviewsStore.submitReview({
+        beerId: 'beer_01',
+        score: 9.0,
+        comment: 'Heerlijk!',
+        taste_aroma: 'Citrus',
+      });
+
+      expect(res.success).toBe(true);
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          beer: 'beer_01',
+          user: mockUsers.user1.id,
+          score: 9.0,
+        }),
+      );
+      expect(reviewsStore.hasUserReviewed('beer_01')).toBe(true);
+      expect(reviewsStore.isScoreUnlocked('beer_01')).toBe(true);
+      expect(reviewsStore.reviewsByBeer['beer_01']).toContainEqual(createdReview);
+    });
+
+    it('updates existing review when user has already reviewed', async () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user1;
+      const reviewsStore = useReviewsStore();
+
+      const existingReview = {
+        id: 'rev_existing',
+        beer: 'beer_01',
+        user: mockUsers.user1.id,
+        userName: mockUsers.user1.name,
+        score: 7.0,
+        created: '2026-12-01T20:00:00Z',
+        updated: '2026-12-01T20:00:00Z',
+      };
+      reviewsStore.userReviewsByBeer['beer_01'] = existingReview;
+      reviewsStore.reviewsByBeer['beer_01'] = [existingReview];
+
+      const updatedReview = { ...existingReview, score: 8.5 };
+      const updateSpy = vi.fn().mockResolvedValue(updatedReview);
+      pb.collection = vi.fn().mockReturnValue({ update: updateSpy });
+
+      const res = await reviewsStore.submitReview({
+        beerId: 'beer_01',
+        score: 8.5,
+      });
+
+      expect(res.success).toBe(true);
+      expect(updateSpy).toHaveBeenCalledWith(
+        'rev_existing',
+        expect.objectContaining({ score: 8.5 }),
+      );
+      expect(reviewsStore.getUserReview('beer_01')?.score).toBe(8.5);
+    });
+  });
+
+  describe('deleteReview', () => {
+    it('deletes review from backend and local store caches', async () => {
+      const reviewsStore = useReviewsStore();
+      const rev = mockReviews[0];
+      reviewsStore.userReviewsByBeer[rev.beer] = rev;
+      reviewsStore.reviewsByBeer[rev.beer] = [rev];
+
+      const deleteSpy = vi.fn().mockResolvedValue(true);
+      pb.collection = vi.fn().mockReturnValue({ delete: deleteSpy });
+
+      const ok = await reviewsStore.deleteReview(rev.id, rev.beer);
+
+      expect(ok).toBe(true);
+      expect(deleteSpy).toHaveBeenCalledWith(rev.id);
+      expect(reviewsStore.hasUserReviewed(rev.beer)).toBe(false);
+      expect(reviewsStore.reviewsByBeer[rev.beer]).toEqual([]);
+    });
+  });
+});

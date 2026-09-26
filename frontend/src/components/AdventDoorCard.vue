@@ -133,7 +133,7 @@ const isToday = computed(() => {
     return false;
   }
   const eff = beersStore.effectiveDate;
-  const target = Temporal.Instant.from(props.beer.unlock_date);
+  const target = Temporal.PlainDate.from(props.beer.unlock_date.slice(0, 10));
   return eff.year === target.year && eff.month === target.month && eff.day === target.day;
 });
 

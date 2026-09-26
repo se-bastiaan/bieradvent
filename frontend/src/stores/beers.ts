@@ -21,13 +21,11 @@ export const useBeersStore = defineStore('beers', () => {
 
   // Determines if a specific day is unlocked
   function isBeerUnlocked(beer: Beer): boolean {
-    const targetDate = Temporal.Instant.from(beer.unlock_date).toZonedDateTimeISO(
-      Temporal.Now.timeZoneId(),
-    );
-    const currDate = effectiveDate.value;
+    const targetPlainDate = Temporal.PlainDate.from(beer.unlock_date.slice(0, 10));
+    const currPlainDate = effectiveDate.value.toPlainDate();
 
     // Unlocked if current simulated/real date is on or after the unlock date
-    return Temporal.ZonedDateTime.compare(currDate, targetDate) > -1;
+    return Temporal.PlainDate.compare(currPlainDate, targetPlainDate) >= 0;
   }
 
   // Fetch all 24 beers from PocketBase

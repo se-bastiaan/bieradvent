@@ -1,11 +1,15 @@
 import PocketBase from 'pocketbase';
-import { spawn } from 'child_process';
+import { execFileSync } from 'child_process';
 
 const PB_URL = process.env.PB_URL || 'http://127.0.0.1:8090';
 const SUPERUSER_EMAIL = 'admin@egelbier.nl';
 const SUPERUSER_PASS = 'AdventEgel2026!';
 
-spawn('./pocketbase', ['superuser', 'upsert', SUPERUSER_EMAIL, SUPERUSER_PASS], { stdio: 'inherit' });
+try {
+  execFileSync('./pocketbase', ['superuser', 'upsert', SUPERUSER_EMAIL, SUPERUSER_PASS], { stdio: 'inherit' });
+} catch {
+  // Ignore if server is running or already exists
+}
 
 const pb = new PocketBase(PB_URL);
 
@@ -540,7 +544,7 @@ async function seed() {
     for (const beer of BEERS_DATA) {
       let existingRecord;
       try {
-        existingRecord = await pb.collection('beers').getFirstListItem(`unlock_date=${beer.unlock_date}`);
+        existingRecord = await pb.collection('beers').getFirstListItem(`unlock_date="${beer.unlock_date}"`);
       } catch {
         existingRecord = null;
       }

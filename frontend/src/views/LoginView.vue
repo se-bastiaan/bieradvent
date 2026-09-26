@@ -1,6 +1,7 @@
 <template>
   <div class="max-w-md mx-auto py-8">
     <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/20 shadow-2xl space-y-6">
+      <!-- Mascot & Header -->
       <div class="text-center">
         <div
           class="w-14 h-14 rounded-3xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-amber-500/20"
@@ -8,6 +9,13 @@
           <HedgehogIcon class="h-9 w-9" />
         </div>
         <h1 class="text-2xl font-black text-amber-200">Inloggen</h1>
+        <p class="text-xs text-neutral-content/70 mt-1">
+          {{
+            step === 'email'
+              ? 'Log in met een eenmalige verificatiecode'
+              : 'Voer je verificatiecode in'
+          }}
+        </p>
       </div>
 
       <!-- Invite-Only Callout -->
@@ -21,10 +29,8 @@
         </div>
       </div>
 
-      <DevLoginButtons v-if="DevLoginButtons" @login="handleLogin" />
-
-      <!-- Login Form -->
-      <form class="space-y-4" @submit.prevent="() => handleLogin()">
+      <!-- Step 1: Request OTP Email -->
+      <form v-if="step === 'email'" class="space-y-4" @submit.prevent="handleSendOTP">
         <div>
           <label
             class="block text-xs font-bold text-neutral-content/70 uppercase tracking-wider mb-1.5"
@@ -32,48 +38,96 @@
             E-mailadres
           </label>
           <input
+            ref="emailInputRef"
             v-model="email"
             type="email"
             required
+            autocomplete="email"
             placeholder="jouw@email.nl"
-            class="input input-sm w-full bg-neutral/60 border-amber-500/20 focus:border-amber-400 rounded-xl text-xs sm:text-sm"
+            :disabled="authStore.loading"
+            class="input input-sm sm:input-md w-full bg-neutral/60 border-amber-500/20 focus:border-amber-400 rounded-xl text-xs sm:text-sm"
           />
         </div>
 
-        <div>
-          <label
-            class="block text-xs font-bold text-neutral-content/70 uppercase tracking-wider mb-1.5"
-          >
-            Wachtwoord
-          </label>
-          <input
-            v-model="password"
-            type="password"
-            required
-            placeholder="••••••••"
-            class="input input-sm w-full bg-neutral/60 border-amber-500/20 focus:border-amber-400 rounded-xl text-xs sm:text-sm"
-          />
-        </div>
-
-        <div v-if="authStore.error" class="alert alert-error text-xs rounded-xl py-2">
-          <span>{{ authStore.error }}</span>
+        <div v-if="localError || authStore.error" class="alert alert-error text-xs rounded-xl py-2">
+          <span>{{ localError || authStore.error }}</span>
         </div>
 
         <button
           type="submit"
-          :disabled="authStore.loading"
-          class="btn btn-primary w-full rounded-xl font-bold text-black shadow-lg shadow-amber-500/20 mt-2"
+          :disabled="!email.trim() || authStore.loading"
+          class="btn btn-primary w-full rounded-xl font-bold text-black shadow-lg disabled:shadow-none shadow-amber-500/20 mt-2"
+        >
+          <span v-if="authStore.loading" class="loading loading-spinner loading-xs"></span>
+          <span v-else>Inlogcode sturen</span>
+        </button>
+      </form>
+
+      <!-- Step 2: Verify OTP Code -->
+      <form v-else class="space-y-4" @submit.prevent="handleVerifyOTP">
+        <div class="text-center text-xs text-neutral-content/80">
+          We hebben een verificatiecode gestuurd naar
+          <span class="font-bold text-amber-300">{{ email }}</span
+          >.
+        </div>
+
+        <div>
+          <label
+            class="block text-xs font-bold text-neutral-content/70 uppercase tracking-wider mb-1.5 text-center"
+          >
+            Verificatiecode
+          </label>
+          <input
+            ref="codeInputRef"
+            v-model="code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="8"
+            required
+            placeholder="12345678"
+            :disabled="authStore.loading"
+            class="input input-lg w-full bg-neutral/60 border-amber-500/20 focus:border-amber-400 rounded-xl text-center text-2xl font-mono tracking-widest text-amber-200"
+            @input="handleCodeInput"
+          />
+        </div>
+
+        <div v-if="localError || authStore.error" class="alert alert-error text-xs rounded-xl py-2">
+          <span>{{ localError || authStore.error }}</span>
+        </div>
+
+        <button
+          type="submit"
+          :disabled="!code.trim() || authStore.loading"
+          class="btn btn-primary w-full rounded-xl font-bold text-black shadow-lg shadow-amber-500/20 disabled:shadow-none mt-2"
         >
           <span v-if="authStore.loading" class="loading loading-spinner loading-xs"></span>
           <span v-else>Inloggen</span>
         </button>
+
+        <div class="flex items-center justify-between pt-2 text-xs">
+          <button
+            type="button"
+            class="link link-hover text-amber-400/80 hover:text-amber-300"
+            @click="handleSendOTP"
+          >
+            Code opnieuw versturen
+          </button>
+          <button
+            type="button"
+            class="link link-hover text-neutral-content/60 hover:text-neutral-content/90"
+            @click="resetToEmail"
+          >
+            Ander e-mailadres
+          </button>
+        </div>
       </form>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter, useRoute } from 'vue-router';
 import { InformationCircleIcon } from '@heroicons/vue/24/outline';
@@ -83,26 +137,81 @@ const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 
+type Step = 'email' | 'code';
+const step = ref<Step>('email');
 const email = ref('');
-const password = ref('');
-const DevLoginButtons = import.meta.env.DEV
-  ? defineAsyncComponent(() => import('@/components/DevLoginButtons.vue'))
-  : null;
+const code = ref('');
+const otpId = ref('');
+const localError = ref<string | null>(null);
 
-async function handleLogin(demoCredentials?: { email: string; password: string }) {
-  if (demoCredentials && demoCredentials.email) {
-    email.value = demoCredentials.email;
-    password.value = demoCredentials.password;
+const emailInputRef = ref<HTMLInputElement | null>(null);
+const codeInputRef = ref<HTMLInputElement | null>(null);
+
+function isValidEmail(val: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+}
+
+async function handleSendOTP() {
+  localError.value = null;
+  authStore.error = null;
+
+  if (!isValidEmail(email.value)) {
+    localError.value = 'Vul een geldig e-mailadres in.';
+    return;
   }
 
-  const ok = await authStore.login(email.value, password.value);
-  if (ok) {
-    const target = (route.query.redirect as string) || '/';
-    router.push(target);
+  try {
+    const receivedOtpId = await authStore.sendOTP(email.value.trim().toLowerCase());
+    otpId.value = receivedOtpId;
+    step.value = 'code';
+    await nextTick();
+    codeInputRef.value?.focus();
+  } catch {
+    // Error is set in authStore
+    localError.value =
+      authStore.error || 'Er is een fout opgetreden bij het aanvragen van de code.';
   }
 }
 
-onMounted(async () => {
+function handleCodeInput() {
+  localError.value = null;
+  // If user typed all 6 digits, auto-submit
+  if (code.value.trim().length === 6) {
+    handleVerifyOTP();
+  }
+}
+
+async function handleVerifyOTP() {
+  localError.value = null;
+  authStore.error = null;
+
+  const trimmedCode = code.value.trim();
+  if (!trimmedCode) {
+    localError.value = 'Vul de verificatiecode in.';
+    return;
+  }
+
+  const ok = await authStore.verifyOTP(otpId.value, trimmedCode);
+  if (ok) {
+    const target = (route.query.redirect as string) || '/';
+    router.push(target);
+  } else {
+    localError.value = authStore.error || 'Ongeldige code. Probeer het opnieuw.';
+  }
+}
+
+function resetToEmail() {
+  step.value = 'email';
+  code.value = '';
+  otpId.value = '';
+  localError.value = null;
+  authStore.error = null;
+  nextTick(() => {
+    emailInputRef.value?.focus();
+  });
+}
+
+onMounted(() => {
   if (authStore.isAuthenticated) {
     router.push('/');
   }

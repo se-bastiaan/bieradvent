@@ -13,19 +13,12 @@
         </transition>
       </router-view>
     </main>
-
-    <!-- Festive Craft Beer Footer -->
-    <Footer />
-
-    <ChangePasswordModal />
   </div>
 </template>
 
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted } from 'vue';
 import Navbar from '@/components/Navbar.vue';
-import Footer from '@/components/Footer.vue';
-import ChangePasswordModal from '@/components/ChangePasswordModal.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -38,7 +31,8 @@ const DateSimulatorBar = import.meta.env.DEV
   : null;
 
 onMounted(async () => {
-  authStore.init();
+  // Proactively refresh auth token in background to extend 30-day session
+  authStore.refreshAuth();
   await beersStore.fetchBeers();
   await reviewsStore.fetchAllReviews();
 });
