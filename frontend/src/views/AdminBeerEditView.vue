@@ -169,14 +169,13 @@
               class="input input-sm input-bordered bg-base-100 text-stone-100 rounded-xl"
             />
           </fieldset>
-
           <fieldset class="fieldset">
             <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >Afbeelding URL
+              >Afbeelding
             </label>
             <input
               type="file"
-              class="file-input file-input-sm input-bordered bg-base-100 font-mono text-xsmtext-stone-100 rounded-xl"
+              class="file-input file-input-sm input-bordered bg-base-100 font-mono text-xs text-stone-100 rounded-xl"
               @change="handleFileSelect"
             />
             <img v-if="imagePreview" width="200" :src="imagePreview" />
@@ -235,7 +234,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue';
+import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import WysiwygEditor from '@/components/WysiwygEditor.vue';
@@ -252,26 +251,32 @@ import { getBeerImageUrl } from '@/services/pocketbase.ts';
 const route = useRoute();
 const beersStore = useBeersStore();
 
-const day = computed(() => beersStore.beers.findIndex((b) => b.id === beerId));
+const beerId = route.params.id as string;
+
+const day = computed(() => {
+  const idx = beersStore.beers.findIndex((b) => b.id === beerId);
+  return idx !== -1 ? idx + 1 : null;
+});
+
+const selectedImagePreview = ref<string | null>(null);
 
 const imagePreview = computed(() => {
-  if (formData.image) {
-    return URL.createObjectURL(formData.image);
+  if (selectedImagePreview.value) {
+    return selectedImagePreview.value;
   }
 
   const beer = beersStore.beers.find((b) => b.id === beerId);
   return beer ? getBeerImageUrl(beer, '0x600') : undefined;
 });
+
 const loading = ref<boolean>(true);
 const saving = ref<boolean>(false);
 const successMessage = ref<string | null>(null);
 const errorMessage = ref<string | null>(null);
 
-const beerId = route.params.id as string;
-
 const formData = reactive({
   id: '',
-  unlock_date: new Date(),
+  unlock_date: '',
   name: '',
   brewery: '',
   style: '',
@@ -280,8 +285,8 @@ const formData = reactive({
   ebc: 20,
   serving_temp: '8 - 10 °C',
   tasting_notes: '',
-  image: null,
-  image_url: null,
+  image: null as File | null,
+  image_url: null as string | null,
   description: '',
 });
 
@@ -297,7 +302,7 @@ onMounted(async () => {
               .toZonedDateTimeISO('Europe/Amsterdam')
               .toString({ timeZoneName: 'never' })
               .substring(0, 10)
-          : undefined,
+          : '',
         name: b.name,
         brewery: b.brewery,
         style: b.style,
@@ -318,8 +323,20 @@ onMounted(async () => {
 function handleFileSelect(e: Event) {
   const input = e.target as HTMLInputElement;
   const filesAsArray = Array.from(input?.files || []);
-  formData.image = filesAsArray[0];
+  if (filesAsArray.length > 0) {
+    if (selectedImagePreview.value) {
+      URL.revokeObjectURL(selectedImagePreview.value);
+    }
+    formData.image = filesAsArray[0];
+    selectedImagePreview.value = URL.createObjectURL(filesAsArray[0]);
+  }
 }
+
+onBeforeUnmount(() => {
+  if (selectedImagePreview.value) {
+    URL.revokeObjectURL(selectedImagePreview.value);
+  }
+});
 
 async function handleSave() {
   saving.value = true;
@@ -327,7 +344,7 @@ async function handleSave() {
   errorMessage.value = null;
 
   try {
-    await beersStore.updateBeer(beerId, {
+    const updatePayload: Record<string, unknown> = {
       unlock_date: Temporal.PlainDate.from(formData.unlock_date)
         .toPlainDateTime('00:00')
         .toZonedDateTime('Europe/Amsterdam')
@@ -340,16 +357,21 @@ async function handleSave() {
       ebc: formData.ebc,
       serving_temp: formData.serving_temp,
       tasting_notes: formData.tasting_notes,
-      image: formData.image,
       description: formData.description,
-    });
+    };
+
+    if (formData.image instanceof File) {
+      updatePayload.image = formData.image;
+    }
+
+    await beersStore.updateBeer(beerId, updatePayload);
 
     successMessage.value = `Bier ("${formData.name}") is succesvol opgeslagen!`;
     setTimeout(() => {
       successMessage.value = null;
     }, 4000);
   } catch (err: unknown) {
-    errorMessage.value = err.message || 'Fout bij opslaan van de gegevens.';
+    errorMessage.value = (err as Error)?.message || 'Fout bij opslaan van de gegevens.';
   } finally {
     saving.value = false;
   }

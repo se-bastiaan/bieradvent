@@ -1,9 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from '@/views/HomeView.vue';
-import BeerDetailView from '@/views/BeerDetailView.vue';
-import LoginView from '@/views/LoginView.vue';
-import AdminDashboardView from '@/views/AdminDashboardView.vue';
-import AdminBeerEditView from '@/views/AdminBeerEditView.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const router = createRouter({
@@ -12,18 +7,18 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: HomeView,
+      component: () => import('@/views/HomeView.vue'),
     },
     {
       path: '/bier/:day',
       name: 'beer-detail',
-      component: BeerDetailView,
+      component: () => import('@/views/BeerDetailView.vue'),
       props: true,
     },
     {
       path: '/inloggen',
       name: 'login',
-      component: LoginView,
+      component: () => import('@/views/LoginView.vue'),
     },
     {
       path: '/registreren',
@@ -32,13 +27,13 @@ const router = createRouter({
     {
       path: '/admin',
       name: 'admin-dashboard',
-      component: AdminDashboardView,
+      component: () => import('@/views/AdminDashboardView.vue'),
       meta: { requiresAdmin: true },
     },
     {
       path: '/admin/bier/:id',
       name: 'admin-beer-edit',
-      component: AdminBeerEditView,
+      component: () => import('@/views/AdminBeerEditView.vue'),
       meta: { requiresAdmin: true },
     },
     {

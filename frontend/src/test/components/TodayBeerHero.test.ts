@@ -48,8 +48,8 @@ describe('TodayBeerHero.vue', () => {
 
     expect(wrapper.find('section').exists()).toBe(true);
     expect(wrapper.text()).toContain('Bier van vandaag');
-    expect(wrapper.text()).toContain(mockBeers[0].name);
-    expect(wrapper.text()).toContain(mockBeers[0].brewery);
+    expect(wrapper.text()).toContain(mockBeers[4].name);
+    expect(wrapper.text()).toContain(mockBeers[4].brewery);
   });
 
   it('displays "Nog niet geproefd!" badge when user is logged in but hasn\'t reviewed today\'s beer', () => {
@@ -82,14 +82,14 @@ describe('TodayBeerHero.vue', () => {
     vi.spyOn(authStore, 'isAuthenticated', 'get').mockReturnValue(true);
 
     const reviewsStore = useReviewsStore();
-    reviewsStore.userReviewsByBeer[mockBeers[0].id] = {
+    reviewsStore.userReviewsByBeer[mockBeers[4].id] = {
       id: 'r_today',
-      beer: mockBeers[0].id,
+      beer: mockBeers[4].id,
       user: mockUsers.user1.id,
       userName: mockUsers.user1.name,
       score: 9.2,
-      created: '2026-12-01T20:00:00Z',
-      updated: '2026-12-01T20:00:00Z',
+      created: '2026-12-05T20:00:00Z',
+      updated: '2026-12-05T20:00:00Z',
     };
 
     const wrapper = mount(TodayBeerHero, {

@@ -51,7 +51,7 @@
         <div class="form-control">
           <label class="label">
             <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
-              1. Kies jouw score (0 - 10) *
+              1. Kies jouw score (1 - 10) *
             </span>
           </label>
           <RatingSelector v-model="formScore" />
@@ -103,7 +103,7 @@
           <span>{{ errorMessage }}</span>
         </div>
 
-        <!-- Submit & Delete Actions -->
+        <!-- Submit Action -->
         <div class="card-actions justify-between items-center pt-2">
           <button
             type="submit"

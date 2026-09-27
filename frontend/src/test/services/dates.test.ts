@@ -13,6 +13,13 @@ describe('dates service', () => {
     expect(formatted).toContain('2026');
   });
 
+  it('formats plain date string YYYY-MM-DD into Dutch long date', () => {
+    const formatted = formatDate('2026-12-01');
+    expect(formatted).toContain('1');
+    expect(formatted).toContain('december');
+    expect(formatted).toContain('2026');
+  });
+
   it('falls back to raw string when format is not a valid instant', () => {
     expect(formatDate('invalid-date-format')).toBe('invalid-date-format');
   });

@@ -675,7 +675,9 @@
                       </h5>
                       <p class="text-base-content/60 text-[11px]">
                         {{ wrappedStats.punctuality.slowest.formattedDuration }}
-                        {{ wrappedStats.punctuality.fastest?.diffMs < 0 ? 'eerder' : 'later' }}
+                        {{
+                          (wrappedStats.punctuality.slowest?.diffMs ?? 0) < 0 ? 'eerder' : 'later'
+                        }}
                       </p>
                     </div>
                   </div>

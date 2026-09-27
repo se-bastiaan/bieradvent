@@ -1,10 +1,21 @@
 /// <reference path="../pb_data/types.d.ts" />
 
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 onRecordCreateRequest((e) => {
     const year = new Date().getFullYear();
     const body = e.requestInfo().body;
     const email = body ? body.email : null;
-    const name = body && body.name ? body.name.split(' ')[0] : 'proever';
+    const rawName = body && body.name ? body.name.split(' ')[0] : 'proever';
+    const name = escapeHtml(rawName);
 
     if (email) {
         const appUrl = $app.settings().meta.appURL || "https://advent.egelbier.nl";

@@ -175,8 +175,8 @@ async function handleSendOTP() {
 
 function handleCodeInput() {
   localError.value = null;
-  // If user typed all 6 digits, auto-submit
-  if (code.value.trim().length === 6) {
+  // If user typed all 8 digits, auto-submit
+  if (code.value.trim().length === 8) {
     handleVerifyOTP();
   }
 }

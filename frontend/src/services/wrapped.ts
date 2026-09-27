@@ -413,13 +413,7 @@ export function calculateWrappedStats(
     const medianDiffMs = calculateMedian(diffValues);
     const medianDiffHours = medianDiffMs / (1000 * 60 * 60);
 
-    let classification: PunctualityClassification = 'exact';
-    // More than 5 minutes earlier -> early
-    if (medianDiffMs <= 60 * 1000) {
-      classification = 'early';
-    } else if (medianDiffMs > 60 * 1000) {
-      classification = 'late';
-    }
+    const classification: PunctualityClassification = medianDiffMs <= 0 ? 'early' : 'late';
 
     const formattedDuration = formatDurationDutch(Math.abs(medianDiffMs));
 

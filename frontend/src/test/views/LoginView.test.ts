@@ -62,11 +62,11 @@ describe('LoginView.vue', () => {
     await wrapper.find('form').trigger('submit.prevent');
 
     const codeInput = wrapper.find('input[inputmode="numeric"]');
-    await codeInput.setValue('123456');
-    // input handler triggers auto-submit on 6 digits
+    await codeInput.setValue('12345678');
+    // input handler triggers auto-submit on 8 digits
     await codeInput.trigger('input');
 
-    expect(authStore.verifyOTP).toHaveBeenCalledWith('otp-12345', '123456');
+    expect(authStore.verifyOTP).toHaveBeenCalledWith('otp-12345', '12345678');
     expect(pushMock).toHaveBeenCalledWith('/');
   });
 
@@ -81,7 +81,7 @@ describe('LoginView.vue', () => {
     await wrapper.find('form').trigger('submit.prevent');
 
     const codeInput = wrapper.find('input[inputmode="numeric"]');
-    await codeInput.setValue('654321');
+    await codeInput.setValue('87654321');
     await codeInput.trigger('input');
 
     expect(pushMock).toHaveBeenCalledWith('/bier/beer_05');

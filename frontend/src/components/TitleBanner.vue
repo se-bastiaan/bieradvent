@@ -14,7 +14,7 @@
         class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3 tracking-wide uppercase"
       >
         <SparklesIcon class="w-4 h-4 text-amber-400" />
-        Exclusieve Adventskalender {{ wrappedYear }}
+        Exclusieve Adventskalender {{ year }}
       </div>
 
       <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-3">

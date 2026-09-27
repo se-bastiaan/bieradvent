@@ -131,13 +131,7 @@ const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
 
 const todayBeer = computed(() => {
-  const eff = beersStore.effectiveDate;
-
-  return (
-    beersStore.beers.find((b) => {
-      return Temporal.Instant.from(b.unlock_date).epochMilliseconds - eff.epochMilliseconds < 0;
-    }) ?? null
-  );
+  return [...beersStore.beers].reverse().find((b) => beersStore.isBeerUnlocked(b)) ?? null;
 });
 
 const day = computed(() => beersStore.beers.findIndex((b) => b.id === todayBeer.value?.id) + 1);

@@ -36,6 +36,8 @@ RUN unzip /tmp/pb.zip -d /pb
 
 RUN chown -R nonroot:nonroot /pb
 
+USER nonroot
+
 EXPOSE 8090
 VOLUME ["/pb/pb_data"]
 

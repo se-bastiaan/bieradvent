@@ -110,10 +110,5 @@ onMailerRecordOTPSend((e) => {
   e.message.subject = subject;
   e.message.html = html;
   e.message.text = `Inloggen bij de Egel Bier Adventbox\n\nJe inlogcode is: ${otpCode}\n\nDeze code is 10 minuten geldig.`;
-
-  // Dev log for quick local testing
-  const toAddress = e.message.to && e.message.to[0] ? e.message.to[0].address : "onbekend";
-  console.log(`[AUTH OTP DEV] Inlogcode voor ${toAddress}: ${otpCode}`);
-
   return e.next();
 }, "users");

@@ -34,7 +34,9 @@ onMounted(async () => {
   // Proactively refresh auth token in background to extend 30-day session
   authStore.refreshAuth();
   await beersStore.fetchBeers();
-  await reviewsStore.fetchAllReviews();
+  if (authStore.isAuthenticated) {
+    await reviewsStore.fetchUserReviews();
+  }
 });
 </script>
 

@@ -11,6 +11,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { getWrappedYear } from '@/services/wrapped';
@@ -20,6 +21,7 @@ import WrappedHero from '@/components/WrappedHero.vue';
 import AdventCountdown from '@/components/AdventCountdown.vue';
 import TitleBanner from '@/components/TitleBanner.vue';
 
+const authStore = useAuthStore();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 
@@ -48,6 +50,8 @@ onMounted(async () => {
   if (beersStore.beers.length === 0) {
     await beersStore.fetchBeers();
   }
-  await reviewsStore.fetchAllReviews();
+  if (authStore.isAuthenticated) {
+    await reviewsStore.fetchUserReviews();
+  }
 });
 </script>

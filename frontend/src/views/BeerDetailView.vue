@@ -173,7 +173,7 @@
         <!-- eslint-disable vue/no-v-html -->
         <div
           class="prose prose-invert prose-amber max-w-none text-xs sm:text-sm text-stone-200 leading-relaxed font-medium"
-          v-html="beer.description"
+          v-html="sanitizedDescription"
         ></div>
         <!-- eslint-enable vue/no-v-html -->
       </section>
@@ -217,6 +217,7 @@ import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
 import type { Beer } from '@/types';
 import { getBeerImageUrl } from '@/services/pocketbase';
+import DOMPurify from 'dompurify';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 import BlindReviewPrompt from '@/components/BlindReviewPrompt.vue';
 import ReviewForm from '@/components/ReviewForm.vue';
@@ -244,6 +245,10 @@ const loading = ref<boolean>(true);
 const beer = ref<Beer | null>(null);
 
 const currentDayNumber = computed(() => Number(props.day || route.params.day || 1));
+
+const sanitizedDescription = computed(() => {
+  return beer.value?.description ? DOMPurify.sanitize(beer.value.description) : '';
+});
 
 const isScoreUnlocked = computed(() => {
   if (!beer.value) return false;
@@ -281,8 +286,12 @@ async function loadBeerData() {
     if (found && beersStore.isBeerUnlocked(found)) {
       beer.value = found;
 
-      await reviewsStore.fetchReviewsForBeer(found.id);
-      await reviewsStore.fetchUserReviews();
+      if (authStore.isAuthenticated) {
+        await reviewsStore.fetchUserReviews();
+        if (reviewsStore.isScoreUnlocked(found.id)) {
+          await reviewsStore.fetchReviewsForBeer(found.id);
+        }
+      }
     }
   } finally {
     loading.value = false;
