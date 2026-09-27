@@ -14,6 +14,8 @@ FROM alpine:3.24
 ARG PB_VERSION=0.39.11
 ARG TARGETARCH
 
+RUN apk add --no-cache su-exec
+
 RUN mkdir -p /home/nonroot
 
 # Create non-root user and group so our program doesn't run as root.
@@ -36,12 +38,10 @@ RUN unzip /tmp/pb.zip -d /pb
 
 RUN chown -R nonroot:nonroot /pb
 
-USER nonroot
-
 EXPOSE 8090
 VOLUME ["/pb/pb_data"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8090/api/health || exit 1
 
-CMD ["./pocketbase", "serve", "--http=0.0.0.0:8090"]
+CMD ["sh", "-c", "chown -R nonroot:nonroot /pb/pb_data && exec su-exec nonroot ./pocketbase serve --http=0.0.0.0:8090"]
