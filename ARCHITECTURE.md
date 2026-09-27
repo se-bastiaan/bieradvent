@@ -162,8 +162,7 @@ egel-bier-adventbox/
 ### `beers`
 | Veld | Type | Beschrijving |
 | :--- | :--- | :--- |
-| `day` | Number | Adventdag (1–24) |
-| `unlock_date` | Date | Ontgrendelmoment (bijv. `2026-12-01`) |
+| `unlock_date` | Date | Ontgrendelmoment (bijv. `2026-12-01`, unieke index) |
 | `name` | Text | Naam van het bier |
 | `brewery` | Text | Naam van de brouwerij |
 | `style` | Text | Bierstijl (bijv. Imperial Stout) |
@@ -171,9 +170,10 @@ egel-bier-adventbox/
 | `ibu` | Number | Bitterheidswaarde |
 | `ebc` | Number | Kleurwaarde |
 | `serving_temp` | Text | Schenktemperatuur (bijv. "8–10 °C") |
+| `food_pairing` | Text | Bijpassend gerecht / spijzen |
 | `tasting_notes` | Text | Korte smaaknotities |
-| `description` | Text | Volledig brouwverhaal (HTML via TipTap) |
-| `image_url` | URL | Foto van fles of glas |
+| `description` | Editor | Volledig brouwverhaal (HTML via TipTap) |
+| `image` | File | Foto van fles of glas (met 600x0 / 0x600 thumbs) |
 
 ### `reviews`
 | Veld | Type | Beschrijving |

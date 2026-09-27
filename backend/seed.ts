@@ -2,8 +2,8 @@ import PocketBase from 'pocketbase';
 import { execFileSync } from 'child_process';
 
 const PB_URL = process.env.PB_URL || 'http://127.0.0.1:8090';
-const SUPERUSER_EMAIL = 'admin@egelbier.nl';
-const SUPERUSER_PASS = 'AdventEgel2026!';
+const SUPERUSER_EMAIL = process.env.SUPERUSER_EMAIL || 'admin@egelbier.nl';
+const SUPERUSER_PASS = process.env.SUPERUSER_PASS || 'AdventEgel2026!';
 
 try {
   execFileSync('./pocketbase', ['superuser', 'upsert', SUPERUSER_EMAIL, SUPERUSER_PASS], { stdio: 'inherit' });
@@ -388,104 +388,15 @@ async function seed() {
     }
     console.log('✅ Superuser succesvol ingelogd.');
 
-    // 2. Setup / Verify Collections
-    console.log('📦 Controleren en aanmaken van Collections...');
-
-    // 2.1 Update 'users' collection to ensure 'role' and 'name' fields exist, and set invite-only rules
+    // 2. Verify Collections exist (managed by pb_migrations)
+    console.log('📦 Controleren of collecties gereed zijn via pb_migrations...');
     try {
-      const usersCol = await pb.collections.getOne('users');
-      let fields = (usersCol as any).fields || (usersCol as any).schema || [];
-      const hasRole = fields.some((f: any) => f.name === 'role');
-      if (!hasRole) {
-        fields.push({
-          name: 'role',
-          type: 'text',
-          required: false,
-          presentable: false,
-        });
-      }
-      await pb.collections.update('users', {
-        fields,
-        createRule: '@request.auth.role = "admin"', // Only admins can create users!
-        listRule: '@request.auth.role = "admin"',   // Only admins can list all users
-      } as any);
-      console.log('✅ Users collection bijgewerkt met invite-only regels.');
-    } catch (err: unknown) {
-      console.warn('⚠️ Users schema check:', err.message);
-    }
-
-    // 2.2 Create 'beers' collection if not exists
-    let beersCollection;
-    try {
-      beersCollection = await pb.collections.getOne('beers');
-      console.log('ℹ️ Beers collection bestaat al.');
-    } catch {
-      console.log('✨ Aanmaken van beers collection...');
-      beersCollection = await pb.collections.create({
-        name: 'beers',
-        type: 'base',
-        fields: [
-          { name: 'day', type: 'number', required: true },
-          { name: 'unlock_date', type: 'date', required: true },
-          { name: 'name', type: 'text', required: true },
-          { name: 'brewery', type: 'text', required: true },
-          { name: 'style', type: 'text', required: true },
-          { name: 'abv', type: 'number', required: true },
-          { name: 'ibu', type: 'number', required: false },
-          { name: 'ebc', type: 'number', required: false },
-          { name: 'serving_temp', type: 'text', required: false },
-          { name: 'tasting_notes', type: 'text', required: false },
-          { name: 'image', type: 'file', required: false },
-          { name: 'description', type: 'editor', required: false },
-        ],
-        listRule: '', // Publicly readable
-        viewRule: '', // Publicly viewable
-        createRule: '@request.auth.role = "admin" || @request.auth.id != ""',
-        updateRule: '@request.auth.role = "admin"',
-        deleteRule: '@request.auth.role = "admin"',
-      } as any);
-      console.log('✅ Beers collection succesvol aangemaakt.');
-    }
-
-    // 2.3 Create 'reviews' collection if not exists
-    try {
+      await pb.collections.getOne('beers');
       await pb.collections.getOne('reviews');
-      console.log('ℹ️ Reviews collection bestaat al.');
     } catch {
-      console.log('✨ Aanmaken van reviews collection...');
-      await pb.collections.create({
-        name: 'reviews',
-        type: 'base',
-        fields: [
-          {
-            name: 'beer',
-            type: 'relation',
-            required: true,
-            collectionId: beersCollection.id,
-            cascadeDelete: true,
-            maxSelect: 1,
-          },
-          {
-            name: 'user',
-            type: 'relation',
-            required: true,
-            collectionId: '_pb_users_auth_',
-            cascadeDelete: true,
-            maxSelect: 1,
-          },
-          { name: 'userName', type: 'text', required: true },
-          { name: 'userAvatar', type: 'text', required: false },
-          { name: 'score', type: 'number', required: true, min: 0, max: 10 },
-          { name: 'comment', type: 'text', required: false },
-          { name: 'taste_aroma', type: 'text', required: false },
-        ],
-        listRule: '', // Publicly readable
-        viewRule: '',
-        createRule: '@request.auth.id != ""',
-        updateRule: '@request.auth.id = user.id || @request.auth.role = "admin"',
-        deleteRule: '@request.auth.id = user.id || @request.auth.role = "admin"',
-      } as any);
-      console.log('✅ Reviews collection succesvol aangemaakt.');
+      throw new Error(
+        'Collecties ontbreken nog. Zorg dat PocketBase gestart is (waardoor pb_migrations automatisch worden uitgevoerd) voordat je seed.ts draait.'
+      );
     }
 
     // 3. Create Demo Users
@@ -503,6 +414,7 @@ async function seed() {
         passwordConfirm: 'AdventEgel2026!',
         name: 'Chris Jager',
         role: 'admin',
+        verified: true,
       });
       console.log('✅ Admin gebruiker Chris Jager aangemaakt.');
     }
@@ -519,6 +431,7 @@ async function seed() {
         passwordConfirm: 'AdventEgel2026!',
         name: 'Tom Proever',
         role: 'user',
+        verified: true,
       });
       console.log('✅ Demo gebruiker Tom Proever aangemaakt.');
     }
@@ -527,6 +440,7 @@ async function seed() {
     let emmaUser;
     try {
       emmaUser = await pb.collection('users').getFirstListItem('email="emma@egelbier.nl"');
+      console.log('ℹ️ Proever Emma bestaat al.');
     } catch {
       emmaUser = await pb.collection('users').create({
         email: 'emma@egelbier.nl',
@@ -534,7 +448,9 @@ async function seed() {
         passwordConfirm: 'AdventEgel2026!',
         name: 'Emma Smaakmaker',
         role: 'user',
+        verified: true,
       });
+      console.log('✅ Demo gebruiker Emma Smaakmaker aangemaakt.');
     }
 
     // 4. Seed all 24 Beers
@@ -542,6 +458,7 @@ async function seed() {
     const createdBeerRecords: any[] = [];
 
     for (const beer of BEERS_DATA) {
+      const { image_url: _imageUrl, ...beerData } = beer;
       let existingRecord;
       try {
         existingRecord = await pb.collection('beers').getFirstListItem(`unlock_date="${beer.unlock_date}"`);
@@ -550,11 +467,11 @@ async function seed() {
       }
 
       if (existingRecord) {
-        const updated = await pb.collection('beers').update(existingRecord.id, beer);
+        const updated = await pb.collection('beers').update(existingRecord.id, beerData);
         createdBeerRecords.push(updated);
         console.log(`🔄 ${beer.unlock_date}: "${beer.name}" bijgewerkt.`);
       } else {
-        const created = await pb.collection('beers').create(beer);
+        const created = await pb.collection('beers').create(beerData);
         createdBeerRecords.push(created);
         console.log(`✨ ${beer.unlock_date}: "${beer.name}" aangemaakt.`);
       }
@@ -562,9 +479,9 @@ async function seed() {
 
     // 5. Seed sample reviews for the first few days to demonstrate community ratings
     console.log('⭐ Seeden van voorbeeld community reviews...');
-    if (createdBeerRecords.length > 0) {
-      // Day 1 reviews
-      const day1Beer = createdBeerRecords.find((b) => b.day === 1);
+    if (createdBeerRecords.length > 0 && tomUser && emmaUser) {
+      // Day 1 reviews (2026-12-01)
+      const day1Beer = createdBeerRecords.find((b) => b.unlock_date === '2026-12-01');
       if (day1Beer) {
         const sampleReviews = [
           {
@@ -597,8 +514,8 @@ async function seed() {
         }
       }
 
-      // Day 2 reviews
-      const day2Beer = createdBeerRecords.find((b) => b.day === 2);
+      // Day 2 reviews (2026-12-02)
+      const day2Beer = createdBeerRecords.find((b) => b.unlock_date === '2026-12-02');
       if (day2Beer) {
         const rev2 = {
           beer: day2Beer.id,

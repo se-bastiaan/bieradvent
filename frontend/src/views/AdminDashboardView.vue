@@ -318,9 +318,7 @@ const newUser = reactive({
 });
 
 onMounted(async () => {
-  if (beersStore.beers.length === 0) {
-    await beersStore.fetchBeers();
-  }
+  await beersStore.fetchBeers();
   await reviewsStore.fetchAllReviews();
   if (authStore.isAdmin) {
     await authStore.fetchParticipants();

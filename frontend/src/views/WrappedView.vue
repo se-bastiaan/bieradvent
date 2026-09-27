@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="isLocked && !authStore.isAdmin"
+    v-if="isLocked"
     class="card glass-panel border border-warning/30 shadow-2xl p-6 sm:p-10 text-center space-y-6"
   >
     <div class="avatar placeholder mx-auto">
@@ -27,9 +27,9 @@
     </div>
 
     <div class="bg-base-200/80 rounded-2xl p-4 max-w-sm mx-auto border border-base-content/10">
-      <div class="flex items-center justify-between text-xs font-bold mb-2">
-        <span>Adventsvoortgang</span>
-        <span class="text-warning">{{ unlockedCount }} / {{ beersStore.beers.length }} Bieren</span>
+      <div class="text-xs font-bold mb-1 text-center">Adventsvoortgang</div>
+      <div class="text-xs font-bold mb-2 text-center text-primary">
+        {{ unlockedCount }} / {{ beersStore.beers.length }} bieren
       </div>
       <progress
         class="progress progress-warning w-full"
@@ -1130,7 +1130,8 @@ const unlockedCount = computed(
 );
 
 const isLocked = computed(() => {
-  // Wrapped is unlocked if all 24 beers are unlocked, or if simulated date is >= 2026-12-24, or for admin
+  // Wrapped is unlocked if forced in evaluation mode, or if all 24 beers are unlocked, or for admin
+  if (beersStore.forceWrapped) return false;
   if (beersStore.beers.length === 0) return false;
   return unlockedCount.value < beersStore.beers.length;
 });

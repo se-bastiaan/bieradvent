@@ -51,15 +51,50 @@
         class="input input-xs input-bordered bg-base-100 border-warning/40 text-warning w-32 focus:border-warning font-bold rounded-lg ml-1"
         @change="handleDateChange"
       />
+
+      <div class="divider divider-horizontal mx-0 hidden sm:flex"></div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="btn btn-xs font-bold gap-1 rounded-lg transition-all"
+          :class="
+            beersStore.forceWrapped
+              ? 'btn-warning text-neutral-950 shadow-sm'
+              : 'btn-ghost border border-base-content/15 text-base-content/80'
+          "
+          title="Forceer Wrapped direct tonen en ontgrendelen"
+          @click="beersStore.toggleForceWrapped()"
+        >
+          <SparklesIcon class="w-3.5 h-3.5" />
+          <span>Forceer Wrapped:</span>
+          <span
+            class="badge badge-xs font-black"
+            :class="beersStore.forceWrapped ? 'badge-neutral text-amber-400' : 'badge-ghost'"
+          >
+            {{ beersStore.forceWrapped ? 'AAN' : 'UIT' }}
+          </span>
+        </button>
+
+        <router-link
+          v-if="beersStore.forceWrapped && route.path !== '/wrapped'"
+          to="/wrapped"
+          class="btn btn-xs btn-outline btn-warning font-bold hidden sm:inline-flex gap-1"
+        >
+          Bekijk &rarr;
+        </router-link>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
-import { AdjustmentsHorizontalIcon } from '@heroicons/vue/24/outline';
+import { AdjustmentsHorizontalIcon, SparklesIcon } from '@heroicons/vue/24/outline';
 
+const route = useRoute();
 const beersStore = useBeersStore();
 const presets = [
   { label: '1 Nov', value: '2026-11-01' },

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { pb } from '@/services/pocketbase';
 import { authService } from '@/services/auth';
+import { useBeersStore } from '@/stores/beers';
 import type { User } from '@/types/user';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -19,8 +20,14 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = computed(() => user.value?.role === 'admin');
 
   // Keep reactive state in sync with PocketBase authStore
-  pb.authStore.onChange(() => {
+  pb.authStore.onChange(async () => {
     user.value = authService.getCurrentUser();
+    try {
+      const beersStore = useBeersStore();
+      await beersStore.fetchBeers();
+    } catch {
+      // Ignore in offline or partially mocked test environments
+    }
   });
 
   // Actions

@@ -32,7 +32,7 @@ const DateSimulatorBar = import.meta.env.DEV
 
 onMounted(async () => {
   // Proactively refresh auth token in background to extend 30-day session
-  authStore.refreshAuth();
+  await authStore.refreshAuth();
   await beersStore.fetchBeers();
   if (authStore.isAuthenticated) {
     await reviewsStore.fetchUserReviews();

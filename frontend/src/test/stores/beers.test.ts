@@ -13,6 +13,26 @@ describe('useBeersStore', () => {
     expect(store.beers).toEqual([]);
     expect(store.loading).toBe(false);
     expect(store.error).toBeNull();
+    expect(store.forceWrapped).toBe(false);
+  });
+
+  describe('forceWrapped evaluation controls', () => {
+    it('toggles forceWrapped state', () => {
+      const store = useBeersStore();
+      expect(store.forceWrapped).toBe(false);
+      store.toggleForceWrapped();
+      expect(store.forceWrapped).toBe(true);
+      store.toggleForceWrapped();
+      expect(store.forceWrapped).toBe(false);
+    });
+
+    it('sets forceWrapped state explicitly', () => {
+      const store = useBeersStore();
+      store.setForceWrapped(true);
+      expect(store.forceWrapped).toBe(true);
+      store.setForceWrapped(false);
+      expect(store.forceWrapped).toBe(false);
+    });
   });
 
   describe('isBeerUnlocked logic', () => {
@@ -109,6 +129,19 @@ describe('useBeersStore', () => {
       const beer = await store.getBeerById('beer_01');
       expect(getOneSpy).toHaveBeenCalledWith('beer_01');
       expect(beer?.id).toBe('beer_01');
+    });
+
+    it('fetches beer by ID from backend if cached beer is only a stub without name', async () => {
+      const store = useBeersStore();
+      // Stub in cache with only id and unlock_date (no name)
+      store.beers = [{ id: 'beer_01', unlock_date: '2026-12-01' } as any];
+
+      const getOneSpy = vi.fn().mockResolvedValue(mockBeers[0]);
+      pb.collection = vi.fn().mockReturnValue({ getOne: getOneSpy });
+
+      const beer = await store.getBeerById('beer_01');
+      expect(getOneSpy).toHaveBeenCalledWith('beer_01');
+      expect(beer?.name).toBe(mockBeers[0].name);
     });
   });
 

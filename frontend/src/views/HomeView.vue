@@ -40,6 +40,7 @@ const isAdventFinished = computed(() => {
 });
 
 const isWrappedReady = computed(() => {
+  if (beersStore.forceWrapped) return true;
   return (
     isAdventFinished.value &&
     beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))

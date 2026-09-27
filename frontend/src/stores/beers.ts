@@ -11,6 +11,7 @@ export const useBeersStore = defineStore('beers', () => {
   // Development-only controls are rendered only by the Vite dev build.
   const simulatedDate = ref<string>('2026-12-05');
   const isSimulationActive = ref<boolean>(import.meta.env.DEV);
+  const forceWrapped = ref<boolean>(false);
 
   const effectiveDate = computed(() => {
     if (isSimulationActive.value && simulatedDate.value) {
@@ -68,7 +69,7 @@ export const useBeersStore = defineStore('beers', () => {
 
   async function getBeerById(id: string): Promise<Beer | null> {
     const cached = beers.value.find((b) => b.id === id);
-    if (cached) return cached;
+    if (cached && cached.name) return cached;
 
     try {
       const record = await pb.collection('beers').getOne<Beer>(id);
@@ -93,12 +94,21 @@ export const useBeersStore = defineStore('beers', () => {
     isSimulationActive.value = true;
   }
 
+  function setForceWrapped(val: boolean) {
+    forceWrapped.value = val;
+  }
+
+  function toggleForceWrapped() {
+    forceWrapped.value = !forceWrapped.value;
+  }
+
   return {
     beers,
     loading,
     error,
     simulatedDate,
     isSimulationActive,
+    forceWrapped,
     effectiveDate,
     isBeerUnlocked,
     fetchBeers,
@@ -106,5 +116,7 @@ export const useBeersStore = defineStore('beers', () => {
     getBeerById,
     updateBeer,
     setSimulatedDate,
+    setForceWrapped,
+    toggleForceWrapped,
   };
 });
