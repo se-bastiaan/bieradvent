@@ -3,9 +3,11 @@
     <!-- Hero Banner -->
     <TitleBanner v-if="hasAdventStarted" :year="wrappedYear" />
     <WrappedHero v-if="isWrappedReady" />
-    <TodayBeerHero v-if="!isAdventFinished || beersStore.isSimulationActive" />
+    <TodayBeerHero
+      v-if="(!isAdventFinished && hasAdventStarted) || beersStore.isSimulationActive"
+    />
     <AdventGrid v-if="hasAdventStarted" />
-    <AdventCountdown v-else />
+    <AdventCountdown v-else-if="!beersStore.loading" />
   </div>
 </template>
 
@@ -36,12 +38,13 @@ const hasAdventStarted = computed(() => {
 });
 
 const isAdventFinished = computed(() => {
-  return unlockedCount.value >= beersStore.beers.length;
+  return beersStore.beers.length > 0 && unlockedCount.value >= beersStore.beers.length;
 });
 
 const isWrappedReady = computed(() => {
   if (beersStore.forceWrapped) return true;
   return (
+    beersStore.beers.length > 0 &&
     isAdventFinished.value &&
     beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))
   );

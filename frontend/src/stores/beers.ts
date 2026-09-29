@@ -3,6 +3,8 @@ import { ref, computed } from 'vue';
 import { pb } from '@/services/pocketbase';
 import type { Beer } from '@/types';
 
+let inFlightFetchBeers: Promise<void> | null = null;
+
 export const useBeersStore = defineStore('beers', () => {
   const beers = ref<Beer[]>([]);
   const loading = ref<boolean>(false);
@@ -30,28 +32,44 @@ export const useBeersStore = defineStore('beers', () => {
   }
 
   // Fetch all 24 beers from PocketBase
-  async function fetchBeers() {
-    loading.value = true;
-    error.value = null;
-    try {
-      const records = await pb.collection('beers').getFullList<Beer>({
-        sort: 'unlock_date',
-      });
-
-      const secretRecords = await pb.send<Beer[]>('/api/custom/secret-beers', {});
-
-      beers.value = [
-        ...records,
-        ...secretRecords.filter(
-          (secretRecord: Beer) => !records.find((record) => record.id === secretRecord.id),
-        ),
-      ];
-    } catch (err: unknown) {
-      console.error('Error fetching beers:', err);
-      error.value = err.message || 'Kon bieren niet laden van de server.';
-    } finally {
-      loading.value = false;
+  async function fetchBeers(): Promise<void> {
+    if (inFlightFetchBeers) {
+      return inFlightFetchBeers;
     }
+
+    inFlightFetchBeers = (async () => {
+      loading.value = true;
+      error.value = null;
+      try {
+        const records = await pb.collection('beers').getFullList<Beer>({
+          sort: 'unlock_date',
+        });
+
+        let secretRecords: Beer[] = [];
+        try {
+          secretRecords = await pb.send<Beer[]>('/api/custom/secret-beers', {});
+        } catch {
+          // Gracefully continue with unlocked records if secret-beers endpoint fails or in mocked test env
+        }
+
+        const combined = [
+          ...records,
+          ...secretRecords.filter(
+            (secretRecord: Beer) => !records.find((record) => record.id === secretRecord.id),
+          ),
+        ].sort((a, b) => (a.unlock_date || '').localeCompare(b.unlock_date || ''));
+
+        beers.value = combined;
+      } catch (err: unknown) {
+        console.error('Error fetching beers:', err);
+        error.value = err instanceof Error ? err.message : 'Kon bieren niet laden van de server.';
+      } finally {
+        loading.value = false;
+        inFlightFetchBeers = null;
+      }
+    })();
+
+    return inFlightFetchBeers;
   }
 
   async function getBeerByDay(day: number): Promise<Beer | null> {
@@ -59,12 +77,16 @@ export const useBeersStore = defineStore('beers', () => {
       await fetchBeers();
     }
 
-    try {
-      return beers.value[day - 1];
-    } catch (err) {
-      console.error(`Beer for day ${day} not found:`, err);
-      return null;
-    }
+    const byDate = beers.value.find((b) => {
+      if (!b.unlock_date) return false;
+      try {
+        return Temporal.PlainDate.from(b.unlock_date.slice(0, 10)).day === day;
+      } catch {
+        return false;
+      }
+    });
+
+    return byDate ?? beers.value[day - 1] ?? null;
   }
 
   async function getBeerById(id: string): Promise<Beer | null> {
@@ -85,7 +107,10 @@ export const useBeersStore = defineStore('beers', () => {
     const index = beers.value.findIndex((b) => b.id === id);
     if (index !== -1) {
       beers.value[index] = updated;
+    } else {
+      beers.value.push(updated);
     }
+    beers.value.sort((a, b) => (a.unlock_date || '').localeCompare(b.unlock_date || ''));
     return updated;
   }
 

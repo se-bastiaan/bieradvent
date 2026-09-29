@@ -382,7 +382,7 @@ async function handleCreateUser() {
       userSuccessMsg.value = null;
     }, 4000);
   } catch (err: unknown) {
-    userErrorMsg.value = err.message || 'Fout bij aanmaken van deelnemer.';
+    userErrorMsg.value = err instanceof Error ? err.message : 'Fout bij aanmaken van deelnemer.';
   } finally {
     creatingUser.value = false;
   }

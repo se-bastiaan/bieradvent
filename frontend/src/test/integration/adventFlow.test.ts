@@ -114,6 +114,15 @@ describe('Advent Calendar End-to-End User Flow', () => {
     expect(stats.averageScore).toBe(8.8);
     expect(stats.scoreDistribution['9-10']).toBe(1); // Tom (9.0)
     expect(stats.scoreDistribution['7-8.9']).toBe(1); // Emma (8.5)
+
+    // ----------------------------------------------------
+    // STEP 6: User logs out -> scores re-masked & review state isolated
+    // ----------------------------------------------------
+    authStore.logout();
+    expect(authStore.isAuthenticated).toBe(false);
+    expect(reviewsStore.hasUserReviewed(day1Beer.id)).toBe(false);
+    expect(reviewsStore.isScoreUnlocked(day1Beer.id)).toBe(false);
+    expect(reviewsStore.getUserReview(day1Beer.id)).toBeUndefined();
   });
 
   it('demonstrates admin privileged bypass for beer editing and unmasked scores', async () => {

@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useAuthStore } from '@/stores/auth';
+import { useReviewsStore } from '@/stores/reviews';
 import { authService } from '@/services/auth';
 import { pb } from '@/services/pocketbase';
-import { mockUsers } from '../mocks/testData';
+import { mockUsers, mockReviews } from '../mocks/testData';
 
 describe('useAuthStore', () => {
   beforeEach(() => {
@@ -84,6 +85,23 @@ describe('useAuthStore', () => {
       expect(store.user).toBeNull();
       expect(store.error).toBeNull();
       expect(store.isAuthenticated).toBe(false);
+    });
+
+    it('resets reviewsStore and clears participants list', () => {
+      const authStore = useAuthStore();
+      const reviewsStore = useReviewsStore();
+
+      authStore.user = mockUsers.user1;
+      authStore.participants = [mockUsers.user2];
+      reviewsStore.userReviewsByBeer['beer_01'] = mockReviews[0];
+      reviewsStore.reviewsByBeer['beer_01'] = [mockReviews[0]];
+
+      authStore.logout();
+
+      expect(authStore.participants).toEqual([]);
+      expect(reviewsStore.userReviewsByBeer).toEqual({});
+      expect(reviewsStore.reviewsByBeer).toEqual({});
+      expect(reviewsStore.hasUserReviewed('beer_01')).toBe(false);
     });
   });
 

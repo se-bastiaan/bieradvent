@@ -3,7 +3,10 @@ import { ref, computed } from 'vue';
 import { pb } from '@/services/pocketbase';
 import { authService } from '@/services/auth';
 import { useBeersStore } from '@/stores/beers';
+import { useReviewsStore } from '@/stores/reviews';
 import type { User } from '@/types/user';
+
+let unsubscribeAuthChange: (() => void) | null = null;
 
 export const useAuthStore = defineStore('auth', () => {
   // Pure state initialized synchronously from PocketBase storage
@@ -19,9 +22,26 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => !!user.value && authService.isAuthenticated());
   const isAdmin = computed(() => user.value?.role === 'admin');
 
-  // Keep reactive state in sync with PocketBase authStore
-  pb.authStore.onChange(async () => {
+  // Keep reactive state in sync with PocketBase authStore, cleaning up any previous listener
+  if (unsubscribeAuthChange) {
+    unsubscribeAuthChange();
+    unsubscribeAuthChange = null;
+  }
+
+  unsubscribeAuthChange = pb.authStore.onChange(async () => {
     user.value = authService.getCurrentUser();
+    const reviewsStore = useReviewsStore();
+    if (user.value) {
+      try {
+        await reviewsStore.fetchUserReviews();
+      } catch {
+        // Ignore in offline or partially mocked test environments
+      }
+    } else {
+      reviewsStore.reset();
+      participants.value = [];
+    }
+
     try {
       const beersStore = useBeersStore();
       await beersStore.fetchBeers();
@@ -75,6 +95,9 @@ export const useAuthStore = defineStore('auth', () => {
     authService.logout();
     user.value = null;
     error.value = null;
+    participants.value = [];
+    const reviewsStore = useReviewsStore();
+    reviewsStore.reset();
   }
 
   // Admin function: Create participant account (invite-only)

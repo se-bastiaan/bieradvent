@@ -43,6 +43,40 @@ describe('useReviewsStore', () => {
       expect(reviewsStore.hasUserReviewed('beer_01')).toBe(false);
       expect(reviewsStore.isScoreUnlocked('beer_01')).toBe(true);
     });
+
+    it('clears user reviews and locks scores when reset() is called on logout', () => {
+      const reviewsStore = useReviewsStore();
+
+      reviewsStore.userReviewsByBeer['beer_01'] = {
+        id: 'rev_stale',
+        beer: 'beer_01',
+        user: 'some_user',
+        score: 8.0,
+      } as any;
+
+      expect(reviewsStore.hasUserReviewed('beer_01')).toBe(true);
+      expect(reviewsStore.getUserReview('beer_01')).toBeDefined();
+      expect(reviewsStore.isScoreUnlocked('beer_01')).toBe(true);
+
+      reviewsStore.reset();
+
+      expect(reviewsStore.hasUserReviewed('beer_01')).toBe(false);
+      expect(reviewsStore.getUserReview('beer_01')).toBeUndefined();
+      expect(reviewsStore.isScoreUnlocked('beer_01')).toBe(false);
+    });
+
+    it('clears all reviews and errors on reset()', () => {
+      const reviewsStore = useReviewsStore();
+      reviewsStore.userReviewsByBeer['beer_01'] = { id: 'rev_1' } as any;
+      reviewsStore.reviewsByBeer['beer_01'] = [{ id: 'rev_1' } as any];
+      reviewsStore.error = 'Some error';
+
+      reviewsStore.reset();
+
+      expect(reviewsStore.userReviewsByBeer).toEqual({});
+      expect(reviewsStore.reviewsByBeer).toEqual({});
+      expect(reviewsStore.error).toBeNull();
+    });
   });
 
   describe('getBeerStats', () => {

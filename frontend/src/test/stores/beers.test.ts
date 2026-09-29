@@ -88,6 +88,54 @@ describe('useBeersStore', () => {
       expect(store.loading).toBe(false);
     });
 
+    it('always sorts beers chronologically by unlock_date ascending', async () => {
+      const store = useBeersStore();
+      const records = [mockBeers[5], mockBeers[1], mockBeers[10]];
+      const secretRecords = [mockBeers[0], mockBeers[2]];
+
+      pb.collection = vi.fn().mockReturnValue({
+        getFullList: vi.fn().mockResolvedValue(records),
+      });
+      pb.send = vi.fn().mockResolvedValue(secretRecords);
+
+      await store.fetchBeers();
+
+      expect(store.beers.map((b) => b.id)).toEqual([
+        'beer_01',
+        'beer_02',
+        'beer_03',
+        'beer_06',
+        'beer_11',
+      ]);
+    });
+
+    it('deduplicates concurrent in-flight fetchBeers calls into a single request', async () => {
+      const store = useBeersStore();
+      const getFullListSpy = vi.fn().mockResolvedValue(mockBeers);
+      pb.collection = vi.fn().mockReturnValue({ getFullList: getFullListSpy });
+      pb.send = vi.fn().mockResolvedValue([]);
+
+      const p1 = store.fetchBeers();
+      const p2 = store.fetchBeers();
+      const p3 = store.fetchBeers();
+
+      await Promise.all([p1, p2, p3]);
+
+      expect(getFullListSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('gracefully keeps unlocked records if secret-beers endpoint throws', async () => {
+      const store = useBeersStore();
+      const getFullListSpy = vi.fn().mockResolvedValue(mockBeers.slice(0, 5));
+      pb.collection = vi.fn().mockReturnValue({ getFullList: getFullListSpy });
+      pb.send = vi.fn().mockRejectedValue(new Error('Endpoint not found'));
+
+      await store.fetchBeers();
+
+      expect(store.beers.length).toBe(5);
+      expect(store.error).toBeNull();
+    });
+
     it('sets error on fetch failure', async () => {
       const store = useBeersStore();
       pb.collection = vi.fn().mockReturnValue({
@@ -109,6 +157,16 @@ describe('useBeersStore', () => {
       const beer = await store.getBeerByDay(3);
       expect(beer).not.toBeNull();
       expect(beer?.id).toBe('beer_03');
+    });
+
+    it('retrieves beer by matching calendar day number even when list is partially unlocked', async () => {
+      const store = useBeersStore();
+      // Only day 1 and day 5 are present
+      store.beers = [mockBeers[0], mockBeers[4]];
+
+      const beer = await store.getBeerByDay(5);
+      expect(beer).not.toBeNull();
+      expect(beer?.id).toBe('beer_05');
     });
 
     it('retrieves beer from cache by ID', async () => {

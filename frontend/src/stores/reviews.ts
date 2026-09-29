@@ -33,7 +33,15 @@ export const useReviewsStore = defineStore('reviews', () => {
 
   // Returns user's own review for a beer
   function getUserReview(beerId: string): Review | undefined {
+    if (!beerId) return undefined;
     return userReviewsByBeer.value[beerId];
+  }
+
+  // Resets user reviews and cached community reviews (e.g. on logout or session expiration)
+  function reset(): void {
+    userReviewsByBeer.value = {};
+    reviewsByBeer.value = {};
+    error.value = null;
   }
 
   // Calculates aggregated statistics for a beer
@@ -208,7 +216,8 @@ export const useReviewsStore = defineStore('reviews', () => {
       return { success: true, review: savedReview };
     } catch (err: unknown) {
       console.error('Error submitting review:', err);
-      const msg = err.message || 'Kon beoordeling niet opslaan. Probeer het opnieuw.';
+      const msg =
+        err instanceof Error ? err.message : 'Kon beoordeling niet opslaan. Probeer het opnieuw.';
       error.value = msg;
       return { success: false, error: msg };
     } finally {
@@ -221,7 +230,9 @@ export const useReviewsStore = defineStore('reviews', () => {
     try {
       await pb.collection('reviews').delete(reviewId);
       if (userReviewsByBeer.value[beerId]?.id === reviewId) {
-        delete userReviewsByBeer.value[beerId];
+        const next = { ...userReviewsByBeer.value };
+        delete next[beerId];
+        userReviewsByBeer.value = next;
       }
       if (reviewsByBeer.value[beerId]) {
         reviewsByBeer.value[beerId] = reviewsByBeer.value[beerId].filter((r) => r.id !== reviewId);
@@ -248,5 +259,6 @@ export const useReviewsStore = defineStore('reviews', () => {
     fetchAllReviews,
     submitReview,
     deleteReview,
+    reset,
   };
 });
