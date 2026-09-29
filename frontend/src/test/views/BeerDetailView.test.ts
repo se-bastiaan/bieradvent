@@ -1,0 +1,134 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { mount } from '@vue/test-utils';
+import BeerDetailView from '@/views/BeerDetailView.vue';
+import { useBeersStore } from '@/stores/beers';
+import { useAuthStore } from '@/stores/auth';
+import { useReviewsStore } from '@/stores/reviews';
+import { mockBeers } from '../mocks/testData';
+
+let mockRouteParams = { day: '5' };
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ params: mockRouteParams }),
+}));
+
+describe('BeerDetailView.vue', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    mockRouteParams = { day: '5' };
+  });
+
+  function mountView(props = { day: '5' }, customBeers?: typeof mockBeers) {
+    const beersStore = useBeersStore();
+    beersStore.beers = (customBeers || mockBeers).map((b) => ({ ...b }));
+    vi.spyOn(beersStore, 'fetchBeers').mockResolvedValue();
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchUserReviews').mockResolvedValue();
+    vi.spyOn(reviewsStore, 'fetchReviewsForBeer').mockResolvedValue();
+
+    return mount(BeerDetailView, {
+      props,
+      global: {
+        stubs: {
+          'router-link': {
+            props: ['to'],
+            template: '<a :href="to"><slot /></a>',
+          },
+          BeerSpecsBadge: {
+            props: ['beer'],
+            template: '<div class="specs-stub" />',
+          },
+          BlindReviewPrompt: {
+            template: '<div class="blind-prompt-stub" />',
+          },
+          ReviewForm: {
+            template: '<div class="review-form-stub" />',
+          },
+          CommunityScoreCard: {
+            template: '<div class="score-card-stub" />',
+          },
+          ReviewList: {
+            template: '<div class="review-list-stub" />',
+          },
+        },
+      },
+    });
+  }
+
+  it('renders locked card screen for regular user when beer is locked', async () => {
+    const beersStore = useBeersStore();
+    // Simulate before Dec 5
+    beersStore.setSimulatedDate('2026-12-01');
+
+    const authStore = useAuthStore();
+    authStore.user = null; // Unauthenticated regular user
+
+    const wrapper = mountView({ day: '5' });
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(wrapper.text()).toContain('Dag 5 is vergrendeld');
+    expect(wrapper.text()).toContain('Nog Even Geduld');
+    // Does NOT render beer name or admin preview banner
+    expect(wrapper.text()).not.toContain(mockBeers[4].name);
+    expect(wrapper.text()).not.toContain('Admin Voorvertoning');
+  });
+
+  it('renders full beer details when beer is unlocked', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-10'); // Dec 5 is unlocked
+
+    const authStore = useAuthStore();
+    authStore.user = null;
+
+    const wrapper = mountView({ day: '5' });
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(wrapper.text()).toContain(mockBeers[4].name);
+    expect(wrapper.text()).toContain(mockBeers[4].brewery);
+    expect(wrapper.text()).not.toContain('Admin Voorvertoning');
+    expect(wrapper.text()).not.toContain('is vergrendeld');
+  });
+
+  it('allows admin to preview locked beer with Admin Preview banner', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-01'); // Day 5 is locked!
+
+    const authStore = useAuthStore();
+    authStore.user = { id: 'admin1', email: 'admin@egelbier.nl', name: 'Admin', role: 'admin' };
+
+    const wrapper = mountView({ day: '5' });
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Admin CAN see the locked beer details
+    expect(wrapper.text()).toContain(mockBeers[4].name);
+    expect(wrapper.text()).toContain(mockBeers[4].brewery);
+    // Shows Admin Preview banner and link to edit
+    expect(wrapper.text()).toContain('Admin Voorvertoning');
+    expect(wrapper.text()).toContain('Bewerken in Beheer');
+    expect(wrapper.text()).not.toContain('is vergrendeld');
+  });
+
+  it('shows multi-beer tabs for admin on locked day with multiple beers', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-01'); // Locked
+
+    // Add a second beer for day 5
+    const extraBeer = {
+      ...mockBeers[4],
+      id: 'beer_05_bonus',
+      name: 'Bonus Winter Ale',
+      unlock_date: '2026-12-05T00:00:00.000Z',
+    };
+    const allBeers = [...mockBeers, extraBeer];
+    const authStore = useAuthStore();
+    authStore.user = { id: 'admin1', email: 'admin@egelbier.nl', name: 'Admin', role: 'admin' };
+
+    mockRouteParams = { day: '5' };
+    const wrapper = mountView({ day: '5' }, allBeers);
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Both beers appear in the tabs for admin
+    expect(wrapper.text()).toContain(mockBeers[4].name);
+    expect(wrapper.text()).toContain('Bonus Winter Ale');
+  });
+});

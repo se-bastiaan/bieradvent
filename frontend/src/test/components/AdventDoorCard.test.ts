@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import AdventDoorCard from '@/components/AdventDoorCard.vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { useAuthStore } from '@/stores/auth';
 import { mockBeers } from '../mocks/testData';
 
 const pushMock = vi.fn();
@@ -115,5 +116,22 @@ describe('AdventDoorCard.vue', () => {
 
     await wrapper.trigger('click');
     expect(pushMock).toHaveBeenCalledWith('/bier/3');
+  });
+
+  it('displays Admin Preview badge on locked door card when user is admin', () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-11-20'); // All beers locked
+
+    const authStore = useAuthStore();
+    authStore.user = { id: 'admin1', email: 'admin@egelbier.nl', name: 'Admin', role: 'admin' };
+
+    const wrapper = mount(AdventDoorCard, {
+      props: {
+        day: 5,
+        beer: mockBeers[4],
+      },
+    });
+
+    expect(wrapper.text()).toContain('Admin Preview');
   });
 });

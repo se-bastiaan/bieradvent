@@ -29,6 +29,19 @@
       >
       <div class="join">
         <button
+          type="button"
+          class="btn btn-xs join-item font-bold"
+          :class="
+            !beersStore.isSimulationActive
+              ? 'btn-success text-neutral-950 shadow-sm'
+              : 'btn-ghost border border-base-content/15'
+          "
+          title="Schakel simulator uit en gebruik huidige datum/tijd"
+          @click="beersStore.resetSimulation()"
+        >
+          Live
+        </button>
+        <button
           v-for="preset in presets"
           :key="preset.value"
           class="btn btn-xs join-item font-bold"
@@ -52,38 +65,40 @@
         @change="handleDateChange"
       />
 
-      <div class="divider divider-horizontal mx-0 hidden sm:flex"></div>
+      <template v-if="isDev">
+        <div class="divider divider-horizontal mx-0 hidden sm:flex"></div>
 
-      <div class="flex items-center gap-1.5">
-        <button
-          type="button"
-          class="btn btn-xs font-bold gap-1 rounded-lg transition-all"
-          :class="
-            beersStore.forceWrapped
-              ? 'btn-warning text-neutral-950 shadow-sm'
-              : 'btn-ghost border border-base-content/15 text-base-content/80'
-          "
-          title="Forceer Wrapped direct tonen en ontgrendelen"
-          @click="beersStore.toggleForceWrapped()"
-        >
-          <SparklesIcon class="w-3.5 h-3.5" />
-          <span>Forceer Wrapped:</span>
-          <span
-            class="badge badge-xs font-black"
-            :class="beersStore.forceWrapped ? 'badge-neutral text-amber-400' : 'badge-ghost'"
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            class="btn btn-xs font-bold gap-1 rounded-lg transition-all"
+            :class="
+              beersStore.forceWrapped
+                ? 'btn-warning text-neutral-950 shadow-sm'
+                : 'btn-ghost border border-base-content/15 text-base-content/80'
+            "
+            title="Forceer Wrapped direct tonen en ontgrendelen"
+            @click="beersStore.toggleForceWrapped()"
           >
-            {{ beersStore.forceWrapped ? 'AAN' : 'UIT' }}
-          </span>
-        </button>
+            <SparklesIcon class="w-3.5 h-3.5" />
+            <span>Forceer Wrapped:</span>
+            <span
+              class="badge badge-xs font-black"
+              :class="beersStore.forceWrapped ? 'badge-neutral text-amber-400' : 'badge-ghost'"
+            >
+              {{ beersStore.forceWrapped ? 'AAN' : 'UIT' }}
+            </span>
+          </button>
 
-        <router-link
-          v-if="beersStore.forceWrapped && route.path !== '/wrapped'"
-          to="/wrapped"
-          class="btn btn-xs btn-outline btn-warning font-bold hidden sm:inline-flex gap-1"
-        >
-          Bekijk &rarr;
-        </router-link>
-      </div>
+          <router-link
+            v-if="beersStore.forceWrapped && route.path !== '/wrapped'"
+            to="/wrapped"
+            class="btn btn-xs btn-outline btn-warning font-bold hidden sm:inline-flex gap-1"
+          >
+            Bekijk &rarr;
+          </router-link>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -96,6 +111,8 @@ import { AdjustmentsHorizontalIcon, SparklesIcon } from '@heroicons/vue/24/outli
 
 const route = useRoute();
 const beersStore = useBeersStore();
+const isDev = import.meta.env.DEV;
+
 const presets = [
   { label: '1 Nov', value: '2026-11-01' },
   { label: '1 Dec', value: '2026-12-01' },
@@ -105,12 +122,13 @@ const presets = [
   { label: '25 Dec', value: '2026-12-25' },
 ];
 
-const formattedEffectiveDate = computed(() =>
-  beersStore.effectiveDate.toLocaleString('nl-NL', {
+const formattedEffectiveDate = computed(() => {
+  const dateStr = beersStore.effectiveDate.toLocaleString('nl-NL', {
     day: 'numeric',
     month: 'long',
-  }),
-);
+  });
+  return beersStore.isSimulationActive ? dateStr : `${dateStr} (Live)`;
+});
 
 const unlockedCount = computed(
   () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,

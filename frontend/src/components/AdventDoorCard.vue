@@ -101,6 +101,13 @@
               class="w-7 h-7 text-amber-400 group-hover:text-amber-300 transition-colors"
             />
           </div>
+          <span
+            v-if="authStore.isAdmin"
+            class="badge badge-warning badge-xs font-bold opacity-80 mt-1"
+            title="Klik om dit bier voor te vertonen als admin"
+          >
+            Admin Preview
+          </span>
         </div>
       </div>
     </template>
@@ -112,6 +119,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { useAuthStore } from '@/stores/auth';
 import { getBeerImageUrl } from '@/services/pocketbase';
 import type { Beer } from '@/types';
 import { LockClosedIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
@@ -127,6 +135,7 @@ const props = defineProps<{
 const router = useRouter();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
+const authStore = useAuthStore();
 
 const isUnlocked = computed(() => (props.beer ? beersStore.isBeerUnlocked(props.beer) : false));
 

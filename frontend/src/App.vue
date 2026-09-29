@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen flex flex-col bg-base-300 text-base-content font-sans">
-    <DateSimulatorBar v-if="DateSimulatorBar" />
+    <DateSimulatorBar v-if="showDateSimulator" />
 
     <!-- Main Navigation Bar -->
     <Navbar />
@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted } from 'vue';
+import { defineAsyncComponent, computed, onMounted } from 'vue';
 import Navbar from '@/components/Navbar.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
@@ -26,9 +26,8 @@ import { useReviewsStore } from '@/stores/reviews';
 const authStore = useAuthStore();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
-const DateSimulatorBar = import.meta.env.DEV
-  ? defineAsyncComponent(() => import('@/components/DateSimulatorBar.vue'))
-  : null;
+const DateSimulatorBar = defineAsyncComponent(() => import('@/components/DateSimulatorBar.vue'));
+const showDateSimulator = computed(() => import.meta.env.DEV || authStore.isAdmin);
 
 onMounted(async () => {
   // Proactively refresh auth token in background to extend 30-day session

@@ -85,6 +85,26 @@
     </div>
 
     <template v-else>
+      <!-- Admin Preview Banner -->
+      <div
+        v-if="beer && !beersStore.isBeerUnlocked(beer) && authStore.isAdmin"
+        class="alert bg-warning/15 border border-warning/40 text-warning text-xs sm:text-sm font-semibold rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg"
+      >
+        <div class="flex items-center gap-2">
+          <EyeIcon class="w-5 h-5 flex-shrink-0" />
+          <span>
+            <strong>Admin Voorvertoning:</strong> Dit bier is nog vergrendeld voor reguliere
+            proevers tot {{ formattedUnlockDate }}.
+          </span>
+        </div>
+        <router-link
+          :to="`/admin/bier/${beer.id}`"
+          class="btn btn-xs btn-warning text-neutral-950 font-bold rounded-lg flex-shrink-0"
+        >
+          Bewerken in Beheer
+        </router-link>
+      </div>
+
       <div class="flex justify-center">
         <div
           v-if="dayBeers.length > 1"
@@ -250,6 +270,7 @@ import {
   ChevronRightIcon,
   LockClosedIcon,
   BookOpenIcon,
+  EyeIcon,
 } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import { formatDate, getBeerDayNumber } from '@/services/dates';
@@ -279,7 +300,7 @@ const dayBeers = computed(() => {
   if (!beer.value) return [];
   return beersStore
     .getBeersByDay(currentDayNumber.value)
-    .filter((b) => beersStore.isBeerUnlocked(b));
+    .filter((b) => beersStore.isBeerUnlocked(b) || authStore.isAdmin);
 });
 
 const sanitizedDescription = computed(() => {
@@ -327,7 +348,7 @@ async function loadBeerData() {
       }
     }
 
-    if (found && beersStore.isBeerUnlocked(found)) {
+    if (found && (beersStore.isBeerUnlocked(found) || authStore.isAdmin)) {
       beer.value = found;
 
       if (authStore.isAuthenticated) {

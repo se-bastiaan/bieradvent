@@ -164,11 +164,17 @@ export const useBeersStore = defineStore('beers', () => {
     isSimulationActive.value = true;
   }
 
+  function resetSimulation(): void {
+    isSimulationActive.value = false;
+  }
+
   function setForceWrapped(val: boolean) {
+    if (!import.meta.env.DEV) return;
     forceWrapped.value = val;
   }
 
   function toggleForceWrapped() {
+    if (!import.meta.env.DEV) return;
     forceWrapped.value = !forceWrapped.value;
   }
 
@@ -189,6 +195,7 @@ export const useBeersStore = defineStore('beers', () => {
     updateBeer,
     deleteBeer,
     setSimulatedDate,
+    resetSimulation,
     setForceWrapped,
     toggleForceWrapped,
   };

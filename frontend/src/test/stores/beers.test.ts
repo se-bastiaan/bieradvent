@@ -34,6 +34,38 @@ describe('useBeersStore', () => {
       store.setForceWrapped(false);
       expect(store.forceWrapped).toBe(false);
     });
+
+    it('guards forceWrapped in production environment', () => {
+      const store = useBeersStore();
+      const originalDev = import.meta.env.DEV;
+      try {
+        (import.meta.env as unknown as { DEV: boolean }).DEV = false;
+        store.setForceWrapped(true);
+        expect(store.forceWrapped).toBe(false);
+        store.toggleForceWrapped();
+        expect(store.forceWrapped).toBe(false);
+      } finally {
+        (import.meta.env as unknown as { DEV: boolean }).DEV = originalDev;
+      }
+    });
+  });
+
+  describe('simulation controls', () => {
+    it('activates simulation when setSimulatedDate is called and deactivates with resetSimulation', () => {
+      const store = useBeersStore();
+      store.setSimulatedDate('2026-12-10');
+      expect(store.isSimulationActive).toBe(true);
+      expect(store.simulatedDate).toBe('2026-12-10');
+      expect(store.effectiveDate.day).toBe(10);
+      expect(store.effectiveDate.month).toBe(12);
+
+      store.resetSimulation();
+      expect(store.isSimulationActive).toBe(false);
+      // effectiveDate is now real-world time
+      const now = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
+      expect(store.effectiveDate.day).toBe(now.day);
+      expect(store.effectiveDate.month).toBe(now.month);
+    });
   });
 
   describe('isBeerUnlocked logic', () => {
