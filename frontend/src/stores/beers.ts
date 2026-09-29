@@ -1,7 +1,14 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { pb } from '@/services/pocketbase';
+import { useReviewsStore } from '@/stores/reviews';
 import type { Beer } from '@/types';
+import {
+  parseToPlainDate,
+  getBeerDayNumber,
+  getBeerDateKey,
+  compareBeerUnlockDates,
+} from '@/services/dates';
 
 let inFlightFetchBeers: Promise<void> | null = null;
 
@@ -19,12 +26,14 @@ export const useBeersStore = defineStore('beers', () => {
     if (isSimulationActive.value && simulatedDate.value) {
       return Temporal.ZonedDateTime.from(simulatedDate.value + 'T00:00:00[Europe/Amsterdam]');
     }
-    return Temporal.Now.zonedDateTimeISO();
+    return Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
   });
 
   // Determines if a specific day is unlocked
   function isBeerUnlocked(beer: Beer): boolean {
-    const targetPlainDate = Temporal.PlainDate.from(beer.unlock_date.slice(0, 10));
+    if (!beer.unlock_date) return false;
+    const targetPlainDate = parseToPlainDate(beer.unlock_date);
+    if (!targetPlainDate) return false;
     const currPlainDate = effectiveDate.value.toPlainDate();
 
     // Unlocked if current simulated/real date is on or after the unlock date
@@ -47,17 +56,37 @@ export const useBeersStore = defineStore('beers', () => {
 
         let secretRecords: Beer[] = [];
         try {
-          secretRecords = await pb.send<Beer[]>('/api/custom/secret-beers', {});
+          const res = await pb.send<Beer[] | { beers: Beer[] }>('/api/custom/secret-beers', {});
+          secretRecords = Array.isArray(res) ? res : res && 'beers' in res ? res.beers : [];
         } catch {
           // Gracefully continue with unlocked records if secret-beers endpoint fails or in mocked test env
         }
 
-        const combined = [
-          ...records,
-          ...secretRecords.filter(
-            (secretRecord: Beer) => !records.find((record) => record.id === secretRecord.id),
-          ),
-        ].sort((a, b) => (a.unlock_date || '').localeCompare(b.unlock_date || ''));
+        const combined = (() => {
+          // Unlocked beers (or all beers for admin)
+          const existingDates = new Set<string>();
+          for (const r of records) {
+            const key = getBeerDateKey(r.unlock_date);
+            if (key) {
+              existingDates.add(key);
+            }
+          }
+
+          const filteredSecretRecords: Beer[] = [];
+          for (const secret of secretRecords) {
+            if (records.some((r) => r.id === secret.id)) continue;
+            const dateKey = getBeerDateKey(secret.unlock_date);
+            // Only add at most one locked stub per future calendar day to hide secret extra beers before unlock
+            if (dateKey && !existingDates.has(dateKey)) {
+              existingDates.add(dateKey);
+              filteredSecretRecords.push(secret);
+            } else if (!dateKey) {
+              filteredSecretRecords.push(secret);
+            }
+          }
+
+          return [...records, ...filteredSecretRecords].sort(compareBeerUnlockDates);
+        })();
 
         beers.value = combined;
       } catch (err: unknown) {
@@ -72,21 +101,20 @@ export const useBeersStore = defineStore('beers', () => {
     return inFlightFetchBeers;
   }
 
+  function getBeersByDay(day: number): Beer[] {
+    return beers.value.filter((b) => {
+      if (!b.unlock_date) return false;
+      return getBeerDayNumber(b.unlock_date) === day;
+    });
+  }
+
   async function getBeerByDay(day: number): Promise<Beer | null> {
     if (beers.value.length < 1) {
       await fetchBeers();
     }
 
-    const byDate = beers.value.find((b) => {
-      if (!b.unlock_date) return false;
-      try {
-        return Temporal.PlainDate.from(b.unlock_date.slice(0, 10)).day === day;
-      } catch {
-        return false;
-      }
-    });
-
-    return byDate ?? beers.value[day - 1] ?? null;
+    const matching = getBeersByDay(day);
+    return matching[0] ?? beers.value[day - 1] ?? null;
   }
 
   async function getBeerById(id: string): Promise<Beer | null> {
@@ -102,6 +130,15 @@ export const useBeersStore = defineStore('beers', () => {
     }
   }
 
+  async function createBeer(
+    data: Partial<Beer> | FormData | Record<string, unknown>,
+  ): Promise<Beer> {
+    const created = await pb.collection('beers').create<Beer>(data);
+    beers.value.push(created);
+    beers.value.sort(compareBeerUnlockDates);
+    return created;
+  }
+
   async function updateBeer(id: string, data: Partial<Beer> | FormData): Promise<Beer> {
     const updated = await pb.collection('beers').update<Beer>(id, data);
     const index = beers.value.findIndex((b) => b.id === id);
@@ -110,8 +147,16 @@ export const useBeersStore = defineStore('beers', () => {
     } else {
       beers.value.push(updated);
     }
-    beers.value.sort((a, b) => (a.unlock_date || '').localeCompare(b.unlock_date || ''));
+    beers.value.sort(compareBeerUnlockDates);
     return updated;
+  }
+
+  async function deleteBeer(id: string): Promise<boolean> {
+    await pb.collection('beers').delete(id);
+    beers.value = beers.value.filter((b) => b.id !== id);
+    const reviewsStore = useReviewsStore();
+    reviewsStore.removeBeerReviews(id);
+    return true;
   }
 
   function setSimulatedDate(dateStr: string) {
@@ -138,8 +183,11 @@ export const useBeersStore = defineStore('beers', () => {
     isBeerUnlocked,
     fetchBeers,
     getBeerByDay,
+    getBeersByDay,
     getBeerById,
+    createBeer,
     updateBeer,
+    deleteBeer,
     setSimulatedDate,
     setForceWrapped,
     toggleForceWrapped,

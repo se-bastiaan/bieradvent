@@ -105,6 +105,20 @@ const BEERS_DATA: BeerSeed[] = [
 <blockquote>"Een dessert op zichzelf. Schenk het in een royaal glas en geniet van elke complexe slok tijdens deze feestelijke avond." — Chris Jager</blockquote>`
   },
   {
+    unlock_date: '2026-12-05',
+    name: 'Sint Chocolade Porter',
+    brewery: 'Brouwerij De Egel (Speciale Editie)',
+    style: 'Baltic Porter',
+    abv: 8.2,
+    ibu: 28,
+    ebc: 70,
+    serving_temp: '10 - 12 °C',
+    tasting_notes: 'Pure chocolade, geroosterde hazelnoten, vanille en een vleugje espresso.',
+    image_url: 'https://images.unsplash.com/photo-1518176258639-9be8b779a28a?w=800&auto=format&fit=crop&q=80',
+    description: `<h2>Tweede Verrassing op Pakjesavond!</h2>
+<p>Omdat het Pakjesavond is, trakteert Bierista Chris vandaag op een extra fles in de doos! Deze fluweelzachte Baltic Porter barst van de tonen van pure cacao en zachte geroosterde mouten.</p>`
+  },
+  {
     unlock_date: '2026-12-06',
     name: 'Witte Egel Dunkelweizen',
     brewery: 'Kromme Haring',
@@ -453,25 +467,32 @@ async function seed() {
       console.log('✅ Demo gebruiker Emma Smaakmaker aangemaakt.');
     }
 
-    // 4. Seed all 24 Beers
-    console.log('🍻 Seeden van de 24 advent bieren...');
+    // 4. Seed Beers
+    console.log(`🍻 Seeden van de ${BEERS_DATA.length} advent bieren...`);
     const createdBeerRecords: any[] = [];
 
     for (const beer of BEERS_DATA) {
       const { image_url: _imageUrl, ...beerData } = beer;
+      const formattedUnlockDate = beer.unlock_date.includes('T')
+        ? beer.unlock_date
+        : `${beer.unlock_date}T00:00:00+01:00`;
+      const payload = { ...beerData, unlock_date: formattedUnlockDate };
+
       let existingRecord;
       try {
-        existingRecord = await pb.collection('beers').getFirstListItem(`unlock_date="${beer.unlock_date}"`);
+        existingRecord = await pb
+          .collection('beers')
+          .getFirstListItem(`name="${beer.name}"`);
       } catch {
         existingRecord = null;
       }
 
       if (existingRecord) {
-        const updated = await pb.collection('beers').update(existingRecord.id, beerData);
+        const updated = await pb.collection('beers').update(existingRecord.id, payload);
         createdBeerRecords.push(updated);
         console.log(`🔄 ${beer.unlock_date}: "${beer.name}" bijgewerkt.`);
       } else {
-        const created = await pb.collection('beers').create(beerData);
+        const created = await pb.collection('beers').create(payload);
         createdBeerRecords.push(created);
         console.log(`✨ ${beer.unlock_date}: "${beer.name}" aangemaakt.`);
       }
@@ -481,7 +502,7 @@ async function seed() {
     console.log('⭐ Seeden van voorbeeld community reviews...');
     if (createdBeerRecords.length > 0 && tomUser && emmaUser) {
       // Day 1 reviews (2026-12-01)
-      const day1Beer = createdBeerRecords.find((b) => b.unlock_date === '2026-12-01');
+      const day1Beer = createdBeerRecords.find((b) => b.name === 'Egel Winter Warmte Tripel');
       if (day1Beer) {
         const sampleReviews = [
           {
@@ -515,7 +536,7 @@ async function seed() {
       }
 
       // Day 2 reviews (2026-12-02)
-      const day2Beer = createdBeerRecords.find((b) => b.unlock_date === '2026-12-02');
+      const day2Beer = createdBeerRecords.find((b) => b.name === 'Gouden IJsheilige Blond');
       if (day2Beer) {
         const rev2 = {
           beer: day2Beer.id,

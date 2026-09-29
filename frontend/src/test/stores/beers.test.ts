@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useBeersStore } from '@/stores/beers';
+import { useReviewsStore } from '@/stores/reviews';
 import { pb } from '@/services/pocketbase';
 import { mockBeers } from '../mocks/testData';
 
@@ -68,6 +69,20 @@ describe('useBeersStore', () => {
       mockBeers.forEach((beer) => {
         expect(store.isBeerUnlocked(beer)).toBe(false);
       });
+    });
+
+    it('correctly handles UTC midnight timestamps in Europe/Amsterdam (e.g. 23:00Z on previous day)', () => {
+      const store = useBeersStore();
+      const beerDay1Utc = {
+        ...mockBeers[0],
+        unlock_date: '2026-11-30 23:00:00.000Z', // 00:00:00 Dec 1 in Amsterdam
+      };
+
+      store.setSimulatedDate('2026-11-30');
+      expect(store.isBeerUnlocked(beerDay1Utc)).toBe(false);
+
+      store.setSimulatedDate('2026-12-01');
+      expect(store.isBeerUnlocked(beerDay1Utc)).toBe(true);
     });
   });
 
@@ -147,6 +162,60 @@ describe('useBeersStore', () => {
       expect(store.error).toBe('PocketBase disconnected');
       expect(store.loading).toBe(false);
     });
+
+    it('deduplicates locked stubs by date to avoid revealing multiple secret beers', async () => {
+      const store = useBeersStore();
+      pb.collection = vi.fn().mockReturnValue({
+        getFullList: vi.fn().mockResolvedValue([mockBeers[0]]),
+      });
+      pb.send = vi.fn().mockResolvedValue([
+        { id: 'stub_5a', unlock_date: '2026-12-05T00:00:00.000Z' },
+        { id: 'stub_5b', unlock_date: '2026-12-05T00:00:00.000Z' },
+      ]);
+
+      await store.fetchBeers();
+
+      expect(store.beers.length).toBe(2);
+      expect(store.beers[1].id).toBe('stub_5a');
+    });
+  });
+
+  describe('getBeersByDay', () => {
+    it('returns all beers matching the calendar day', () => {
+      const store = useBeersStore();
+      const beerA = { ...mockBeers[4], id: 'beer_05_a', name: 'Beer A' };
+      const beerB = { ...mockBeers[4], id: 'beer_05_b', name: 'Beer B' };
+      store.beers = [mockBeers[0], beerA, beerB];
+
+      const day5Beers = store.getBeersByDay(5);
+      expect(day5Beers).toHaveLength(2);
+      expect(day5Beers.map((b) => b.name)).toEqual(['Beer A', 'Beer B']);
+    });
+
+    it('returns empty array when day has no beers', () => {
+      const store = useBeersStore();
+      store.beers = [mockBeers[0]];
+
+      const day10Beers = store.getBeersByDay(10);
+      expect(day10Beers).toEqual([]);
+    });
+
+    it('retrieves beers with UTC timestamps crossing midnight for the correct local day', () => {
+      const store = useBeersStore();
+      const beerDay1Utc = {
+        ...mockBeers[0],
+        id: 'beer_utc_01',
+        unlock_date: '2026-11-30 23:00:00.000Z', // Dec 1 in Amsterdam
+      };
+      store.beers = [beerDay1Utc];
+
+      const day1Beers = store.getBeersByDay(1);
+      expect(day1Beers).toHaveLength(1);
+      expect(day1Beers[0].id).toBe('beer_utc_01');
+
+      // Should not match day 30 of November
+      expect(store.getBeersByDay(30)).toEqual([]);
+    });
   });
 
   describe('getBeerByDay & getBeerById', () => {
@@ -203,6 +272,32 @@ describe('useBeersStore', () => {
     });
   });
 
+  describe('createBeer', () => {
+    it('creates beer in backend and adds it sorted to store list', async () => {
+      const store = useBeersStore();
+      store.beers = [{ ...mockBeers[0] }, { ...mockBeers[2] }]; // day 1 and day 3
+
+      const newBeer = {
+        id: 'beer_new_02',
+        name: 'Tussendoor Blond',
+        unlock_date: '2026-12-02T00:00:00Z',
+        brewery: 'Egel Brouwerij',
+        style: 'Blond',
+        abv: 6.5,
+      };
+
+      const createSpy = vi.fn().mockResolvedValue(newBeer);
+      pb.collection = vi.fn().mockReturnValue({ create: createSpy });
+
+      const result = await store.createBeer(newBeer);
+      expect(createSpy).toHaveBeenCalledWith(newBeer);
+      expect(result.id).toBe('beer_new_02');
+      expect(store.beers.length).toBe(3);
+      // Ensure sorted chronologically: day 1, day 2, day 3
+      expect(store.beers[1].id).toBe('beer_new_02');
+    });
+  });
+
   describe('updateBeer', () => {
     it('updates beer in backend and local store list', async () => {
       const store = useBeersStore();
@@ -216,6 +311,28 @@ describe('useBeersStore', () => {
       expect(updateSpy).toHaveBeenCalledWith('beer_01', { name: 'Nieuwe Egel Tripel' });
       expect(result.name).toBe('Nieuwe Egel Tripel');
       expect(store.beers[0].name).toBe('Nieuwe Egel Tripel');
+    });
+  });
+
+  describe('deleteBeer', () => {
+    it('deletes beer in backend, removes it from store, and cleans up reviews', async () => {
+      const beersStore = useBeersStore();
+      const reviewsStore = useReviewsStore();
+
+      beersStore.beers = [{ ...mockBeers[0] }, { ...mockBeers[1] }];
+      reviewsStore.reviewsByBeer['beer_01'] = [{ id: 'rev_1', beer: 'beer_01' } as any];
+      reviewsStore.userReviewsByBeer['beer_01'] = { id: 'rev_1', beer: 'beer_01' } as any;
+
+      const deleteSpy = vi.fn().mockResolvedValue(true);
+      pb.collection = vi.fn().mockReturnValue({ delete: deleteSpy });
+
+      const ok = await beersStore.deleteBeer('beer_01');
+      expect(ok).toBe(true);
+      expect(deleteSpy).toHaveBeenCalledWith('beer_01');
+      expect(beersStore.beers.length).toBe(1);
+      expect(beersStore.beers[0].id).toBe('beer_02');
+      expect(reviewsStore.reviewsByBeer['beer_01']).toBeUndefined();
+      expect(reviewsStore.userReviewsByBeer['beer_01']).toBeUndefined();
     });
   });
 });

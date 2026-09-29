@@ -38,7 +38,12 @@ const hasAdventStarted = computed(() => {
 });
 
 const isAdventFinished = computed(() => {
-  return beersStore.beers.length > 0 && unlockedCount.value >= beersStore.beers.length;
+  if (beersStore.beers.length === 0) return false;
+  const allUnlocked = beersStore.beers.every((b) => beersStore.isBeerUnlocked(b));
+  if (!allUnlocked) return false;
+  const lastBeer = beersStore.beers[beersStore.beers.length - 1];
+  if (!lastBeer || !lastBeer.unlock_date) return false;
+  return beersStore.isBeerUnlocked(lastBeer);
 });
 
 const isWrappedReady = computed(() => {

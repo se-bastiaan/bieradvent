@@ -31,6 +31,12 @@ const router = createRouter({
       meta: { requiresAdmin: true },
     },
     {
+      path: '/admin/bier/nieuw',
+      name: 'admin-beer-create',
+      component: () => import('@/views/AdminBeerEditView.vue'),
+      meta: { requiresAdmin: true },
+    },
+    {
       path: '/admin/bier/:id',
       name: 'admin-beer-edit',
       component: () => import('@/views/AdminBeerEditView.vue'),

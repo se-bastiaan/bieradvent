@@ -16,16 +16,18 @@ import type {
   PunctualityClassification,
   GenerosityClassification,
 } from '@/types';
+import { parseToPlainDate, compareBeerUnlockDates } from '@/services/dates';
 
 /**
  * Determines dynamic year of the Wrapped edition from beer unlock dates or current year using Temporal.
  */
 export function getWrappedYear(beers: Beer[]): number {
-  if (!beers || beers.length === 0) {
+  if (!beers || beers.length === 0 || !beers[0].unlock_date) {
     return Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
   }
 
-  return Temporal.PlainDate.from(beers[0].unlock_date.slice(0, 10)).year;
+  const pd = parseToPlainDate(beers[0].unlock_date);
+  return pd ? pd.year : Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
 }
 
 /**
@@ -448,9 +450,7 @@ export function calculateWrappedStats(
 
   // 10. Same-Day Advent Streak
   // Compare review date with beer's unlock_date in Europe/Amsterdam timezone
-  const sortedBeersByDate = [...beers].sort((a, b) =>
-    (a.unlock_date || '').localeCompare(b.unlock_date || ''),
-  );
+  const sortedBeersByDate = [...beers].sort(compareBeerUnlockDates);
 
   let sameDayCount = 0;
   let currentStreak = 0;
@@ -461,11 +461,9 @@ export function calculateWrappedStats(
     let isOnTime = false;
 
     if (userRev && userRev.created && beer.unlock_date) {
-      const reviewDate = Temporal.Instant.from(userRev.created)
-        .toZonedDateTimeISO('Europe/Amsterdam')
-        .toPlainDate();
-      const unlockDate = Temporal.PlainDate.from(beer.unlock_date.slice(0, 10));
-      if (reviewDate.equals(unlockDate)) {
+      const reviewDate = parseToPlainDate(userRev.created);
+      const unlockDate = parseToPlainDate(beer.unlock_date);
+      if (reviewDate && unlockDate && reviewDate.equals(unlockDate)) {
         isOnTime = true;
       }
     }
@@ -481,7 +479,8 @@ export function calculateWrappedStats(
     }
   });
 
-  const isWareAdventist = totalBeers === 24 && sameDayCount === 24 && longestSameDayStreak === 24;
+  const isWareAdventist =
+    totalBeers >= 24 && sameDayCount === totalBeers && longestSameDayStreak === totalBeers;
 
   // 11. You vs the crowd (Generosity)
   // Compare user's average score with community average

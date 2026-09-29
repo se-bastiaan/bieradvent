@@ -239,4 +239,21 @@ describe('useReviewsStore', () => {
       expect(reviewsStore.reviewsByBeer[rev.beer]).toEqual([]);
     });
   });
+
+  describe('removeBeerReviews', () => {
+    it('clears all reviews and user reviews for a specific beer', () => {
+      const reviewsStore = useReviewsStore();
+      const rev = mockReviews[0];
+      reviewsStore.userReviewsByBeer[rev.beer] = rev;
+      reviewsStore.reviewsByBeer[rev.beer] = [rev];
+
+      expect(reviewsStore.hasUserReviewed(rev.beer)).toBe(true);
+
+      reviewsStore.removeBeerReviews(rev.beer);
+
+      expect(reviewsStore.userReviewsByBeer[rev.beer]).toBeUndefined();
+      expect(reviewsStore.reviewsByBeer[rev.beer]).toBeUndefined();
+      expect(reviewsStore.hasUserReviewed(rev.beer)).toBe(false);
+    });
+  });
 });

@@ -12,8 +12,8 @@
 
       <div class="flex items-center gap-2">
         <router-link
-          v-if="day"
-          :to="`/bier/${day}`"
+          v-if="!isCreate && beerId"
+          :to="`/bier/${beerId}`"
           class="btn btn-sm btn-outline border-warning/40 text-warning hover:bg-warning hover:text-neutral-950 font-bold rounded-xl"
           target="_blank"
         >
@@ -39,7 +39,11 @@
         class="border-b border-amber-500/15 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
       >
         <h1 class="text-2xl font-black text-white">
-          Bewerken: {{ formData.name || 'Bier Bewerken' }}
+          {{
+            isCreate
+              ? 'Nieuw Advent Bier Toevoegen'
+              : `Bewerken: ${formData.name || 'Bier Bewerken'}`
+          }}
         </h1>
       </div>
 
@@ -215,9 +219,20 @@
 
       <!-- Submit Footer -->
       <div class="card-actions justify-between items-center pt-4 border-t border-amber-500/15">
-        <router-link to="/admin" class="btn btn-ghost btn-sm text-stone-300 font-bold">
-          Annuleren
-        </router-link>
+        <div class="flex items-center gap-2">
+          <router-link to="/admin" class="btn btn-ghost btn-sm text-stone-300 font-bold">
+            Annuleren
+          </router-link>
+          <button
+            v-if="!isCreate"
+            type="button"
+            class="btn btn-outline btn-error btn-sm rounded-xl font-bold"
+            @click="openDeleteDialog"
+          >
+            <TrashIcon class="w-4 h-4 mr-1" />
+            Bier Verwijderen
+          </button>
+        </div>
 
         <button
           type="submit"
@@ -225,17 +240,50 @@
           class="btn btn-primary rounded-2xl px-8 font-black text-neutral-950 shadow-lg shadow-warning/25"
         >
           <span v-if="saving" class="loading loading-spinner loading-xs"></span>
+          <PlusCircleIcon v-else-if="isCreate" class="w-5 h-5 mr-1.5" />
           <CheckCircleIcon v-else class="w-5 h-5 mr-1.5" />
-          Wijzigingen Opslaan
+          {{ isCreate ? 'Bier Toevoegen' : 'Wijzigingen Opslaan' }}
         </button>
       </div>
     </form>
+
+    <!-- DaisyUI Delete Confirmation Modal -->
+    <dialog ref="deleteModalRef" class="modal">
+      <div class="modal-box bg-base-200 border border-error/30 text-base-content rounded-2xl">
+        <h3 class="font-black text-lg text-error flex items-center gap-2">
+          <TrashIcon class="w-5 h-5" />
+          Bier definitief verwijderen
+        </h3>
+        <p class="py-4 text-sm text-base-content/80">
+          Weet je zeker dat je het bier
+          <strong class="text-base-content">{{ formData.name }}</strong> wilt verwijderen? Dit
+          verwijdert ook alle bijbehorende beoordelingen definitief.
+        </p>
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost btn-sm rounded-xl" @click="closeDeleteDialog">
+            Annuleren
+          </button>
+          <button
+            type="button"
+            :disabled="deleting"
+            class="btn btn-error btn-sm rounded-xl font-black"
+            @click="confirmDelete"
+          >
+            <span v-if="deleting" class="loading loading-spinner loading-xs"></span>
+            Definitief verwijderen
+          </button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button>Sluiten</button>
+      </form>
+    </dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import WysiwygEditor from '@/components/WysiwygEditor.vue';
 import {
@@ -245,18 +293,20 @@ import {
   AdjustmentsHorizontalIcon,
   PencilSquareIcon,
   CheckCircleIcon,
+  TrashIcon,
+  PlusCircleIcon,
 } from '@heroicons/vue/24/outline';
 import { getBeerImageUrl } from '@/services/pocketbase.ts';
+import { getBeerDateKey } from '@/services/dates';
 
 const route = useRoute();
+const router = useRouter();
 const beersStore = useBeersStore();
 
 const beerId = route.params.id as string;
-
-const day = computed(() => {
-  const idx = beersStore.beers.findIndex((b) => b.id === beerId);
-  return idx !== -1 ? idx + 1 : null;
-});
+const isCreate = computed(
+  () => route.name === 'admin-beer-create' || beerId === 'nieuw' || !beerId,
+);
 
 const selectedImagePreview = ref<string | null>(null);
 
@@ -264,6 +314,7 @@ const imagePreview = computed(() => {
   if (selectedImagePreview.value) {
     return selectedImagePreview.value;
   }
+  if (isCreate.value) return undefined;
 
   const beer = beersStore.beers.find((b) => b.id === beerId);
   return beer ? getBeerImageUrl(beer, '0x600') : undefined;
@@ -271,6 +322,8 @@ const imagePreview = computed(() => {
 
 const loading = ref<boolean>(true);
 const saving = ref<boolean>(false);
+const deleting = ref<boolean>(false);
+const deleteModalRef = ref<HTMLDialogElement | null>(null);
 const successMessage = ref<string | null>(null);
 const errorMessage = ref<string | null>(null);
 
@@ -280,40 +333,69 @@ const formData = reactive({
   name: '',
   brewery: '',
   style: '',
-  abv: 7.0,
-  ibu: 30,
-  ebc: 20,
-  serving_temp: '8 - 10 °C',
+  abv: 6.5,
+  ibu: 25,
+  ebc: 18,
+  serving_temp: '6 - 8 °C',
   tasting_notes: '',
   image: null as File | null,
   image_url: null as string | null,
   description: '',
 });
 
+function getNextAvailableUnlockDate(): string {
+  const existingDates = new Set(
+    beersStore.beers.map((b) => getBeerDateKey(b.unlock_date)).filter(Boolean),
+  );
+
+  const year = 2026;
+  for (let d = 1; d <= 24; d++) {
+    const dayStr = `${year}-12-${String(d).padStart(2, '0')}`;
+    if (!existingDates.has(dayStr)) {
+      return dayStr;
+    }
+  }
+  return `${year}-12-25`;
+}
+
 onMounted(async () => {
   loading.value = true;
   try {
-    const b = await beersStore.getBeerById(beerId);
-    if (b) {
-      Object.assign(formData, {
-        id: b.id,
-        unlock_date: b.unlock_date
-          ? Temporal.Instant.from(b.unlock_date)
-              .toZonedDateTimeISO('Europe/Amsterdam')
-              .toString({ timeZoneName: 'never' })
-              .substring(0, 10)
-          : '',
-        name: b.name,
-        brewery: b.brewery,
-        style: b.style,
-        abv: b.abv,
-        ibu: b.ibu || 0,
-        ebc: b.ebc || 0,
-        serving_temp: b.serving_temp || '',
-        tasting_notes: b.tasting_notes || '',
-        image_url: b.image || null,
-        description: b.description || '',
-      });
+    if (beersStore.beers.length === 0) {
+      await beersStore.fetchBeers();
+    }
+
+    if (isCreate.value) {
+      formData.unlock_date = getNextAvailableUnlockDate();
+      formData.name = '';
+      formData.brewery = '';
+      formData.style = '';
+      formData.abv = 6.5;
+      formData.ibu = 25;
+      formData.ebc = 18;
+      formData.serving_temp = '6 - 8 °C';
+      formData.tasting_notes = '';
+      formData.description = '';
+      formData.image = null;
+      formData.image_url = null;
+    } else {
+      const b = await beersStore.getBeerById(beerId);
+      if (b) {
+        Object.assign(formData, {
+          id: b.id,
+          unlock_date: getBeerDateKey(b.unlock_date),
+          name: b.name,
+          brewery: b.brewery,
+          style: b.style,
+          abv: b.abv,
+          ibu: b.ibu || 0,
+          ebc: b.ebc || 0,
+          serving_temp: b.serving_temp || '',
+          tasting_notes: b.tasting_notes || '',
+          image_url: b.image || null,
+          description: b.description || '',
+        });
+      }
     }
   } finally {
     loading.value = false;
@@ -338,13 +420,36 @@ onBeforeUnmount(() => {
   }
 });
 
+function openDeleteDialog() {
+  deleteModalRef.value?.showModal();
+}
+
+function closeDeleteDialog() {
+  deleteModalRef.value?.close();
+}
+
+async function confirmDelete() {
+  if (!beerId || isCreate.value) return;
+  deleting.value = true;
+  try {
+    await beersStore.deleteBeer(beerId);
+    closeDeleteDialog();
+    router.push('/admin');
+  } catch (err: unknown) {
+    errorMessage.value =
+      err instanceof Error ? err.message : 'Fout bij het verwijderen van het bier.';
+  } finally {
+    deleting.value = false;
+  }
+}
+
 async function handleSave() {
   saving.value = true;
   successMessage.value = null;
   errorMessage.value = null;
 
   try {
-    const updatePayload: Record<string, unknown> = {
+    const payload: Record<string, unknown> = {
       unlock_date: Temporal.PlainDate.from(formData.unlock_date)
         .toPlainDateTime('00:00')
         .toZonedDateTime('Europe/Amsterdam')
@@ -361,17 +466,34 @@ async function handleSave() {
     };
 
     if (formData.image instanceof File) {
-      updatePayload.image = formData.image;
+      payload.image = formData.image;
     }
 
-    await beersStore.updateBeer(beerId, updatePayload);
-
-    successMessage.value = `Bier ("${formData.name}") is succesvol opgeslagen!`;
-    setTimeout(() => {
-      successMessage.value = null;
-    }, 4000);
+    if (isCreate.value) {
+      await beersStore.createBeer(payload);
+      successMessage.value = `Bier ("${formData.name}") is succesvol toegevoegd!`;
+      setTimeout(() => {
+        router.push('/admin');
+      }, 1200);
+    } else {
+      await beersStore.updateBeer(beerId, payload);
+      successMessage.value = `Bier ("${formData.name}") is succesvol opgeslagen!`;
+      setTimeout(() => {
+        successMessage.value = null;
+      }, 4000);
+    }
   } catch (err: unknown) {
-    errorMessage.value = (err as Error)?.message || 'Fout bij opslaan van de gegevens.';
+    const rawMsg = err instanceof Error ? err.message : 'Fout bij opslaan van de gegevens.';
+    if (
+      rawMsg.toLowerCase().includes('unlock_date') ||
+      rawMsg.includes('idx_vznfczh3et') ||
+      rawMsg.toLowerCase().includes('unique')
+    ) {
+      errorMessage.value =
+        'Er bestaat al een bier voor deze ontgrendeldatum. Kies een andere datum.';
+    } else {
+      errorMessage.value = rawMsg;
+    }
   } finally {
     saving.value = false;
   }

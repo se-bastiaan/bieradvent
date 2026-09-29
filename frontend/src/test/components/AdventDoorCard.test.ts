@@ -93,11 +93,23 @@ describe('AdventDoorCard.vue', () => {
     expect(wrapper.text()).toContain('Vandaag!');
   });
 
-  it('navigates to /bier/:day on click', async () => {
+  it('navigates to /bier/:id on click when beer is present', async () => {
     const wrapper = mount(AdventDoorCard, {
       props: {
         day: 3,
         beer: mockBeers[2],
+      },
+    });
+
+    await wrapper.trigger('click');
+    expect(pushMock).toHaveBeenCalledWith('/bier/beer_03');
+  });
+
+  it('navigates to /bier/:day on click when beer has no id', async () => {
+    const wrapper = mount(AdventDoorCard, {
+      props: {
+        day: 3,
+        beer: null,
       },
     });
 

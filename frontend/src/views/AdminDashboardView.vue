@@ -11,8 +11,8 @@
             <h1 class="card-title text-2xl font-black text-base-content">Bierista Beheerpaneel</h1>
           </div>
           <p class="text-xs text-base-content/70 mt-1">
-            Beheer de 24 bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor
-            de Egel Adventbox.
+            Beheer de bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor de
+            Egel Adventbox.
           </p>
         </div>
       </div>
@@ -67,14 +67,14 @@
         :class="{ 'tab-active text-primary font-black': activeTab === 'beers' }"
         @click="activeTab = 'beers'"
       >
-        Bierbeheer
+        Bierbeheer ({{ beersStore.beers.length }})
       </button>
       <button
         class="tab font-black text-sm transition-all"
         :class="{ 'tab-active text-primary font-black': activeTab === 'users' }"
         @click="activeTab = 'users'"
       >
-        Deelnemers
+        Deelnemers ({{ authStore.participants.length }})
       </button>
     </div>
 
@@ -84,10 +84,31 @@
       class="card bg-base-200 shadow-xl border border-base-content/10 overflow-hidden"
     >
       <div class="card-body p-0">
-        <div class="p-6 border-b border-base-content/10 flex items-center justify-between">
-          <h2 class="card-title text-lg font-black text-base-content">
-            Overzicht van alle Advent Bieren
-          </h2>
+        <div
+          class="p-6 border-b border-base-content/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="card-title text-lg font-black text-base-content">
+              Overzicht van alle Advent Bieren ({{ beersStore.beers.length }})
+            </h2>
+            <p class="text-xs text-base-content/70 mt-0.5">
+              Beheer data, specificaties, verhalen en afbeeldingen van de adventsbieren.
+            </p>
+          </div>
+          <router-link
+            to="/admin/bier/nieuw"
+            class="btn btn-sm btn-primary rounded-xl font-black text-neutral-950 shadow-md"
+          >
+            <PlusIcon class="w-4 h-4 mr-1" />
+            Nieuw bier toevoegen
+          </router-link>
+        </div>
+
+        <div v-if="beerSuccessMsg" class="alert alert-success rounded-xl py-2 m-4">
+          <span>{{ beerSuccessMsg }}</span>
+        </div>
+        <div v-if="beerErrorMsg" class="alert alert-error rounded-xl py-2 m-4">
+          <span>{{ beerErrorMsg }}</span>
         </div>
 
         <!-- DaisyUI Table Component -->
@@ -104,7 +125,7 @@
               </tr>
             </thead>
             <tbody class="text-xs">
-              <tr v-for="(beer, index) in beersStore.beers" :key="beer.id" class="hover">
+              <tr v-for="beer in beersStore.beers" :key="beer.id" class="hover">
                 <!-- Date -->
                 <td class="font-mono text-base-content/80 font-bold">
                   {{ formatDate(beer.unlock_date) }}
@@ -146,7 +167,7 @@
                 <td class="text-right px-4">
                   <div class="join">
                     <router-link
-                      :to="`/bier/${index + 1}`"
+                      :to="`/bier/${beer.id}`"
                       class="btn btn-xs join-item btn-accent text-black"
                       title="Bekijk detailpagina"
                     >
@@ -160,6 +181,14 @@
                       <PencilSquareIcon class="w-3.5 h-3.5 mr-1" />
                       Bewerken
                     </router-link>
+                    <button
+                      type="button"
+                      class="btn btn-xs join-item btn-error text-white"
+                      title="Bier verwijderen"
+                      @click="openDeleteBeerModal(beer)"
+                    >
+                      <TrashIcon class="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -292,6 +321,42 @@
         </div>
       </div>
     </div>
+
+    <!-- DaisyUI Delete Confirmation Modal for Beers -->
+    <dialog ref="deleteBeerModalRef" class="modal">
+      <div class="modal-box bg-base-200 border border-error/30 text-base-content rounded-2xl">
+        <h3 class="font-black text-lg text-error flex items-center gap-2">
+          <TrashIcon class="w-5 h-5" />
+          Bier definitief verwijderen
+        </h3>
+        <p class="py-4 text-sm text-base-content/80">
+          Weet je zeker dat je het bier
+          <strong class="text-base-content">{{ beerToDelete?.name }}</strong> wilt verwijderen? Dit
+          verwijdert ook alle bijbehorende beoordelingen definitief.
+        </p>
+        <div class="modal-action">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm rounded-xl"
+            @click="closeDeleteBeerModal"
+          >
+            Annuleren
+          </button>
+          <button
+            type="button"
+            :disabled="deletingBeer"
+            class="btn btn-error btn-sm rounded-xl font-black text-white"
+            @click="confirmDeleteBeer"
+          >
+            <span v-if="deletingBeer" class="loading loading-spinner loading-xs"></span>
+            Definitief verwijderen
+          </button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button>Sluiten</button>
+      </form>
+    </dialog>
   </div>
 </template>
 
@@ -300,7 +365,13 @@ import { ref, reactive, computed, onMounted } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
-import { ShieldCheckIcon, EyeIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline';
+import {
+  ShieldCheckIcon,
+  EyeIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  PlusIcon,
+} from '@heroicons/vue/24/outline';
 import { formatDate } from '@/services/dates.ts';
 
 const beersStore = useBeersStore();
@@ -311,6 +382,45 @@ const activeTab = ref<'beers' | 'users'>('beers');
 const creatingUser = ref<boolean>(false);
 const userSuccessMsg = ref<string | null>(null);
 const userErrorMsg = ref<string | null>(null);
+
+const beerSuccessMsg = ref<string | null>(null);
+const beerErrorMsg = ref<string | null>(null);
+const deleteBeerModalRef = ref<HTMLDialogElement | null>(null);
+const beerToDelete = ref<{ id: string; name: string } | null>(null);
+const deletingBeer = ref<boolean>(false);
+
+function openDeleteBeerModal(beer: { id: string; name: string }) {
+  beerToDelete.value = beer;
+  deleteBeerModalRef.value?.showModal();
+}
+
+function closeDeleteBeerModal() {
+  deleteBeerModalRef.value?.close();
+  beerToDelete.value = null;
+}
+
+async function confirmDeleteBeer() {
+  if (!beerToDelete.value) return;
+  deletingBeer.value = true;
+  beerSuccessMsg.value = null;
+  beerErrorMsg.value = null;
+  const name = beerToDelete.value.name;
+  const id = beerToDelete.value.id;
+
+  try {
+    await beersStore.deleteBeer(id);
+    beerSuccessMsg.value = `Bier "${name}" is succesvol verwijderd!`;
+    closeDeleteBeerModal();
+    setTimeout(() => {
+      beerSuccessMsg.value = null;
+    }, 4000);
+  } catch (err: unknown) {
+    beerErrorMsg.value =
+      err instanceof Error ? err.message : 'Fout bij het verwijderen van het bier.';
+  } finally {
+    deletingBeer.value = false;
+  }
+}
 
 const newUser = reactive({
   name: '',

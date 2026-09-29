@@ -702,8 +702,8 @@
                   <span class="text-4xl block">👑</span>
                   <h4 class="text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
                   <p class="text-sm font-bold leading-relaxed">
-                    Wauw! Je proefde alle 24 bieren op hun eigen Adventdag. Een legendarische
-                    prestatie!
+                    Wauw! Je proefde alle {{ wrappedStats.totalBeers }} bieren op hun eigen
+                    Adventdag. Een legendarische prestatie!
                   </p>
                 </div>
 
@@ -721,7 +721,9 @@
                     <div class="bg-base-300 rounded-2xl p-4 text-center">
                       <span class="text-3xl font-black text-white block">
                         {{ wrappedStats.sameDayCount }}
-                        <span class="text-sm text-base-content/50">/ 24</span>
+                        <span class="text-sm text-base-content/50"
+                          >/ {{ wrappedStats.totalBeers }}</span
+                        >
                       </span>
                       <span class="text-xs font-bold text-base-content/70 mt-1 block"
                         >Op tijd geproefd</span
@@ -1148,7 +1150,7 @@ const wrappedStats = computed(() => {
 const verdictText = computed(() => {
   const stats = wrappedStats.value;
   if (stats.isWareAdventist) {
-    return '👑 Ware Adventist: 24/24 bieren op tijd geproefd!';
+    return `👑 Ware Adventist: ${stats.totalBeers}/${stats.totalBeers} bieren op tijd geproefd!`;
   }
   if (stats.punctuality.classification === 'early') {
     return '🏎️ Jij was officieel een vroege Adventist 🦔🍺';
@@ -1219,7 +1221,7 @@ async function copySummary() {
   const stats = wrappedStats.value;
   const text = `🎄 Egel Bier Wrapped ${stats.year} 🦔🍺
 👤 ${authStore.user?.name || 'Proever'}
-📊 ${stats.reviewedBeers}/24 bieren · Gemiddelde score: ${formatScore(stats.averageScore)}
+📊 ${stats.reviewedBeers}/${stats.totalBeers} bieren · Gemiddelde score: ${formatScore(stats.averageScore)}
 🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak
 ${verdictText.value}`;
 

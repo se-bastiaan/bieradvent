@@ -3,7 +3,7 @@
     <!-- Today's Beer Card (Front and Center) -->
     <div
       class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 border-2 border-warning/50 shadow-2xl p-5 sm:p-8 gold-glow"
-      @click="router.push(`/bier/${day}`)"
+      @click="router.push(`/bier/${todayBeer.id}`)"
     >
       <!-- Ambient Glow Behind Card -->
       <div
@@ -11,23 +11,44 @@
       ></div>
 
       <!-- Top Header Badge -->
-      <div
-        class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-500/25"
-      >
-        <div class="flex items-center gap-2">
+      <div class="mb-4 pb-3 border-b border-amber-500/25 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span
+              class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"
+            >
+              <SparklesIcon class="w-4 h-4 text-amber-400" />
+              {{
+                todayBeers.length > 1
+                  ? `Bieren van vandaag • Dag ${day}`
+                  : `Bier van vandaag • Dag ${day}`
+              }}
+            </span>
+          </div>
+
           <span
-            class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"
+            class="badge badge-warning badge-sm font-black text-neutral-950 px-3 py-1 uppercase text-[10px] tracking-wide shadow"
           >
-            <SparklesIcon class="w-4 h-4 text-amber-400" />
-            Bier van vandaag • Dag {{ day }}
+            {{ formattedTodayDate }}
           </span>
         </div>
 
-        <span
-          class="badge badge-warning badge-sm font-black text-neutral-950 px-3 py-1 uppercase text-[10px] tracking-wide shadow"
-        >
-          {{ formattedTodayDate }}
-        </span>
+        <div v-if="todayBeers.length > 1" class="flex flex-wrap items-center gap-2 pt-1">
+          <button
+            v-for="b in todayBeers"
+            :key="b.id"
+            type="button"
+            class="btn btn-xs rounded-xl font-bold transition-all"
+            :class="
+              todayBeer.id === b.id
+                ? 'btn-primary text-neutral-950 font-black shadow'
+                : 'btn-ghost bg-neutral/80 text-stone-200 border border-amber-500/30'
+            "
+            @click.stop="selectedBeerId = b.id"
+          >
+            {{ b.name }}
+          </button>
+        </div>
       </div>
 
       <!-- Main Beer Body (Mobile-first layout) -->
@@ -100,7 +121,7 @@
 
             <!-- Big Action Button (Optimized for Mobile Tapping) -->
             <router-link
-              :to="`/bier/${day}`"
+              :to="`/bier/${todayBeer.id}`"
               class="btn btn-primary btn-md sm:btn-lg rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3"
             >
               Bekijk bier van vandaag
@@ -114,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth.ts';
@@ -122,7 +143,7 @@ import { getBeerImageUrl } from '@/services/pocketbase';
 import { SparklesIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
-import { formatDate } from '@/services/dates.ts';
+import { formatDate, getBeerDateKey, getBeerDayNumber } from '@/services/dates';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -130,11 +151,33 @@ const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
 
-const todayBeer = computed(() => {
+const selectedBeerId = ref<string | null>(null);
+
+const latestUnlockedBeer = computed(() => {
   return [...beersStore.beers].reverse().find((b) => beersStore.isBeerUnlocked(b)) ?? null;
 });
 
-const day = computed(() => beersStore.beers.findIndex((b) => b.id === todayBeer.value?.id) + 1);
+const todayBeers = computed(() => {
+  if (!latestUnlockedBeer.value?.unlock_date) return [];
+  const targetDateKey = getBeerDateKey(latestUnlockedBeer.value.unlock_date);
+  if (!targetDateKey) return [];
+  return beersStore.beers.filter(
+    (b) => beersStore.isBeerUnlocked(b) && getBeerDateKey(b.unlock_date) === targetDateKey,
+  );
+});
+
+const todayBeer = computed(() => {
+  if (selectedBeerId.value) {
+    const found = todayBeers.value.find((b) => b.id === selectedBeerId.value);
+    if (found) return found;
+  }
+  return todayBeers.value[0] ?? latestUnlockedBeer.value ?? null;
+});
+
+const day = computed(() => {
+  if (!todayBeer.value?.unlock_date) return 1;
+  return getBeerDayNumber(todayBeer.value.unlock_date, 1);
+});
 
 const userReview = computed(() => {
   if (!todayBeer.value) return undefined;

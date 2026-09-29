@@ -117,6 +117,8 @@ import type { Beer } from '@/types';
 import { LockClosedIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';
 
+import { parseToPlainDate } from '@/services/dates';
+
 const props = defineProps<{
   day: number;
   beer?: Beer | undefined;
@@ -129,12 +131,13 @@ const reviewsStore = useReviewsStore();
 const isUnlocked = computed(() => (props.beer ? beersStore.isBeerUnlocked(props.beer) : false));
 
 const isToday = computed(() => {
-  if (props.beer === undefined) {
+  if (!props.beer || !props.beer.unlock_date) {
     return false;
   }
-  const eff = beersStore.effectiveDate;
-  const target = Temporal.PlainDate.from(props.beer.unlock_date.slice(0, 10));
-  return eff.year === target.year && eff.month === target.month && eff.day === target.day;
+  const target = parseToPlainDate(props.beer.unlock_date);
+  if (!target) return false;
+  const eff = beersStore.effectiveDate.toPlainDate();
+  return eff.equals(target);
 });
 
 const userReview = computed(() =>
@@ -142,9 +145,6 @@ const userReview = computed(() =>
 );
 
 function handleClick() {
-  if (props.beer === undefined) {
-    return;
-  }
-  router.push(`/bier/${props.day}`);
+  router.push(`/bier/${props.beer?.id || props.day}`);
 }
 </script>

@@ -44,6 +44,20 @@ export const useReviewsStore = defineStore('reviews', () => {
     error.value = null;
   }
 
+  // Removes cached reviews for a specific beer (e.g. when beer is deleted)
+  function removeBeerReviews(beerId: string): void {
+    if (reviewsByBeer.value[beerId]) {
+      const nextReviews = { ...reviewsByBeer.value };
+      delete nextReviews[beerId];
+      reviewsByBeer.value = nextReviews;
+    }
+    if (userReviewsByBeer.value[beerId]) {
+      const nextUserReviews = { ...userReviewsByBeer.value };
+      delete nextUserReviews[beerId];
+      userReviewsByBeer.value = nextUserReviews;
+    }
+  }
+
   // Calculates aggregated statistics for a beer
   function getBeerStats(beerId: string): BeerStats {
     const reviews = reviewsByBeer.value[beerId] || [];
@@ -260,5 +274,6 @@ export const useReviewsStore = defineStore('reviews', () => {
     submitReview,
     deleteReview,
     reset,
+    removeBeerReviews,
   };
 });

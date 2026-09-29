@@ -84,8 +84,28 @@
       </div>
     </div>
 
-    <!-- Unlocked State: Full Beer Details & Review Experience -->
     <template v-else>
+      <div class="flex justify-center">
+        <div
+          v-if="dayBeers.length > 1"
+          class="flex flex-wrap items-center gap-2 p-1.5 bg-base-200 rounded-2xl border border-amber-500/20 w-fit"
+        >
+          <router-link
+            v-for="b in dayBeers"
+            :key="b.id"
+            :to="`/bier/${b.id}`"
+            class="btn btn-sm rounded-xl font-bold transition-all"
+            :class="
+              b.id === beer?.id
+                ? 'btn-warning text-neutral-950 shadow'
+                : 'btn-ghost text-stone-300 hover:text-white'
+            "
+          >
+            {{ b.name }}
+          </router-link>
+        </div>
+      </div>
+
       <!-- Hero Detail Card -->
       <section
         class="card bg-base-200 rounded-3xl border border-amber-500/25 overflow-hidden shadow-2xl"
@@ -200,6 +220,7 @@
 
         <!-- 3. Review Submission Form (Always accessible to submit or update rating) -->
         <ReviewForm
+          :key="beer.id"
           :beer-id="beer.id"
           :beer-day="currentDayNumber"
           @submitted="handleReviewSubmitted"
@@ -231,6 +252,7 @@ import {
   BookOpenIcon,
 } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
+import { formatDate, getBeerDayNumber } from '@/services/dates';
 
 const props = defineProps<{
   day: string | number;
@@ -244,7 +266,21 @@ const authStore = useAuthStore();
 const loading = ref<boolean>(true);
 const beer = ref<Beer | null>(null);
 
-const currentDayNumber = computed(() => Number(props.day || route.params.day || 1));
+const currentDayNumber = computed(() => {
+  if (beer.value?.unlock_date) {
+    return getBeerDayNumber(beer.value.unlock_date, 1);
+  }
+  const raw = String(props.day || route.params.day || '1');
+  const parsed = parseInt(raw, 10);
+  return Number.isNaN(parsed) ? 1 : parsed;
+});
+
+const dayBeers = computed(() => {
+  if (!beer.value) return [];
+  return beersStore
+    .getBeersByDay(currentDayNumber.value)
+    .filter((b) => beersStore.isBeerUnlocked(b));
+});
 
 const sanitizedDescription = computed(() => {
   return beer.value?.description ? DOMPurify.sanitize(beer.value.description) : '';
@@ -267,12 +303,7 @@ const beerReviews = computed(() => {
 
 const formattedUnlockDate = computed(() => {
   if (!beer.value) return '';
-  const d = Temporal.Instant.from(beer.value.unlock_date).toZonedDateTimeISO('Europe/Amsterdam');
-  return d.toLocaleString('nl-NL', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  return formatDate(beer.value.unlock_date);
 });
 
 async function loadBeerData() {
@@ -281,7 +312,20 @@ async function loadBeerData() {
     if (beersStore.beers.length === 0) {
       await beersStore.fetchBeers();
     }
-    const found = await beersStore.getBeerByDay(currentDayNumber.value);
+    const param = String(props.day || route.params.day || '1');
+    let found: Beer | null = null;
+
+    // Check if param matches an ID first
+    found = beersStore.beers.find((b) => b.id === param) || null;
+    if (!found) {
+      // Maybe it's a day number
+      const dayNum = parseInt(param, 10);
+      if (!Number.isNaN(dayNum)) {
+        found = await beersStore.getBeerByDay(dayNum);
+      } else {
+        found = await beersStore.getBeerById(param);
+      }
+    }
 
     if (found && beersStore.isBeerUnlocked(found)) {
       beer.value = found;
@@ -292,6 +336,8 @@ async function loadBeerData() {
           await reviewsStore.fetchReviewsForBeer(found.id);
         }
       }
+    } else {
+      beer.value = null;
     }
   } finally {
     loading.value = false;

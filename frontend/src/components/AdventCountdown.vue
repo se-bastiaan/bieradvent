@@ -145,6 +145,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { CalendarIcon, LockClosedIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import { parseToZonedDateTime } from '@/services/dates';
 
 const beersStore = useBeersStore();
 
@@ -152,18 +153,18 @@ const beersStore = useBeersStore();
 
 /** Derive the advent year from the first beer's unlock_date, fallback to next Dec 1 */
 const adventTarget = computed<Temporal.ZonedDateTime>(() => {
-  if (beersStore.beers.length > 0) {
-    const firstUnlock = Temporal.Instant.from(beersStore.beers[0].unlock_date).toZonedDateTimeISO(
-      'Europe/Amsterdam',
-    );
-    return firstUnlock.with({
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0,
-      microsecond: 0,
-      nanosecond: 0,
-    });
+  if (beersStore.beers.length > 0 && beersStore.beers[0].unlock_date) {
+    const firstUnlock = parseToZonedDateTime(beersStore.beers[0].unlock_date);
+    if (firstUnlock) {
+      return firstUnlock.with({
+        hour: 0,
+        minute: 0,
+        second: 0,
+        millisecond: 0,
+        microsecond: 0,
+        nanosecond: 0,
+      });
+    }
   }
   // Fallback: next December 1st
   const now = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');

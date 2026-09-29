@@ -1,30 +1,107 @@
-export function formatDate(dateStr?: string): string {
-  if (!dateStr) return 'Onlangs';
+export const APP_TIMEZONE = 'Europe/Amsterdam';
+
+/**
+ * Parses any date string (ISO8601 with offset, PocketBase UTC string with space or T,
+ * or plain YYYY-MM-DD date) into a Temporal.ZonedDateTime in the application timezone.
+ */
+export function parseToZonedDateTime(
+  dateStr?: string | null,
+  timeZone = APP_TIMEZONE,
+): Temporal.ZonedDateTime | null {
+  if (!dateStr || typeof dateStr !== 'string') return null;
+  const trimmed = dateStr.trim();
+  if (!trimmed) return null;
+
   try {
-    if (dateStr.length === 10 && dateStr.includes('-')) {
-      const d = Temporal.PlainDate.from(dateStr);
-      return d.toLocaleString('nl-NL', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
+    // 1. Pure calendar date "YYYY-MM-DD"
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+      return Temporal.PlainDate.from(trimmed).toZonedDateTime({
+        plainTime: '00:00',
+        timeZone,
       });
     }
-    const d = Temporal.Instant.from(dateStr);
-    return d.toLocaleString('nl-NL', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-  } catch {
+
+    // 2. Normalize space to T for PocketBase UTC strings: "2026-11-30 23:00:00.000Z"
+    const normalized = trimmed.includes(' ') ? trimmed.replace(' ', 'T') : trimmed;
+
+    // 3. Bracketed timezone
+    if (normalized.includes('[')) {
+      try {
+        return Temporal.ZonedDateTime.from(normalized).withTimeZone(timeZone);
+      } catch {
+        // continue
+      }
+    }
+
+    // 4. ISO8601 with Z or offset
     try {
-      const d = Temporal.PlainDate.from(dateStr.slice(0, 10));
-      return d.toLocaleString('nl-NL', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      });
+      return Temporal.Instant.from(normalized).toZonedDateTimeISO(timeZone);
     } catch {
-      return dateStr;
+      // 5. ISO8601 without offset
+      return Temporal.PlainDateTime.from(normalized).toZonedDateTime(timeZone);
     }
+  } catch {
+    return null;
   }
+}
+
+/**
+ * Parses any date string into a Temporal.PlainDate in the application timezone.
+ */
+export function parseToPlainDate(
+  dateStr?: string | null,
+  timeZone = APP_TIMEZONE,
+): Temporal.PlainDate | null {
+  const zdt = parseToZonedDateTime(dateStr, timeZone);
+  return zdt ? zdt.toPlainDate() : null;
+}
+
+/**
+ * Extracts the calendar day number (1–31) in the application timezone.
+ */
+export function getBeerDayNumber(
+  dateStr?: string | null,
+  fallback = 1,
+  timeZone = APP_TIMEZONE,
+): number {
+  const pd = parseToPlainDate(dateStr, timeZone);
+  return pd ? pd.day : fallback;
+}
+
+/**
+ * Extracts the calendar date key "YYYY-MM-DD" in the application timezone.
+ */
+export function getBeerDateKey(dateStr?: string | null, timeZone = APP_TIMEZONE): string {
+  const pd = parseToPlainDate(dateStr, timeZone);
+  return pd ? pd.toString() : '';
+}
+
+/**
+ * Chronologically compares two records by their unlock_date.
+ */
+export function compareBeerUnlockDates(
+  a: { unlock_date?: string | null },
+  b: { unlock_date?: string | null },
+  timeZone = APP_TIMEZONE,
+): number {
+  const zdtA = parseToZonedDateTime(a.unlock_date, timeZone);
+  const zdtB = parseToZonedDateTime(b.unlock_date, timeZone);
+  if (!zdtA && !zdtB) return 0;
+  if (!zdtA) return 1;
+  if (!zdtB) return -1;
+  return Temporal.ZonedDateTime.compare(zdtA, zdtB);
+}
+
+/**
+ * Formats date into Dutch long date representation (e.g. "1 december 2026") in Europe/Amsterdam.
+ */
+export function formatDate(dateStr?: string | null, timeZone = APP_TIMEZONE): string {
+  if (!dateStr) return 'Onlangs';
+  const pd = parseToPlainDate(dateStr, timeZone);
+  if (!pd) return dateStr;
+  return pd.toLocaleString('nl-NL', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
