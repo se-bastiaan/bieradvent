@@ -5,7 +5,8 @@ onMailerRecordOTPSend((e) => {
   const otpCode = e.meta.password;
   if (!otpCode) return e.next();
 
-  const appUrl = $app.settings().meta.appURL || "https://advent.egelbier.nl";
+  const rawAppUrl = $app.settings().meta.appURL || "https://advent.egelbier.nl";
+  const appUrl = rawAppUrl.replace(/\/+$/, "");
   // Fall back to production URL if appUrl is localhost so remote mail clients can render the mascot image
   const logoUrl = (appUrl.startsWith("http://localhost") || appUrl.startsWith("http://127.0.0.1"))
     ? "https://advent.egelbier.nl/hedgehog-logo.png"
@@ -54,8 +55,8 @@ onMailerRecordOTPSend((e) => {
                     <!-- Mascot Badge Table for universal client support -->
                     <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="width: 56px; height: 56px; border-collapse: separate; border-radius: 16px; background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); background-color: #d97706; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);">
                       <tr>
-                        <td align="center" valign="middle" style="width: 56px; height: 56px; text-align: center; vertical-align: middle; padding: 0;">
-                          <img src="${logoUrl}" alt="🦔" width="46" height="46" style="display: block; width: 46px; height: 46px; border: 0; outline: none; margin: 0 auto;" />
+                        <td align="center" valign="middle" style="width: 56px; height: 56px; text-align: center; vertical-align: middle; padding: 0; line-height: 0;">
+                          <img src="${logoUrl}" alt="🦔" width="46" height="34" style="display: block; width: 46px; height: auto; max-width: 100%; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; margin: 0 auto;" />
                         </td>
                       </tr>
                     </table>
