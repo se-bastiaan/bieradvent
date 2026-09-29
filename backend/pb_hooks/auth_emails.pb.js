@@ -56,7 +56,7 @@ onMailerRecordOTPSend((e) => {
                     <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="width: 56px; height: 56px; border-collapse: separate; border-radius: 16px; background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); background-color: #d97706; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);">
                       <tr>
                         <td align="center" valign="middle" style="width: 56px; height: 56px; text-align: center; vertical-align: middle; padding: 0; line-height: 0;">
-                          <img src="${logoUrl}" alt="🦔" width="46" height="34" style="display: block; width: 46px; height: auto; max-width: 100%; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; margin: 0 auto;" />
+                          <img src="${logoUrl}" alt="🦔" width="36" height="27" style="display: block; width: 36px; height: auto; max-width: 100%; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; margin: 0 auto;" />
                         </td>
                       </tr>
                     </table>
@@ -66,7 +66,7 @@ onMailerRecordOTPSend((e) => {
                       Egel Bier
                     </div>
                     <div style="font-size: 11px; font-weight: 700; color: #fed7aa; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px;">
-                      Adventbox 2026
+                      ADVENTBOX
                     </div>
                   </td>
                 </tr>
@@ -77,7 +77,7 @@ onMailerRecordOTPSend((e) => {
           <tr>
             <td style="padding: 36px 32px 32px; background-color: #1a1511;">
               <h1 style="margin: 0 0 14px 0; font-size: 22px; font-weight: 800; color: #ffffff; text-align: center;">
-                Inloggen bij de Adventbox
+                Inloggen bij Egelbier Advent
               </h1>
               <p style="margin: 0 0 28px 0; font-size: 15px; line-height: 1.6; color: #d1cbc3; text-align: center;">
                 Gebruik onderstaande verificatiecode om in te loggen op je account:
