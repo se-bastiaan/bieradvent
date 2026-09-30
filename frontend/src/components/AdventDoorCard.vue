@@ -103,10 +103,9 @@
           </div>
           <span
             v-if="authStore.isAdmin"
-            class="badge badge-warning badge-xs font-bold opacity-80 mt-1"
-            title="Klik om dit bier voor te vertonen als admin"
+            class="badge badge-warning badge-xs font-bold opacity-50 mt-1"
           >
-            Admin Preview
+            Voorvertonen als admin
           </span>
         </div>
       </div>
