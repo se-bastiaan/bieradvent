@@ -34,7 +34,7 @@
         <!-- DaisyUI Avatar / Mascot Icon -->
         <div class="avatar placeholder">
           <div
-            class="flex items-center justify-center bg-gradient-to-br from-amber-500 to-amber-700 text-neutral-950 rounded-2xl w-10 h-10 shadow-md group-hover:scale-105 transition-transform font-black text-xl text-center"
+            class="flex items-center justify-center bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 text-neutral-950 rounded-2xl w-10 h-10 shadow-md group-hover:scale-105 transition-transform font-black text-xl text-center"
           >
             <HedgehogIcon class="w-7 h-7" />
           </div>

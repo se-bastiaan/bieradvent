@@ -134,7 +134,7 @@
                   <div
                     class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl sm:rounded-4xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 text-neutral-950 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl shadow-amber-500/40 transform"
                   >
-                    <HedgehogIcon class="w-20 h-20" />
+                    <HedgehogIcon pose="toast" class="w-20 h-20" />
                   </div>
                 </div>
 

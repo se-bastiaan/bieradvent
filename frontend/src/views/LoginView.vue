@@ -4,9 +4,9 @@
       <!-- Mascot & Header -->
       <div class="text-center">
         <div
-          class="w-14 h-14 rounded-3xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-amber-500/20"
+          class="w-14 h-14 rounded-3xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-amber-500/20"
         >
-          <HedgehogIcon class="h-9 w-9" />
+          <HedgehogIcon pose="tasting" class="h-9 w-9" />
         </div>
         <h1 class="text-2xl font-black text-amber-200">Inloggen</h1>
         <p class="text-xs text-neutral-content/70 mt-1">
