@@ -87,6 +87,15 @@ describe('BeerDetailView.vue', () => {
     expect(wrapper.text()).toContain(mockBeers[4].brewery);
     expect(wrapper.text()).not.toContain('Admin Voorvertoning');
     expect(wrapper.text()).not.toContain('is vergrendeld');
+
+    // Untappd Action Button
+    const untappdLink = wrapper.find('a[aria-label="Bekijk dit bier op Untappd"]');
+    expect(untappdLink.exists()).toBe(true);
+    expect(untappdLink.text()).toContain('Bekijk op Untappd');
+    const expectedQuery = encodeURIComponent(`${mockBeers[4].brewery} ${mockBeers[4].name}`);
+    expect(untappdLink.attributes('href')).toBe(`https://untappd.com/search?q=${expectedQuery}`);
+    expect(untappdLink.attributes('target')).toBe('_blank');
+    expect(untappdLink.attributes('rel')).toBe('noopener noreferrer');
   });
 
   it('allows admin to preview locked beer with Admin Preview banner', async () => {

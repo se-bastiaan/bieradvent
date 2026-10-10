@@ -170,9 +170,32 @@
                 </span>
               </div>
 
-              <h1 class="text-2xl sm:text-4xl sm:mt-4 font-black text-white tracking-tight mb-4">
+              <h1 class="text-2xl sm:text-4xl sm:mt-4 font-black text-white tracking-tight mb-5">
                 {{ beer.name }}
               </h1>
+
+              <!-- Untappd Action Button -->
+              <div class="mb-3">
+                <a
+                  v-if="beer"
+                  :href="untappdSearchUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-xs sm:btn-sm bg-base-100 hover:bg-neutral border border-amber-500/15 hover:border-amber-400 text-stone-200 hover:text-amber-300 rounded-2xl gap-2 shadow-sm transition-all inline-flex items-center"
+                  aria-label="Bekijk dit bier op Untappd"
+                >
+                  <img
+                    src="/untappd-app-icon.svg"
+                    alt=""
+                    width="16"
+                    height="16"
+                    class="w-4 h-4 rounded-sm"
+                    aria-hidden="true"
+                  />
+                  <span>Zoek op Untappd</span>
+                  <ArrowTopRightOnSquareIcon class="w-3.5 h-3.5 opacity-60" />
+                </a>
+              </div>
 
               <!-- Tasting notes snippet -->
               <div
@@ -266,6 +289,7 @@ import CommunityScoreCard from '@/components/CommunityScoreCard.vue';
 import ReviewList from '@/components/ReviewList.vue';
 import {
   ArrowLeftIcon,
+  ArrowTopRightOnSquareIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   LockClosedIcon,
@@ -325,6 +349,12 @@ const beerReviews = computed(() => {
 const formattedUnlockDate = computed(() => {
   if (!beer.value) return '';
   return formatDate(beer.value.unlock_date);
+});
+
+const untappdSearchUrl = computed(() => {
+  if (!beer.value) return '';
+  const query = `${beer.value.brewery} ${beer.value.name}`.trim();
+  return `https://untappd.com/search?q=${encodeURIComponent(query)}`;
 });
 
 async function loadBeerData() {
