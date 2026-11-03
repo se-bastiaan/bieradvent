@@ -11,7 +11,7 @@ COPY frontend/ ./
 RUN pnpm run build
 
 FROM alpine:3.24
-ARG PB_VERSION=0.39.11
+ARG PB_VERSION=0.41.1
 ARG TARGETARCH
 
 RUN mkdir -p /home/nonroot /pb/pb_data
@@ -31,7 +31,7 @@ COPY backend/pb_migrations /pb/pb_migrations
 COPY backend/pb_hooks /pb/pb_hooks
 COPY --from=frontend-build /app/frontend/dist /pb/pb_public
 
-ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip /tmp/pb.zip
+ADD https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip /tmp/pb.zip
 RUN unzip /tmp/pb.zip -d /pb
 
 RUN chown -R nonroot:nonroot /pb /home/nonroot
