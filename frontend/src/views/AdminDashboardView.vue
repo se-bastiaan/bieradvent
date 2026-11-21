@@ -482,7 +482,7 @@ async function handleCreateUser() {
   try {
     await authStore.createParticipant({
       name: newUser.name,
-      email: newUser.email,
+      email: newUser.email.trim().toLowerCase(),
       role: 'user',
     });
     userSuccessMsg.value = `Deelnemer "${newUser.name}" (${newUser.email}) succesvol aangemaakt!`;
