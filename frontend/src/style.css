@@ -118,52 +118,121 @@
   border: 1px dashed rgba(245, 158, 11, 0.3);
 }
 
-/* TipTap Editor Prose Mirror Styling with Crystal Clear Contrast */
-.ProseMirror {
-  outline: none;
-  min-height: 140px;
-  color: #fdfbf7;
-}
-.ProseMirror p {
-  margin-bottom: 0.75rem;
-  line-height: 1.7;
-  color: #e5e7eb; /* gray-200 */
-}
-.ProseMirror h2 {
-  font-size: 1.4rem;
-  font-weight: 800;
-  margin-top: 1.25rem;
-  margin-bottom: 0.5rem;
-  color: #fbbf24; /* vibrant gold */
-}
-.ProseMirror h3 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin-top: 1rem;
-  margin-bottom: 0.35rem;
-  color: #ffffff;
-}
-.ProseMirror ul {
-  list-style-type: disc;
-  padding-left: 1.25rem;
-  margin-bottom: 0.75rem;
-  color: #e5e7eb;
-}
-.ProseMirror ol {
-  list-style-type: decimal;
-  padding-left: 1.25rem;
-  margin-bottom: 0.75rem;
-  color: #e5e7eb;
-}
-.ProseMirror blockquote {
-  border-left: 4px solid #f59e0b;
-  padding-left: 1rem;
-  font-style: italic;
-  color: #fed7aa; /* amber-200 */
-  margin: 1rem 0;
-  background: rgba(245, 158, 11, 0.08);
-  padding: 0.75rem 1rem;
-  border-radius: 0 0.75rem 0.75rem 0;
+/* Shared Rich-Text & TipTap Editor Styling (WYSIWYG Parity) */
+@layer components {
+  .ProseMirror {
+    outline: none;
+    min-height: 140px;
+    color: #fdfbf7;
+  }
+
+  .rich-text-content {
+    color: #fdfbf7;
+    word-wrap: break-word;
+  }
+
+  .rich-text-content > :first-child {
+    margin-top: 0;
+  }
+
+  .rich-text-content > :last-child {
+    margin-bottom: 0;
+  }
+
+  :is(.rich-text-content, .ProseMirror) p {
+    margin-bottom: 0.75rem;
+    line-height: 1.7;
+    color: #e5e7eb; /* gray-200 */
+  }
+
+  :is(.rich-text-content, .ProseMirror) h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: #fbbf24; /* vibrant gold */
+  }
+
+  :is(.rich-text-content, .ProseMirror) h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 1rem;
+    margin-bottom: 0.35rem;
+    color: #ffffff;
+  }
+
+  :is(.rich-text-content, .ProseMirror) h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 0.85rem;
+    margin-bottom: 0.3rem;
+    color: #fde68a; /* amber-200 */
+  }
+
+  :is(.rich-text-content, .ProseMirror) strong {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  :is(.rich-text-content, .ProseMirror) em {
+    font-style: italic;
+  }
+
+  :is(.rich-text-content, .ProseMirror) a {
+    color: #fbbf24;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  :is(.rich-text-content, .ProseMirror) a:hover {
+    color: #fcd34d;
+  }
+
+  :is(.rich-text-content, .ProseMirror) ul {
+    list-style-type: disc;
+    padding-left: 1.25rem;
+    margin-bottom: 0.75rem;
+    color: #e5e7eb;
+  }
+
+  :is(.rich-text-content, .ProseMirror) ol {
+    list-style-type: decimal;
+    padding-left: 1.25rem;
+    margin-bottom: 0.75rem;
+    color: #e5e7eb;
+  }
+
+  :is(.rich-text-content, .ProseMirror) li > p {
+    margin-bottom: 0.25rem;
+  }
+
+  :is(.rich-text-content, .ProseMirror) blockquote {
+    border-left: 4px solid #f59e0b;
+    font-style: italic;
+    color: #fed7aa; /* amber-200 */
+    margin: 1rem 0;
+    background: rgba(245, 158, 11, 0.08);
+    padding: 0.75rem 1rem;
+    border-radius: 0 0.75rem 0.75rem 0;
+  }
+
+  :is(.rich-text-content, .ProseMirror) blockquote p:last-child {
+    margin-bottom: 0;
+  }
+
+  :is(.rich-text-content, .ProseMirror) hr {
+    border: 0;
+    border-top: 1px solid rgba(245, 158, 11, 0.2);
+    margin: 1rem 0;
+  }
+
+  :is(.rich-text-content, .ProseMirror) code {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fde68a;
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.3rem;
+    font-size: 0.9em;
+  }
 }
 
 /* Custom scrollbars */

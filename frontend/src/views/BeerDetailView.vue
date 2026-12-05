@@ -224,7 +224,6 @@
         </div>
       </section>
 
-      <!-- Chris Jager's Detailed Beer Story (Rich Text) -->
       <section
         v-if="beer.description"
         class="card bg-base-200 p-6 sm:p-8 rounded-3xl border border-amber-500/25 shadow-xl"
@@ -234,10 +233,7 @@
           <h2 class="card-title text-lg font-black text-white">Bierverhaal</h2>
         </div>
         <!-- eslint-disable vue/no-v-html -->
-        <div
-          class="prose prose-invert prose-amber max-w-none text-xs sm:text-sm text-stone-200 leading-relaxed font-medium"
-          v-html="sanitizedDescription"
-        ></div>
+        <div class="rich-text-content text-xs sm:text-sm" v-html="sanitizedDescription"></div>
         <!-- eslint-enable vue/no-v-html -->
       </section>
 
@@ -327,8 +323,14 @@ const dayBeers = computed(() => {
     .filter((b) => beersStore.isBeerUnlocked(b) || authStore.isAdmin);
 });
 
+const EMPTY_EDGE_PARAGRAPH_START = /^(?:\s*<p>(?:\s|&nbsp;|\u00a0|<br\s*\/?>)*<\/p>\s*)+/i;
+const EMPTY_EDGE_PARAGRAPH_END = /(?:\s*<p>(?:\s|&nbsp;|\u00a0|<br\s*\/?>)*<\/p>\s*)+$/i;
+
 const sanitizedDescription = computed(() => {
-  return beer.value?.description ? DOMPurify.sanitize(beer.value.description) : '';
+  if (!beer.value?.description) return '';
+  return DOMPurify.sanitize(beer.value.description)
+    .replace(EMPTY_EDGE_PARAGRAPH_START, '')
+    .replace(EMPTY_EDGE_PARAGRAPH_END, '');
 });
 
 const isScoreUnlocked = computed(() => {

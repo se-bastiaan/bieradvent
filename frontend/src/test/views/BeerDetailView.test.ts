@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import DOMPurify from 'dompurify';
 import BeerDetailView from '@/views/BeerDetailView.vue';
 import { useBeersStore } from '@/stores/beers';
 import { useAuthStore } from '@/stores/auth';
@@ -139,5 +140,48 @@ describe('BeerDetailView.vue', () => {
     // Both beers appear in the tabs for admin
     expect(wrapper.text()).toContain(mockBeers[4].name);
     expect(wrapper.text()).toContain('Bonus Winter Ale');
+  });
+
+  it('renders rich-text Bierverhaal with rich-text-content class and trims edge spacer paragraphs', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-10');
+
+    const authStore = useAuthStore();
+    authStore.user = null;
+
+    const sanitizeSpy = vi.spyOn(DOMPurify, 'sanitize');
+
+    const storyHtml = [
+      '<p>&nbsp;</p>',
+      '<h2>Het Welkomstbier</h2>',
+      '<p>Welkom bij de <strong>Egel Bier Adventbox</strong>!</p>',
+      '<p>&nbsp;</p>',
+      '<h3>Dag 1: P&eacute;lican Blonde</h3>',
+      '<p><strong>De Schenktip</strong><br>Drink op <em>6 tot 8 &deg;C</em>.</p>',
+      '<p>&nbsp;</p>',
+      '<p><br></p>',
+    ].join('');
+
+    const customBeers = mockBeers.map((b, idx) =>
+      idx === 4 ? { ...b, description: storyHtml } : { ...b },
+    );
+
+    const wrapper = mountView({ day: '5' }, customBeers);
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(sanitizeSpy).toHaveBeenCalledWith(storyHtml);
+
+    const storyContainer = wrapper.find('.rich-text-content');
+    expect(storyContainer.exists()).toBe(true);
+    expect(storyContainer.find('h2').text()).toBe('Het Welkomstbier');
+    expect(storyContainer.find('h3').text()).toContain('Pélican Blonde');
+    expect(storyContainer.find('strong').text()).toBe('Egel Bier Adventbox');
+    expect(storyContainer.find('em').text()).toContain('6 tot 8 °C');
+
+    // Leading and trailing empty paragraphs are stripped, while mid-story structure remains
+    const children = Array.from(storyContainer.element.children);
+    expect(children[0].tagName).toBe('H2');
+    expect(children[children.length - 1].tagName).toBe('P');
+    expect(children[children.length - 1].textContent).toContain('De Schenktip');
   });
 });
