@@ -166,7 +166,7 @@
                 <span class="text-xs font-black text-amber-400 tracking-wider uppercase">
                   {{ beer.brewery }}
                 </span>
-                <span class="text-xs font-semibold text-stone-400">
+                <span class="text-xs text-right font-semibold text-stone-400">
                   Ontgrendeld op {{ formattedUnlockDate }}
                 </span>
               </div>
