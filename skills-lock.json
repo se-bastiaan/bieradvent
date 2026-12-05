@@ -6,6 +6,13 @@
       "skillPath": "skills/daisyui/SKILL.md",
       "source": "saadeghi/daisyui",
       "sourceType": "github"
+    },
+    "pocketbase-best-practices": {
+      "commit": "6565fa03a8356bfc3127b1e7d086787a19e71813",
+      "computedHash": "7ad21bddba59c2c3ad9bb882b10af77607b8681e50efa75d7846de5c9fe06fee",
+      "skillPath": "skills/pocketbase-best-practices/SKILL.md",
+      "source": "greendesertsnow/pocketbase-skills",
+      "sourceType": "github"
     }
   },
   "version": 2
