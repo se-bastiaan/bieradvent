@@ -200,7 +200,7 @@
               <!-- Tasting notes snippet -->
               <div
                 v-if="beer.tasting_notes"
-                class="mb-4 bg-base-100 p-3.5 rounded-2xl border border-amber-500/15"
+                class="bg-base-100 p-3.5 rounded-2xl border border-amber-500/15"
               >
                 <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider mb-1">
                   Smaaknotities
@@ -211,15 +211,15 @@
               </div>
             </div>
 
+            <div class="border-t border-amber-500/15"></div>
+
             <!-- Specs Grid Component -->
-            <div class="pt-4 border-t border-amber-500/15">
-              <BeerSpecsBadge
-                :abv="beer.abv"
-                :ibu="beer.ibu"
-                :ebc="beer.ebc"
-                :serving-temp="beer.serving_temp"
-              />
-            </div>
+            <BeerSpecsBadge
+              :abv="beer.abv"
+              :ibu="beer.ibu"
+              :ebc="beer.ebc"
+              :serving-temp="beer.serving_temp"
+            />
           </div>
         </div>
       </section>

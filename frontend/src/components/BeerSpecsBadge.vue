@@ -1,7 +1,7 @@
 <template>
   <!-- DaisyUI Stats Component for Beer Specifications -->
   <div
-    class="stats stats-vertical sm:stats-horizontal shadow bg-base-100 border border-base-content/10 w-full overflow-hidden"
+    class="stats stats-horizontal shadow bg-base-100 border border-base-content/10 w-full overflow-hidden"
   >
     <!-- ABV -->
     <div class="stat py-3 px-4 text-center sm:text-left">
