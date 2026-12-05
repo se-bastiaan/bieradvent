@@ -26,12 +26,10 @@ routerAdd("GET", "/api/custom/secret-beers", (e) => {
             }
         }
         if (dateKey && !seenDates[dateKey]) {
+            const monthNum = parseInt(dateKey.slice(5, 7), 10)
             const dayNum = parseInt(dateKey.slice(8, 10), 10)
-            if (!isNaN(dayNum) && dayNum > 24) {
+            if (monthNum !== 12 || isNaN(dayNum) || dayNum < 1 || dayNum > 24) {
                 continue
-            }
-            if (result.length >= 24) {
-                break
             }
             seenDates[dateKey] = true
             result.push({
