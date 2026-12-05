@@ -126,39 +126,40 @@
         </div>
       </div>
 
-      <!-- Hero Detail Card -->
-      <section
-        class="card bg-base-200 rounded-3xl border border-amber-500/25 overflow-hidden shadow-2xl"
-      >
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-0">
-          <!-- Image Col -->
+      <!-- Editorial Beer Detail Layout (Unified Hero on mobile, Sticky Bottle + Info/Story on desktop) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-start">
+        <!-- Image Col (Sticky Portrait on Desktop) -->
+        <div
+          class="lg:col-span-4 lg:sticky lg:top-6 relative bg-base-300 overflow-hidden rounded-t-3xl lg:rounded-3xl border border-b-0 lg:border-b border-amber-500/25 shadow-2xl"
+        >
+          <img
+            :src="getBeerImageUrl(beer, '0x600')"
+            :alt="beer.name"
+            class="block w-full min-h-[300px] lg:max-h-[560px] object-cover object-center filter brightness-95"
+          />
           <div
-            class="md:col-span-5 relative min-h-[300px] md:min-h-[420px] bg-base-300 overflow-hidden"
+            class="absolute inset-0 bg-gradient-to-t from-base-200/95 via-transparent to-transparent lg:hidden"
+          ></div>
+
+          <!-- Day badge overlay -->
+          <div
+            class="absolute top-4 left-4 badge badge-warning badge-lg font-black text-neutral-950 text-sm shadow-lg"
           >
-            <img
-              :src="getBeerImageUrl(beer, '0x600')"
-              :alt="beer.name"
-              class="w-full h-full object-cover object-center filter brightness-95"
-            />
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-base-200/95 via-transparent to-transparent md:hidden"
-            ></div>
-
-            <!-- Day badge overlay -->
-            <div
-              class="absolute top-4 left-4 badge badge-warning badge-lg font-black text-neutral-950 text-sm shadow-lg"
-            >
-              Dag {{ currentDayNumber }}
-            </div>
-            <div
-              class="absolute bottom-4 left-4 badge badge-neutral bg-neutral/90 text-amber-300 border border-amber-500/30 text-xs font-black"
-            >
-              {{ beer.style }}
-            </div>
+            Dag {{ currentDayNumber }}
           </div>
+          <div
+            class="absolute bottom-4 left-4 badge badge-neutral bg-neutral/90 text-amber-300 border border-amber-500/30 text-xs font-black"
+          >
+            {{ beer.style }}
+          </div>
+        </div>
 
-          <!-- Info Col -->
-          <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+        <!-- Right Col: Beer Info/Specs + Bierverhaal -->
+        <div class="lg:col-span-8 space-y-8">
+          <!-- Beer Info & Specs Card -->
+          <section
+            class="card bg-base-200 p-6 sm:p-8 rounded-t-none rounded-b-3xl lg:rounded-3xl border border-t-0 lg:border-t border-amber-500/25 shadow-2xl flex flex-col justify-between space-y-6"
+          >
             <div>
               <!-- Brewery & Title -->
               <div class="flex items-center justify-between gap-2 mb-2">
@@ -220,22 +221,23 @@
               :ebc="beer.ebc"
               :serving-temp="beer.serving_temp"
             />
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section
-        v-if="beer.description"
-        class="card bg-base-200 p-6 sm:p-8 rounded-3xl border border-amber-500/25 shadow-xl"
-      >
-        <div class="flex items-center gap-2 mb-4 pb-3 border-b border-amber-500/15">
-          <BookOpenIcon class="w-5 h-5 text-warning" />
-          <h2 class="card-title text-lg font-black text-white">Bierverhaal</h2>
+          <!-- Bierverhaal Card -->
+          <section
+            v-if="beer.description"
+            class="card bg-base-200 p-6 sm:p-8 rounded-3xl border border-amber-500/25 shadow-xl"
+          >
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-amber-500/15">
+              <BookOpenIcon class="w-5 h-5 text-warning" />
+              <h2 class="card-title text-lg font-black text-white">Bierverhaal</h2>
+            </div>
+            <!-- eslint-disable vue/no-v-html -->
+            <div class="rich-text-content text-xs sm:text-sm" v-html="sanitizedDescription"></div>
+            <!-- eslint-enable vue/no-v-html -->
+          </section>
         </div>
-        <!-- eslint-disable vue/no-v-html -->
-        <div class="rich-text-content text-xs sm:text-sm" v-html="sanitizedDescription"></div>
-        <!-- eslint-enable vue/no-v-html -->
-      </section>
+      </div>
 
       <!-- Review & Community Section -->
       <section class="space-y-8">
