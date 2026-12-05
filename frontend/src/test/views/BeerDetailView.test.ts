@@ -5,6 +5,7 @@ import BeerDetailView from '@/views/BeerDetailView.vue';
 import { useBeersStore } from '@/stores/beers';
 import { useAuthStore } from '@/stores/auth';
 import { useReviewsStore } from '@/stores/reviews';
+import { authService } from '@/services/auth';
 import { mockBeers } from '../mocks/testData';
 
 let mockRouteParams = { day: '5' };
@@ -26,6 +27,7 @@ describe('BeerDetailView.vue', () => {
     const reviewsStore = useReviewsStore();
     vi.spyOn(reviewsStore, 'fetchUserReviews').mockResolvedValue();
     vi.spyOn(reviewsStore, 'fetchReviewsForBeer').mockResolvedValue();
+    vi.spyOn(reviewsStore, 'fetchReviewersForBeer').mockResolvedValue();
 
     return mount(BeerDetailView, {
       props,
@@ -183,5 +185,22 @@ describe('BeerDetailView.vue', () => {
     expect(children[0].tagName).toBe('H2');
     expect(children[children.length - 1].tagName).toBe('P');
     expect(children[children.length - 1].textContent).toContain('De Schenktip');
+  });
+
+  it('fetches score-free reviewer previews when authenticated user has not reviewed yet', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-10');
+
+    const authStore = useAuthStore();
+    authStore.user = { id: 'user1', email: 'user1@egelbier.nl', name: 'Jan', role: 'user' };
+    vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+
+    const wrapper = mountView({ day: '5' });
+    const reviewsStore = useReviewsStore();
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(reviewsStore.fetchReviewersForBeer).toHaveBeenCalledWith(mockBeers[4].id);
+    expect(reviewsStore.fetchReviewsForBeer).not.toHaveBeenCalled();
+    expect(wrapper.find('.blind-prompt-stub').exists()).toBe(true);
   });
 });

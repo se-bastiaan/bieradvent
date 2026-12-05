@@ -2,13 +2,16 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { pb } from '@/services/pocketbase';
 import { useAuthStore } from './auth';
-import type { Review, BeerStats } from '@/types';
+import type { Review, ReviewerPreview, BeerStats } from '@/types';
 
 export const useReviewsStore = defineStore('reviews', () => {
   const authStore = useAuthStore();
 
   // Mapping of beerId -> List of reviews
   const reviewsByBeer = ref<Record<string, Review[]>>({});
+
+  // Mapping of beerId -> Score-free reviewer previews (shown while blind review is locked)
+  const reviewersByBeer = ref<Record<string, ReviewerPreview[]>>({});
 
   // Mapping of beerId -> Current User's own review
   const userReviewsByBeer = ref<Record<string, Review>>({});
@@ -41,6 +44,7 @@ export const useReviewsStore = defineStore('reviews', () => {
   function reset(): void {
     userReviewsByBeer.value = {};
     reviewsByBeer.value = {};
+    reviewersByBeer.value = {};
     error.value = null;
   }
 
@@ -50,6 +54,11 @@ export const useReviewsStore = defineStore('reviews', () => {
       const nextReviews = { ...reviewsByBeer.value };
       delete nextReviews[beerId];
       reviewsByBeer.value = nextReviews;
+    }
+    if (reviewersByBeer.value[beerId]) {
+      const nextReviewers = { ...reviewersByBeer.value };
+      delete nextReviewers[beerId];
+      reviewersByBeer.value = nextReviewers;
     }
     if (userReviewsByBeer.value[beerId]) {
       const nextUserReviews = { ...userReviewsByBeer.value };
@@ -100,6 +109,21 @@ export const useReviewsStore = defineStore('reviews', () => {
       totalReviews: total,
       scoreDistribution: distribution,
     };
+  }
+
+  // Fetch score-free reviewer previews for a specific beer (used while blind review is locked)
+  async function fetchReviewersForBeer(beerId: string) {
+    if (!beerId) return;
+    try {
+      const records = await pb.collection('reviews').getFullList<ReviewerPreview>({
+        filter: `beer="${beerId}"`,
+        sort: '-created',
+        fields: 'id,user,userName,userAvatar',
+      });
+      reviewersByBeer.value[beerId] = records;
+    } catch (err: unknown) {
+      console.error(`Error fetching reviewers for beer ${beerId}:`, err);
+    }
   }
 
   // Fetch reviews for a specific beer
@@ -260,6 +284,7 @@ export const useReviewsStore = defineStore('reviews', () => {
 
   return {
     reviewsByBeer,
+    reviewersByBeer,
     userReviewsByBeer,
     loading,
     submitting,
@@ -268,6 +293,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     isScoreUnlocked,
     getUserReview,
     getBeerStats,
+    fetchReviewersForBeer,
     fetchReviewsForBeer,
     fetchUserReviews,
     fetchAllReviews,

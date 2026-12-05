@@ -254,9 +254,9 @@
           <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
         </template>
 
-        <!-- 2. If user HAS reviewed (or is Admin): Show Community Score Card and Reviews List -->
+        <!-- 2. If user HAS NOT reviewed yet and is NOT admin: Show Blind Review Lock Prompt -->
         <template v-else-if="authStore.isAuthenticated">
-          <BlindReviewPrompt />
+          <BlindReviewPrompt :reviewers="beerReviewers" />
         </template>
 
         <!-- 3. Review Submission Form (Always accessible to submit or update rating) -->
@@ -350,6 +350,11 @@ const beerReviews = computed(() => {
   return reviewsStore.reviewsByBeer[beer.value.id] || [];
 });
 
+const beerReviewers = computed(() => {
+  if (!beer.value) return [];
+  return reviewsStore.reviewersByBeer[beer.value.id] || [];
+});
+
 const formattedUnlockDate = computed(() => {
   if (!beer.value) return '';
   return formatDate(beer.value.unlock_date);
@@ -389,6 +394,8 @@ async function loadBeerData() {
         await reviewsStore.fetchUserReviews();
         if (reviewsStore.isScoreUnlocked(found.id)) {
           await reviewsStore.fetchReviewsForBeer(found.id);
+        } else {
+          await reviewsStore.fetchReviewersForBeer(found.id);
         }
       }
     } else {
