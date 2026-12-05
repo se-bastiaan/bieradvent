@@ -91,7 +91,7 @@ describe('BeerDetailView.vue', () => {
     // Untappd Action Button
     const untappdLink = wrapper.find('a[aria-label="Bekijk dit bier op Untappd"]');
     expect(untappdLink.exists()).toBe(true);
-    expect(untappdLink.text()).toContain('Bekijk op Untappd');
+    expect(untappdLink.text()).toContain('Zoek op Untappd');
     const expectedQuery = encodeURIComponent(`${mockBeers[4].brewery} ${mockBeers[4].name}`);
     expect(untappdLink.attributes('href')).toBe(`https://untappd.com/search?q=${expectedQuery}`);
     expect(untappdLink.attributes('target')).toBe('_blank');

@@ -132,6 +132,6 @@ describe('AdventDoorCard.vue', () => {
       },
     });
 
-    expect(wrapper.text()).toContain('Admin Preview');
+    expect(wrapper.text()).toContain('Voorvertonen als admin');
   });
 });
