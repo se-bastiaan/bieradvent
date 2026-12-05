@@ -1,54 +1,55 @@
 <template>
-  <!-- DaisyUI Stats Component for Beer Specifications -->
+  <!-- Responsive Beer Specifications Grid (2x2 on mobile, 4-across on sm+) -->
   <div
-    class="stats stats-horizontal shadow bg-base-100 border border-base-content/10 w-full overflow-hidden"
+    class="grid grid-cols-2 sm:grid-cols-4 rounded-2xl shadow bg-base-100 border border-base-content/10 w-full overflow-hidden"
   >
     <!-- ABV -->
-    <div class="stat py-3 px-4 text-center sm:text-left">
-      <div class="stat-title text-[11px] font-bold uppercase tracking-wider text-base-content/60">
-        Alcohol
-      </div>
-      <div class="stat-value text-warning text-lg sm:text-xl font-black">{{ abv }}%</div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">ABV</div>
+    <div
+      class="py-3 px-3.5 sm:px-4 text-center sm:text-left border-b border-r sm:border-b-0 border-base-content/10"
+    >
+      <div class="text-[11px] font-bold uppercase tracking-wider text-base-content/60">Alcohol</div>
+      <div class="text-warning text-lg sm:text-xl font-black leading-tight mt-0.5">{{ abv }}%</div>
+      <div class="font-semibold text-[10px] text-base-content/50 mt-0.5">ABV</div>
     </div>
 
     <!-- IBU -->
-    <div class="stat py-3 px-4 text-center sm:text-left">
-      <div class="stat-title text-[11px] font-bold uppercase tracking-wider text-base-content/60">
+    <div
+      class="py-3 px-3.5 sm:px-4 text-center sm:text-left border-b sm:border-b-0 sm:border-r border-base-content/10"
+    >
+      <div class="text-[11px] font-bold uppercase tracking-wider text-base-content/60">
         Bitterheid
       </div>
-      <div class="stat-value text-base-content text-lg sm:text-xl font-black">
+      <div class="text-base-content text-lg sm:text-xl font-black leading-tight mt-0.5">
         {{ ibu || '—' }}
       </div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">IBU</div>
+      <div class="font-semibold text-[10px] text-base-content/50 mt-0.5">IBU</div>
     </div>
 
     <!-- EBC -->
-    <div class="stat py-3 px-4 text-center sm:text-left">
-      <div class="stat-title text-[11px] font-bold uppercase tracking-wider text-base-content/60">
-        Kleur
-      </div>
-      <div class="stat-value text-base-content text-lg sm:text-xl font-black">
-        {{ ebc || '—' }}
-
-        <div
+    <div class="py-3 px-3.5 sm:px-4 text-center sm:text-left border-r border-base-content/10">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-base-content/60">Kleur</div>
+      <div
+        class="text-base-content text-lg sm:text-xl font-black leading-tight mt-0.5 flex items-center justify-center sm:justify-start gap-1.5"
+      >
+        <span>{{ ebc || '—' }}</span>
+        <span
           v-if="ebc"
-          class="w-4 h-4 rounded-4xl inline-block ml-1"
+          class="w-3.5 h-3.5 rounded-full inline-block shrink-0"
           :style="{ background: convertEbcToHex(ebc) }"
-        ></div>
+        ></span>
       </div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">EBC</div>
+      <div class="font-semibold text-[10px] text-base-content/50 mt-0.5">EBC</div>
     </div>
 
     <!-- Serving Temp -->
-    <div class="stat py-3 px-4 text-center sm:text-left">
-      <div class="stat-title text-[11px] font-bold uppercase tracking-wider text-base-content/60">
+    <div class="py-3 px-3.5 sm:px-4 text-center sm:text-left">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-base-content/60">
         Schenktemp.
       </div>
-      <div class="stat-value text-warning text-sm sm:text-base font-bold truncate">
+      <div class="text-warning text-sm sm:text-base font-bold leading-tight mt-1 truncate">
         {{ servingTemp || '-' }}
       </div>
-      <div class="stat-desc font-semibold text-[10px] text-base-content/50">Optimaal</div>
+      <div class="font-semibold text-[10px] text-base-content/50 mt-0.5">Optimaal</div>
     </div>
   </div>
 </template>
