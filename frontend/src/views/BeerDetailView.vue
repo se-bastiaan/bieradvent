@@ -105,9 +105,8 @@
         </router-link>
       </div>
 
-      <div class="flex justify-center">
+      <div v-if="dayBeers.length > 1" class="flex justify-center">
         <div
-          v-if="dayBeers.length > 1"
           class="flex flex-wrap items-center gap-2 p-1.5 bg-base-200 rounded-2xl border border-amber-500/20 w-fit"
         >
           <router-link
@@ -126,9 +125,7 @@
         </div>
       </div>
 
-      <!-- Editorial Beer Detail Layout (Unified Hero on mobile, Sticky Bottle + Info/Story on desktop) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-start">
-        <!-- Image Col (Sticky Portrait on Desktop) -->
         <div
           class="lg:col-span-4 lg:sticky lg:top-6 relative bg-base-300 overflow-hidden rounded-t-3xl lg:rounded-3xl border border-b-0 lg:border-b border-amber-500/25 shadow-2xl"
         >
