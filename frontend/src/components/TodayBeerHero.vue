@@ -55,12 +55,12 @@
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
         <!-- Thumbnail / Bottle Image -->
         <div
-          class="sm:col-span-4 relative h-48 sm:h-52 rounded-2xl overflow-hidden bg-base-300 border border-amber-500/30 shadow-md"
+          class="sm:col-span-5 md:col-span-4 relative h-60 sm:h-64 md:h-72 rounded-2xl overflow-hidden bg-base-300 border border-amber-500/30 shadow-md"
         >
           <img
             :src="getBeerImageUrl(todayBeer, '600x0')"
             :alt="todayBeer.name"
-            class="w-full h-full object-cover object-center filter brightness-95 hover:scale-105 transition-transform duration-500"
+            class="w-full h-full object-cover object-[50%_65%] filter brightness-95 hover:scale-105 transition-transform duration-500"
           />
           <div
             class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"
@@ -73,7 +73,7 @@
         </div>
 
         <!-- Details & CTA -->
-        <div class="sm:col-span-8 flex flex-col justify-between space-y-4">
+        <div class="sm:col-span-7 md:col-span-8 flex flex-col justify-between space-y-4">
           <div>
             <span class="text-xs font-black text-amber-400 uppercase tracking-wider block">
               {{ todayBeer.brewery }}

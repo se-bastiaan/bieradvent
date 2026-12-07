@@ -3,10 +3,14 @@
     class="card bg-base-100 shadow-xl border border-amber-500/25 hover:border-primary transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer select-none overflow-hidden group door-locked opacity-95 hover:opacity-100"
     :class="[
       isToday ? 'ring-2 ring-primary ring-offset-2 ring-offset-base-300 shadow-primary/30' : '',
+      isUnlocked && beer ? 'flex-row sm:flex-col' : '',
     ]"
     @click="handleClick"
   >
-    <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
+    <div
+      class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 flex flex-wrap items-center gap-1.5"
+      :class="isUnlocked && beer ? 'max-w-[7rem] sm:max-w-none' : ''"
+    >
       <div
         class="badge badge-lg font-black text-sm shadow-md transition-transform"
         :class="
@@ -27,7 +31,7 @@
       </span>
     </div>
 
-    <div class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1">
+    <div class="hidden sm:flex absolute top-3 right-3 z-20 flex-col items-end gap-1">
       <template v-if="isUnlocked">
         <span
           v-if="userReview"
@@ -45,47 +49,67 @@
     </div>
 
     <template v-if="isUnlocked && beer">
-      <figure class="relative h-32 w-full bg-base-300 overflow-hidden">
+      <figure
+        class="relative w-28 min-[390px]:w-32 min-h-[8.75rem] shrink-0 sm:w-full sm:min-h-0 sm:h-72 bg-base-300 overflow-hidden"
+      >
         <img
           :src="getBeerImageUrl(beer, '600x0')"
           :alt="beer.name"
-          class="w-full h-full object-cover object-center filter brightness-95 group-hover:brightness-100 group-hover:scale-105 transition-all duration-300"
+          class="w-full h-full object-cover object-[50%_65%] filter brightness-95 group-hover:brightness-100 group-hover:scale-105 transition-all duration-300"
           loading="lazy"
         />
         <div
-          class="absolute inset-0 bg-gradient-to-t from-base-100 via-transparent to-transparent opacity-90"
+          class="absolute inset-0 bg-gradient-to-t from-base-100/80 sm:from-base-100 via-transparent to-transparent opacity-90"
         ></div>
         <span
-          class="absolute bottom-2 left-3 badge badge-neutral badge-sm bg-neutral/90 text-amber-300 font-bold text-[10px] border border-amber-500/30"
+          class="absolute bottom-2.5 left-2.5 sm:bottom-2 sm:left-3 badge badge-neutral badge-sm bg-neutral/90 text-amber-300 font-bold text-[10px] border border-amber-500/30"
         >
           {{ beer.abv }}% ABV
         </span>
       </figure>
 
-      <div class="card-body p-4 pt-2 flex flex-col justify-between">
-        <div>
-          <p class="text-[11px] text-amber-400 font-extrabold uppercase tracking-wider truncate">
+      <div class="card-body min-w-0 flex-1 p-3 sm:p-4 sm:pt-2 gap-2 flex flex-col justify-between">
+        <div class="sm:hidden flex items-center">
+          <span
+            v-if="userReview"
+            class="badge badge-primary badge-sm gap-1 font-bold text-neutral-950 shadow"
+          >
+            <StarIcon class="w-3 h-3" /> {{ Number(userReview.score).toFixed(1) }}
+          </span>
+          <span
+            v-else
+            class="badge badge-neutral badge-sm bg-neutral border border-amber-500/40 text-amber-300 font-bold shadow"
+          >
+            Proef nu
+          </span>
+        </div>
+
+        <div class="min-w-0 my-auto sm:my-0 space-y-0.5">
+          <p
+            class="text-[11px] leading-snug text-amber-400 font-extrabold uppercase tracking-wider line-clamp-2 sm:truncate"
+          >
             {{ beer.brewery }}
           </p>
           <h3
-            class="card-title text-sm font-black text-white group-hover:text-amber-300 transition-colors line-clamp-1 mt-0.5"
+            class="card-title text-sm leading-snug font-black text-white group-hover:text-amber-300 transition-colors line-clamp-2 sm:line-clamp-1"
           >
             {{ beer.name }}
           </h3>
         </div>
 
         <div
-          class="card-actions justify-between items-center mt-1 pt-3 border-t border-amber-500/15 text-xs"
+          class="card-actions min-w-0 w-full justify-between items-center gap-2 pt-2 sm:pt-3 border-t border-amber-500/15 text-xs flex-nowrap"
         >
           <span
-            class="badge badge-neutral badge-md bg-neutral/60 text-stone-200 border border-amber-500/20 text-xs font-semibold truncate"
+            class="badge badge-neutral badge-sm sm:badge-md bg-neutral/60 text-stone-200 border border-amber-500/20 text-[11px] sm:text-xs font-semibold shrink min-w-0 overflow-hidden justify-start"
           >
-            {{ beer.style }}
+            <span class="truncate">{{ beer.style }}</span>
           </span>
           <span
-            class="text-xs font-bold text-amber-400 flex items-center gap-0.5 group-hover:translate-x-1 transition-transform"
+            class="text-xs font-bold text-amber-400 flex items-center gap-0.5 shrink-0 group-hover:translate-x-1 transition-transform"
           >
-            Openen <ChevronRightIcon class="w-3.5 h-3.5" />
+            <span class="sr-only sm:not-sr-only">Openen</span>
+            <ChevronRightIcon class="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </span>
         </div>
       </div>
@@ -93,7 +117,7 @@
 
     <template v-else>
       <div class="card-body flex flex-col items-center justify-center text-center">
-        <div class="p-6 flex flex-col items-center justify-center text-center">
+        <div class="p-4 sm:p-6 flex flex-col items-center justify-center text-center">
           <div
             class="w-14 h-14 rounded-2xl bg-neutral border border-amber-500/30 flex items-center justify-center mb-2 transition-transform shadow-md"
           >
