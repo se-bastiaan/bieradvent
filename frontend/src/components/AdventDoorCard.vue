@@ -50,14 +50,17 @@
 
     <template v-if="isUnlocked && beer">
       <figure
-        class="relative w-28 min-[390px]:w-32 min-h-[8.75rem] shrink-0 sm:w-full sm:min-h-0 sm:h-72 bg-base-300 overflow-hidden"
+        class="relative w-28 min-[390px]:w-32 min-h-[8.5rem] shrink-0 sm:w-full sm:min-h-0 sm:h-72 bg-base-300 overflow-hidden"
       >
-        <img
-          :src="getBeerImageUrl(beer, '600x0')"
-          :alt="beer.name"
-          class="w-full h-full object-cover object-[50%_65%] filter brightness-95 group-hover:brightness-100 group-hover:scale-105 transition-all duration-300"
-          loading="lazy"
-        />
+        <div class="absolute inset-0 group-hover:scale-105 transition-transform duration-300">
+          <img
+            :src="getBeerImageUrl(beer, '600x0')"
+            :alt="beer.name"
+            class="w-full h-full object-cover object-[50%_65%] filter brightness-95 group-hover:brightness-100 transition-[filter] duration-300"
+            :style="getBeerImageStyle(beer.image_focus)"
+            loading="lazy"
+          />
+        </div>
         <div
           class="absolute inset-0 bg-gradient-to-t from-base-100/80 sm:from-base-100 via-transparent to-transparent opacity-90"
         ></div>
@@ -144,6 +147,7 @@ import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
 import { getBeerImageUrl } from '@/services/pocketbase';
+import { getBeerImageStyle } from '@/services/imageFocus';
 import type { Beer } from '@/types';
 import { LockClosedIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';

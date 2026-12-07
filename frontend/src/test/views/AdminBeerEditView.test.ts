@@ -95,4 +95,25 @@ describe('AdminBeerEditView.vue', () => {
     expect(deleteBtn.exists()).toBe(true);
     expect(deleteBtn.text()).toContain('Bier Verwijderen');
   });
+
+  it('preserves null image_focus on save for existing beer when untouched', async () => {
+    mockRouteName = 'admin-beer-edit';
+    mockParams = { id: 'beer_01' };
+
+    const beersStore = useBeersStore();
+    vi.spyOn(beersStore, 'getBeerById').mockResolvedValue({ ...mockBeers[0], image_focus: null });
+    const updateSpy = vi.spyOn(beersStore, 'updateBeer').mockResolvedValue(mockBeers[0]);
+
+    const wrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    await wrapper.find('form').trigger('submit.prevent');
+
+    expect(updateSpy).toHaveBeenCalledWith(
+      'beer_01',
+      expect.objectContaining({
+        image_focus: null,
+      }),
+    );
+  });
 });

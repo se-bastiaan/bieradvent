@@ -1,3 +1,9 @@
+export interface BeerImageFocus {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
 export interface Beer {
   id: string;
   unlock_date: string;
@@ -10,6 +16,7 @@ export interface Beer {
   serving_temp?: string;
   tasting_notes?: string;
   image?: string;
+  image_focus?: BeerImageFocus | null;
   description?: string;
   created?: string;
   updated?: string;

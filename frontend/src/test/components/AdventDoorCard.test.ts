@@ -134,4 +134,27 @@ describe('AdventDoorCard.vue', () => {
 
     expect(wrapper.text()).toContain('Voorvertonen als admin');
   });
+
+  it('applies custom image_focus styles when present and leaves inline style empty when unset', () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-05');
+
+    const defaultWrapper = mount(AdventDoorCard, {
+      props: {
+        day: 1,
+        beer: { ...mockBeers[0], image_focus: null },
+      },
+    });
+    expect(defaultWrapper.find('img').attributes('style')).toBeUndefined();
+
+    const focusedWrapper = mount(AdventDoorCard, {
+      props: {
+        day: 1,
+        beer: { ...mockBeers[0], image_focus: { x: 48, y: 64, zoom: 1.4 } },
+      },
+    });
+    const style = focusedWrapper.find('img').attributes('style') || '';
+    expect(style).toContain('object-position: 48% 64%');
+    expect(style).toContain('scale(1.4)');
+  });
 });

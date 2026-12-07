@@ -102,4 +102,24 @@ describe('TodayBeerHero.vue', () => {
 
     expect(wrapper.text()).toContain('Beoordeeld: 9.2/10');
   });
+
+  it('applies image_focus inline styles to hero image when configured', () => {
+    const beersStore = useBeersStore();
+    beersStore.beers = mockBeers.map((b, idx) =>
+      idx === 4 ? { ...b, image_focus: { x: 46, y: 62, zoom: 1.35 } } : b,
+    );
+    beersStore.setSimulatedDate('2026-12-05');
+
+    const wrapper = mount(TodayBeerHero, {
+      global: {
+        stubs: {
+          'router-link': true,
+        },
+      },
+    });
+
+    const style = wrapper.find('img').attributes('style') || '';
+    expect(style).toContain('object-position: 46% 62%');
+    expect(style).toContain('scale(1.35)');
+  });
 });

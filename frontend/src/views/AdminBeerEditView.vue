@@ -173,16 +173,22 @@
               class="input input-sm input-bordered bg-base-100 text-stone-100 rounded-xl"
             />
           </fieldset>
-          <fieldset class="fieldset">
+          <fieldset class="fieldset sm:col-span-2 space-y-3">
             <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
               >Afbeelding
             </label>
             <input
               type="file"
+              accept="image/*"
               class="file-input file-input-sm input-bordered bg-base-100 font-mono text-xs text-stone-100 rounded-xl"
               @change="handleFileSelect"
             />
-            <img v-if="imagePreview" width="200" :src="imagePreview" />
+            <ImageFocusPicker
+              v-if="imagePreview"
+              v-model="formData.image_focus"
+              :src="imagePreview"
+              :detecting="detectingFocus"
+            />
           </fieldset>
         </div>
       </div>
@@ -286,6 +292,9 @@ import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import WysiwygEditor from '@/components/WysiwygEditor.vue';
+import ImageFocusPicker from '@/components/ImageFocusPicker.vue';
+import { detectImageFocus } from '@/services/imageFocus';
+import type { BeerImageFocus } from '@/types';
 import {
   ArrowLeftIcon,
   EyeIcon,
@@ -309,6 +318,8 @@ const isCreate = computed(
 );
 
 const selectedImagePreview = ref<string | null>(null);
+const detectingFocus = ref<boolean>(false);
+let focusDetectToken = 0;
 
 const imagePreview = computed(() => {
   if (selectedImagePreview.value) {
@@ -340,6 +351,7 @@ const formData = reactive({
   tasting_notes: '',
   image: null as File | null,
   image_url: null as string | null,
+  image_focus: null as BeerImageFocus | null,
   description: '',
 });
 
@@ -378,6 +390,7 @@ onMounted(async () => {
       formData.description = '';
       formData.image = null;
       formData.image_url = null;
+      formData.image_focus = null;
     } else {
       const b = await beersStore.getBeerById(beerId);
       if (b) {
@@ -393,6 +406,7 @@ onMounted(async () => {
           serving_temp: b.serving_temp || '',
           tasting_notes: b.tasting_notes || '',
           image_url: b.image || null,
+          image_focus: b.image_focus ?? null,
           description: b.description || '',
         });
       }
@@ -402,15 +416,29 @@ onMounted(async () => {
   }
 });
 
-function handleFileSelect(e: Event) {
+async function handleFileSelect(e: Event) {
   const input = e.target as HTMLInputElement;
   const filesAsArray = Array.from(input?.files || []);
   if (filesAsArray.length > 0) {
     if (selectedImagePreview.value) {
       URL.revokeObjectURL(selectedImagePreview.value);
     }
-    formData.image = filesAsArray[0];
-    selectedImagePreview.value = URL.createObjectURL(filesAsArray[0]);
+    const file = filesAsArray[0];
+    formData.image = file;
+    selectedImagePreview.value = URL.createObjectURL(file);
+
+    const token = ++focusDetectToken;
+    detectingFocus.value = true;
+    try {
+      const detected = await detectImageFocus(file);
+      if (token === focusDetectToken) {
+        formData.image_focus = detected;
+      }
+    } finally {
+      if (token === focusDetectToken) {
+        detectingFocus.value = false;
+      }
+    }
   }
 }
 
@@ -463,6 +491,7 @@ async function handleSave() {
       serving_temp: formData.serving_temp,
       tasting_notes: formData.tasting_notes,
       description: formData.description,
+      image_focus: formData.image_focus,
     };
 
     if (formData.image instanceof File) {

@@ -57,11 +57,14 @@
         <div
           class="sm:col-span-5 md:col-span-4 relative h-60 sm:h-64 md:h-72 rounded-2xl overflow-hidden bg-base-300 border border-amber-500/30 shadow-md"
         >
-          <img
-            :src="getBeerImageUrl(todayBeer, '600x0')"
-            :alt="todayBeer.name"
-            class="w-full h-full object-cover object-[50%_65%] filter brightness-95 hover:scale-105 transition-transform duration-500"
-          />
+          <div class="w-full h-full hover:scale-105 transition-transform duration-500">
+            <img
+              :src="getBeerImageUrl(todayBeer, '600x0')"
+              :alt="todayBeer.name"
+              class="w-full h-full object-cover object-[50%_65%] filter brightness-95"
+              :style="getBeerImageStyle(todayBeer.image_focus)"
+            />
+          </div>
           <div
             class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"
           ></div>
@@ -140,6 +143,7 @@ import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth.ts';
 import { getBeerImageUrl } from '@/services/pocketbase';
+import { getBeerImageStyle } from '@/services/imageFocus';
 import { SparklesIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';

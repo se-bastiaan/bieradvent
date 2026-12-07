@@ -133,6 +133,7 @@
             :src="getBeerImageUrl(beer, '0x600')"
             :alt="beer.name"
             class="block w-full min-h-[300px] lg:max-h-[560px] object-cover object-center filter brightness-95"
+            :style="getBeerImageStyle(beer.image_focus, { allowZoom: false })"
           />
           <div
             class="absolute inset-0 bg-gradient-to-t from-base-200/95 via-transparent to-transparent lg:hidden"
@@ -276,6 +277,7 @@ import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
 import type { Beer } from '@/types';
 import { getBeerImageUrl } from '@/services/pocketbase';
+import { getBeerImageStyle } from '@/services/imageFocus';
 import DOMPurify from 'dompurify';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 import BlindReviewPrompt from '@/components/BlindReviewPrompt.vue';
