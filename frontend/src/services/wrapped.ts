@@ -152,31 +152,102 @@ export function calculateMedian(numbers: number[]): number {
 const MIN_BEER_BUDDY_SHARED_BEERS = 3;
 
 const MODERN_STYLE_PATTERNS: Array<{ keywords: string[]; offset: number }> = [
-  { keywords: ['neipa', 'hazy', 'juicy', 'fruited'], offset: -16 },
-  { keywords: ['dipa', 'double ipa', 'ipa', 'pale ale'], offset: -12 },
-  { keywords: ['pastry', 'sour', 'gose', 'radler', 'session'], offset: -10 },
+  {
+    keywords: [
+      'neipa',
+      'hazy',
+      'juicy',
+      'fruited',
+      'tropical',
+      'berliner',
+      'weisse',
+      'sour',
+      'gose',
+      'radler',
+    ],
+    offset: -18,
+  },
+  {
+    keywords: [
+      'dipa',
+      'double ipa',
+      'cold ipa',
+      'west coast',
+      'ipa',
+      'pale ale',
+      'hoppy',
+      'dry hopped',
+      'ddh',
+      'brut',
+    ],
+    offset: -14,
+  },
+  {
+    keywords: ['pastry', 'session', 'witbier', 'wheat', 'kriek', 'framboise', 'fruitbier'],
+    offset: -10,
+  },
 ];
 
 const CLASSIC_STYLE_PATTERNS: Array<{ keywords: string[]; offset: number }> = [
   {
     keywords: [
       'quadrupel',
+      'quadruppel',
       'barleywine',
+      'barley wine',
       'barrel',
       ' ba',
       '(ba',
+      'whisky',
+      'whiskey',
+      'bourbon',
+      'cognac',
+      'rum',
+      'foeder',
       'roodbruin',
       'vlaams',
-      'trappist',
-      'abdij',
+      'old ale',
+      'wee heavy',
     ],
     offset: 18,
   },
   {
-    keywords: ['doppelbock', 'rauch', 'porter', 'tripel', 'dubbel', 'bock', 'stout'],
-    offset: 14,
+    keywords: [
+      'imperial',
+      'doppelbock',
+      'rauch',
+      'porter',
+      'tripel',
+      'dubbel',
+      'bock',
+      'stout',
+      'trappist',
+      'abdij',
+      'winter',
+      'kerst',
+      'strong golden',
+      'strong dark',
+      'strong ale',
+      'scotch',
+    ],
+    offset: 13,
   },
-  { keywords: ['weizen', 'saison', 'blond', 'pils', 'amber'], offset: 8 },
+  {
+    keywords: [
+      'weizen',
+      'saison',
+      'golden ale',
+      'zwaar blond',
+      'blond',
+      'pils',
+      'amber',
+      'lambic',
+      'lambiek',
+      'geuze',
+      'gueuze',
+    ],
+    offset: 6,
+  },
 ];
 
 function getStyleAgeOffset(style?: string): number {
@@ -203,12 +274,17 @@ function getStyleAgeOffset(style?: string): number {
 }
 
 /**
- * Calculates a playful "Beer Age" (18–85) weighted by user ratings across styles, ABV, EBC, and IBU.
+ * Calculates a playful "Beer Age" (18–85) weighted by each user's relative score preferences
+ * across styles, ABV, EBC, and IBU.
  */
 export function calculateBeerAge(
   userReviewedBeers: Array<{ beer: Beer; review: Review }>,
 ): BeerAgeStats | null {
   if (!userReviewedBeers || userReviewedBeers.length === 0) return null;
+
+  const meanScore =
+    userReviewedBeers.reduce((sum, item) => sum + (Number(item.review.score) || 0), 0) /
+    userReviewedBeers.length;
 
   let totalWeight = 0;
   let weightedAgeSum = 0;
@@ -217,19 +293,21 @@ export function calculateBeerAge(
 
   userReviewedBeers.forEach(({ beer, review }) => {
     const score = Number(review.score) || 0;
-    const weight = Math.max(0.5, score - 4);
+    // Softmax-style preference weighting so a user's personal favorites drive their Beer Age
+    // even when everyone tastes the same advent box.
+    const weight = Math.exp((score - meanScore) * 1.1);
     const styleOffset = getStyleAgeOffset(beer.style);
-    const abv = Number(beer.abv) || 6.5;
-    const abvOffset = (abv - 6.5) * 2.2;
+    const abv = Number(beer.abv) || 7.5;
+    const abvOffset = (abv - 7.5) * 1.8;
 
     let ebcOffset = 0;
-    if (typeof beer.ebc === 'number' && !isNaN(beer.ebc)) {
+    if (typeof beer.ebc === 'number' && !isNaN(beer.ebc) && beer.ebc > 0) {
       if (beer.ebc >= 50) ebcOffset = 6;
       else if (beer.ebc <= 15) ebcOffset = -4;
     }
 
     let ibuOffset = 0;
-    if (typeof beer.ibu === 'number' && !isNaN(beer.ibu) && beer.ibu >= 45) {
+    if (typeof beer.ibu === 'number' && !isNaN(beer.ibu) && beer.ibu > 0 && beer.ibu >= 45) {
       ibuOffset = 3;
     }
 

@@ -554,6 +554,26 @@ describe('Wrapped Calculation Service', () => {
         expect(calculateBeerAge(ultraLight)!.age).toBe(18);
         expect(calculateBeerAge(ultraHeavy)!.age).toBe(85);
       });
+
+      it('ignores zero-valued EBC/IBU defaults and differentiates preferences on the same box', () => {
+        const sharedBox = [
+          makeBeer({ id: 's1', style: 'Quadrupel', abv: 10.5, ebc: 80, ibu: 30 }),
+          makeBeer({ id: 's2', style: 'Hazy NEIPA', abv: 6.0, ebc: 0, ibu: 0 }),
+        ];
+
+        const classicFan = calculateBeerAge([
+          { beer: sharedBox[0], review: makeReview({ id: 'cf1', beer: 's1', score: 9.5 }) },
+          { beer: sharedBox[1], review: makeReview({ id: 'cf2', beer: 's2', score: 5.5 }) },
+        ]);
+        const modernFan = calculateBeerAge([
+          { beer: sharedBox[0], review: makeReview({ id: 'mf1', beer: 's1', score: 5.5 }) },
+          { beer: sharedBox[1], review: makeReview({ id: 'mf2', beer: 's2', score: 9.5 }) },
+        ]);
+
+        expect(classicFan!.age).toBeGreaterThan(modernFan!.age + 25);
+        expect(classicFan!.dominantVibe).toBe('classic');
+        expect(modernFan!.dominantVibe).toBe('modern');
+      });
     });
 
     describe('calculateEarliestBeer', () => {
