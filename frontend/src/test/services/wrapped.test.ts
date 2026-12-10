@@ -3,6 +3,10 @@ import {
   calculateWrappedStats,
   calculateSampleStandardDeviation,
   calculateMedian,
+  calculateBeerAge,
+  calculateEarliestBeer,
+  calculateDailyPace,
+  calculateBeerBuddy,
   formatScore,
   formatScoreDiff,
   formatDurationDutch,
@@ -427,6 +431,319 @@ describe('Wrapped Calculation Service', () => {
       expect(stats.generosity.userAverage).toBeGreaterThan(0);
       expect(stats.generosity.communityAverage).toBeGreaterThan(0);
       expect(stats.generosity.classification).not.toBe('no_data');
+    });
+
+    it('includes beerAge, earliestBeer, dailyPace, and beerBuddy in WrappedStats', () => {
+      expect(stats.beerAge).not.toBeNull();
+      expect(stats.beerAge!.age).toBeGreaterThanOrEqual(18);
+      expect(stats.beerAge!.age).toBeLessThanOrEqual(85);
+
+      // Beer 5 was reviewed at 12:00Z = 13:00 CET (earliest among 13:00, 19:00, 20:00, 21:00)
+      expect(stats.earliestBeer).not.toBeNull();
+      expect(stats.earliestBeer?.beer.id).toBe('beer_5');
+      expect(stats.earliestBeer?.formattedTime).toBe('13:00');
+      expect(stats.earliestBeer?.label).toContain('Lunchbiertje');
+
+      // Each of the 5 reviews is on a separate day -> max 1 per day
+      expect(stats.dailyPace).not.toBeNull();
+      expect(stats.dailyPace?.activeDays).toBe(5);
+      expect(stats.dailyPace?.maxBeersInOneDay).toBe(1);
+      expect(stats.dailyPace?.multiBeerDaysCount).toBe(0);
+
+      // Emma (u2) vs Lars (u3) across 5 shared beers:
+      // Emma diffs: |9.5-8.0|=1.5, |4.0-5.0|=1.0, |9.0-10.0|=1.0, |8.5-8.5|=0, |8.0-8.0|=0 -> MAE = 0.7 -> 86%
+      // Lars diffs: |9.5-7.5|=2.0, |4.0-4.5|=0.5, |9.0-3.0|=6.0, |8.5-8.0|=0.5, |8.0-8.0|=0 -> MAE = 1.8 -> 64%
+      expect(stats.beerBuddy).not.toBeNull();
+      expect(stats.beerBuddy?.userId).toBe('u2');
+      expect(stats.beerBuddy?.userName).toBe('Emma');
+      expect(stats.beerBuddy?.sharedBeersCount).toBe(5);
+      expect(stats.beerBuddy?.averageScoreDiff).toBeCloseTo(0.7, 2);
+      expect(stats.beerBuddy?.matchPercentage).toBe(86);
+      // Shared favorite: beer_3 (9.0 + 10.0 = 19.0) beats beer_1 (9.5 + 8.0 = 17.5)
+      expect(stats.beerBuddy?.sharedFavoriteBeer?.beer.id).toBe('beer_3');
+    });
+  });
+
+  describe('New Wrapped Statistics Calculations', () => {
+    const makeBeer = (overrides: Partial<Beer> & { id: string }): Beer => ({
+      name: `Beer ${overrides.id}`,
+      brewery: 'Brouwerij Test',
+      style: 'Blond',
+      abv: 6.5,
+      unlock_date: '2026-12-01',
+      ...overrides,
+    });
+
+    const makeReview = (overrides: Partial<Review> & { id: string; beer: string }): Review => ({
+      user: 'u1',
+      userName: 'Tom',
+      score: 8.0,
+      created: '2026-12-01T19:00:00Z',
+      updated: '2026-12-01T19:00:00Z',
+      ...overrides,
+    });
+
+    describe('calculateBeerAge', () => {
+      it('returns null when there are no reviews', () => {
+        expect(calculateBeerAge([])).toBeNull();
+      });
+
+      it('assigns older beer age to heavy classic dark styles and younger age to modern hazy IPAs', () => {
+        const classicBeers = [
+          {
+            beer: makeBeer({
+              id: 'c1',
+              style: 'Barrel-Aged Quadrupel',
+              abv: 11.5,
+              ebc: 90,
+              ibu: 50,
+            }),
+            review: makeReview({ id: 'rc1', beer: 'c1', score: 9.5 }),
+          },
+          {
+            beer: makeBeer({ id: 'c2', style: 'Baltic Porter', abv: 9.5, ebc: 85, ibu: 35 }),
+            review: makeReview({ id: 'rc2', beer: 'c2', score: 9.0 }),
+          },
+        ];
+
+        const modernBeers = [
+          {
+            beer: makeBeer({ id: 'm1', style: 'New England NEIPA', abv: 5.5, ebc: 10, ibu: 30 }),
+            review: makeReview({ id: 'rm1', beer: 'm1', score: 9.5 }),
+          },
+          {
+            beer: makeBeer({ id: 'm2', style: 'Hazy Juicy IPA', abv: 5.8, ebc: 12, ibu: 35 }),
+            review: makeReview({ id: 'rm2', beer: 'm2', score: 9.0 }),
+          },
+        ];
+
+        const classicAge = calculateBeerAge(classicBeers);
+        const modernAge = calculateBeerAge(modernBeers);
+
+        expect(classicAge).not.toBeNull();
+        expect(modernAge).not.toBeNull();
+        expect(classicAge!.age).toBeGreaterThanOrEqual(61);
+        expect(classicAge!.dominantVibe).toBe('classic');
+        expect(classicAge!.personaTitle).toBe('Klassieke Kloosterkenner');
+
+        expect(modernAge!.age).toBeLessThanOrEqual(29);
+        expect(modernAge!.dominantVibe).toBe('modern');
+        expect(modernAge!.personaTitle).toBe('Moderne Craft-Ontdekker');
+      });
+
+      it('clamps beer age strictly between 18 and 85', () => {
+        const ultraLight = [
+          {
+            beer: makeBeer({ id: 'l1', style: 'Hazy NEIPA', abv: 0.5, ebc: 5, ibu: 10 }),
+            review: makeReview({ id: 'rl1', beer: 'l1', score: 10 }),
+          },
+        ];
+        const ultraHeavy = [
+          {
+            beer: makeBeer({
+              id: 'h1',
+              style: 'Barrel-Aged Quadrupel',
+              abv: 25.0,
+              ebc: 150,
+              ibu: 80,
+            }),
+            review: makeReview({ id: 'rh1', beer: 'h1', score: 10 }),
+          },
+        ];
+
+        expect(calculateBeerAge(ultraLight)!.age).toBe(18);
+        expect(calculateBeerAge(ultraHeavy)!.age).toBe(85);
+      });
+    });
+
+    describe('calculateEarliestBeer', () => {
+      it('starts the beer day strictly at 00:00 in Europe/Amsterdam timezone', () => {
+        // 2026-12-01T23:15:00Z = 2026-12-02 00:15 CET (Europe/Amsterdam)
+        // 2026-12-02T09:30:00Z = 2026-12-02 10:30 CET
+        const items = [
+          {
+            beer: makeBeer({ id: 'b_morning', name: 'Ochtend Blond' }),
+            review: makeReview({
+              id: 'r_m',
+              beer: 'b_morning',
+              created: '2026-12-02T09:30:00Z',
+            }),
+          },
+          {
+            beer: makeBeer({ id: 'b_midnight', name: 'Nacht Quadrupel' }),
+            review: makeReview({
+              id: 'r_n',
+              beer: 'b_midnight',
+              created: '2026-12-01T23:15:00Z',
+            }),
+          },
+        ];
+
+        const earliest = calculateEarliestBeer(items);
+        expect(earliest).not.toBeNull();
+        expect(earliest?.beer.id).toBe('b_midnight');
+        expect(earliest?.formattedTime).toBe('00:15');
+        expect(earliest?.hour).toBe(0);
+        expect(earliest?.minute).toBe(15);
+        expect(earliest?.label).toContain('Nachtbraker');
+      });
+
+      it('classifies morning beers accurately', () => {
+        // 2026-12-05T09:05:00Z = 10:05 CET
+        const earliest = calculateEarliestBeer([
+          {
+            beer: makeBeer({ id: 'b1' }),
+            review: makeReview({ id: 'r1', beer: 'b1', created: '2026-12-05T09:05:00Z' }),
+          },
+        ]);
+        expect(earliest?.formattedTime).toBe('10:05');
+        expect(earliest?.label).toContain('Ochtendbiertje');
+      });
+
+      it('returns null when no valid timestamps exist', () => {
+        expect(calculateEarliestBeer([])).toBeNull();
+      });
+    });
+
+    describe('calculateDailyPace', () => {
+      it('identifies peak days, tied peak days, and multi-beer days in Europe/Amsterdam', () => {
+        const items = [
+          // 5 Dec CET: 3 beers
+          {
+            beer: makeBeer({ id: 'b1', name: 'Sint Tripel' }),
+            review: makeReview({ id: 'r1', beer: 'b1', created: '2026-12-05T16:00:00Z' }),
+          },
+          {
+            beer: makeBeer({ id: 'b2', name: 'Sint Porter' }),
+            review: makeReview({ id: 'r2', beer: 'b2', created: '2026-12-05T18:00:00Z' }),
+          },
+          {
+            beer: makeBeer({ id: 'b3', name: 'Sint Quad' }),
+            review: makeReview({ id: 'r3', beer: 'b3', created: '2026-12-05T21:00:00Z' }),
+          },
+          // 10 Dec CET: 3 beers (tied for peak! Note 23:30Z on 9 Dec = 00:30 CET on 10 Dec)
+          {
+            beer: makeBeer({ id: 'b4', name: 'Bier A' }),
+            review: makeReview({ id: 'r4', beer: 'b4', created: '2026-12-09T23:30:00Z' }),
+          },
+          {
+            beer: makeBeer({ id: 'b5', name: 'Bier B' }),
+            review: makeReview({ id: 'r5', beer: 'b5', created: '2026-12-10T17:00:00Z' }),
+          },
+          {
+            beer: makeBeer({ id: 'b6', name: 'Bier C' }),
+            review: makeReview({ id: 'r6', beer: 'b6', created: '2026-12-10T20:00:00Z' }),
+          },
+          // 12 Dec CET: 2 beers
+          {
+            beer: makeBeer({ id: 'b7', name: 'Bier D' }),
+            review: makeReview({ id: 'r7', beer: 'b7', created: '2026-12-12T18:00:00Z' }),
+          },
+          {
+            beer: makeBeer({ id: 'b8', name: 'Bier E' }),
+            review: makeReview({ id: 'r8', beer: 'b8', created: '2026-12-12T20:00:00Z' }),
+          },
+          // 15 Dec CET: 1 beer
+          {
+            beer: makeBeer({ id: 'b9', name: 'Bier F' }),
+            review: makeReview({ id: 'r9', beer: 'b9', created: '2026-12-15T19:00:00Z' }),
+          },
+        ];
+
+        const pace = calculateDailyPace(items);
+        expect(pace).not.toBeNull();
+        expect(pace?.activeDays).toBe(4);
+        expect(pace?.averagePerActiveDay).toBeCloseTo(9 / 4, 2);
+        expect(pace?.maxBeersInOneDay).toBe(3);
+        expect(pace?.peakDays.map((d) => d.dateKey)).toEqual(['2026-12-05', '2026-12-10']);
+        expect(pace?.multiBeerDaysCount).toBe(3);
+        expect(pace?.multiBeerDays.map((d) => d.dateKey)).toEqual([
+          '2026-12-05',
+          '2026-12-10',
+          '2026-12-12',
+        ]);
+      });
+    });
+
+    describe('calculateBeerBuddy', () => {
+      it('requires at least 3 shared beers and ignores self', () => {
+        const b1 = makeBeer({ id: 'b1' });
+        const b2 = makeBeer({ id: 'b2' });
+        const b3 = makeBeer({ id: 'b3' });
+
+        const userItems = [
+          { beer: b1, review: makeReview({ id: 'r1', beer: 'b1', user: 'u1', score: 8.0 }) },
+          { beer: b2, review: makeReview({ id: 'r2', beer: 'b2', user: 'u1', score: 9.0 }) },
+          { beer: b3, review: makeReview({ id: 'r3', beer: 'b3', user: 'u1', score: 7.0 }) },
+        ];
+
+        // u2 only shares 2 beers -> should NOT qualify
+        const allReviews: Record<string, Review[]> = {
+          b1: [
+            userItems[0].review,
+            makeReview({ id: 'r1_u2', beer: 'b1', user: 'u2', userName: 'Anna', score: 8.0 }),
+          ],
+          b2: [
+            userItems[1].review,
+            makeReview({ id: 'r2_u2', beer: 'b2', user: 'u2', userName: 'Anna', score: 9.0 }),
+          ],
+          b3: [userItems[2].review],
+        };
+
+        expect(calculateBeerBuddy('u1', userItems, allReviews)).toBeNull();
+      });
+
+      it('breaks ties deterministically by shared beers count and shared tags', () => {
+        const b1 = makeBeer({ id: 'b1' });
+        const b2 = makeBeer({ id: 'b2' });
+        const b3 = makeBeer({ id: 'b3' });
+        const b4 = makeBeer({ id: 'b4' });
+
+        const userItems = [
+          {
+            beer: b1,
+            review: makeReview({
+              id: 'r1',
+              beer: 'b1',
+              user: 'u1',
+              score: 8.0,
+              taste_aroma: '🍋 Citrus',
+            }),
+          },
+          { beer: b2, review: makeReview({ id: 'r2', beer: 'b2', user: 'u1', score: 8.0 }) },
+          { beer: b3, review: makeReview({ id: 'r3', beer: 'b3', user: 'u1', score: 8.0 }) },
+          { beer: b4, review: makeReview({ id: 'r4', beer: 'b4', user: 'u1', score: 8.0 }) },
+        ];
+
+        // u2 (3 shared beers, MAE 0) vs u3 (4 shared beers, MAE 0) -> u3 wins on sharedBeersCount
+        const allReviews: Record<string, Review[]> = {
+          b1: [
+            userItems[0].review,
+            makeReview({ id: 'u2_1', beer: 'b1', user: 'u2', userName: 'Anna', score: 8.0 }),
+            makeReview({ id: 'u3_1', beer: 'b1', user: 'u3', userName: 'Bram', score: 8.0 }),
+          ],
+          b2: [
+            userItems[1].review,
+            makeReview({ id: 'u2_2', beer: 'b2', user: 'u2', userName: 'Anna', score: 8.0 }),
+            makeReview({ id: 'u3_2', beer: 'b2', user: 'u3', userName: 'Bram', score: 8.0 }),
+          ],
+          b3: [
+            userItems[2].review,
+            makeReview({ id: 'u2_3', beer: 'b3', user: 'u2', userName: 'Anna', score: 8.0 }),
+            makeReview({ id: 'u3_3', beer: 'b3', user: 'u3', userName: 'Bram', score: 8.0 }),
+          ],
+          b4: [
+            userItems[3].review,
+            makeReview({ id: 'u3_4', beer: 'b4', user: 'u3', userName: 'Bram', score: 8.0 }),
+          ],
+        };
+
+        const buddy = calculateBeerBuddy('u1', userItems, allReviews);
+        expect(buddy).not.toBeNull();
+        expect(buddy?.userId).toBe('u3');
+        expect(buddy?.matchPercentage).toBe(100);
+        expect(buddy?.sharedBeersCount).toBe(4);
+      });
     });
   });
 });

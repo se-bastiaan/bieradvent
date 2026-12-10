@@ -128,8 +128,8 @@
 
         <div class="relative z-10 flex-1 flex flex-col justify-center my-auto">
           <transition name="slide-fade" mode="out-in">
-            <div :key="currentSlide" class="w-full">
-              <div v-if="currentSlide === 0" class="text-center space-y-6 py-4">
+            <div :key="activeSlide" class="w-full">
+              <div v-if="activeSlide === 'intro'" class="text-center space-y-6 py-4">
                 <div class="relative inline-block mx-auto">
                   <div
                     class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl sm:rounded-4xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 text-neutral-950 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl shadow-amber-500/40 transform"
@@ -164,7 +164,7 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 1" class="space-y-5">
+              <div v-else-if="activeSlide === 'overview'" class="space-y-5">
                 <div class="text-center space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Overzicht
@@ -233,7 +233,7 @@
                 </p>
               </div>
 
-              <div v-else-if="currentSlide === 2" class="space-y-4">
+              <div v-else-if="activeSlide === 'top-five'" class="space-y-4">
                 <div class="text-center space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Jouw favorieten
@@ -297,7 +297,7 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 3" class="text-center space-y-5">
+              <div v-else-if="activeSlide === 'lowest-rated'" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-error badge-sm font-black uppercase text-white">
                     Eerlijk is eerlijk
@@ -348,7 +348,7 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 4" class="space-y-5">
+              <div v-else-if="activeSlide === 'tasting-profile'" class="space-y-5">
                 <div class="text-center space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Smaakpapillen
@@ -426,7 +426,74 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 5" class="text-center space-y-5">
+              <div v-else-if="activeSlide === 'beer-age'" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Bierpersoonlijkheid
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw bierleeftijd 🎂</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Hoe oud is jouw smaak op basis van jouw favoriete stijlen en speciaalbieren?
+                  </p>
+                </div>
+
+                <div v-if="!wrappedStats.beerAge" class="py-8 text-base-content/60 text-sm">
+                  Geen reviews beschikbaar om jouw bierleeftijd te berekenen.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-gradient-to-br from-amber-500/20 via-base-200 to-base-200 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/40 shadow-2xl space-y-4"
+                >
+                  <div class="space-y-1">
+                    <span
+                      class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200 leading-none block"
+                    >
+                      {{ wrappedStats.beerAge.age }}
+                    </span>
+                    <span
+                      class="text-xs font-black uppercase tracking-widest text-warning/90 block"
+                    >
+                      bierjaar
+                    </span>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <h4 class="text-xl sm:text-2xl font-black text-white">
+                      {{ wrappedStats.beerAge.personaTitle }}
+                    </h4>
+                    <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed">
+                      {{ wrappedStats.beerAge.personaDescription }}
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div
+                      class="bg-base-300/90 rounded-xl p-3 text-center border border-base-content/10"
+                    >
+                      <span class="text-[11px] font-bold text-base-content/60 block"
+                        >Stijl-vibe</span
+                      >
+                      <span class="text-sm sm:text-base font-black text-warning">
+                        {{ formatBeerAgeVibe(wrappedStats.beerAge.dominantVibe) }}
+                      </span>
+                    </div>
+
+                    <div
+                      class="bg-base-300/90 rounded-xl p-3 text-center border border-base-content/10"
+                    >
+                      <span class="text-[11px] font-bold text-base-content/60 block"
+                        >Gewogen ABV</span
+                      >
+                      <span class="text-sm sm:text-base font-black text-white">
+                        {{ formatScore(wrappedStats.beerAge.weightedAbv) }}%
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else-if="activeSlide === 'community-favorite'" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Groepswinnaar
@@ -478,7 +545,7 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 6" class="text-center space-y-5">
+              <div v-else-if="activeSlide === 'community-least'" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-error badge-outline badge-sm font-black uppercase">
                     Groepsoordeel
@@ -535,7 +602,7 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 7" class="text-center space-y-5">
+              <div v-else-if="activeSlide === 'most-divisive'" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Controversieel
@@ -599,7 +666,7 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 8" class="space-y-5">
+              <div v-else-if="activeSlide === 'punctuality'" class="space-y-5">
                 <div class="text-center space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Timing & Snelheid
@@ -684,7 +751,132 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 9" class="text-center space-y-5">
+              <div v-else-if="activeSlide === 'earliest-beer'" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Vroege dorst
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">
+                    Vroegste biertje opengetrokken ⏰
+                  </h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    Het vroegste tijdstip op de dag waarop jij een bier beoordeelde.
+                  </p>
+                </div>
+
+                <div v-if="!wrappedStats.earliestBeer" class="py-8 text-base-content/60 text-sm">
+                  Geen tijdsgegevens beschikbaar.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-gradient-to-br from-amber-500/15 via-base-200 to-base-200 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/35 shadow-xl space-y-4"
+                >
+                  <span class="badge badge-warning badge-outline font-black text-xs px-3 py-2">
+                    {{ wrappedStats.earliestBeer.label }}
+                  </span>
+
+                  <div class="space-y-1">
+                    <span
+                      class="text-5xl sm:text-6xl font-black font-mono text-warning tracking-tight block"
+                    >
+                      {{ wrappedStats.earliestBeer.formattedTime }}
+                    </span>
+                    <span class="text-xs text-base-content/60 font-semibold block">
+                      op {{ wrappedStats.earliestBeer.formattedDate }}
+                    </span>
+                  </div>
+
+                  <div
+                    class="bg-base-300/80 rounded-2xl p-3.5 border border-base-content/10 space-y-0.5"
+                  >
+                    <h4 class="font-extrabold text-sm sm:text-base text-white">
+                      {{ wrappedStats.earliestBeer.beer.name }}
+                    </h4>
+                    <p class="text-xs text-base-content/60">
+                      {{ wrappedStats.earliestBeer.beer.brewery }}
+                    </p>
+                  </div>
+
+                  <p class="text-xs sm:text-sm text-base-content/80 italic">
+                    {{ wrappedStats.earliestBeer.subtitle }}
+                  </p>
+                </div>
+              </div>
+
+              <div v-else-if="activeSlide === 'daily-pace'" class="space-y-5">
+                <div class="text-center space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Proeftempo
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Biertjes op één dag 🍻</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    De dag(en) waarop de kurken en kroonkurken extra hard vlogen.
+                  </p>
+                </div>
+
+                <div
+                  v-if="!wrappedStats.dailyPace"
+                  class="text-center py-8 text-base-content/60 text-sm"
+                >
+                  Geen proefdagen beschikbaar.
+                </div>
+
+                <div v-else class="space-y-4 max-w-md mx-auto">
+                  <div
+                    class="bg-gradient-to-br from-amber-500/20 via-base-200 to-base-200 rounded-3xl p-5 sm:p-6 text-center border border-amber-500/35 shadow-xl space-y-2"
+                  >
+                    <span class="text-5xl sm:text-6xl font-black text-warning leading-none block">
+                      {{ wrappedStats.dailyPace.maxBeersInOneDay }}
+                    </span>
+                    <h4 class="text-base sm:text-lg font-black text-white">
+                      {{
+                        wrappedStats.dailyPace.maxBeersInOneDay === 1
+                          ? 'Maximaal 1 biertje per dag'
+                          : `Bieren op jouw topdag${wrappedStats.dailyPace.peakDays.length > 1 ? 'en' : ''}`
+                      }}
+                    </h4>
+                    <p class="text-xs text-base-content/75">
+                      {{
+                        wrappedStats.dailyPace.maxBeersInOneDay === 1
+                          ? 'Keurig gedoseerd: geen enkele inhaalslag nodig gehad!'
+                          : `Gemiddeld ${formatScore(wrappedStats.dailyPace.averagePerActiveDay)} bieren per proefdag (${wrappedStats.dailyPace.activeDays} proefdagen).`
+                      }}
+                    </p>
+                  </div>
+
+                  <div
+                    v-if="wrappedStats.dailyPace.multiBeerDays.length > 0"
+                    class="bg-base-200/80 rounded-2xl p-4 border border-base-content/10 space-y-3"
+                  >
+                    <span
+                      class="text-xs font-black uppercase tracking-wider text-base-content/70 block"
+                    >
+                      Jouw drukste proefdagen
+                    </span>
+
+                    <div
+                      v-for="day in wrappedStats.dailyPace.multiBeerDays.slice(0, 4)"
+                      :key="day.dateKey"
+                      class="bg-base-300/70 rounded-xl p-3 border border-base-content/10 space-y-1.5"
+                    >
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-black text-white">
+                          {{ day.formattedDate }}
+                        </span>
+                        <span class="badge badge-warning badge-sm font-black text-neutral-950">
+                          {{ day.count }} bieren
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-base-content/70 leading-snug">
+                        {{ day.beers.map((b) => b.name).join(' · ') }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else-if="activeSlide === 'advent-streak'" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Discipline
@@ -750,7 +942,7 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 10" class="text-center space-y-5">
+              <div v-else-if="activeSlide === 'generosity'" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Mening
@@ -826,7 +1018,92 @@
                 </div>
               </div>
 
-              <div v-else-if="currentSlide === 11" class="text-center space-y-5">
+              <div v-else-if="activeSlide === 'beer-buddy'" class="text-center space-y-5">
+                <div class="space-y-1">
+                  <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+                    Smaakmatch
+                  </span>
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw Bierbuddy 🤝</h3>
+                  <p class="text-xs sm:text-sm text-base-content/70">
+                    De proever uit de groep wiens smaak het dichtst bij die van jou ligt.
+                  </p>
+                </div>
+
+                <div v-if="!wrappedStats.beerBuddy" class="py-8 text-base-content/60 text-sm">
+                  Er zijn nog te weinig gezamenlijke beoordelingen (minimaal 3 bieren) om jouw
+                  bierbuddy te bepalen.
+                </div>
+
+                <div
+                  v-else
+                  class="bg-gradient-to-br from-amber-500/20 via-base-200 to-base-200 rounded-3xl p-6 sm:p-8 max-w-md mx-auto border border-amber-500/40 shadow-2xl space-y-4"
+                >
+                  <div class="avatar placeholder mx-auto">
+                    <div
+                      class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-amber-700 text-neutral-950 font-black text-2xl shadow-lg flex items-center justify-center"
+                    >
+                      {{ wrappedStats.beerBuddy.userName.charAt(0).toUpperCase() }}
+                    </div>
+                  </div>
+
+                  <div class="space-y-1">
+                    <h4 class="text-2xl font-black text-white">
+                      {{ wrappedStats.beerBuddy.userName }}
+                    </h4>
+                    <span
+                      class="badge badge-warning badge-lg font-black text-neutral-950 text-sm px-4 py-2"
+                    >
+                      {{ wrappedStats.beerBuddy.matchPercentage }}% smaakmatch
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="bg-base-300/90 rounded-xl p-3 text-center">
+                      <span class="text-[11px] font-bold text-base-content/60 block"
+                        >Samen geproefd</span
+                      >
+                      <span class="text-base font-black text-white">
+                        {{ wrappedStats.beerBuddy.sharedBeersCount }} bieren
+                      </span>
+                    </div>
+
+                    <div class="bg-base-300/90 rounded-xl p-3 text-center">
+                      <span class="text-[11px] font-bold text-base-content/60 block"
+                        >Gem. verschil</span
+                      >
+                      <span class="text-base font-black text-warning">
+                        {{ formatScore(wrappedStats.beerBuddy.averageScoreDiff) }} pt
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    v-if="wrappedStats.beerBuddy.sharedFavoriteBeer"
+                    class="bg-base-300/80 rounded-2xl p-3.5 border border-base-content/10 text-left space-y-1"
+                  >
+                    <span
+                      class="text-[10px] font-black uppercase tracking-wider text-warning block"
+                    >
+                      🍻 Jullie gezamenlijke favoriet
+                    </span>
+                    <p class="text-sm font-extrabold text-white truncate">
+                      {{ wrappedStats.beerBuddy.sharedFavoriteBeer.beer.name }}
+                    </p>
+                    <p class="text-[11px] text-base-content/70">
+                      Jij:
+                      <strong class="text-warning">{{
+                        formatScore(wrappedStats.beerBuddy.sharedFavoriteBeer.userScore)
+                      }}</strong>
+                      · {{ wrappedStats.beerBuddy.userName.split(' ')[0] }}:
+                      <strong class="text-white">{{
+                        formatScore(wrappedStats.beerBuddy.sharedFavoriteBeer.buddyScore)
+                      }}</strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else-if="activeSlide === 'summary'" class="text-center space-y-5">
                 <div class="space-y-1">
                   <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
                     Dat was het!
@@ -859,6 +1136,39 @@
                       {{ wrappedStats.sameDayCount }} op tijd ·
                       {{ wrappedStats.longestSameDayStreak }} dg streak
                     </p>
+
+                    <div
+                      v-if="
+                        wrappedStats.beerAge || wrappedStats.beerBuddy || wrappedStats.earliestBeer
+                      "
+                      class="grid grid-cols-1 xs:grid-cols-2 gap-2 pt-1 text-xs"
+                    >
+                      <div
+                        v-if="wrappedStats.beerAge"
+                        class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
+                      >
+                        <span class="text-[10px] uppercase text-base-content/60 block"
+                          >Bierleeftijd</span
+                        >
+                        <span class="font-black text-white">
+                          🎂 {{ wrappedStats.beerAge.age }} jaar
+                        </span>
+                      </div>
+
+                      <div
+                        v-if="wrappedStats.beerBuddy"
+                        class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
+                      >
+                        <span class="text-[10px] uppercase text-base-content/60 block"
+                          >Bierbuddy</span
+                        >
+                        <span class="font-black text-warning truncate block">
+                          🤝 {{ wrappedStats.beerBuddy.userName.split(' ')[0] }} ({{
+                            wrappedStats.beerBuddy.matchPercentage
+                          }}%)
+                        </span>
+                      </div>
+                    </div>
 
                     <div
                       class="bg-base-200/80 rounded-xl p-3 border border-base-content/10 space-y-1"
@@ -1080,6 +1390,86 @@
             {{ formatScore(wrappedStats.generosity.communityAverage) }}
           </p>
         </div>
+
+        <div
+          v-if="wrappedStats.beerAge"
+          class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-amber-400">🎂 Jouw bierleeftijd</span>
+          <h4 class="text-base font-black text-white">
+            {{ wrappedStats.beerAge.age }} bierjaar — {{ wrappedStats.beerAge.personaTitle }}
+          </h4>
+          <p class="text-xs text-base-content/60">
+            {{ wrappedStats.beerAge.personaDescription }}
+          </p>
+          <p class="text-sm font-bold text-primary pt-1">
+            Stijl-vibe: {{ formatBeerAgeVibe(wrappedStats.beerAge.dominantVibe) }} · Gewogen ABV:
+            {{ formatScore(wrappedStats.beerAge.weightedAbv) }}%
+          </p>
+        </div>
+
+        <div
+          v-if="wrappedStats.earliestBeer"
+          class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-amber-400">⏰ Vroegste biertje</span>
+          <h4 class="text-base font-black text-white">
+            {{ wrappedStats.earliestBeer.formattedTime }} — {{ wrappedStats.earliestBeer.label }}
+          </h4>
+          <p class="text-xs text-base-content/60">
+            {{ wrappedStats.earliestBeer.beer.name }} op
+            {{ wrappedStats.earliestBeer.formattedDate }}
+          </p>
+          <p class="text-xs text-base-content/70 italic pt-1">
+            {{ wrappedStats.earliestBeer.subtitle }}
+          </p>
+        </div>
+
+        <div
+          v-if="wrappedStats.dailyPace"
+          class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-amber-400">🍻 Biertjes op één dag</span>
+          <h4 class="text-base font-black text-white">
+            Record: {{ wrappedStats.dailyPace.maxBeersInOneDay }}
+            {{ wrappedStats.dailyPace.maxBeersInOneDay === 1 ? 'bier' : 'bieren' }} op één dag
+          </h4>
+          <p
+            v-if="wrappedStats.dailyPace.multiBeerDays.length > 0"
+            class="text-xs text-base-content/60"
+          >
+            Topdag{{ wrappedStats.dailyPace.peakDays.length > 1 ? 'en' : '' }}:
+            {{ wrappedStats.dailyPace.peakDays.map((d) => d.formattedDate).join(', ') }}
+          </p>
+          <p v-else class="text-xs text-base-content/60">
+            Keurig maximaal 1 biertje per dag geproefd.
+          </p>
+          <p class="text-sm font-bold text-primary pt-1">
+            Gemiddeld {{ formatScore(wrappedStats.dailyPace.averagePerActiveDay) }} bieren per
+            proefdag
+          </p>
+        </div>
+
+        <div
+          v-if="wrappedStats.beerBuddy"
+          class="bg-base-200 rounded-2xl p-5 border border-amber-500/30 space-y-2"
+        >
+          <span class="text-xs font-black uppercase text-amber-400">🤝 Jouw Bierbuddy</span>
+          <h4 class="text-base font-black text-white">
+            {{ wrappedStats.beerBuddy.userName }} ({{ wrappedStats.beerBuddy.matchPercentage }}%
+            match)
+          </h4>
+          <p class="text-xs text-base-content/60">
+            {{ wrappedStats.beerBuddy.sharedBeersCount }} gezamenlijke bieren · gem. verschil
+            {{ formatScore(wrappedStats.beerBuddy.averageScoreDiff) }} pt
+          </p>
+          <p
+            v-if="wrappedStats.beerBuddy.sharedFavoriteBeer"
+            class="text-sm font-bold text-primary pt-1"
+          >
+            Samen favoriet: {{ wrappedStats.beerBuddy.sharedFavoriteBeer.beer.name }}
+          </p>
+        </div>
       </div>
 
       <div class="text-center pt-4">
@@ -1104,6 +1494,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { calculateWrappedStats, formatScore } from '@/services/wrapped';
+import type { BeerAgeVibe } from '@/types';
 import confetti from 'canvas-confetti';
 import { StarIcon } from '@heroicons/vue/24/solid';
 import {
@@ -1125,7 +1516,32 @@ const currentSlide = ref(0);
 const isOverviewMode = ref(false);
 const copiedToast = ref(false);
 
-const slides = Array(12).fill(0);
+const slides = [
+  'intro',
+  'overview',
+  'top-five',
+  'lowest-rated',
+  'tasting-profile',
+  'beer-age',
+  'community-favorite',
+  'community-least',
+  'most-divisive',
+  'punctuality',
+  'earliest-beer',
+  'daily-pace',
+  'advent-streak',
+  'generosity',
+  'beer-buddy',
+  'summary',
+] as const;
+
+const activeSlide = computed(() => slides[currentSlide.value]);
+
+function formatBeerAgeVibe(vibe: BeerAgeVibe): string {
+  if (vibe === 'classic') return 'Klassiek';
+  if (vibe === 'modern') return 'Modern craft';
+  return 'Gebalanceerd';
+}
 
 const unlockedCount = computed(
   () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,
@@ -1219,11 +1635,28 @@ function triggerConfetti() {
 
 async function copySummary() {
   const stats = wrappedStats.value;
-  const text = `🎄 Egel Bier Wrapped ${stats.year} 🦔🍺
-👤 ${authStore.user?.name || 'Proever'}
-📊 ${stats.reviewedBeers}/${stats.totalBeers} bieren · Gemiddelde score: ${formatScore(stats.averageScore)}
-🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak
-${verdictText.value}`;
+  const lines = [
+    `🎄 Egel Bier Wrapped ${stats.year} 🦔🍺`,
+    `👤 ${authStore.user?.name || 'Proever'}`,
+    `📊 ${stats.reviewedBeers}/${stats.totalBeers} bieren · Gemiddelde score: ${formatScore(stats.averageScore)}`,
+    `🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak`,
+  ];
+  if (stats.beerAge) {
+    lines.push(`🎂 Bierleeftijd: ${stats.beerAge.age} jaar (${stats.beerAge.personaTitle})`);
+  }
+  if (stats.earliestBeer) {
+    lines.push(`⏰ Vroegste biertje: ${stats.earliestBeer.formattedTime}`);
+  }
+  if (stats.dailyPace && stats.dailyPace.maxBeersInOneDay >= 2) {
+    lines.push(`🍻 Recorddag: ${stats.dailyPace.maxBeersInOneDay} bieren op één dag`);
+  }
+  if (stats.beerBuddy) {
+    lines.push(
+      `🤝 Bierbuddy: ${stats.beerBuddy.userName} (${stats.beerBuddy.matchPercentage}% match)`,
+    );
+  }
+  lines.push(verdictText.value);
+  const text = lines.join('\n');
 
   try {
     await navigator.clipboard.writeText(text);

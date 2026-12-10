@@ -75,6 +75,58 @@ export interface GenerosityStats {
   classification: GenerosityClassification;
 }
 
+export type BeerAgeVibe = 'classic' | 'modern' | 'balanced';
+
+export interface BeerAgeStats {
+  age: number;
+  personaTitle: string;
+  personaDescription: string;
+  dominantVibe: BeerAgeVibe;
+  weightedAbv: number;
+}
+
+export interface EarliestBeerStats {
+  beer: Beer;
+  formattedTime: string; // e.g. "00:18" or "11:42"
+  formattedDate: string; // e.g. "6 december 2026"
+  hour: number;
+  minute: number;
+  label: string;
+  subtitle: string;
+}
+
+export interface DailyBeerCount {
+  dateKey: string; // YYYY-MM-DD
+  formattedDate: string;
+  count: number;
+  beers: Beer[];
+}
+
+export interface DailyPaceStats {
+  activeDays: number;
+  averagePerActiveDay: number;
+  maxBeersInOneDay: number;
+  peakDays: DailyBeerCount[];
+  multiBeerDays: DailyBeerCount[];
+  multiBeerDaysCount: number;
+}
+
+export interface SharedFavoriteBeer {
+  beer: Beer;
+  userScore: number;
+  buddyScore: number;
+}
+
+export interface BeerBuddyStats {
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  matchPercentage: number;
+  averageScoreDiff: number;
+  sharedBeersCount: number;
+  sharedFavoriteBeer: SharedFavoriteBeer | null;
+}
+
 export interface WrappedStats {
   year: number;
   reviewedBeers: number;
@@ -83,13 +135,17 @@ export interface WrappedStats {
   topFive: TopBeerItem[];
   lowestRated: LowestBeerItem | null;
   tastingProfile: TastingProfile;
+  beerAge: BeerAgeStats | null;
   communityFavorite: CommunityHighlightBeer | null;
   communityLeastFavorite: CommunityHighlightBeer | null;
   mostDivisive: DivisiveBeer | null;
   punctuality: PunctualityStats;
+  earliestBeer: EarliestBeerStats | null;
+  dailyPace: DailyPaceStats | null;
   sameDayCount: number;
   longestSameDayStreak: number;
   isWareAdventist: boolean;
   generosity: GenerosityStats;
+  beerBuddy: BeerBuddyStats | null;
   hasReviews: boolean;
 }

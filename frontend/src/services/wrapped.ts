@@ -15,8 +15,21 @@ import type {
   GenerosityStats,
   PunctualityClassification,
   GenerosityClassification,
+  BeerAgeStats,
+  BeerAgeVibe,
+  EarliestBeerStats,
+  DailyBeerCount,
+  DailyPaceStats,
+  BeerBuddyStats,
+  SharedFavoriteBeer,
 } from '@/types';
-import { parseToPlainDate, compareBeerUnlockDates } from '@/services/dates';
+import {
+  parseToPlainDate,
+  parseToZonedDateTime,
+  getBeerDateKey,
+  formatDate,
+  compareBeerUnlockDates,
+} from '@/services/dates';
 
 /**
  * Determines dynamic year of the Wrapped edition from beer unlock dates or current year using Temporal.
@@ -134,6 +147,413 @@ export function calculateMedian(numbers: number[]): number {
     return sorted[mid];
   }
   return (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+const MIN_BEER_BUDDY_SHARED_BEERS = 3;
+
+const MODERN_STYLE_PATTERNS: Array<{ keywords: string[]; offset: number }> = [
+  { keywords: ['neipa', 'hazy', 'juicy', 'fruited'], offset: -16 },
+  { keywords: ['dipa', 'double ipa', 'ipa', 'pale ale'], offset: -12 },
+  { keywords: ['pastry', 'sour', 'gose', 'radler', 'session'], offset: -10 },
+];
+
+const CLASSIC_STYLE_PATTERNS: Array<{ keywords: string[]; offset: number }> = [
+  {
+    keywords: [
+      'quadrupel',
+      'barleywine',
+      'barrel',
+      ' ba',
+      '(ba',
+      'roodbruin',
+      'vlaams',
+      'trappist',
+      'abdij',
+    ],
+    offset: 18,
+  },
+  {
+    keywords: ['doppelbock', 'rauch', 'porter', 'tripel', 'dubbel', 'bock', 'stout'],
+    offset: 14,
+  },
+  { keywords: ['weizen', 'saison', 'blond', 'pils', 'amber'], offset: 8 },
+];
+
+function getStyleAgeOffset(style?: string): number {
+  if (!style) return 0;
+  const lower = style.toLowerCase();
+
+  let modernOffset = 0;
+  for (const group of MODERN_STYLE_PATTERNS) {
+    if (group.keywords.some((kw) => lower.includes(kw))) {
+      modernOffset = group.offset;
+      break;
+    }
+  }
+
+  let classicOffset = 0;
+  for (const group of CLASSIC_STYLE_PATTERNS) {
+    if (group.keywords.some((kw) => lower.includes(kw))) {
+      classicOffset = group.offset;
+      break;
+    }
+  }
+
+  return modernOffset + classicOffset;
+}
+
+/**
+ * Calculates a playful "Beer Age" (18–85) weighted by user ratings across styles, ABV, EBC, and IBU.
+ */
+export function calculateBeerAge(
+  userReviewedBeers: Array<{ beer: Beer; review: Review }>,
+): BeerAgeStats | null {
+  if (!userReviewedBeers || userReviewedBeers.length === 0) return null;
+
+  let totalWeight = 0;
+  let weightedAgeSum = 0;
+  let weightedStyleOffsetSum = 0;
+  let weightedAbvSum = 0;
+
+  userReviewedBeers.forEach(({ beer, review }) => {
+    const score = Number(review.score) || 0;
+    const weight = Math.max(0.5, score - 4);
+    const styleOffset = getStyleAgeOffset(beer.style);
+    const abv = Number(beer.abv) || 6.5;
+    const abvOffset = (abv - 6.5) * 2.2;
+
+    let ebcOffset = 0;
+    if (typeof beer.ebc === 'number' && !isNaN(beer.ebc)) {
+      if (beer.ebc >= 50) ebcOffset = 6;
+      else if (beer.ebc <= 15) ebcOffset = -4;
+    }
+
+    let ibuOffset = 0;
+    if (typeof beer.ibu === 'number' && !isNaN(beer.ibu) && beer.ibu >= 45) {
+      ibuOffset = 3;
+    }
+
+    const beerAgeScore = 40 + styleOffset + abvOffset + ebcOffset + ibuOffset;
+
+    totalWeight += weight;
+    weightedAgeSum += beerAgeScore * weight;
+    weightedStyleOffsetSum += styleOffset * weight;
+    weightedAbvSum += abv * weight;
+  });
+
+  if (totalWeight <= 0) return null;
+
+  const rawAge = weightedAgeSum / totalWeight;
+  const age = Math.max(18, Math.min(85, Math.round(rawAge)));
+  const avgStyleOffset = weightedStyleOffsetSum / totalWeight;
+  const weightedAbv = weightedAbvSum / totalWeight;
+
+  const dominantVibe: BeerAgeVibe =
+    avgStyleOffset >= 4 ? 'classic' : avgStyleOffset <= -4 ? 'modern' : 'balanced';
+
+  let personaTitle: string;
+  let personaDescription: string;
+  if (age <= 29) {
+    personaTitle = 'Moderne Craft-Ontdekker';
+    personaDescription =
+      'Fris, hoppig en vooruitstrevend: jouw smaak zit midden in de nieuwe generatie speciaalbier.';
+  } else if (age <= 44) {
+    personaTitle = 'Evenwichtige Bierliefhebber';
+    personaDescription =
+      'Je schakelt moeiteloos tussen moderne hopbommen en rijke, ambachtelijke klassiekers.';
+  } else if (age <= 60) {
+    personaTitle = 'Doorgewinterde Genieter';
+    personaDescription =
+      'Volle smaken, karakter en diepgang: jij waardeert bieren waar je echt even voor gaat zitten.';
+  } else {
+    personaTitle = 'Klassieke Kloosterkenner';
+    personaDescription =
+      'De ziel van een echte traditiebewaker: zware, complexe en rijke bieren zijn helemaal jouw ding.';
+  }
+
+  return {
+    age,
+    personaTitle,
+    personaDescription,
+    dominantVibe,
+    weightedAbv,
+  };
+}
+
+/**
+ * Finds the earliest clock time of day (starting strictly at 00:00 in Europe/Amsterdam)
+ * that the user reviewed a beer.
+ */
+export function calculateEarliestBeer(
+  userReviewedBeers: Array<{ beer: Beer; review: Review }>,
+): EarliestBeerStats | null {
+  const candidates: Array<{
+    beer: Beer;
+    review: Review;
+    zdt: Temporal.ZonedDateTime;
+    secondsSinceMidnight: number;
+  }> = [];
+
+  userReviewedBeers.forEach(({ beer, review }) => {
+    if (!review.created) return;
+    const zdt = parseToZonedDateTime(review.created);
+    if (!zdt) return;
+    const secondsSinceMidnight = zdt.hour * 3600 + zdt.minute * 60 + zdt.second;
+    candidates.push({ beer, review, zdt, secondsSinceMidnight });
+  });
+
+  if (candidates.length === 0) return null;
+
+  candidates.sort((a, b) => {
+    if (a.secondsSinceMidnight !== b.secondsSinceMidnight) {
+      return a.secondsSinceMidnight - b.secondsSinceMidnight;
+    }
+    const epochDiff = a.zdt.epochMilliseconds - b.zdt.epochMilliseconds;
+    if (epochDiff !== 0) return epochDiff;
+    return a.beer.name.localeCompare(b.beer.name);
+  });
+
+  const earliest = candidates[0];
+  const { hour, minute } = earliest.zdt;
+  const formattedTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  const formattedDate = formatDate(earliest.review.created);
+
+  let label: string;
+  let subtitle: string;
+  if (hour < 6) {
+    label = 'Nachtbraker 🌙';
+    subtitle = 'Direct na middernacht al aan het bier — kon je niet wachten tot morgen?';
+  } else if (hour < 12) {
+    label = 'Ochtendbiertje ☀️';
+    subtitle = 'Het is ergens ter wereld al vijf uur!';
+  } else if (hour < 15) {
+    label = 'Lunchbiertje 🥪';
+    subtitle = 'Waarom wachten tot de borrel als het middag is?';
+  } else if (hour < 17) {
+    label = 'Vroege borrel 🕓';
+    subtitle = 'Heerlijke vrijdagmiddagborrel-vibes!';
+  } else if (hour < 20) {
+    label = 'Keurig op borreltijd 🍻';
+    subtitle = 'Precies op het juiste moment opengetrokken.';
+  } else {
+    label = 'Avondproever 🕯️';
+    subtitle = 'Jij bewaart je biertjes rustig voor de avond.';
+  }
+
+  return {
+    beer: earliest.beer,
+    formattedTime,
+    formattedDate,
+    hour,
+    minute,
+    label,
+    subtitle,
+  };
+}
+
+/**
+ * Calculates daily tasting pace with emphasis on peak/multi-beer days in Europe/Amsterdam.
+ */
+export function calculateDailyPace(
+  userReviewedBeers: Array<{ beer: Beer; review: Review }>,
+): DailyPaceStats | null {
+  const byDate: Record<string, Array<{ beer: Beer; createdMs: number }>> = {};
+
+  userReviewedBeers.forEach(({ beer, review }) => {
+    if (!review.created) return;
+    const dateKey = getBeerDateKey(review.created);
+    if (!dateKey) return;
+    const zdt = parseToZonedDateTime(review.created);
+    const createdMs = zdt ? zdt.epochMilliseconds : 0;
+    if (!byDate[dateKey]) {
+      byDate[dateKey] = [];
+    }
+    byDate[dateKey].push({ beer, createdMs });
+  });
+
+  const dateKeys = Object.keys(byDate);
+  if (dateKeys.length === 0) return null;
+
+  const dailyCounts: DailyBeerCount[] = dateKeys.map((dateKey) => {
+    const items = byDate[dateKey].sort((a, b) => {
+      if (a.createdMs !== b.createdMs) return a.createdMs - b.createdMs;
+      return a.beer.name.localeCompare(b.beer.name);
+    });
+    return {
+      dateKey,
+      formattedDate: formatDate(dateKey),
+      count: items.length,
+      beers: items.map((i) => i.beer),
+    };
+  });
+
+  const totalCountedBeers = dailyCounts.reduce((sum, d) => sum + d.count, 0);
+  const activeDays = dailyCounts.length;
+  const averagePerActiveDay = totalCountedBeers / activeDays;
+  const maxBeersInOneDay = Math.max(...dailyCounts.map((d) => d.count));
+
+  const peakDays = dailyCounts
+    .filter((d) => d.count === maxBeersInOneDay)
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+
+  const multiBeerDays = dailyCounts
+    .filter((d) => d.count >= 2)
+    .sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.dateKey.localeCompare(b.dateKey);
+    });
+
+  return {
+    activeDays,
+    averagePerActiveDay,
+    maxBeersInOneDay,
+    peakDays,
+    multiBeerDays,
+    multiBeerDaysCount: multiBeerDays.length,
+  };
+}
+
+function parseTasteTags(tasteAroma?: string): Set<string> {
+  if (!tasteAroma) return new Set();
+  return new Set(
+    tasteAroma
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0),
+  );
+}
+
+/**
+ * Finds the user's "Beerbuddy" — the community member with the closest rating taste
+ * across at least 3 shared beers.
+ */
+export function calculateBeerBuddy(
+  currentUserId: string | undefined,
+  userReviewedBeers: Array<{ beer: Beer; review: Review }>,
+  allReviewsByBeer: Record<string, Review[]>,
+): BeerBuddyStats | null {
+  if (!currentUserId || userReviewedBeers.length < MIN_BEER_BUDDY_SHARED_BEERS) {
+    return null;
+  }
+
+  interface CandidateAccum {
+    userId: string;
+    userName: string;
+    userAvatar?: string;
+    shared: Array<{
+      beer: Beer;
+      userScore: number;
+      buddyScore: number;
+      absDiff: number;
+      sharedTagCount: number;
+    }>;
+  }
+
+  const candidatesByUser: Record<string, CandidateAccum> = {};
+
+  userReviewedBeers.forEach(({ beer, review: userReview }) => {
+    const userScore = Number(userReview.score);
+    const userTags = parseTasteTags(userReview.taste_aroma);
+    const beerReviews = allReviewsByBeer[beer.id] || [];
+
+    beerReviews.forEach((otherReview) => {
+      if (!otherReview.user || otherReview.user === currentUserId) return;
+      if (typeof otherReview.score !== 'number' || isNaN(otherReview.score)) return;
+
+      const buddyScore = Number(otherReview.score);
+      const otherTags = parseTasteTags(otherReview.taste_aroma);
+      let sharedTagCount = 0;
+      userTags.forEach((tag) => {
+        if (otherTags.has(tag)) sharedTagCount++;
+      });
+
+      if (!candidatesByUser[otherReview.user]) {
+        candidatesByUser[otherReview.user] = {
+          userId: otherReview.user,
+          userName: otherReview.userName || 'Proever',
+          userAvatar: otherReview.userAvatar,
+          shared: [],
+        };
+      } else {
+        if (!candidatesByUser[otherReview.user].userName && otherReview.userName) {
+          candidatesByUser[otherReview.user].userName = otherReview.userName;
+        }
+        if (!candidatesByUser[otherReview.user].userAvatar && otherReview.userAvatar) {
+          candidatesByUser[otherReview.user].userAvatar = otherReview.userAvatar;
+        }
+      }
+
+      candidatesByUser[otherReview.user].shared.push({
+        beer,
+        userScore,
+        buddyScore,
+        absDiff: Math.abs(userScore - buddyScore),
+        sharedTagCount,
+      });
+    });
+  });
+
+  const qualified = Object.values(candidatesByUser)
+    .filter((c) => c.shared.length >= MIN_BEER_BUDDY_SHARED_BEERS)
+    .map((c) => {
+      const totalDiff = c.shared.reduce((sum, s) => sum + s.absDiff, 0);
+      const mae = totalDiff / c.shared.length;
+      const matchPercentage = Math.round(Math.max(0, Math.min(100, (1 - mae / 5) * 100)));
+      const totalSharedTags = c.shared.reduce((sum, s) => sum + s.sharedTagCount, 0);
+
+      const sortedFavs = [...c.shared].sort((a, b) => {
+        const combinedDiff = b.userScore + b.buddyScore - (a.userScore + a.buddyScore);
+        if (Math.abs(combinedDiff) > 0.001) return combinedDiff;
+        if (Math.abs(a.absDiff - b.absDiff) > 0.001) return a.absDiff - b.absDiff;
+        const dateComp = (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
+        if (dateComp !== 0) return dateComp;
+        return a.beer.name.localeCompare(b.beer.name);
+      });
+
+      const topFav = sortedFavs[0];
+      const sharedFavoriteBeer: SharedFavoriteBeer | null = topFav
+        ? {
+            beer: topFav.beer,
+            userScore: topFav.userScore,
+            buddyScore: topFav.buddyScore,
+          }
+        : null;
+
+      return {
+        userId: c.userId,
+        userName: c.userName,
+        userAvatar: c.userAvatar,
+        mae,
+        matchPercentage,
+        sharedBeersCount: c.shared.length,
+        totalSharedTags,
+        sharedFavoriteBeer,
+      };
+    });
+
+  if (qualified.length === 0) return null;
+
+  qualified.sort((a, b) => {
+    if (Math.abs(a.mae - b.mae) > 0.0001) return a.mae - b.mae;
+    if (b.sharedBeersCount !== a.sharedBeersCount) {
+      return b.sharedBeersCount - a.sharedBeersCount;
+    }
+    if (b.totalSharedTags !== a.totalSharedTags) {
+      return b.totalSharedTags - a.totalSharedTags;
+    }
+    return a.userName.localeCompare(b.userName);
+  });
+
+  const best = qualified[0];
+  return {
+    userId: best.userId,
+    userName: best.userName,
+    userAvatar: best.userAvatar,
+    matchPercentage: best.matchPercentage,
+    averageScoreDiff: best.mae,
+    sharedBeersCount: best.sharedBeersCount,
+    sharedFavoriteBeer: best.sharedFavoriteBeer,
+  };
 }
 
 /**
@@ -516,6 +936,18 @@ export function calculateWrappedStats(
     };
   }
 
+  // 12. Beer Age (playful persona age 18–85)
+  const beerAge = calculateBeerAge(userReviewedBeers);
+
+  // 13. Earliest Beer of the Day (strictly from 00:00 in Europe/Amsterdam)
+  const earliestBeer = calculateEarliestBeer(userReviewedBeers);
+
+  // 14. Daily Pace & Peak Multi-Beer Days
+  const dailyPace = calculateDailyPace(userReviewedBeers);
+
+  // 15. Beerbuddy (closest taste twin in the community)
+  const beerBuddy = calculateBeerBuddy(userId, userReviewedBeers, allReviewsByBeer);
+
   return {
     year,
     reviewedBeers: reviewedBeersCount,
@@ -524,14 +956,18 @@ export function calculateWrappedStats(
     topFive,
     lowestRated,
     tastingProfile,
+    beerAge,
     communityFavorite,
     communityLeastFavorite,
     mostDivisive,
     punctuality,
+    earliestBeer,
+    dailyPace,
     sameDayCount,
     longestSameDayStreak,
     isWareAdventist,
     generosity,
+    beerBuddy,
     hasReviews,
   };
 }
