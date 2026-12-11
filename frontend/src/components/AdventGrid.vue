@@ -19,16 +19,41 @@
       </div>
     </div>
     <!-- Doors Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-      <AdventDoorCard
-        v-for="(beer, index) in beersStore.beers"
-        :key="beer.id"
-        :day="getBeerDay(beer, index)"
-        :beer="beer"
-      />
-      <template v-if="beersStore.beers.length === 0">
-        <AdventDoorCard v-for="(beer, index) in Array(24).fill(0)" :key="index" :day="index + 1" />
-      </template>
+    <template v-if="isMobile">
+      <div v-if="unlockedDoorsReversed.length > 0" class="grid grid-cols-1 gap-5">
+        <AdventDoorCard
+          v-for="item in unlockedDoorsReversed"
+          :key="item.key"
+          :day="item.day"
+          :beer="item.beer"
+        />
+      </div>
+
+      <details
+        v-if="lockedDoors.length > 0"
+        class="collapse collapse-arrow glass-panel rounded-2xl border border-amber-500/25 shadow-lg mt-6"
+      >
+        <summary
+          class="collapse-title flex items-center gap-2.5 text-sm font-bold text-stone-200 min-h-0 py-4"
+        >
+          <LockClosedIcon class="w-4 h-4 text-amber-400 shrink-0" />
+          <span>{{ lockedDoorsLabel }}</span>
+        </summary>
+        <div class="collapse-content pt-1 pb-4 px-3">
+          <div class="grid grid-cols-2 gap-3">
+            <AdventDoorCard
+              v-for="item in lockedDoors"
+              :key="item.key"
+              :day="item.day"
+              :beer="item.beer"
+            />
+          </div>
+        </div>
+      </details>
+    </template>
+
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+      <AdventDoorCard v-for="item in allDoors" :key="item.key" :day="item.day" :beer="item.beer" />
     </div>
   </section>
 </template>
@@ -37,13 +62,22 @@
 import { computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { useIsMobile } from '@/composables/useIsMobile';
 import AdventDoorCard from './AdventDoorCard.vue';
-import { SparklesIcon } from '@heroicons/vue/24/outline';
+import { LockClosedIcon, SparklesIcon } from '@heroicons/vue/24/outline';
 import type { Beer } from '@/types';
 import { getBeerDayNumber } from '@/services/dates';
 
+interface DoorItem {
+  key: string;
+  day: number;
+  beer?: Beer;
+  unlocked: boolean;
+}
+
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
+const { isMobile } = useIsMobile();
 
 const totalBeersCount = computed(() => Math.max(24, beersStore.beers.length));
 
@@ -54,6 +88,35 @@ const unlockedBeersCount = computed(() => {
 const reviewedCount = computed(() => {
   return Object.keys(reviewsStore.userReviewsByBeer).length;
 });
+
+const allDoors = computed<DoorItem[]>(() => {
+  if (beersStore.beers.length === 0) {
+    return Array.from({ length: 24 }, (_, index) => ({
+      key: `placeholder-${index + 1}`,
+      day: index + 1,
+      unlocked: false,
+    }));
+  }
+
+  return beersStore.beers.map((beer, index) => ({
+    key: beer.id,
+    day: getBeerDay(beer, index),
+    beer,
+    unlocked: beersStore.isBeerUnlocked(beer),
+  }));
+});
+
+const unlockedDoorsReversed = computed(() =>
+  allDoors.value.filter((item) => item.unlocked).reverse(),
+);
+
+const lockedDoors = computed(() => allDoors.value.filter((item) => !item.unlocked));
+
+const lockedDoorsLabel = computed(() =>
+  lockedDoors.value.length === 1
+    ? 'Nog 1 gesloten deurtje'
+    : `Nog ${lockedDoors.value.length} gesloten deurtjes`,
+);
 
 function getBeerDay(beer: Beer, index: number): number {
   if (beer?.unlock_date) {
