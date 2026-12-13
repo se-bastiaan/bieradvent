@@ -12,7 +12,7 @@
   --color-primary: #f59e0b; /* Amber Gold */
   --color-primary-content: #120e08; /* Dark Malt Charcoal */
   --color-secondary: #d97706; /* Rich Toffee / Copper */
-  --color-secondary-content: #ffffff;
+  --color-secondary-content: #120e08; /* Dark Malt Charcoal (6.6:1 WCAG AA contrast) */
   --color-accent: #10b981; /* Winter Spruce Green */
   --color-accent-content: #ffffff;
   --color-neutral: #241e18; /* Warm Dark Malt */

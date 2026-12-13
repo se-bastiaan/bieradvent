@@ -43,11 +43,7 @@
           <!-- DaisyUI Chat Bubble -->
           <div
             class="chat-bubble py-4 sm:text-sm font-semibold"
-            :class="
-              rev.user === currentUserId
-                ? 'chat-bubble-primary'
-                : 'bg-neutral border border-amber-500/25 text-base-content'
-            "
+            :class="rev.user === currentUserId ? 'chat-bubble-primary' : 'chat-bubble-secondary'"
           >
             <!-- Score & Tags Header inside bubble -->
             <div class="flex items-center justify-between gap-3 mb-1 pb-1">
