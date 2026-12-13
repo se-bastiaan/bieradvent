@@ -1,0 +1,220 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { mount, flushPromises } from '@vue/test-utils';
+import WrappedView from '@/views/WrappedView.vue';
+import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
+import WrappedStoryViewer from '@/components/wrapped/WrappedStoryViewer.vue';
+import WrappedOverview from '@/components/wrapped/WrappedOverview.vue';
+import { useAuthStore } from '@/stores/auth';
+import { useBeersStore } from '@/stores/beers';
+import { useReviewsStore } from '@/stores/reviews';
+import { mockBeers, mockUsers } from '../mocks/testData';
+import type { Review } from '@/types';
+
+const mountOptions = {
+  global: {
+    stubs: {
+      RouterLink: {
+        props: ['to'],
+        template: '<a :href="to"><slot /></a>',
+      },
+    },
+  },
+};
+
+function makeAllUserReviews(userId: string): Record<string, Review> {
+  const map: Record<string, Review> = {};
+  mockBeers.forEach((beer, idx) => {
+    const day = String(idx + 1).padStart(2, '0');
+    map[beer.id] = {
+      id: `rev_u_${idx + 1}`,
+      beer: beer.id,
+      user: userId,
+      userName: 'Tom Proever',
+      score: idx === 0 ? 9.5 : 7.5,
+      taste_aroma: idx < 3 ? 'Citrus, Hoppig' : '',
+      created: `2026-12-${day}T18:00:00.000Z`,
+      updated: `2026-12-${day}T18:00:00.000Z`,
+    };
+  });
+  return map;
+}
+
+describe('WrappedView.vue', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows a loading state while fetching wrapped data', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+
+    let resolveReviews: () => void = () => {};
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveReviews = resolve;
+        }),
+    );
+
+    const wrapper = mount(WrappedView, mountOptions);
+    expect(wrapper.text()).toContain('Jouw Wrapped wordt samengesteld');
+
+    resolveReviews();
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('Jouw Wrapped wordt samengesteld');
+  });
+
+  it('locks Wrapped when doors are unlocked but user has not reviewed all beers, showing both progress bars', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+    beersStore.setForceWrapped(false);
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+    // Only reviewed 20 of 24 beers
+    const partial = makeAllUserReviews(mockUsers.user1.id);
+    delete partial['beer_21'];
+    delete partial['beer_22'];
+    delete partial['beer_23'];
+    delete partial['beer_24'];
+    reviewsStore.userReviewsByBeer = partial;
+
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+
+    expect(wrapper.findComponent(WrappedLockedState).exists()).toBe(true);
+    expect(wrapper.text()).toContain('24 / 24');
+    expect(wrapper.text()).toContain('20 / 24');
+    expect(wrapper.text()).toContain('Beoordeel nog 4 bieren');
+  });
+
+  it('allows admins to bypass the Wrapped lock gate', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.admin;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-05');
+    beersStore.setForceWrapped(false);
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+
+    expect(wrapper.findComponent(WrappedLockedState).exists()).toBe(false);
+    expect(wrapper.findComponent(WrappedStoryViewer).exists()).toBe(true);
+  });
+
+  it('skips empty data slides dynamically and navigates via buttons and keyboard', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+    const userRevs = makeAllUserReviews(mockUsers.user1.id);
+    // Remove all aroma tags and leave no other users' reviews
+    Object.values(userRevs).forEach((r) => {
+      r.taste_aroma = '';
+    });
+    reviewsStore.userReviewsByBeer = userRevs;
+    const allByBeer: Record<string, Review[]> = {};
+    Object.entries(userRevs).forEach(([beerId, rev]) => {
+      allByBeer[beerId] = [rev];
+    });
+    reviewsStore.reviewsByBeer = allByBeer;
+
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+
+    const story = wrapper.findComponent(WrappedStoryViewer);
+    expect(story.exists()).toBe(true);
+
+    // Without aroma tags or other users, tasting-profile, punctuality, generosity, beer-buddy, and community slides are skipped
+    const slides = (story.vm as unknown as { visibleSlides: string[] }).visibleSlides;
+    expect(slides).not.toContain('tasting-profile');
+    expect(slides).not.toContain('punctuality');
+    expect(slides).not.toContain('generosity');
+    expect(slides).not.toContain('beer-buddy');
+    expect(slides).toContain('intro');
+    expect(slides).toContain('top-five');
+    expect(slides).toContain('lowest-rated');
+    expect(slides).toContain('summary');
+
+    // Click Start CTA on intro slide -> moves to overview
+    await wrapper.find('button.btn-primary').trigger('click');
+    expect(wrapper.text()).toContain('Jouw advent in cijfers');
+
+    // Keyboard ArrowLeft returns to intro
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    await flushPromises();
+    expect(wrapper.text()).toContain('Start jouw Wrapped');
+  });
+
+  it('renders complete Overview Mode without bogus generosity card when no_data and supports sharing', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+    const userRevs = makeAllUserReviews(mockUsers.user1.id);
+    reviewsStore.userReviewsByBeer = userRevs;
+    const allByBeer: Record<string, Review[]> = {};
+    Object.entries(userRevs).forEach(([beerId, rev]) => {
+      allByBeer[beerId] = [rev];
+    });
+    reviewsStore.reviewsByBeer = allByBeer;
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: undefined,
+    });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+
+    // Switch to Overview tab
+    const overviewTab = wrapper.findAll('button[role="tab"]')[1];
+    await overviewTab.trigger('click');
+
+    const overview = wrapper.findComponent(WrappedOverview);
+    expect(overview.exists()).toBe(true);
+    expect(overview.text()).toContain('Jouw top 5 bieren');
+    expect(overview.text()).toContain('De tegenvaller');
+    expect(overview.text()).toContain('Jouw smaakprofiel');
+    // Generosity must not render when there are no other reviewers
+    expect(overview.text()).not.toContain('Jij vs. de rest');
+
+    // Share button copies summary with #1 beer
+    const shareBtn = overview.findAll('button').find((b) => b.text().includes('Deel jouw Wrapped'));
+    expect(shareBtn).toBeDefined();
+    await shareBtn!.trigger('click');
+    await flushPromises();
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0][0]).toContain('#1 Bier: Advent Bier #1 (9,5)');
+    expect(overview.text()).toContain('Gekopieerd!');
+  });
+});
