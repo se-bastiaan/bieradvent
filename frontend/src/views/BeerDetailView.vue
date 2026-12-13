@@ -137,15 +137,29 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-start">
+      <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-start">
+        <!-- EBC-Driven Dynamic Ambient Glow -->
+        <div
+          class="absolute -inset-6 -z-10 rounded-full blur-3xl opacity-30 pointer-events-none transition-colors duration-700"
+          :style="{
+            background: `radial-gradient(circle at 25% 25%, ${ebcAmbientColor} 0%, transparent 65%)`,
+          }"
+          aria-hidden="true"
+        ></div>
+
         <div
           class="lg:col-span-4 lg:sticky lg:top-24 relative bg-base-300 overflow-hidden rounded-t-3xl lg:rounded-3xl border border-b-0 lg:border-b border-amber-500/25 shadow-2xl"
         >
           <img
             :src="getBeerImageUrl(beer, '0x600')"
             :alt="beer.name"
+            fetchpriority="high"
+            decoding="async"
             class="block w-full min-h-[300px] lg:max-h-[560px] object-cover object-center filter brightness-95"
-            :style="getBeerImageStyle(beer.image_focus, { allowZoom: false })"
+            :style="{
+              ...getBeerImageStyle(beer.image_focus, { allowZoom: false }),
+              viewTransitionName: `beer-hero-${beer.id}`,
+            }"
           />
           <div
             class="absolute inset-0 bg-gradient-to-t from-base-200/95 via-transparent to-transparent lg:hidden"
@@ -260,15 +274,21 @@
 
         <!-- 1. Community Score & Reviews (Unlocked) -->
         <div id="community-score-anchor" class="space-y-8 scroll-mt-24">
-          <template v-if="isScoreUnlocked && authStore.isAuthenticated">
-            <CommunityScoreCard :stats="beerStats" />
-            <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
-          </template>
+          <Transition name="unlock-reveal" mode="out-in">
+            <div
+              v-if="isScoreUnlocked && authStore.isAuthenticated"
+              key="unlocked"
+              class="space-y-8"
+            >
+              <CommunityScoreCard :stats="beerStats" />
+              <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
+            </div>
 
-          <!-- 2. Blind Review Lock Prompt -->
-          <template v-else-if="authStore.isAuthenticated">
-            <BlindReviewPrompt :reviewers="beerReviewers" />
-          </template>
+            <!-- 2. Blind Review Lock Prompt -->
+            <div v-else-if="authStore.isAuthenticated" key="locked">
+              <BlindReviewPrompt :reviewers="beerReviewers" />
+            </div>
+          </Transition>
         </div>
 
         <!-- 3. Review Submission Form (Always accessible to submit or update rating) -->
@@ -293,6 +313,8 @@ import { useAuthStore } from '@/stores/auth';
 import type { Beer } from '@/types';
 import { getBeerImageUrl } from '@/services/pocketbase';
 import { getBeerImageStyle } from '@/services/imageFocus';
+import { convertEbcToHex } from '@/services/ebcColor';
+import { markDoorOpened } from '@/services/openedDoors';
 import DOMPurify from 'dompurify';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 import BlindReviewPrompt from '@/components/BlindReviewPrompt.vue';
@@ -374,6 +396,11 @@ const formattedUnlockDate = computed(() => {
   return formatDate(beer.value.unlock_date);
 });
 
+const ebcAmbientColor = computed(() => {
+  if (!beer.value?.ebc) return '#f59e0b';
+  return convertEbcToHex(beer.value.ebc);
+});
+
 const untappdSearchUrl = computed(() => {
   if (!beer.value) return '';
   const query = `${beer.value.brewery} ${beer.value.name}`.trim();
@@ -409,6 +436,10 @@ async function loadBeerData() {
 
     if (found && (beersStore.isBeerUnlocked(found) || authStore.isAdmin)) {
       beer.value = found;
+      markDoorOpened(found.id);
+      if (typeof document !== 'undefined') {
+        document.title = `Dag ${currentDayNumber.value}: ${found.name} | Egel Bier Adventbox`;
+      }
 
       if (authStore.isAuthenticated) {
         if (Object.keys(reviewsStore.userReviewsByBeer).length === 0) {

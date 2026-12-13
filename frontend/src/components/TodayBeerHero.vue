@@ -63,8 +63,13 @@
             <img
               :src="getBeerImageUrl(todayBeer, '600x0')"
               :alt="todayBeer.name"
+              fetchpriority="high"
+              decoding="async"
               class="w-full h-full object-cover object-[50%_65%] filter brightness-95"
-              :style="getBeerImageStyle(todayBeer.image_focus)"
+              :style="{
+                ...getBeerImageStyle(todayBeer.image_focus),
+                viewTransitionName: `beer-hero-${todayBeer.id}`,
+              }"
             />
           </div>
           <div

@@ -38,6 +38,12 @@
       >
         Vandaag!
       </span>
+      <span
+        v-else-if="isFreshUnopened"
+        class="badge badge-warning badge-xs font-black text-[9px] text-neutral-950 uppercase tracking-wider shadow"
+      >
+        Nieuw
+      </span>
     </div>
 
     <div class="hidden sm:flex absolute top-3 right-3 z-20 flex-col items-end gap-1">
@@ -150,13 +156,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
 import { getBeerImageUrl } from '@/services/pocketbase';
 import { getBeerImageStyle } from '@/services/imageFocus';
+import { isDoorOpened, markDoorOpened } from '@/services/openedDoors';
 import type { Beer } from '@/types';
 import { LockClosedIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';
@@ -189,7 +196,21 @@ const userReview = computed(() =>
   props.beer ? reviewsStore.getUserReview(props.beer.id) : undefined,
 );
 
+const openedLocally = ref(false);
+const isFreshUnopened = computed(
+  () =>
+    isUnlocked.value &&
+    !!props.beer?.id &&
+    !userReview.value &&
+    !openedLocally.value &&
+    !isDoorOpened(props.beer.id),
+);
+
 function handleClick() {
+  if (props.beer?.id && isUnlocked.value) {
+    markDoorOpened(props.beer.id);
+    openedLocally.value = true;
+  }
   router.push(`/bier/${props.beer?.id || props.day}`);
 }
 </script>
