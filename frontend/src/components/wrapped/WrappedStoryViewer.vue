@@ -462,43 +462,50 @@
                 </p>
               </div>
 
-              <!-- Style Spectrum Bar -->
+              <!-- Style Spectrum Bar (clean header + axis endpoints below) -->
               <div
                 class="bg-base-200/75 rounded-2xl p-4 border border-base-content/10 space-y-3 text-left story-step-3"
               >
-                <div class="flex items-center justify-between text-[11px] font-bold">
-                  <span
-                    :class="
-                      stats.beerAge.dominantVibe === 'modern'
-                        ? 'text-amber-300'
-                        : 'text-base-content/50'
-                    "
-                  >
-                    Modern craft
-                  </span>
-                  <span class="text-warning font-black">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-base-content/60 font-semibold">Stijlprofiel</span>
+                  <span class="badge badge-warning badge-sm font-black text-neutral-950">
                     {{ formatBeerAgeVibe(stats.beerAge.dominantVibe) }}
                   </span>
-                  <span
-                    :class="
-                      stats.beerAge.dominantVibe === 'classic'
-                        ? 'text-amber-300'
-                        : 'text-base-content/50'
-                    "
-                  >
-                    Klassiek
-                  </span>
                 </div>
-                <div class="relative h-2 rounded-full bg-base-300">
-                  <div
-                    class="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400/40 via-amber-400/40 to-amber-600/50"
-                  ></div>
-                  <div
-                    class="story-pin-pop absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-neutral-950 shadow-md shadow-amber-400/50"
-                    :style="{ left: `${beerAgeSpectrumPercent}%` }"
-                  ></div>
+                <div class="space-y-1.5">
+                  <div class="relative h-2 rounded-full bg-base-300">
+                    <div
+                      class="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400/40 via-amber-400/40 to-amber-600/50"
+                    ></div>
+                    <div
+                      class="story-pin-pop absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-neutral-950 shadow-md shadow-amber-400/50"
+                      :style="{ left: `${beerAgeSpectrumPercent}%` }"
+                    ></div>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] font-bold">
+                    <span
+                      :class="
+                        stats.beerAge.dominantVibe === 'modern'
+                          ? 'text-amber-300'
+                          : 'text-base-content/50'
+                      "
+                    >
+                      Modern craft
+                    </span>
+                    <span
+                      :class="
+                        stats.beerAge.dominantVibe === 'classic'
+                          ? 'text-amber-300'
+                          : 'text-base-content/50'
+                      "
+                    >
+                      Klassiek
+                    </span>
+                  </div>
                 </div>
-                <div class="flex items-center justify-between text-xs pt-1 border-t border-white/5">
+                <div
+                  class="flex items-center justify-between text-xs pt-1.5 border-t border-white/5"
+                >
                   <span class="text-base-content/60 font-semibold">Gewogen alcoholpercentage</span>
                   <span class="font-black text-white">
                     {{ formatScore(stats.beerAge.weightedAbv) }}% ABV
@@ -539,6 +546,7 @@
               class="text-center space-y-5 max-w-md mx-auto"
             >
               <div class="space-y-1 story-step-1">
+                <AnimatedFlameIcon v-if="!stats.isWareAdventist" />
                 <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">
                   {{ storyCopy.streak.headline }}
                 </h3>
@@ -592,6 +600,7 @@
               class="space-y-5 max-w-md mx-auto"
             >
               <div class="text-center space-y-2 py-1">
+                <BeerCapPopIcon class="story-step-1" />
                 <span
                   class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-300 to-amber-500 leading-none block story-step-1"
                 >
@@ -652,97 +661,35 @@
               </div>
             </div>
 
-            <!-- HOOFDSTUK 2: EARLIEST BEER (Digital Clock Focal Point + Crown Cap Pop) -->
+            <!-- HOOFDSTUK 2: EARLIEST BEER (Real Analog Clock + Spacious Readout) -->
             <div
               v-else-if="activeSlide === 'earliest-beer' && stats.earliestBeer"
-              class="text-center space-y-4 max-w-md mx-auto py-1"
+              class="text-center space-y-5 max-w-md mx-auto py-1"
             >
-              <div class="space-y-1 story-step-1">
-                <BeerCapPopIcon />
-                <p class="text-sm sm:text-base font-bold text-base-content/80">
-                  {{ storyCopy.earliestBeer.leadIn }}
-                </p>
-              </div>
+              <p class="text-sm sm:text-base font-bold text-base-content/80 story-step-1">
+                {{ storyCopy.earliestBeer.leadIn }}
+              </p>
 
-              <!-- 24-Hour Clock Dial Arc + Digital Readout -->
+              <!-- Split Analog Clock + Crisp Digital Readout -->
               <div
-                class="relative inline-flex flex-col items-center justify-center py-2 story-step-2"
+                class="bg-base-200/75 rounded-3xl p-5 sm:p-6 border border-amber-500/25 flex flex-col min-[380px]:flex-row items-center justify-center gap-5 story-step-2"
               >
-                <svg viewBox="0 0 180 180" class="w-44 h-44 sm:w-48 sm:h-48 overflow-visible">
-                  <circle
-                    cx="90"
-                    cy="90"
-                    r="76"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.1)"
-                    stroke-width="4"
-                  />
-                  <circle
-                    cx="90"
-                    cy="90"
-                    r="76"
-                    fill="none"
-                    stroke="rgba(245,158,11,0.55)"
-                    stroke-width="4"
-                    stroke-linecap="round"
-                    stroke-dasharray="477.5"
-                    :stroke-dashoffset="477.5 * (1 - earliestDayFraction)"
-                    transform="rotate(-90 90 90)"
-                  />
-                  <!-- Cardinal hour ticks -->
-                  <text
-                    x="90"
-                    y="8"
-                    text-anchor="middle"
-                    class="fill-base-content/45 text-[9px] font-mono"
-                  >
-                    00
-                  </text>
-                  <text
-                    x="174"
-                    y="93"
-                    text-anchor="middle"
-                    class="fill-base-content/45 text-[9px] font-mono"
-                  >
-                    06
-                  </text>
-                  <text
-                    x="90"
-                    y="178"
-                    text-anchor="middle"
-                    class="fill-base-content/45 text-[9px] font-mono"
-                  >
-                    12
-                  </text>
-                  <text
-                    x="6"
-                    y="93"
-                    text-anchor="middle"
-                    class="fill-base-content/45 text-[9px] font-mono"
-                  >
-                    18
-                  </text>
-                  <!-- Glowing Hour Marker Dot -->
-                  <circle
-                    :cx="earliestDialPoint.x"
-                    :cy="earliestDialPoint.y"
-                    r="6"
-                    class="fill-amber-300 stroke-neutral-950"
-                    stroke-width="2"
-                  />
-                </svg>
+                <BeerClockIcon
+                  :hour="stats.earliestBeer.hour"
+                  :minute="stats.earliestBeer.minute"
+                />
 
-                <div class="absolute inset-0 flex flex-col items-center justify-center space-y-1">
+                <div class="text-center min-[380px]:text-left space-y-1.5">
+                  <span class="badge badge-warning badge-sm font-black text-neutral-950">
+                    {{ stats.earliestBeer.label }}
+                  </span>
                   <span
-                    class="text-4xl sm:text-5xl font-black font-mono text-amber-300 tracking-tighter drop-shadow-[0_0_18px_rgba(245,158,11,0.4)]"
+                    class="text-5xl sm:text-6xl font-black font-mono text-amber-300 tracking-tighter block leading-none drop-shadow-[0_0_18px_rgba(245,158,11,0.35)]"
                   >
                     {{ stats.earliestBeer.formattedTime }}
                   </span>
-                  <span class="badge badge-warning badge-xs font-black text-neutral-950 px-2 py-2">
-                    {{ stats.earliestBeer.label }}
-                  </span>
-                  <span class="text-[10px] text-base-content/60 font-semibold">
-                    {{ stats.earliestBeer.formattedDate }}
+                  <span class="text-xs text-base-content/65 font-semibold block">
+                    op {{ stats.earliestBeer.formattedDate }}
                   </span>
                 </div>
               </div>
@@ -770,9 +717,10 @@
               </div>
             </div>
 
-            <!-- HOOFDSTUK 2: PUNCTUALITY (Visual Timing Bar) -->
+            <!-- HOOFDSTUK 2: PUNCTUALITY (Visual Timing Bar + Speed/Snail SVG) -->
             <div v-else-if="activeSlide === 'punctuality'" class="space-y-5 max-w-md mx-auto">
-              <div class="text-center space-y-1 story-step-1">
+              <div class="text-center space-y-1.5 story-step-1">
+                <AnimatedSpeedIcon :mode="stats.punctuality.classification" />
                 <p class="text-xs sm:text-sm font-semibold text-base-content/70">
                   {{ storyCopy.punctuality.leadIn }}
                 </p>
@@ -878,21 +826,13 @@
               </p>
             </div>
 
-            <!-- HOOFDSTUK 3: GENEROSITY (0-10 Dual Bar Comparison) -->
+            <!-- HOOFDSTUK 3: GENEROSITY (0-10 Dual Bar Comparison + Balance Scale SVG) -->
             <div v-else-if="activeSlide === 'generosity'" class="space-y-5 max-w-md mx-auto">
               <div class="text-center space-y-1.5 story-step-1">
                 <p class="text-xs sm:text-sm font-semibold text-base-content/70">
                   {{ storyCopy.generosity.leadIn }}
                 </p>
-                <span class="text-4xl block">
-                  {{
-                    stats.generosity.classification === 'generous'
-                      ? '❤️'
-                      : stats.generosity.classification === 'critical'
-                        ? '🧐'
-                        : '⚖️'
-                  }}
-                </span>
+                <AnimatedScaleIcon :mode="stats.generosity.classification" />
                 <h3 class="text-2xl sm:text-3xl font-black text-white">
                   {{ storyCopy.generosity.headline }}
                 </h3>
@@ -1021,10 +961,11 @@
               class="text-center space-y-5 max-w-md mx-auto"
             >
               <div class="space-y-1 story-step-1">
+                <AnimatedLightningIcon />
                 <p class="text-xs sm:text-sm font-semibold text-base-content/75">
                   {{ storyCopy.mostDivisive.leadIn }}
                 </p>
-                <h3 class="text-2xl sm:text-3xl font-black text-white">Meest verdeelde bier ⚡</h3>
+                <h3 class="text-2xl sm:text-3xl font-black text-white">Meest verdeelde bier</h3>
               </div>
 
               <router-link
@@ -1187,11 +1128,12 @@
               class="text-center space-y-5 max-w-md mx-auto py-1"
             >
               <div class="space-y-1.5 story-step-1">
+                <AnimatedTrophyIcon />
                 <p class="text-xs sm:text-sm font-semibold text-amber-200/90">
                   {{ storyCopy.communityFavorite.leadIn }}
                 </p>
                 <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
-                  🏆 De #1 Publieksfavoriet
+                  De #1 Publieksfavoriet
                 </span>
               </div>
 
@@ -1454,6 +1396,12 @@ import DivisiveSplitBackdrop from './animations/DivisiveSplitBackdrop.vue';
 import BeerPhotoBackdrop from './animations/BeerPhotoBackdrop.vue';
 import BeerColorGlass from './animations/BeerColorGlass.vue';
 import AdventStreakHeatmap from './animations/AdventStreakHeatmap.vue';
+import BeerClockIcon from './animations/BeerClockIcon.vue';
+import AnimatedScaleIcon from './animations/AnimatedScaleIcon.vue';
+import AnimatedFlameIcon from './animations/AnimatedFlameIcon.vue';
+import AnimatedLightningIcon from './animations/AnimatedLightningIcon.vue';
+import AnimatedTrophyIcon from './animations/AnimatedTrophyIcon.vue';
+import AnimatedSpeedIcon from './animations/AnimatedSpeedIcon.vue';
 
 type SlideId =
   | 'intro'
@@ -1681,20 +1629,6 @@ const peakDayBeers = computed(() => {
   const peak = props.stats.dailyPace?.peakDays[0];
   if (!peak || peak.beers.length < 2) return [];
   return peak.beers.slice(0, 5);
-});
-
-const earliestDayFraction = computed(() => {
-  const e = props.stats.earliestBeer;
-  if (!e) return 0;
-  return Math.max(0.01, (e.hour + e.minute / 60) / 24);
-});
-
-const earliestDialPoint = computed(() => {
-  const angleRad = earliestDayFraction.value * Math.PI * 2 - Math.PI / 2;
-  return {
-    x: 90 + Math.cos(angleRad) * 76,
-    y: 90 + Math.sin(angleRad) * 76,
-  };
 });
 
 const showGoldenRays = computed(

@@ -93,7 +93,7 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
       ? `${calendarDaysCount} dagen, ${stats.totalBeers} bieren — en elke slok vertelde iets over jou. Klaar om terug te kijken?`
       : `${stats.totalBeers} bieren, stuk voor stuk geproefd — en elke slok vertelde iets over jou. Klaar om terug te kijken?`;
   const intro = {
-    greeting: `December zit erop, ${safeName}.`,
+    greeting: `De advent zit erop, ${safeName}.`,
     body: introBody,
   };
 
@@ -251,8 +251,8 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
     leadIn: 'Vergeleken met de rest van de groep was jij…',
     headline:
       stats.punctuality.classification === 'early'
-        ? 'Een echte vroege vogel 🏎️'
-        : 'Een rustige genieter 🐌',
+        ? 'Een echte vroege vogel'
+        : 'Een rustige genieter',
   };
 
   // Act 3 Opener: Jij & De Groep
