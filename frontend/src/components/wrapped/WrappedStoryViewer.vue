@@ -36,6 +36,11 @@
       ></div>
 
       <!-- Ambient Beer Carbonation, Pour & Chapter Scenes -->
+      <BeerPhotoBackdrop
+        v-if="spotlightBeer"
+        :key="`photo-${spotlightBeer.id}`"
+        :beer="spotlightBeer"
+      />
       <GoldenRaysBackdrop v-if="showGoldenRays" />
       <HopMaltBackdrop v-if="showHopMalt" />
       <AdventDoorsBackdrop v-if="showAdventDoors" />
@@ -309,8 +314,8 @@
                   ></div>
                   <WrappedBeerThumb
                     :beer="stats.lowestRated.beer"
-                    size="lg"
-                    class="relative mx-auto ring-2 ring-error/50 group-hover:scale-105 transition-transform"
+                    size="hero"
+                    class="relative mx-auto ring-2 ring-error/50 shadow-2xl group-hover:scale-105 transition-transform"
                   />
                 </div>
 
@@ -356,39 +361,44 @@
                 </p>
               </div>
 
-              <div
-                v-if="stats.tastingProfile.mostUsedTag"
-                class="bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent rounded-2xl p-4 border border-amber-500/35 flex items-center justify-between gap-3 story-step-2"
-              >
-                <div class="flex items-center gap-3 min-w-0">
-                  <HedgehogIcon pose="tasting" class="w-12 h-12 shrink-0" />
-                  <div class="min-w-0">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-warning">
-                      Jouw handtekening-aroma
-                    </span>
-                    <h4 class="text-xl font-black text-white mt-0.5 truncate">
-                      {{ stats.tastingProfile.mostUsedTag.tag }}
-                    </h4>
-                  </div>
+              <!-- Visual Flavor Bubble Cloud -->
+              <div class="flex flex-wrap items-center justify-center gap-2.5 py-1 story-step-2">
+                <div
+                  v-for="(item, idx) in stats.tastingProfile.topTags"
+                  :key="item.tag"
+                  class="story-pin-pop inline-flex items-center gap-1.5 rounded-full border font-black shadow-lg"
+                  :class="
+                    idx === 0
+                      ? 'px-5 py-2.5 text-base sm:text-lg bg-gradient-to-r from-amber-500/30 to-yellow-400/20 border-amber-400/70 text-white shadow-amber-500/20'
+                      : idx === 1
+                        ? 'px-4 py-2 text-sm sm:text-base bg-base-200/90 border-amber-500/40 text-amber-200'
+                        : 'px-3.5 py-1.5 text-xs sm:text-sm bg-base-200/80 border-base-content/15 text-stone-200'
+                  "
+                  :style="{ animationDelay: `${idx * 75}ms` }"
+                >
+                  <span>{{ item.tag }}</span>
+                  <span
+                    class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-full"
+                    :class="
+                      idx === 0 ? 'bg-warning text-neutral-950' : 'bg-base-300/90 text-amber-300'
+                    "
+                  >
+                    {{ item.percentage }}%
+                  </span>
                 </div>
-                <span class="badge badge-warning badge-md font-black text-neutral-950 shrink-0">
-                  {{ stats.tastingProfile.mostUsedTag.count }}x
-                </span>
               </div>
 
-              <div class="space-y-3 px-1 story-step-2">
+              <div class="space-y-2.5 px-1 story-step-2">
                 <div
-                  v-for="item in stats.tastingProfile.topTags"
-                  :key="item.tag"
-                  class="space-y-1.5"
+                  v-for="item in stats.tastingProfile.topTags.slice(0, 4)"
+                  :key="`bar-${item.tag}`"
+                  class="space-y-1"
                 >
-                  <div class="flex justify-between items-baseline text-xs font-bold">
-                    <span class="text-white">{{ item.tag }}</span>
-                    <span class="text-amber-300 font-mono text-[11px]">
-                      {{ item.count }} bieren · {{ item.percentage }}%
-                    </span>
+                  <div class="flex justify-between items-baseline text-[11px] font-bold">
+                    <span class="text-base-content/80">{{ item.tag }}</span>
+                    <span class="text-amber-300 font-mono"> {{ item.count }} bieren </span>
                   </div>
-                  <div class="h-2.5 w-full rounded-full bg-base-300 overflow-hidden">
+                  <div class="h-2 w-full rounded-full bg-base-300 overflow-hidden">
                     <div
                       class="story-bar-fill h-full rounded-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300"
                       :style="{ width: `${Math.max(6, Math.min(100, item.percentage))}%` }"
@@ -427,15 +437,20 @@
                 {{ storyCopy.beerAge.leadIn }}
               </p>
 
-              <div class="py-1 space-y-1 story-step-2">
-                <span
-                  class="text-7xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
-                >
-                  <AnimatedNumber :value="stats.beerAge.age" />
-                </span>
-                <span class="text-xs font-black uppercase tracking-[0.25em] text-warning/90 block">
-                  bierjaar
-                </span>
+              <div class="flex items-center justify-center gap-5 py-1 story-step-2">
+                <BeerColorGlass :ebc="stats.beerAge.weightedEbc" />
+                <div class="text-left space-y-0.5">
+                  <span
+                    class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
+                  >
+                    <AnimatedNumber :value="stats.beerAge.age" />
+                  </span>
+                  <span
+                    class="text-xs font-black uppercase tracking-[0.25em] text-warning/90 block"
+                  >
+                    bierjaar
+                  </span>
+                </div>
               </div>
 
               <div class="space-y-1.5 px-2 story-step-2">
@@ -543,34 +558,27 @@
                 </p>
               </div>
 
-              <div v-else class="space-y-5">
-                <div class="grid grid-cols-2 gap-4 items-center py-2 story-step-2">
-                  <div
-                    class="bg-base-200/80 rounded-3xl p-5 border border-emerald-500/25 flex flex-col items-center justify-center gap-2"
+              <div v-else class="space-y-4">
+                <div class="flex items-center justify-center gap-3 story-step-2">
+                  <span
+                    class="badge badge-lg bg-base-200 border border-emerald-500/35 text-emerald-300 font-black px-3.5 py-3"
                   >
-                    <div
-                      class="radial-progress text-emerald-400 font-black text-lg"
-                      :style="`--value:${onTimePercentage}; --size:5.5rem; --thickness:0.45rem;`"
-                      :aria-valuenow="onTimePercentage"
-                      role="progressbar"
-                    >
-                      {{ onTimePercentage }}%
-                    </div>
-                    <span class="text-xs font-bold text-base-content/80">
-                      {{ stats.sameDayCount }} / {{ stats.totalBeers }} op tijd
-                    </span>
-                  </div>
-
-                  <div
-                    class="bg-base-200/80 rounded-3xl p-5 border border-orange-500/25 flex flex-col items-center justify-center gap-1 h-full"
+                    {{ stats.sameDayCount }}/{{ stats.totalBeers }} op tijd ({{
+                      onTimePercentage
+                    }}%)
+                  </span>
+                  <span
+                    class="badge badge-lg bg-base-200 border border-orange-500/35 text-orange-300 font-black px-3.5 py-3"
                   >
-                    <span class="text-3xl leading-none">🔥</span>
-                    <span class="text-4xl sm:text-5xl font-black text-orange-400 leading-none">
-                      <AnimatedNumber :value="stats.longestSameDayStreak" />
-                    </span>
-                    <span class="text-xs font-bold text-base-content/80 mt-1"> Dagen op rij </span>
-                  </div>
+                    🔥 <AnimatedNumber :value="stats.longestSameDayStreak" /> dg streak
+                  </span>
                 </div>
+
+                <AdventStreakHeatmap
+                  v-if="stats.adventDays.length > 0"
+                  :days="stats.adventDays"
+                  class="story-step-2"
+                />
 
                 <p class="text-xs sm:text-sm text-base-content/75 italic story-step-3">
                   {{ storyCopy.streak.reaction }}
@@ -595,6 +603,29 @@
                 <p class="text-xs sm:text-sm text-base-content/75 story-step-2">
                   {{ storyCopy.dailyPace.body }}
                 </p>
+              </div>
+
+              <!-- Fanned Bottle Photos from Peak Day -->
+              <div
+                v-if="peakDayBeers.length > 0"
+                class="flex items-center justify-center -space-x-2 py-1 story-step-2"
+              >
+                <router-link
+                  v-for="(beer, idx) in peakDayBeers"
+                  :key="beer.id"
+                  :to="`/bier/${beer.id}`"
+                  class="transition-transform hover:scale-110 hover:z-20"
+                  :style="{
+                    transform: `rotate(${(idx - (peakDayBeers.length - 1) / 2) * 5}deg)`,
+                  }"
+                  :title="beer.name"
+                >
+                  <WrappedBeerThumb
+                    :beer="beer"
+                    size="md"
+                    class="ring-2 ring-amber-400/50 shadow-xl"
+                  />
+                </router-link>
               </div>
 
               <div
@@ -633,18 +664,87 @@
                 </p>
               </div>
 
-              <div class="space-y-2 py-1 story-step-2">
-                <span class="badge badge-warning badge-outline font-black text-xs px-3 py-2">
-                  {{ stats.earliestBeer.label }}
-                </span>
-                <span
-                  class="text-6xl sm:text-7xl font-black font-mono text-amber-300 tracking-tighter block drop-shadow-[0_0_24px_rgba(245,158,11,0.35)]"
-                >
-                  {{ stats.earliestBeer.formattedTime }}
-                </span>
-                <span class="text-xs text-base-content/60 font-semibold block">
-                  op {{ stats.earliestBeer.formattedDate }}
-                </span>
+              <!-- 24-Hour Clock Dial Arc + Digital Readout -->
+              <div
+                class="relative inline-flex flex-col items-center justify-center py-2 story-step-2"
+              >
+                <svg viewBox="0 0 180 180" class="w-44 h-44 sm:w-48 sm:h-48 overflow-visible">
+                  <circle
+                    cx="90"
+                    cy="90"
+                    r="76"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.1)"
+                    stroke-width="4"
+                  />
+                  <circle
+                    cx="90"
+                    cy="90"
+                    r="76"
+                    fill="none"
+                    stroke="rgba(245,158,11,0.55)"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    stroke-dasharray="477.5"
+                    :stroke-dashoffset="477.5 * (1 - earliestDayFraction)"
+                    transform="rotate(-90 90 90)"
+                  />
+                  <!-- Cardinal hour ticks -->
+                  <text
+                    x="90"
+                    y="8"
+                    text-anchor="middle"
+                    class="fill-base-content/45 text-[9px] font-mono"
+                  >
+                    00
+                  </text>
+                  <text
+                    x="174"
+                    y="93"
+                    text-anchor="middle"
+                    class="fill-base-content/45 text-[9px] font-mono"
+                  >
+                    06
+                  </text>
+                  <text
+                    x="90"
+                    y="178"
+                    text-anchor="middle"
+                    class="fill-base-content/45 text-[9px] font-mono"
+                  >
+                    12
+                  </text>
+                  <text
+                    x="6"
+                    y="93"
+                    text-anchor="middle"
+                    class="fill-base-content/45 text-[9px] font-mono"
+                  >
+                    18
+                  </text>
+                  <!-- Glowing Hour Marker Dot -->
+                  <circle
+                    :cx="earliestDialPoint.x"
+                    :cy="earliestDialPoint.y"
+                    r="6"
+                    class="fill-amber-300 stroke-neutral-950"
+                    stroke-width="2"
+                  />
+                </svg>
+
+                <div class="absolute inset-0 flex flex-col items-center justify-center space-y-1">
+                  <span
+                    class="text-4xl sm:text-5xl font-black font-mono text-amber-300 tracking-tighter drop-shadow-[0_0_18px_rgba(245,158,11,0.4)]"
+                  >
+                    {{ stats.earliestBeer.formattedTime }}
+                  </span>
+                  <span class="badge badge-warning badge-xs font-black text-neutral-950 px-2 py-2">
+                    {{ stats.earliestBeer.label }}
+                  </span>
+                  <span class="text-[10px] text-base-content/60 font-semibold">
+                    {{ stats.earliestBeer.formattedDate }}
+                  </span>
+                </div>
               </div>
 
               <div class="space-y-3 story-step-3">
@@ -933,8 +1033,8 @@
               >
                 <WrappedBeerThumb
                   :beer="stats.mostDivisive.beer"
-                  size="lg"
-                  class="mx-auto ring-2 ring-indigo-400/40 group-hover:scale-105 transition-transform"
+                  size="hero"
+                  class="mx-auto ring-2 ring-indigo-400/45 shadow-2xl group-hover:scale-105 transition-transform"
                 />
                 <div class="space-y-0.5">
                   <h4
@@ -1042,8 +1142,8 @@
               >
                 <WrappedBeerThumb
                   :beer="stats.communityLeastFavorite.beer"
-                  size="lg"
-                  class="mx-auto group-hover:scale-105 transition-transform"
+                  size="hero"
+                  class="mx-auto shadow-2xl group-hover:scale-105 transition-transform"
                 />
 
                 <div class="space-y-1">
@@ -1105,8 +1205,8 @@
                   ></div>
                   <WrappedBeerThumb
                     :beer="stats.communityFavorite.beer"
-                    size="lg"
-                    class="relative mx-auto ring-4 ring-warning/70 shadow-2xl shadow-amber-500/30 group-hover:scale-105 transition-transform"
+                    size="hero"
+                    class="relative mx-auto ring-4 ring-warning/70 shadow-2xl shadow-amber-500/35 group-hover:scale-105 transition-transform"
                   />
                   <div
                     class="absolute -bottom-2 -right-3 w-11 h-11 rounded-full bg-neutral-950 border-2 border-warning flex items-center justify-center shadow-lg"
@@ -1178,7 +1278,17 @@
                       {{ firstName }}
                     </h4>
                   </div>
-                  <HedgehogIcon pose="toast" class="w-12 h-12" />
+                  <div v-if="stats.topFive.length > 0" class="flex items-center -space-x-2">
+                    <WrappedBeerThumb
+                      v-for="(item, idx) in stats.topFive.slice(0, 3)"
+                      :key="`fan-${item.beer.id}`"
+                      :beer="item.beer"
+                      size="sm"
+                      class="ring-2 ring-amber-400/60 shadow-lg"
+                      :style="{ transform: `rotate(${(idx - 1) * 8}deg)` }"
+                    />
+                  </div>
+                  <HedgehogIcon v-else pose="toast" class="w-12 h-12" />
                 </div>
 
                 <div class="space-y-3 text-xs sm:text-sm font-bold text-base-content/90">
@@ -1341,6 +1451,9 @@ import GoldenRaysBackdrop from './animations/GoldenRaysBackdrop.vue';
 import HopMaltBackdrop from './animations/HopMaltBackdrop.vue';
 import AdventDoorsBackdrop from './animations/AdventDoorsBackdrop.vue';
 import DivisiveSplitBackdrop from './animations/DivisiveSplitBackdrop.vue';
+import BeerPhotoBackdrop from './animations/BeerPhotoBackdrop.vue';
+import BeerColorGlass from './animations/BeerColorGlass.vue';
+import AdventStreakHeatmap from './animations/AdventStreakHeatmap.vue';
 
 type SlideId =
   | 'intro'
@@ -1536,6 +1649,38 @@ const bubbleTone = computed<'amber' | 'emerald' | 'rose' | 'indigo'>(() => {
     return 'indigo';
   }
   return 'amber';
+});
+
+const spotlightBeer = computed(() => {
+  if (activeSlide.value === 'lowest-rated') return props.stats.lowestRated?.beer ?? null;
+  if (activeSlide.value === 'most-divisive') return props.stats.mostDivisive?.beer ?? null;
+  if (activeSlide.value === 'community-least') {
+    return props.stats.communityLeastFavorite?.beer ?? null;
+  }
+  if (activeSlide.value === 'community-favorite') {
+    return props.stats.communityFavorite?.beer ?? null;
+  }
+  return null;
+});
+
+const peakDayBeers = computed(() => {
+  const peak = props.stats.dailyPace?.peakDays[0];
+  if (!peak || peak.beers.length < 2) return [];
+  return peak.beers.slice(0, 5);
+});
+
+const earliestDayFraction = computed(() => {
+  const e = props.stats.earliestBeer;
+  if (!e) return 0;
+  return Math.max(0.01, (e.hour + e.minute / 60) / 24);
+});
+
+const earliestDialPoint = computed(() => {
+  const angleRad = earliestDayFraction.value * Math.PI * 2 - Math.PI / 2;
+  return {
+    x: 90 + Math.cos(angleRad) * 76,
+    y: 90 + Math.sin(angleRad) * 76,
+  };
 });
 
 const showGoldenRays = computed(
