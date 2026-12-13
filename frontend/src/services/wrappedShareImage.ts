@@ -4,7 +4,6 @@ import { getBeerImageUrl } from './pocketbase';
 
 export interface WrappedShareImageOptions {
   stats: WrappedStats;
-  userName?: string;
   verdictText: string;
 }
 
@@ -180,8 +179,7 @@ function drawImageCover(
  * with adaptive typography so text never gets truncated with ellipsis.
  */
 export async function generateWrappedShareImage(options: WrappedShareImageOptions): Promise<Blob> {
-  const { stats, userName, verdictText } = options;
-  const firstName = userName?.split(' ')[0] || 'Bierproever';
+  const { stats, verdictText } = options;
 
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
@@ -268,24 +266,15 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
   ctx.fillStyle = '#fbbf24';
   ctx.font = `800 22px ${FONT_FAMILY}`;
-  ctx.fillText('OFFICIËLE TERUGBLIK', padX, 110);
+  ctx.fillText('OFFICIËLE TERUGBLIK', padX, 128);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `900 54px ${FONT_FAMILY}`;
-  ctx.fillText(`Egel Bier Wrapped ${stats.year}`, padX, 172);
+  ctx.font = `900 58px ${FONT_FAMILY}`;
+  ctx.fillText(`Egel Bier Wrapped ${stats.year}`, padX, 194);
 
-  // User name pill (auto-sized)
-  const nameLabel = `Proever · ${firstName}`;
-  fitSingleLineFont(ctx, nameLabel, 800, 24, 17, 620);
-  const namePillW = ctx.measureText(nameLabel).width + 36;
-  drawRoundedRect(ctx, padX, 192, namePillW, 42, 21);
-  ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = '#fde68a';
-  ctx.fillText(nameLabel, padX + 18, 221);
+  ctx.fillStyle = '#d6d3d1';
+  ctx.font = `600 24px ${FONT_FAMILY}`;
+  ctx.fillText('Jouw persoonlijke bieravontuur in beeld', padX, 234);
 
   // Framed Mascot Medallion (top-right)
   const medX = WIDTH - padX - 66;

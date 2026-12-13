@@ -199,7 +199,7 @@ function setTransientFeedback(message: string) {
 
 async function copyTextSummary() {
   const stats = wrappedStats.value;
-  const text = buildWrappedShareText(stats, authStore.user?.name, verdictText.value);
+  const text = buildWrappedShareText(stats, verdictText.value);
 
   try {
     await navigator.clipboard.writeText(text);
@@ -214,13 +214,12 @@ async function shareImage() {
   isSharingImage.value = true;
 
   const stats = wrappedStats.value;
-  const text = buildWrappedShareText(stats, authStore.user?.name, verdictText.value);
+  const text = buildWrappedShareText(stats, verdictText.value);
   const filename = `egel-bier-wrapped-${stats.year}.png`;
 
   try {
     const blob = await generateWrappedShareImage({
       stats,
-      userName: authStore.user?.name,
       verdictText: verdictText.value,
     });
 

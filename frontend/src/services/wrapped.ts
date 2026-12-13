@@ -1151,14 +1151,9 @@ export function calculateWrappedStats(
 /**
  * Builds the shareable plain-text summary for Web Share / clipboard copy.
  */
-export function buildWrappedShareText(
-  stats: WrappedStats,
-  userName: string | undefined,
-  verdictText: string,
-): string {
+export function buildWrappedShareText(stats: WrappedStats, verdictText: string): string {
   const lines = [
     `🎄 Egel Bier Wrapped ${stats.year} 🦔🍺`,
-    `👤 ${userName || 'Proever'}`,
     `📊 ${stats.reviewedBeers}/${stats.totalBeers} bieren · Gemiddelde score: ${formatScore(stats.averageScore)}`,
     `🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak`,
   ];
