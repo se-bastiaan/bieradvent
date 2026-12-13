@@ -1,6 +1,15 @@
 .git
+.githooks
 .agents
 .codex
+.idea
+.pnpm-store
+.env
+.env.*
+frontend/.env
+frontend/.env.*
+frontend/.vite
+frontend/.vitest
 node_modules
 frontend/node_modules
 frontend/dist
@@ -8,6 +17,9 @@ backend/node_modules
 backend/pb_data
 backend/pocketbase
 backend/pocketbase.zip
+skills
+*.md
+compose*.yaml
 .DS_Store
 npm-debug.log*
 pnpm-debug.log*

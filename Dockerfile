@@ -2,6 +2,7 @@
 FROM node:26-alpine AS frontend-build
 WORKDIR /app/frontend
 
+ENV PNPM_STORE_DIR=/pnpm/store
 RUN npm install -g pnpm@12
 
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
@@ -13,8 +14,10 @@ RUN pnpm run build
 FROM alpine:3.25
 ARG PB_VERSION=0.43.1
 ARG TARGETARCH
+ENV TZ=Europe/Amsterdam
 
-RUN mkdir -p /home/nonroot /pb/pb_data
+RUN apk add --no-cache ca-certificates tzdata \
+  && mkdir -p /home/nonroot /pb/pb_data
 
 # Create non-root user and group so our program doesn't run as root.
 # -S = Create a system user or group
@@ -31,8 +34,10 @@ COPY backend/pb_migrations /pb/pb_migrations
 COPY backend/pb_hooks /pb/pb_hooks
 COPY --from=frontend-build /app/frontend/dist /pb/pb_public
 
-ADD https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip /tmp/pb.zip
-RUN unzip /tmp/pb.zip -d /pb
+RUN wget -qO /tmp/pb.zip "https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" \
+  && unzip -o -p /tmp/pb.zip pocketbase > /pb/pocketbase \
+  && chmod +x /pb/pocketbase \
+  && rm -f /tmp/pb.zip
 
 RUN chown -R nonroot:nonroot /pb /home/nonroot
 
