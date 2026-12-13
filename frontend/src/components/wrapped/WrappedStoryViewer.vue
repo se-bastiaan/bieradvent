@@ -35,7 +35,16 @@
         :class="ambientGlowBottomClass"
       ></div>
 
-      <!-- Ambient Beer Carbonation & Pour Effects -->
+      <!-- Ambient Beer Carbonation, Pour & Chapter Scenes -->
+      <GoldenRaysBackdrop v-if="showGoldenRays" />
+      <HopMaltBackdrop v-if="showHopMalt" />
+      <AdventDoorsBackdrop v-if="showAdventDoors" />
+      <DivisiveSplitBackdrop v-if="activeSlide === 'most-divisive'" />
+      <div
+        v-if="activeSlide === 'earliest-beer'"
+        class="dawn-arc-glow absolute inset-x-0 -bottom-28 h-64 rounded-full pointer-events-none select-none z-0"
+        aria-hidden="true"
+      ></div>
       <BeerBubblesBackdrop :intensity="bubbleIntensity" :tone="bubbleTone" />
       <BeerPourFill
         v-if="pourFillPercent !== null"
@@ -153,7 +162,7 @@
                 <span
                   class="text-7xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
                 >
-                  {{ formatScore(stats.averageScore) }}
+                  <AnimatedNumber :value="stats.averageScore" :decimals="1" />
                 </span>
                 <span class="text-xs font-bold uppercase tracking-[0.2em] text-base-content/50">
                   op 10
@@ -189,7 +198,7 @@
                 <router-link
                   v-if="stats.topFive[0]"
                   :to="`/bier/${stats.topFive[0].beer.id}`"
-                  class="block bg-gradient-to-br from-amber-500/25 via-base-200/90 to-base-200/90 hover:from-amber-500/30 rounded-2xl p-3.5 sm:p-4 border border-amber-400/50 hover:border-amber-400 shadow-xl transition-all"
+                  class="foil-shimmer relative overflow-hidden block bg-gradient-to-br from-amber-500/25 via-base-200/90 to-base-200/90 hover:from-amber-500/30 rounded-2xl p-3.5 sm:p-4 border border-amber-400/50 hover:border-amber-400 shadow-xl transition-all"
                 >
                   <div class="flex items-center gap-3.5">
                     <div class="relative shrink-0">
@@ -422,7 +431,7 @@
                 <span
                   class="text-7xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
                 >
-                  {{ stats.beerAge.age }}
+                  <AnimatedNumber :value="stats.beerAge.age" />
                 </span>
                 <span class="text-xs font-black uppercase tracking-[0.25em] text-warning/90 block">
                   bierjaar
@@ -557,7 +566,7 @@
                   >
                     <span class="text-3xl leading-none">🔥</span>
                     <span class="text-4xl sm:text-5xl font-black text-orange-400 leading-none">
-                      {{ stats.longestSameDayStreak }}
+                      <AnimatedNumber :value="stats.longestSameDayStreak" />
                     </span>
                     <span class="text-xs font-bold text-base-content/80 mt-1"> Dagen op rij </span>
                   </div>
@@ -578,7 +587,7 @@
                 <span
                   class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-300 to-amber-500 leading-none block story-step-1"
                 >
-                  {{ stats.dailyPace.maxBeersInOneDay }}
+                  <AnimatedNumber :value="stats.dailyPace.maxBeersInOneDay" />
                 </span>
                 <h3 class="text-xl sm:text-2xl font-black text-white leading-tight story-step-2">
                   {{ storyCopy.dailyPace.headline }}
@@ -857,7 +866,7 @@
                   <span
                     class="-mx-2.5 z-10 badge badge-warning badge-lg font-black text-neutral-950 text-xs px-3 py-2.5 shadow-xl"
                   >
-                    {{ stats.beerBuddy.matchPercentage }}%
+                    <AnimatedNumber :value="stats.beerBuddy.matchPercentage" suffix="%" />
                   </span>
                   <div
                     class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-amber-700 border-2 border-amber-200/70 text-neutral-950 font-black text-xl flex items-center justify-center shadow-lg"
@@ -1123,7 +1132,7 @@
                     class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500/25 to-yellow-400/20 px-4 py-2 rounded-2xl border border-warning/50 text-2xl font-black text-warning shadow-lg"
                   >
                     <StarIcon class="w-5 h-5" />
-                    {{ formatScore(stats.communityFavorite.averageScore) }}
+                    <AnimatedNumber :value="stats.communityFavorite.averageScore" :decimals="1" />
                     <span class="text-xs font-semibold text-base-content/70">
                       ({{ stats.communityFavorite.totalRatings }} reviews)
                     </span>
@@ -1158,7 +1167,7 @@
 
               <div
                 id="wrapped-summary-card"
-                class="bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 rounded-3xl p-5 sm:p-7 max-w-md mx-auto border-2 border-amber-500/40 shadow-2xl space-y-4 text-left relative overflow-hidden story-step-2"
+                class="foil-shimmer bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 rounded-3xl p-5 sm:p-7 max-w-md mx-auto border-2 border-amber-500/40 shadow-2xl space-y-4 text-left relative overflow-hidden story-step-2"
               >
                 <div class="flex items-center justify-between border-b border-amber-500/20 pb-3.5">
                   <div>
@@ -1327,6 +1336,11 @@ import BeerBubblesBackdrop from './animations/BeerBubblesBackdrop.vue';
 import BeerPourFill from './animations/BeerPourFill.vue';
 import BeerCapPopIcon from './animations/BeerCapPopIcon.vue';
 import BeerCheersIcon from './animations/BeerCheersIcon.vue';
+import AnimatedNumber from './animations/AnimatedNumber.vue';
+import GoldenRaysBackdrop from './animations/GoldenRaysBackdrop.vue';
+import HopMaltBackdrop from './animations/HopMaltBackdrop.vue';
+import AdventDoorsBackdrop from './animations/AdventDoorsBackdrop.vue';
+import DivisiveSplitBackdrop from './animations/DivisiveSplitBackdrop.vue';
 
 type SlideId =
   | 'intro'
@@ -1523,6 +1537,24 @@ const bubbleTone = computed<'amber' | 'emerald' | 'rose' | 'indigo'>(() => {
   }
   return 'amber';
 });
+
+const showGoldenRays = computed(
+  () =>
+    activeSlide.value === 'intro' ||
+    activeSlide.value === 'top-five' ||
+    activeSlide.value === 'community-favorite',
+);
+
+const showHopMalt = computed(
+  () =>
+    activeSlide.value === 'chapter-taste' ||
+    activeSlide.value === 'tasting-profile' ||
+    activeSlide.value === 'beer-age',
+);
+
+const showAdventDoors = computed(
+  () => activeSlide.value === 'chapter-journey' || activeSlide.value === 'advent-streak',
+);
 
 const pourFillPercent = computed<number | null>(() => {
   if (activeSlide.value === 'act-taste') {
@@ -1745,6 +1777,52 @@ defineExpose({ goToSlide, nextSlide, prevSlide, visibleSlides, currentSlide });
   animation: pin-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
 }
 
+.dawn-arc-glow {
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 100%,
+    rgba(251, 191, 36, 0.28) 0%,
+    rgba(245, 158, 11, 0.12) 45%,
+    transparent 75%
+  );
+  animation: dawn-rise 1.2s ease-out both;
+}
+
+@keyframes dawn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.foil-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(254, 243, 199, 0.16) 50%,
+    transparent 58%
+  );
+  transform: translateX(-100%);
+  animation: foil-sweep 6s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes foil-sweep {
+  0%,
+  72% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slide-next-enter-active,
   .slide-next-leave-active,
@@ -1757,8 +1835,14 @@ defineExpose({ goToSlide, nextSlide, prevSlide, visibleSlides, currentSlide });
   .story-step-2,
   .story-step-3,
   .story-bar-fill,
-  .story-pin-pop {
+  .story-pin-pop,
+  .dawn-arc-glow {
     animation: none;
+  }
+
+  .foil-shimmer::after {
+    animation: none;
+    display: none;
   }
 }
 </style>
