@@ -89,6 +89,7 @@ describe('Advent Calendar End-to-End User Flow', () => {
     };
     pb.collection = vi.fn().mockReturnValue({
       create: vi.fn().mockResolvedValue(newReview),
+      getFullList: vi.fn().mockResolvedValue([]),
     });
 
     const submitResult = await reviewsStore.submitReview({

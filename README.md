@@ -24,8 +24,9 @@ De applicatie bevat een 24-daagse bier-adventskalender, een beveiligde community
 
 ### 1. Repository & Afhankelijkheden
 ```bash
-# In de root map van egel-bier-adventbox
-pnpm install
+pnpm --dir frontend install
+pnpm --dir backend install
+pnpm --dir backend download
 ```
 
 ### 2. PocketBase Backend Starten
@@ -56,22 +57,20 @@ Open [http://localhost:5173/](http://localhost:5173/) in je browser.
 De Docker-image bevat één proces: PocketBase serveert zowel de API als de gebouwde Vue-app op dezelfde origin. Er is dus geen aparte frontend-host of CORS-configuratie nodig.
 
 ```bash
-docker compose up -d --build
+# Productie (prebuilt image uit compose.yaml)
+docker compose up -d
+
+# Lokaal bouwen (compose.local.yaml)
+docker compose -f compose.local.yaml up -d --build
 ```
 
-De compose-configuratie forceert standaard `linux/arm64`. Gebruik voor een x86_64-server:
-
-```bash
-DOCKER_PLATFORM=linux/amd64 docker compose up -d --build
-```
-
-Open daarna `http://<server>:8090`. De named volume `pocketbase_data` bewaart de database, uploads en PocketBase-instellingen tussen deploys. Maak eerst een beheerder aan:
+Open daarna `http://<server>:7090` (intern luistert PocketBase op poort `8090`). De named volume `pocketbase_data` bewaart de database, uploads en PocketBase-instellingen tussen deploys. Maak eerst een beheerder aan:
 
 ```bash
 docker compose exec adventbox ./pocketbase superuser upsert admin@example.com 'kies-een-sterk-uniek-wachtwoord'
 ```
 
-Log vervolgens in via `http://<server>:8090/_/` om de 24 bieren toe te voegen en deelnemers uit te nodigen. Gebruik HTTPS via een reverse proxy (bijvoorbeeld Caddy, Traefik of nginx) en maak periodieke back-ups van de `pocketbase_data` volume.
+Log vervolgens in via `http://<server>:7090/_/` om de bieren toe te voegen en deelnemers uit te nodigen. Gebruik HTTPS via een reverse proxy (bijvoorbeeld Caddy, Traefik of nginx) en maak periodieke back-ups van de `pocketbase_data` volume.
 
 ---
 
@@ -90,4 +89,4 @@ Log vervolgens in via `http://<server>:8090/_/` om de 24 bieren toe te voegen en
 
 4. **Admin Beheerpaneel & Invite-Only Deelnemersbeheer (`/admin`)**:
    - **Bierbeheer & TipTap WYSIWYG Editor**: Volledige controle over de 24 bieren, verhalen en specificaties.
-   - **Deelnemers Beheren**: Nieuwe proevers uitnodigen/aanmaken met naam, e-mail en wachtwoord.
+   - **Deelnemers Beheren**: Nieuwe proevers uitnodigen/aanmaken met naam en e-mailadres (wachtwoordloos inloggen via OTP-verificatiecode).

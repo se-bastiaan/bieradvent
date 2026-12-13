@@ -12,7 +12,7 @@
     "format:check": "pnpm --dir frontend format:check",
     "prepare": "git config core.hooksPath .githooks",
     "seed": "cd backend && pnpm tsx seed.ts",
-    "test": "pnpm --filter frontend test",
-    "dev": "pnpm --filter frontend dev"
+    "test": "pnpm --dir frontend test",
+    "dev": "pnpm --dir frontend dev"
   }
 }

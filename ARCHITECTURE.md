@@ -22,7 +22,7 @@ Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samenge
 | :--- | :--- | :--- |
 | **Frontend Framework** | Vue 3 (Composition API, `<script setup>`) | — |
 | **Build Tool** | Vite | — |
-| **TypeScript** | ~~6.x~~ → **7.0.2** | *→ Wijziging: gebruiker verzocht expliciet TypeScript 7.0.2. `vue-tsc` is vervangen door `tsc --noEmit` in het build-script vanwege een bekende subpath-exportbug in `vue-tsc 3.x` met TS 7.* |
+| **TypeScript** | TypeScript 6/7 (`vue-tsc` + `@typescript/native`) | *→ Wijziging: `typecheck` draait `vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json` voor volledige SFC- en script-typechecking.* |
 | **Package Manager** | ~~npm~~ → **pnpm** | *→ Wijziging: gebruiker gaf voorkeur aan pnpm + workspaces.* |
 | **Styling & UI** | TailwindCSS v4 + DaisyUI 5 | Geünificeerd `egelbier` thema met warm-donkere moutachtergronden en hoog-contrast amber/goud accenten. |
 | **Icon Library** | ~~Lucide Vue~~ → **Heroicons** (`@heroicons/vue`) | *→ Wijziging: gebruiker gaf voorkeur aan Heroicons.* |
@@ -30,7 +30,7 @@ Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samenge
 | **State Management** | Pinia (Auth, Beers, Reviews, Advent status) | — |
 | **Routing** | Vue Router | — |
 | **Animaties** | canvas-confetti | Confetti-animatie na het indienen van een review. |
-| **Backend & Database** | PocketBase v0.25.9 (standalone binary) | REST API + realtime, lokaal zelfgehost. |
+| **Backend & Database** | PocketBase v0.43.1 (standalone binary, JS SDK `^0.29.0`) | REST API + hooks (`pb_hooks/`) + migrations (`pb_migrations/`), lokaal zelfgehost. |
 | **Taal** | Volledig **Nederlands (NL)** | Alle UI-teksten, knoppen, verhalen en notificaties in het Nederlands. |
 
 ---
@@ -78,7 +78,7 @@ Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samenge
 - **Geen openbare registratie**: de `/inloggen` pagina heeft geen registratieknop.
 - **PocketBase `createRule`**: uitsluitend admins mogen nieuwe `users`-records aanmaken.
 - **Deelnemersbeheer in Admin** (`AdminDashboardView.vue`, tab "Deelnemers & Uitnodigingen"):
-  - Nieuwe proevers aanmaken met naam, e-mail en initieel wachtwoord.
+  - Nieuwe proevers aanmaken met naam en e-mailadres (wachtwoordloos inloggen via eenmalige OTP-code per e-mail).
   - Overzicht van alle proevers en hun ingeleverde reviews.
   - Proevers verwijderen.
 - **Bierbeheer & TipTap WYSIWYG Editor** (`AdminBeerEditView.vue`): volledige controle over alle 24 bieren.
