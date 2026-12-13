@@ -890,10 +890,11 @@
               class="text-center space-y-5 max-w-md mx-auto"
             >
               <div class="space-y-1 story-step-1">
+                <BeerCheersIcon class="mx-auto" />
                 <p class="text-xs sm:text-sm font-semibold text-base-content/75">
                   {{ storyCopy.beerBuddy.leadIn }}
                 </p>
-                <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw Bierbuddy 🤝</h3>
+                <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw Bierbuddy</h3>
               </div>
 
               <!-- Overlapping Avatars + Match Pill -->
@@ -905,12 +906,12 @@
                     {{ firstName.charAt(0).toUpperCase() }}
                   </div>
                   <span
-                    class="-mx-2.5 z-10 badge badge-warning badge-lg font-black text-neutral-950 text-xs px-3 py-2.5 shadow-xl"
+                    class="-mx-2 z-10 inline-flex items-center justify-center rounded-full bg-neutral-950 text-amber-300 border-2 border-amber-400 ring-4 ring-base-100/90 font-black text-sm tabular-nums px-3.5 py-1.5 shadow-xl"
                   >
                     <AnimatedNumber :value="stats.beerBuddy.matchPercentage" suffix="%" />
                   </span>
                   <div
-                    class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-amber-700 border-2 border-amber-200/70 text-neutral-950 font-black text-xl flex items-center justify-center shadow-lg"
+                    class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-amber-700 border-2 border-amber-200/80 text-neutral-950 font-black text-xl flex items-center justify-center shadow-lg"
                   >
                     {{ stats.beerBuddy.userName.charAt(0).toUpperCase() }}
                   </div>
