@@ -340,8 +340,14 @@ const currentDayNumber = computed(() => {
     return getBeerDayNumber(beer.value.unlock_date, 1);
   }
   const raw = String(props.day || route.params.day || '1');
-  const parsed = parseInt(raw, 10);
-  return Number.isNaN(parsed) ? 1 : parsed;
+  const lockedStub = beersStore.beers.find((b) => b.id === raw);
+  if (lockedStub?.unlock_date) {
+    return getBeerDayNumber(lockedStub.unlock_date, 1);
+  }
+  if (/^\d+$/.test(raw)) {
+    return parseInt(raw, 10);
+  }
+  return 1;
 });
 
 const dayBeers = computed(() => {
@@ -409,10 +415,9 @@ async function loadBeerData() {
     // Check if param matches an ID first
     found = beersStore.beers.find((b) => b.id === param) || null;
     if (!found) {
-      // Maybe it's a day number
-      const dayNum = parseInt(param, 10);
-      if (!Number.isNaN(dayNum)) {
-        found = await beersStore.getBeerByDay(dayNum);
+      // Maybe it's a pure numeric day number (avoid parsing alphanumeric PocketBase IDs starting with digits)
+      if (/^\d+$/.test(param)) {
+        found = await beersStore.getBeerByDay(parseInt(param, 10));
       } else {
         found = await beersStore.getBeerById(param);
       }

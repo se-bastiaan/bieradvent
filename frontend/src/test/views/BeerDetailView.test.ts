@@ -76,6 +76,22 @@ describe('BeerDetailView.vue', () => {
     expect(wrapper.text()).not.toContain('Admin Voorvertoning');
   });
 
+  it('shows the correct day number on the locked screen when opened by PocketBase beer ID', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-01');
+
+    const authStore = useAuthStore();
+    authStore.user = null;
+
+    // mockBeers[14] has id 'beer_15' and unlock_date '2026-12-15'
+    const wrapper = mountView({ day: mockBeers[14].id });
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(wrapper.text()).toContain('Dag 15 is vergrendeld');
+    expect(wrapper.text()).toContain('15 / 24');
+    expect(wrapper.text()).not.toContain('Dag 1 is vergrendeld');
+  });
+
   it('renders full beer details when beer is unlocked', async () => {
     const beersStore = useBeersStore();
     beersStore.setSimulatedDate('2026-12-10'); // Dec 5 is unlocked
