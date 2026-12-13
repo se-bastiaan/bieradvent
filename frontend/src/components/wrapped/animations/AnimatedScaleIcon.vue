@@ -81,7 +81,9 @@ const tiltAngle = computed(() => {
 <style scoped>
 .scale-beam {
   transform-origin: 48px 22px;
-  animation: scale-settle 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+  animation:
+    scale-settle 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both,
+    scale-balance-sway 3.6s ease-in-out 1.05s infinite;
 }
 
 @keyframes scale-settle {
@@ -93,6 +95,16 @@ const tiltAngle = computed(() => {
   }
   100% {
     transform: rotate(var(--tilt-angle, 0deg));
+  }
+}
+
+@keyframes scale-balance-sway {
+  0%,
+  100% {
+    transform: rotate(var(--tilt-angle, 0deg));
+  }
+  50% {
+    transform: rotate(calc(var(--tilt-angle, 0deg) + 3deg));
   }
 }
 

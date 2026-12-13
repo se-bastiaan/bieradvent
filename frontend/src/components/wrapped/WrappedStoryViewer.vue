@@ -221,9 +221,10 @@
 
                     <div class="min-w-0 flex-1">
                       <span
-                        class="text-[10px] font-black uppercase tracking-wider text-amber-300 block"
+                        class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-300"
                       >
-                        👑 Jouw absolute nummer 1
+                        <AnimatedCrownIcon />
+                        Jouw absolute nummer 1
                       </span>
                       <h4 class="font-black text-base sm:text-lg text-white truncate">
                         {{ stats.topFive[0].beer.name }}
@@ -1071,10 +1072,11 @@
               class="text-center space-y-5 max-w-md mx-auto py-2"
             >
               <div class="space-y-1 story-step-1">
+                <AnimatedSkullIcon />
                 <p class="text-xs sm:text-sm font-semibold text-base-content/75">
                   {{ storyCopy.communityLeast.leadIn }}
                 </p>
-                <h3 class="text-2xl sm:text-3xl font-black text-white">Minst populaire bier 💀</h3>
+                <h3 class="text-2xl sm:text-3xl font-black text-white">Minst populaire bier</h3>
               </div>
 
               <router-link
@@ -1414,6 +1416,8 @@ import AnimatedFlameIcon from './animations/AnimatedFlameIcon.vue';
 import AnimatedLightningIcon from './animations/AnimatedLightningIcon.vue';
 import AnimatedTrophyIcon from './animations/AnimatedTrophyIcon.vue';
 import AnimatedSpeedIcon from './animations/AnimatedSpeedIcon.vue';
+import AnimatedCrownIcon from './animations/AnimatedCrownIcon.vue';
+import AnimatedSkullIcon from './animations/AnimatedSkullIcon.vue';
 
 type SlideId =
   | 'intro'

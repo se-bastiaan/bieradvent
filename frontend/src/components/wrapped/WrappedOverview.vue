@@ -351,7 +351,7 @@
           :to="`/bier/${stats.communityLeastFavorite.beer.id}`"
           class="bg-base-200 hover:bg-base-200/80 rounded-2xl p-5 border border-base-content/15 hover:border-amber-500/40 space-y-3 transition-colors block"
         >
-          <span class="text-xs font-black uppercase text-stone-300">💀 Minst populaire bier</span>
+          <span class="text-xs font-black uppercase text-stone-300">Minst populaire bier</span>
           <div class="flex items-center gap-3">
             <WrappedBeerThumb :beer="stats.communityLeastFavorite.beer" size="md" />
             <div class="min-w-0">
