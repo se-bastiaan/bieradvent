@@ -889,10 +889,55 @@ describe('Wrapped Calculation Service', () => {
         expect(stats.beerAge!.weightedEbc!).toBeGreaterThan(55);
 
         expect(stats.adventDays).toEqual([
-          { day: 1, status: 'late', inLongestStreak: false },
-          { day: 2, status: 'on-time', inLongestStreak: true },
-          { day: 3, status: 'on-time', inLongestStreak: true },
-          { day: 4, status: 'missed', inLongestStreak: false },
+          { day: 1, beerCount: 1, onTimeCount: 0, status: 'late', inLongestStreak: false },
+          { day: 2, beerCount: 1, onTimeCount: 1, status: 'on-time', inLongestStreak: true },
+          { day: 3, beerCount: 1, onTimeCount: 1, status: 'on-time', inLongestStreak: true },
+          { day: 4, beerCount: 1, onTimeCount: 0, status: 'missed', inLongestStreak: false },
+        ]);
+      });
+
+      it('groups multiple beers on the same calendar day into a single adventDays tile and day-based streak', () => {
+        const b1 = makeBeer({ id: 'b1', unlock_date: '2026-12-01 00:00:00.000Z' });
+        const b2a = makeBeer({ id: 'b2a', unlock_date: '2026-12-02 00:00:00.000Z' });
+        const b2b = makeBeer({ id: 'b2b', unlock_date: '2026-12-02 00:00:00.000Z' });
+        const user: User = { id: 'u1', email: 'u1@test.nl', name: 'Tom', role: 'user' };
+
+        const r1 = makeReview({
+          id: 'r1',
+          beer: 'b1',
+          user: 'u1',
+          score: 8.0,
+          created: '2026-12-01T19:00:00.000Z',
+        });
+        const r2a = makeReview({
+          id: 'r2a',
+          beer: 'b2a',
+          user: 'u1',
+          score: 8.5,
+          created: '2026-12-02T19:00:00.000Z',
+        });
+        const r2b = makeReview({
+          id: 'r2b',
+          beer: 'b2b',
+          user: 'u1',
+          score: 7.5,
+          created: '2026-12-04T19:00:00.000Z', // late
+        });
+
+        const stats = calculateWrappedStats(
+          user,
+          [b1, b2a, b2b],
+          { b1: r1, b2a: r2a, b2b: r2b },
+          { b1: [r1], b2a: [r2a], b2b: [r2b] },
+        );
+
+        // 3 beers across 2 calendar days -> 2 tiles, day 2 has beerCount 2 and partial status
+        expect(stats.totalBeers).toBe(3);
+        expect(stats.sameDayCount).toBe(2);
+        expect(stats.longestSameDayStreak).toBe(2);
+        expect(stats.adventDays).toEqual([
+          { day: 1, beerCount: 1, onTimeCount: 1, status: 'on-time', inLongestStreak: true },
+          { day: 2, beerCount: 2, onTimeCount: 1, status: 'partial', inLongestStreak: true },
         ]);
       });
     });

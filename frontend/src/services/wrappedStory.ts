@@ -87,9 +87,14 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
   const avgFormatted = formatScore(stats.averageScore);
 
   // Intro (spoiler-free!)
+  const calendarDaysCount = stats.adventDays.length;
+  const introBody =
+    calendarDaysCount > 0 && stats.totalBeers > calendarDaysCount
+      ? `${calendarDaysCount} dagen, ${stats.totalBeers} bieren — en elke slok vertelde iets over jou. Klaar om terug te kijken?`
+      : `${stats.totalBeers} bieren, stuk voor stuk geproefd — en elke slok vertelde iets over jou. Klaar om terug te kijken?`;
   const intro = {
     greeting: `December zit erop, ${safeName}.`,
-    body: `${stats.totalBeers} deurtjes gingen open — en elke slok vertelde iets over jou. Klaar om terug te kijken?`,
+    body: introBody,
   };
 
   // Act 1 Chapter Opener: Jouw Smaak
@@ -202,7 +207,8 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
   let streakHeadline = 'Jouw eigen ritme';
   let streakReaction = `Je opende ${stats.sameDayCount} keer op de adventdag zelf — de rest precies wanneer het jou uitkwam.`;
   if (stats.isWareAdventist) {
-    streakHeadline = `${stats.totalBeers} dagen. ${stats.totalBeers} deurtjes. Geen één gemist.`;
+    const daysLabel = stats.adventDays.length || stats.totalBeers;
+    streakHeadline = `${daysLabel} dagen. ${stats.totalBeers} bieren. Geen één gemist.`;
     streakReaction = 'Een legendarische prestatie!';
   } else if (stats.longestSameDayStreak >= 7) {
     streakHeadline = `${stats.longestSameDayStreak} dagen op rij op tijd!`;

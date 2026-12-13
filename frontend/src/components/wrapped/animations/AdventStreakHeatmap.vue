@@ -4,12 +4,23 @@
       <div
         v-for="(tile, idx) in days"
         :key="`${tile.day}-${idx}`"
-        class="heatmap-tile aspect-square rounded-lg flex items-center justify-center text-[11px] font-black border transition-transform"
+        class="heatmap-tile relative aspect-square rounded-lg flex items-center justify-center text-[11px] font-black border transition-transform"
         :class="tileClass(tile)"
         :style="{ animationDelay: `${Math.min(idx * 24, 520)}ms` }"
         :title="tileTitle(tile)"
       >
-        {{ tile.day }}
+        <span>{{ tile.day }}</span>
+        <span
+          v-if="tile.beerCount > 1"
+          class="absolute -top-1 -right-1 px-1 rounded-full text-[8px] leading-tight font-black shadow"
+          :class="
+            tile.inLongestStreak
+              ? 'bg-neutral-950 text-amber-300 border border-amber-300/60'
+              : 'bg-amber-400 text-neutral-950'
+          "
+        >
+          {{ tile.beerCount }}×
+        </span>
       </div>
     </div>
 
@@ -46,6 +57,9 @@ function tileClass(tile: AdventDayTile): string {
   if (tile.status === 'on-time') {
     return 'bg-emerald-500/25 text-emerald-300 border-emerald-400/45';
   }
+  if (tile.status === 'partial') {
+    return 'bg-emerald-500/15 text-amber-200 border-amber-400/45';
+  }
   if (tile.status === 'late') {
     return 'bg-base-300/90 text-stone-300 border-amber-500/25';
   }
@@ -53,8 +67,11 @@ function tileClass(tile: AdventDayTile): string {
 }
 
 function tileTitle(tile: AdventDayTile): string {
-  if (tile.inLongestStreak) return `Dag ${tile.day}: op tijd (langste streak)`;
-  if (tile.status === 'on-time') return `Dag ${tile.day}: op de adventdag geproefd`;
+  const countSuffix =
+    tile.beerCount > 1 ? ` (${tile.onTimeCount}/${tile.beerCount} bieren op tijd)` : '';
+  if (tile.inLongestStreak) return `Dag ${tile.day}${countSuffix}: op tijd (langste streak)`;
+  if (tile.status === 'on-time') return `Dag ${tile.day}${countSuffix}: op de adventdag geproefd`;
+  if (tile.status === 'partial') return `Dag ${tile.day}${countSuffix}: deels op tijd geproefd`;
   if (tile.status === 'late') return `Dag ${tile.day}: later geproefd`;
   return `Dag ${tile.day}: niet beoordeeld`;
 }

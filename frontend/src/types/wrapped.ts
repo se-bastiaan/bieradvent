@@ -88,10 +88,12 @@ export interface BeerAgeStats {
   weightedEbc: number | null;
 }
 
-export type AdventDayStatus = 'on-time' | 'late' | 'missed';
+export type AdventDayStatus = 'on-time' | 'partial' | 'late' | 'missed';
 
 export interface AdventDayTile {
   day: number;
+  beerCount: number;
+  onTimeCount: number;
   status: AdventDayStatus;
   inLongestStreak: boolean;
 }

@@ -964,45 +964,85 @@ export function calculateWrappedStats(
     };
   }
 
-  // 10. Same-Day Advent Streak & 24-day visual heatmap
+  // 10. Same-Day Advent Streak & visual calendar heatmap (grouped by calendar day so multi-beer days stay 1 tile)
   // Compare review date with beer's unlock_date in Europe/Amsterdam timezone
   const sortedBeersByDate = [...beers].sort(compareBeerUnlockDates);
 
+  interface DayBucket {
+    key: string;
+    day: number;
+    beerCount: number;
+    onTimeCount: number;
+    reviewedCount: number;
+  }
+
+  const dayBuckets: DayBucket[] = [];
+  const bucketByKey = new Map<string, DayBucket>();
   let sameDayCount = 0;
+
+  sortedBeersByDate.forEach((beer, index) => {
+    const userRev = userReviewsByBeer[beer.id];
+    const unlockDate = beer.unlock_date ? parseToPlainDate(beer.unlock_date) : null;
+    const dateKey = unlockDate ? unlockDate.toString() : `beer-${beer.id}`;
+    const day = unlockDate ? unlockDate.day : index + 1;
+
+    let bucket = bucketByKey.get(dateKey);
+    if (!bucket) {
+      bucket = { key: dateKey, day, beerCount: 0, onTimeCount: 0, reviewedCount: 0 };
+      bucketByKey.set(dateKey, bucket);
+      dayBuckets.push(bucket);
+    }
+
+    bucket.beerCount++;
+    if (userRev) {
+      bucket.reviewedCount++;
+      if (userRev.created && unlockDate) {
+        const reviewDate = parseToPlainDate(userRev.created);
+        if (reviewDate && reviewDate.equals(unlockDate)) {
+          bucket.onTimeCount++;
+          sameDayCount++;
+        }
+      }
+    }
+  });
+
   let currentStreak = 0;
   let currentStreakStart = -1;
   let longestSameDayStreak = 0;
   let longestStreakStart = -1;
   let longestStreakEnd = -1;
 
-  const adventDays: AdventDayTile[] = sortedBeersByDate.map((beer, index) => {
-    const userRev = userReviewsByBeer[beer.id];
-    const unlockDate = beer.unlock_date ? parseToPlainDate(beer.unlock_date) : null;
-    const day = unlockDate ? unlockDate.day : index + 1;
+  const adventDays: AdventDayTile[] = dayBuckets.map((bucket, index) => {
+    const hasOnTime = bucket.onTimeCount > 0;
+    const status: AdventDayTile['status'] =
+      bucket.onTimeCount === bucket.beerCount
+        ? 'on-time'
+        : hasOnTime
+          ? 'partial'
+          : bucket.reviewedCount > 0
+            ? 'late'
+            : 'missed';
 
-    let isOnTime = false;
-    if (userRev && userRev.created && unlockDate) {
-      const reviewDate = parseToPlainDate(userRev.created);
-      if (reviewDate && reviewDate.equals(unlockDate)) {
-        isOnTime = true;
-      }
-    }
-
-    if (isOnTime) {
+    if (hasOnTime) {
       if (currentStreak === 0) currentStreakStart = index;
-      sameDayCount++;
       currentStreak++;
       if (currentStreak > longestSameDayStreak) {
         longestSameDayStreak = currentStreak;
         longestStreakStart = currentStreakStart;
         longestStreakEnd = index;
       }
-      return { day, status: 'on-time', inLongestStreak: false };
+    } else {
+      currentStreak = 0;
+      currentStreakStart = -1;
     }
 
-    currentStreak = 0;
-    currentStreakStart = -1;
-    return { day, status: userRev ? 'late' : 'missed', inLongestStreak: false };
+    return {
+      day: bucket.day,
+      beerCount: bucket.beerCount,
+      onTimeCount: bucket.onTimeCount,
+      status,
+      inLongestStreak: false,
+    };
   });
 
   if (longestSameDayStreak > 0 && longestStreakStart >= 0 && longestStreakEnd >= 0) {
@@ -1014,7 +1054,10 @@ export function calculateWrappedStats(
   }
 
   const isWareAdventist =
-    totalBeers >= 24 && sameDayCount === totalBeers && longestSameDayStreak === totalBeers;
+    totalBeers >= 24 &&
+    sameDayCount === totalBeers &&
+    adventDays.length > 0 &&
+    longestSameDayStreak === adventDays.length;
 
   // 11. You vs the crowd (Generosity)
   // Compare user's average score with community average across beers that also have other reviewers
