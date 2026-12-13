@@ -60,9 +60,14 @@
 
     <!-- DaisyUI Tabs Lifted Component -->
     <div
+      role="tablist"
+      aria-label="Beheer secties"
       class="tabs tabs-box tabs-lg bg-base-200 shadow-xl border border-base-content/10 overflow-hidden"
     >
       <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'beers'"
         class="tab font-black text-sm transition-all"
         :class="{ 'tab-active text-primary font-black': activeTab === 'beers' }"
         @click="activeTab = 'beers'"
@@ -70,6 +75,9 @@
         Bierbeheer ({{ beersStore.beers.length }})
       </button>
       <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'users'"
         class="tab font-black text-sm transition-all"
         :class="{ 'tab-active text-primary font-black': activeTab === 'users' }"
         @click="activeTab = 'users'"
@@ -309,10 +317,16 @@
                       v-if="part.id !== authStore.user?.id"
                       class="btn btn-xs btn-error"
                       title="Verwijder deelnemer"
-                      @click="handleDeleteUser(part.id, part.name)"
+                      :aria-label="`Verwijder deelnemer ${part.name}`"
+                      @click="openDeleteUserModal(part.id, part.name)"
                     >
                       <TrashIcon class="w-3.5 h-3.5" />
                     </button>
+                  </td>
+                </tr>
+                <tr v-if="authStore.participants.length === 0">
+                  <td colspan="5" class="text-center py-8 text-base-content/60 text-sm">
+                    Nog geen deelnemers uitgenodigd.
                   </td>
                 </tr>
               </tbody>
@@ -357,6 +371,16 @@
         <button>Sluiten</button>
       </form>
     </dialog>
+
+    <ConfirmDialog
+      :open="!!userToDelete"
+      title="Deelnemer verwijderen"
+      :message="`Weet je zeker dat je deelnemer '${userToDelete?.name ?? ''}' wilt verwijderen?`"
+      confirm-label="Verwijderen"
+      :loading="deletingUser"
+      @confirm="confirmDeleteUser"
+      @cancel="userToDelete = null"
+    />
   </div>
 </template>
 
@@ -365,6 +389,8 @@ import { ref, reactive, computed, onMounted } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
+import { useToast } from '@/composables/useToast';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import {
   ShieldCheckIcon,
   EyeIcon,
@@ -466,13 +492,23 @@ function getReviewCountForBeer(beerId: string): number {
   return (reviewsStore.reviewsByBeer[beerId] || []).length;
 }
 
-function getUserReviewCount(userId: string): number {
-  let count = 0;
+const userReviewCounts = computed(() => {
+  const counts = new Map<string, number>();
   for (const list of Object.values(reviewsStore.reviewsByBeer)) {
-    count += list.filter((r) => r.user === userId).length;
+    for (const r of list) {
+      counts.set(r.user, (counts.get(r.user) ?? 0) + 1);
+    }
   }
-  return count;
+  return counts;
+});
+
+function getUserReviewCount(userId: string): number {
+  return userReviewCounts.value.get(userId) ?? 0;
 }
+
+const { showToast } = useToast();
+const userToDelete = ref<{ id: string; name: string } | null>(null);
+const deletingUser = ref(false);
 
 async function handleCreateUser() {
   creatingUser.value = true;
@@ -486,6 +522,7 @@ async function handleCreateUser() {
       role: 'user',
     });
     userSuccessMsg.value = `Deelnemer "${newUser.name}" (${newUser.email}) succesvol aangemaakt!`;
+    showToast(`Deelnemer "${newUser.name}" uitgenodigd!`, 'success');
     newUser.name = '';
     newUser.email = '';
     setTimeout(() => {
@@ -498,9 +535,23 @@ async function handleCreateUser() {
   }
 }
 
-async function handleDeleteUser(id: string, name: string) {
-  if (confirm(`Weet je zeker dat je deelnemer "${name}" wilt verwijderen?`)) {
-    await authStore.deleteParticipant(id);
+function openDeleteUserModal(id: string, name: string) {
+  userToDelete.value = { id, name };
+}
+
+async function confirmDeleteUser() {
+  if (!userToDelete.value) return;
+  deletingUser.value = true;
+  try {
+    const ok = await authStore.deleteParticipant(userToDelete.value.id);
+    if (ok) {
+      showToast(`Deelnemer "${userToDelete.value.name}" verwijderd.`, 'info');
+    } else {
+      showToast('Kon deelnemer niet verwijderen.', 'error');
+    }
+  } finally {
+    deletingUser.value = false;
+    userToDelete.value = null;
   }
 }
 </script>

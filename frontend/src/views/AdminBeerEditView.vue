@@ -56,7 +56,7 @@
           1. Kalender & Basisgegevens
         </h2>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <fieldset class="fieldset">
             <label class="label label-text text-sm font-semibold text-stone-200 pb-1">
               Ontgrendeldatum *

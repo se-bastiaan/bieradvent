@@ -38,7 +38,7 @@
           </div>
         </div>
         <router-link
-          :to="`/inloggen?redirect=/bier/${beerDay}`"
+          :to="{ path: '/inloggen', query: { redirect: route.fullPath } }"
           class="btn btn-primary btn-sm text-neutral-950 font-black rounded-xl px-6"
         >
           Inloggen
@@ -49,7 +49,7 @@
       <form v-else class="space-y-6" @submit.prevent="handleSubmit">
         <!-- 1. Score Selector (DaisyUI component) -->
         <div class="form-control">
-          <label class="label">
+          <label for="beer-score-slider" class="label">
             <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
               1. Kies jouw score (1 - 10) *
             </span>
@@ -69,6 +69,7 @@
               v-for="tag in availableTags"
               :key="tag"
               type="button"
+              :aria-pressed="selectedTags.includes(tag)"
               class="btn btn-sm rounded-xl transition-all"
               :class="
                 selectedTags.includes(tag)
@@ -84,13 +85,14 @@
 
         <!-- 3. Review Comment / Proefnotities -->
         <div class="form-control">
-          <label class="label">
-            <span class="label-text font-black text-xs uppercase tracking-wider text-warning mb-4">
+          <label for="review-comment" class="label">
+            <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
               3. Jouw proefnotities & toelichting (optioneel)
             </span>
           </label>
           <!-- DaisyUI Textarea -->
           <textarea
+            id="review-comment"
             v-model="formComment"
             rows="3"
             placeholder="Wat viel je op aan de geur, smaak, schuimkraag en afdronk? Wat vind je van de smaakbalans?"
@@ -122,10 +124,12 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useReviewsStore } from '@/stores/reviews';
+import { useToast } from '@/composables/useToast';
+import { triggerConfetti } from '@/services/motion';
 import RatingSelector from './RatingSelector.vue';
-import confetti from 'canvas-confetti';
 import { PencilSquareIcon, UserCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps<{
@@ -134,11 +138,13 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'submitted'): void;
+  (e: 'submitted', payload: { isFirstReview: boolean }): void;
 }>();
 
+const route = useRoute();
 const authStore = useAuthStore();
 const reviewsStore = useReviewsStore();
+const { showToast } = useToast();
 
 const availableTags = [
   '🍋 Citrus',
@@ -151,7 +157,7 @@ const availableTags = [
   '🍫 Chocolade & Cacao',
   '☕ Koffie & Espresso',
   '🛢️ Hout & Vanille',
-  '🍌 Rijp fruit',
+  '🍌 Rijp Fruit',
   '🌿 Kruidig & Peperig',
   '🧪 Zuurtje',
   '🪵 Gerookt',
@@ -163,7 +169,7 @@ const availableTags = [
   '⚡ Strak & Droog',
   '💥 Uitgesproken Bitter',
   '🍭 Zoet & Rijk',
-  '⚖️ Goed In Balans',
+  '⚖️ Goed in Balans',
   '🌊 Waterig / Dun',
 ];
 
@@ -213,6 +219,7 @@ function toggleTag(tag: string) {
 
 async function handleSubmit() {
   errorMessage.value = null;
+  const wasEditing = isEditing.value;
   const res = await reviewsStore.submitReview({
     beerId: props.beerId,
     score: formScore.value,
@@ -221,13 +228,17 @@ async function handleSubmit() {
   });
 
   if (res.success) {
-    confetti({
+    void triggerConfetti({
       particleCount: 80,
       spread: 70,
       origin: { y: 0.6 },
       colors: ['#f59e0b', '#d97706', '#10b981', '#ffffff'],
     });
-    emit('submitted');
+    showToast(
+      wasEditing ? 'Beoordeling bijgewerkt!' : 'Beoordeling opgeslagen — groepsscore ontgrendeld!',
+      'success',
+    );
+    emit('submitted', { isFirstReview: !wasEditing });
   } else {
     errorMessage.value = res.error || 'Er is een fout opgetreden bij het indienen.';
   }

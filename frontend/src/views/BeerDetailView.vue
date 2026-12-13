@@ -17,6 +17,7 @@
           :to="`/bier/${currentDayNumber - 1}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           title="Vorige dag"
+          aria-label="Vorige dag"
         >
           <ChevronLeftIcon class="w-4 h-4" />
         </router-link>
@@ -30,16 +31,27 @@
           :to="`/bier/${currentDayNumber + 1}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           title="Volgende dag"
+          aria-label="Volgende dag"
         >
           <ChevronRightIcon class="w-4 h-4" />
         </router-link>
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="loading" class="text-center py-24">
-      <span class="loading loading-spinner loading-lg text-warning"></span>
-      <p class="text-xs sm:text-sm text-stone-300 mt-3 font-bold">Biergegevens ophalen...</p>
+    <!-- Loading Skeleton -->
+    <div
+      v-if="loading"
+      class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-pulse"
+      aria-busy="true"
+      aria-label="Biergegevens ophalen"
+    >
+      <div
+        class="lg:col-span-4 h-80 lg:h-[480px] rounded-3xl bg-base-200 border border-amber-500/15"
+      ></div>
+      <div class="lg:col-span-8 space-y-5">
+        <div class="h-48 rounded-3xl bg-base-200 border border-amber-500/15"></div>
+        <div class="h-64 rounded-3xl bg-base-200 border border-amber-500/15"></div>
+      </div>
     </div>
 
     <!-- Locked State Screen -->
@@ -246,16 +258,18 @@
           </div>
         </div>
 
-        <!-- 1. If user HAS NOT reviewed yet and is NOT admin: Show Blind Review Lock Prompt -->
-        <template v-if="isScoreUnlocked && authStore.isAuthenticated">
-          <CommunityScoreCard :stats="beerStats" />
-          <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
-        </template>
+        <!-- 1. Community Score & Reviews (Unlocked) -->
+        <div id="community-score-anchor" class="space-y-8 scroll-mt-24">
+          <template v-if="isScoreUnlocked && authStore.isAuthenticated">
+            <CommunityScoreCard :stats="beerStats" />
+            <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
+          </template>
 
-        <!-- 2. If user HAS NOT reviewed yet and is NOT admin: Show Blind Review Lock Prompt -->
-        <template v-else-if="authStore.isAuthenticated">
-          <BlindReviewPrompt :reviewers="beerReviewers" />
-        </template>
+          <!-- 2. Blind Review Lock Prompt -->
+          <template v-else-if="authStore.isAuthenticated">
+            <BlindReviewPrompt :reviewers="beerReviewers" />
+          </template>
+        </div>
 
         <!-- 3. Review Submission Form (Always accessible to submit or update rating) -->
         <ReviewForm
@@ -270,7 +284,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { prefersReducedMotion } from '@/services/motion';
 import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -428,10 +443,20 @@ watch(
   },
 );
 
-async function handleReviewSubmitted() {
+async function handleReviewSubmitted(payload?: { isFirstReview?: boolean }) {
   if (beer.value) {
-    await reviewsStore.fetchReviewsForBeer(beer.value.id);
-    await reviewsStore.fetchUserReviews();
+    await Promise.all([
+      reviewsStore.fetchReviewsForBeer(beer.value.id),
+      reviewsStore.fetchUserReviews(),
+    ]);
+    if (payload?.isFirstReview) {
+      await nextTick();
+      const anchor = document.getElementById('community-score-anchor');
+      anchor?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
   }
 }
 </script>

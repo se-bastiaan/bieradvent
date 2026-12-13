@@ -1,13 +1,50 @@
 <template>
   <div class="space-y-8 sm:space-y-12">
-    <!-- Hero Banner -->
-    <TitleBanner v-if="hasAdventStarted" :year="wrappedYear" />
-    <WrappedHero v-if="isWrappedReady" />
-    <TodayBeerHero
-      v-if="(!isAdventFinished && hasAdventStarted) || beersStore.isSimulationActive"
-    />
-    <AdventGrid v-if="hasAdventStarted" />
-    <AdventCountdown v-else-if="!beersStore.loading" />
+    <!-- Loading Skeleton -->
+    <div
+      v-if="beersStore.loading && beersStore.beers.length === 0"
+      class="space-y-8 animate-pulse"
+      aria-busy="true"
+      aria-label="Adventbox wordt geladen"
+    >
+      <div class="h-44 sm:h-52 rounded-3xl bg-base-200 border border-amber-500/15"></div>
+      <div class="h-64 sm:h-72 rounded-3xl bg-base-200 border border-amber-500/15"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div
+          v-for="n in 8"
+          :key="n"
+          class="h-32 sm:h-56 rounded-2xl bg-base-200 border border-amber-500/10"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Error State with Retry -->
+    <div
+      v-else-if="beersStore.error && beersStore.beers.length === 0"
+      class="glass-panel rounded-3xl p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4"
+      role="alert"
+    >
+      <p class="text-lg font-black text-white">Kon de Adventbox niet laden</p>
+      <p class="text-sm text-base-content/75">{{ beersStore.error }}</p>
+      <button
+        type="button"
+        class="btn btn-primary rounded-xl font-black text-neutral-950"
+        @click="retryLoad"
+      >
+        Opnieuw proberen
+      </button>
+    </div>
+
+    <!-- Loaded Content -->
+    <template v-else>
+      <TitleBanner v-if="hasAdventStarted" :year="wrappedYear" />
+      <WrappedHero v-if="isWrappedReady" />
+      <TodayBeerHero
+        v-if="(!isAdventFinished && hasAdventStarted) || beersStore.isSimulationActive"
+      />
+      <AdventGrid v-if="hasAdventStarted" />
+      <AdventCountdown v-else />
+    </template>
   </div>
 </template>
 
@@ -55,11 +92,18 @@ const isWrappedReady = computed(() => {
   );
 });
 
+async function retryLoad() {
+  await beersStore.fetchBeers();
+  if (authStore.isAuthenticated) {
+    await reviewsStore.fetchUserReviews();
+  }
+}
+
 onMounted(async () => {
   if (beersStore.beers.length === 0) {
     await beersStore.fetchBeers();
   }
-  if (authStore.isAuthenticated) {
+  if (authStore.isAuthenticated && Object.keys(reviewsStore.userReviewsByBeer).length === 0) {
     await reviewsStore.fetchUserReviews();
   }
 });
