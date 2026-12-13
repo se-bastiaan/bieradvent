@@ -35,6 +35,14 @@
         :class="ambientGlowBottomClass"
       ></div>
 
+      <!-- Ambient Beer Carbonation & Pour Effects -->
+      <BeerBubblesBackdrop :intensity="bubbleIntensity" :tone="bubbleTone" />
+      <BeerPourFill
+        v-if="pourFillPercent !== null"
+        :key="`pour-${activeSlide}`"
+        :fill-percent="pourFillPercent"
+      />
+
       <!-- Card Header -->
       <div
         class="relative z-10 flex items-center justify-between text-xs text-base-content/60 font-bold mb-4"
@@ -373,7 +381,7 @@
                   </div>
                   <div class="h-2.5 w-full rounded-full bg-base-300 overflow-hidden">
                     <div
-                      class="h-full rounded-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 transition-all duration-500"
+                      class="story-bar-fill h-full rounded-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300"
                       :style="{ width: `${Math.max(6, Math.min(100, item.percentage))}%` }"
                     ></div>
                   </div>
@@ -462,7 +470,7 @@
                     class="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400/40 via-amber-400/40 to-amber-600/50"
                   ></div>
                   <div
-                    class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-neutral-950 shadow-md shadow-amber-400/50 transition-all"
+                    class="story-pin-pop absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-neutral-950 shadow-md shadow-amber-400/50"
                     :style="{ left: `${beerAgeSpectrumPercent}%` }"
                   ></div>
                 </div>
@@ -604,14 +612,17 @@
               </div>
             </div>
 
-            <!-- HOOFDSTUK 2: EARLIEST BEER (Digital Clock Focal Point) -->
+            <!-- HOOFDSTUK 2: EARLIEST BEER (Digital Clock Focal Point + Crown Cap Pop) -->
             <div
               v-else-if="activeSlide === 'earliest-beer' && stats.earliestBeer"
-              class="text-center space-y-5 max-w-md mx-auto py-2"
+              class="text-center space-y-4 max-w-md mx-auto py-1"
             >
-              <p class="text-sm sm:text-base font-bold text-base-content/80 story-step-1">
-                {{ storyCopy.earliestBeer.leadIn }}
-              </p>
+              <div class="space-y-1 story-step-1">
+                <BeerCapPopIcon />
+                <p class="text-sm sm:text-base font-bold text-base-content/80">
+                  {{ storyCopy.earliestBeer.leadIn }}
+                </p>
+              </div>
 
               <div class="space-y-2 py-1 story-step-2">
                 <span class="badge badge-warning badge-outline font-black text-xs px-3 py-2">
@@ -741,7 +752,7 @@
                 <div
                   class="absolute inset-0 -m-4 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none"
                 ></div>
-                <HedgehogIcon pose="chilling" class="relative w-24 h-24 sm:w-28 sm:h-28" />
+                <BeerCheersIcon class="relative" />
               </div>
 
               <div class="space-y-3 story-step-2">
@@ -795,7 +806,7 @@
                   </div>
                   <div class="h-3 rounded-full bg-base-300 overflow-hidden">
                     <div
-                      class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300"
+                      class="story-bar-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300"
                       :style="{
                         width: `${Math.max(4, Math.min(100, stats.generosity.userAverage * 10))}%`,
                       }"
@@ -813,7 +824,7 @@
                   </div>
                   <div class="h-3 rounded-full bg-base-300 overflow-hidden">
                     <div
-                      class="h-full rounded-full bg-stone-400/80"
+                      class="story-bar-fill h-full rounded-full bg-stone-400/80"
                       :style="{
                         width: `${Math.max(4, Math.min(100, stats.generosity.communityAverage * 10))}%`,
                       }"
@@ -981,7 +992,7 @@
                     <!-- User dot -->
                     <div
                       v-if="stats.mostDivisive.userScore !== undefined"
-                      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-neutral-950 shadow-md shadow-amber-400/50 z-10"
+                      class="story-pin-pop absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-neutral-950 shadow-md shadow-amber-400/50 z-10"
                       :style="{
                         left: `${Math.max(4, Math.min(96, stats.mostDivisive.userScore * 10))}%`,
                       }"
@@ -1312,6 +1323,10 @@ import {
 } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import WrappedBeerThumb from './WrappedBeerThumb.vue';
+import BeerBubblesBackdrop from './animations/BeerBubblesBackdrop.vue';
+import BeerPourFill from './animations/BeerPourFill.vue';
+import BeerCapPopIcon from './animations/BeerCapPopIcon.vue';
+import BeerCheersIcon from './animations/BeerCheersIcon.vue';
 
 type SlideId =
   | 'intro'
@@ -1473,6 +1488,50 @@ const divisiveRangeStyle = computed(() => {
     left: `${left}%`,
     width: `${Math.max(4, right - left)}%`,
   };
+});
+
+const bubbleIntensity = computed<'calm' | 'lively'>(() => {
+  if (
+    activeSlide.value === 'intro' ||
+    activeSlide.value === 'act-taste' ||
+    activeSlide.value === 'top-five' ||
+    activeSlide.value === 'community-favorite' ||
+    activeSlide.value === 'summary'
+  ) {
+    return 'lively';
+  }
+  return 'calm';
+});
+
+const bubbleTone = computed<'amber' | 'emerald' | 'rose' | 'indigo'>(() => {
+  if (activeSlide.value === 'lowest-rated' || activeSlide.value === 'community-least') {
+    return 'rose';
+  }
+  if (
+    activeSlide.value === 'chapter-journey' ||
+    activeSlide.value === 'advent-streak' ||
+    activeSlide.value === 'daily-pace'
+  ) {
+    return 'emerald';
+  }
+  if (
+    activeSlide.value === 'chapter-group' ||
+    activeSlide.value === 'beer-buddy' ||
+    activeSlide.value === 'most-divisive'
+  ) {
+    return 'indigo';
+  }
+  return 'amber';
+});
+
+const pourFillPercent = computed<number | null>(() => {
+  if (activeSlide.value === 'act-taste') {
+    return Math.round(props.stats.averageScore * 10);
+  }
+  if (activeSlide.value === 'community-favorite') {
+    return 86;
+  }
+  return null;
 });
 
 const ambientGlowTopClass = computed(() => {
@@ -1657,6 +1716,35 @@ defineExpose({ goToSlide, nextSlide, prevSlide, visibleSlides, currentSlide });
   animation: story-rise 0.36s ease-out 0.2s both;
 }
 
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.story-bar-fill {
+  transform-origin: left center;
+  animation: bar-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+@keyframes pin-pop {
+  from {
+    opacity: 0;
+    scale: 0.35;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.story-pin-pop {
+  animation: pin-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slide-next-enter-active,
   .slide-next-leave-active,
@@ -1667,7 +1755,9 @@ defineExpose({ goToSlide, nextSlide, prevSlide, visibleSlides, currentSlide });
 
   .story-step-1,
   .story-step-2,
-  .story-step-3 {
+  .story-step-3,
+  .story-bar-fill,
+  .story-pin-pop {
     animation: none;
   }
 }
