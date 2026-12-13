@@ -11,6 +11,7 @@ import {
   formatScoreDiff,
   formatDurationDutch,
   getWrappedYear,
+  buildWrappedShareText,
 } from '@/services/wrapped';
 import type { Beer, Review, User } from '@/types';
 
@@ -763,6 +764,57 @@ describe('Wrapped Calculation Service', () => {
         expect(buddy?.userId).toBe('u3');
         expect(buddy?.matchPercentage).toBe(100);
         expect(buddy?.sharedBeersCount).toBe(4);
+      });
+    });
+
+    describe('generosity edge cases & share text', () => {
+      it('returns no_data when no other users reviewed the same beers', () => {
+        const b1 = makeBeer({ id: 'b1' });
+        const user: User = { id: 'u1', email: 'u1@test.nl', name: 'Tom', role: 'user' };
+        const rev = makeReview({ id: 'r1', beer: 'b1', user: 'u1', score: 8.5 });
+
+        const stats = calculateWrappedStats(user, [b1], { b1: rev }, { b1: [rev] });
+        expect(stats.generosity.classification).toBe('no_data');
+      });
+
+      it('ignores beers without other reviewers when calculating generosity', () => {
+        const b1 = makeBeer({ id: 'b1' });
+        const b2 = makeBeer({ id: 'b2' });
+        const user: User = { id: 'u1', email: 'u1@test.nl', name: 'Tom', role: 'user' };
+        const r1 = makeReview({ id: 'r1', beer: 'b1', user: 'u1', score: 7.0 });
+        const r2 = makeReview({ id: 'r2', beer: 'b2', user: 'u1', score: 9.0 });
+        const other1 = makeReview({ id: 'o1', beer: 'b1', user: 'u2', score: 8.0 });
+
+        const stats = calculateWrappedStats(
+          user,
+          [b1, b2],
+          { b1: r1, b2: r2 },
+          { b1: [r1, other1], b2: [r2] },
+        );
+        // Only b1 has another reviewer: user 7.0 vs community 8.0 => -1.0 (critical)
+        expect(stats.generosity.userAverage).toBeCloseTo(7.0, 2);
+        expect(stats.generosity.communityAverage).toBeCloseTo(8.0, 2);
+        expect(stats.generosity.classification).toBe('critical');
+      });
+
+      it('builds share text including #1 beer and key highlights', () => {
+        const b1 = makeBeer({ id: 'b1', name: 'Gouden Egel Tripel' });
+        const user: User = { id: 'u1', email: 'u1@test.nl', name: 'Tom Proever', role: 'user' };
+        const r1 = makeReview({
+          id: 'r1',
+          beer: 'b1',
+          user: 'u1',
+          score: 9.5,
+          created: '2026-12-01T18:30:00.000Z',
+        });
+
+        const stats = calculateWrappedStats(user, [b1], { b1: r1 }, { b1: [r1] });
+        const shareText = buildWrappedShareText(stats, user.name, '🏆 Top proever!');
+
+        expect(shareText).toContain('Egel Bier Wrapped 2026');
+        expect(shareText).toContain('Tom Proever');
+        expect(shareText).toContain('#1 Bier: Gouden Egel Tripel (9,5)');
+        expect(shareText).toContain('🏆 Top proever!');
       });
     });
   });

@@ -981,7 +981,7 @@ export function calculateWrappedStats(
     totalBeers >= 24 && sameDayCount === totalBeers && longestSameDayStreak === totalBeers;
 
   // 11. You vs the crowd (Generosity)
-  // Compare user's average score with community average
+  // Compare user's average score with community average across beers that also have other reviewers
   let generosity: GenerosityStats;
   if (!hasReviews) {
     generosity = {
@@ -991,27 +991,45 @@ export function calculateWrappedStats(
       classification: 'no_data',
     };
   } else {
+    let comparableUserSum = 0;
     let communitySum = 0;
-    userReviewedBeers.forEach(({ beer }) => {
-      const comm = getBeerCommunityStats(allReviewsByBeer, beer.id, userId).average;
-      communitySum += comm;
+    let comparableCount = 0;
+
+    userReviewedBeers.forEach(({ beer, review }) => {
+      const comm = getBeerCommunityStats(allReviewsByBeer, beer.id, userId);
+      if (comm.count > 0) {
+        comparableUserSum += Number(review.score) || 0;
+        communitySum += comm.average;
+        comparableCount++;
+      }
     });
-    const communityAverage = communitySum / reviewedBeersCount;
-    const diff = userAverageScore - communityAverage;
 
-    let classification: GenerosityClassification = 'balanced';
-    if (diff > 0.2) {
-      classification = 'generous';
-    } else if (diff < -0.2) {
-      classification = 'critical';
+    if (comparableCount === 0) {
+      generosity = {
+        userAverage: userAverageScore,
+        communityAverage: 0,
+        diff: 0,
+        classification: 'no_data',
+      };
+    } else {
+      const comparableUserAverage = comparableUserSum / comparableCount;
+      const communityAverage = communitySum / comparableCount;
+      const diff = comparableUserAverage - communityAverage;
+
+      let classification: GenerosityClassification = 'balanced';
+      if (diff > 0.2) {
+        classification = 'generous';
+      } else if (diff < -0.2) {
+        classification = 'critical';
+      }
+
+      generosity = {
+        userAverage: comparableUserAverage,
+        communityAverage,
+        diff,
+        classification,
+      };
     }
-
-    generosity = {
-      userAverage: userAverageScore,
-      communityAverage: communityAverage,
-      diff,
-      classification,
-    };
   }
 
   // 12. Beer Age (playful persona age 18–85)
@@ -1048,4 +1066,42 @@ export function calculateWrappedStats(
     beerBuddy,
     hasReviews,
   };
+}
+
+/**
+ * Builds the shareable plain-text summary for Web Share / clipboard copy.
+ */
+export function buildWrappedShareText(
+  stats: WrappedStats,
+  userName: string | undefined,
+  verdictText: string,
+): string {
+  const lines = [
+    `🎄 Egel Bier Wrapped ${stats.year} 🦔🍺`,
+    `👤 ${userName || 'Proever'}`,
+    `📊 ${stats.reviewedBeers}/${stats.totalBeers} bieren · Gemiddelde score: ${formatScore(stats.averageScore)}`,
+    `🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak`,
+  ];
+
+  if (stats.topFive[0]) {
+    const fav = stats.topFive[0];
+    lines.push(`🏆 #1 Bier: ${fav.beer.name} (${formatScore(fav.userScore)})`);
+  }
+  if (stats.beerAge) {
+    lines.push(`🎂 Bierleeftijd: ${stats.beerAge.age} jaar (${stats.beerAge.personaTitle})`);
+  }
+  if (stats.earliestBeer) {
+    lines.push(`⏰ Vroegste biertje: ${stats.earliestBeer.formattedTime}`);
+  }
+  if (stats.dailyPace && stats.dailyPace.maxBeersInOneDay >= 2) {
+    lines.push(`🍻 Recorddag: ${stats.dailyPace.maxBeersInOneDay} bieren op één dag`);
+  }
+  if (stats.beerBuddy) {
+    lines.push(
+      `🤝 Bierbuddy: ${stats.beerBuddy.userName} (${stats.beerBuddy.matchPercentage}% match)`,
+    );
+  }
+  lines.push(verdictText);
+
+  return lines.join('\n');
 }
