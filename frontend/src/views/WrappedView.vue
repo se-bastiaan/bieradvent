@@ -1,83 +1,85 @@
 <template>
-  <!-- Loading State -->
-  <div
-    v-if="isLoading"
-    class="card glass-panel border border-amber-500/25 shadow-2xl p-8 sm:p-12 text-center space-y-5 min-h-[420px] flex flex-col items-center justify-center"
-    aria-busy="true"
-  >
+  <div>
+    <!-- Loading State -->
     <div
-      class="w-20 h-20 rounded-3xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center animate-pulse"
+      v-if="isLoading"
+      class="card glass-panel border border-amber-500/25 shadow-2xl p-8 sm:p-12 text-center space-y-5 min-h-[420px] flex flex-col items-center justify-center"
+      aria-busy="true"
     >
-      <HedgehogIcon pose="toast" class="w-14 h-14" />
-    </div>
-    <div class="space-y-1.5">
-      <span class="loading loading-dots loading-md text-warning"></span>
-      <p class="text-sm font-bold text-base-content/80">Jouw Wrapped wordt samengesteld…</p>
-    </div>
-  </div>
-
-  <!-- Error State -->
-  <div
-    v-else-if="loadError"
-    class="card glass-panel border border-error/30 shadow-2xl p-8 text-center space-y-4"
-  >
-    <p class="text-base font-black text-white">Kon Wrapped niet laden</p>
-    <p class="text-sm text-base-content/70">{{ loadError }}</p>
-    <div>
-      <button
-        type="button"
-        class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 px-5"
-        @click="loadWrappedData"
+      <div
+        class="w-20 h-20 rounded-3xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center animate-pulse"
       >
-        Opnieuw proberen
-      </button>
-    </div>
-  </div>
-
-  <!-- Locked State -->
-  <WrappedLockedState
-    v-else-if="isLocked"
-    :year="wrappedStats.year"
-    :unlocked-count="unlockedCount"
-    :reviewed-count="reviewedCount"
-    :total-beers="beersStore.beers.length"
-  />
-
-  <!-- Unlocked Wrapped Story Experience -->
-  <div v-else class="space-y-4 sm:space-y-6">
-    <!-- Top Controls Bar -->
-    <div class="flex items-center justify-between gap-2 px-1">
-      <router-link
-        to="/"
-        class="btn btn-ghost btn-xs sm:btn-sm gap-1.5 text-base-content/70 hover:text-white rounded-xl"
-      >
-        <ArrowLeftIcon class="w-4 h-4" />
-        <span class="hidden min-[380px]:inline">Kalender</span>
-      </router-link>
-
-      <button
-        type="button"
-        class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
-        title="Confetti!"
-        aria-label="Vuur confetti af"
-        @click="triggerConfetti"
-      >
-        🎉
-      </button>
+        <HedgehogIcon pose="toast" class="w-14 h-14" />
+      </div>
+      <div class="space-y-1.5">
+        <span class="loading loading-dots loading-md text-warning"></span>
+        <p class="text-sm font-bold text-base-content/80">Jouw Wrapped wordt samengesteld…</p>
+      </div>
     </div>
 
-    <WrappedStoryViewer
-      :stats="wrappedStats"
-      :user-name="authStore.user?.name"
-      :verdict-text="verdictText"
-      :share-feedback="shareFeedback"
-      :is-sharing="isSharingImage"
-      :initial-slide="activeSlideParam"
-      @share="shareImage"
-      @copy-text="copyTextSummary"
-      @confetti="triggerConfetti"
-      @slide-change="handleSlideChange"
+    <!-- Error State -->
+    <div
+      v-else-if="loadError"
+      class="card glass-panel border border-error/30 shadow-2xl p-8 text-center space-y-4"
+    >
+      <p class="text-base font-black text-white">Kon Wrapped niet laden</p>
+      <p class="text-sm text-base-content/70">{{ loadError }}</p>
+      <div>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 px-5"
+          @click="loadWrappedData"
+        >
+          Opnieuw proberen
+        </button>
+      </div>
+    </div>
+
+    <!-- Locked State -->
+    <WrappedLockedState
+      v-else-if="isLocked"
+      :year="wrappedStats.year"
+      :unlocked-count="unlockedCount"
+      :reviewed-count="reviewedCount"
+      :total-beers="beersStore.beers.length"
     />
+
+    <!-- Unlocked Wrapped Story Experience -->
+    <div v-else class="space-y-4 sm:space-y-6">
+      <!-- Top Controls Bar -->
+      <div class="flex items-center justify-between gap-2 px-1">
+        <router-link
+          to="/"
+          class="btn btn-ghost btn-xs sm:btn-sm gap-1.5 text-base-content/70 hover:text-white rounded-xl"
+        >
+          <ArrowLeftIcon class="w-4 h-4" />
+          <span class="hidden min-[380px]:inline">Kalender</span>
+        </router-link>
+
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
+          title="Confetti!"
+          aria-label="Vuur confetti af"
+          @click="triggerConfetti"
+        >
+          🎉
+        </button>
+      </div>
+
+      <WrappedStoryViewer
+        :stats="wrappedStats"
+        :user-name="authStore.user?.name"
+        :verdict-text="verdictText"
+        :share-feedback="shareFeedback"
+        :is-sharing="isSharingImage"
+        :initial-slide="activeSlideParam"
+        @share="shareImage"
+        @copy-text="copyTextSummary"
+        @confetti="triggerConfetti"
+        @slide-change="handleSlideChange"
+      />
+    </div>
   </div>
 </template>
 
