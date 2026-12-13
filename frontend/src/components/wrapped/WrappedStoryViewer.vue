@@ -39,9 +39,12 @@
       <div
         class="relative z-10 flex items-center justify-between text-xs text-base-content/60 font-bold mb-4"
       >
-        <span v-if="currentSlide > 0" class="flex items-center gap-1.5 text-warning transition-all">
-          <SparklesIcon class="w-4 h-4" />
-          Egel Bier Wrapped {{ stats.year }}
+        <span
+          v-if="activeChapter"
+          class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-base-200/80 border border-base-content/10 text-[11px] font-black tracking-wide text-stone-200"
+        >
+          <span class="w-2 h-2 rounded-full" :class="activeChapter.dotClass"></span>
+          {{ activeChapter.label }}
         </span>
         <span v-else></span>
         <span class="badge badge-sm badge-ghost border-base-content/15 font-mono justify-self-end">
@@ -599,11 +602,17 @@
                   </p>
                 </div>
 
-                <div class="pt-1">
+                <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
                   <span
                     class="badge badge-error badge-lg font-black text-white text-base px-4 py-2 shadow"
                   >
                     Jouw score: {{ formatScore(stats.lowestRated.userScore) }} / 10
+                  </span>
+                  <span
+                    v-if="stats.lowestRated.communityScore > 0"
+                    class="badge badge-neutral badge-md border border-base-content/15 text-stone-300 font-bold"
+                  >
+                    Groep: {{ formatScore(stats.lowestRated.communityScore) }}
                   </span>
                 </div>
 
@@ -874,6 +883,13 @@
                   </div>
                 </div>
 
+                <p
+                  v-if="stats.mostDivisive.userScore !== undefined"
+                  class="text-xs font-bold text-amber-300"
+                >
+                  Jij gaf dit bier een {{ formatScore(stats.mostDivisive.userScore) }}
+                </p>
+
                 <p class="text-xs text-base-content/70 italic">
                   Je hield ervan of vond het niks: dit bier zette de groep op scherp!
                 </p>
@@ -926,6 +942,13 @@
                   </span>
                 </div>
 
+                <p
+                  v-if="stats.communityLeastFavorite.userScore !== undefined"
+                  class="text-xs font-bold text-stone-300"
+                >
+                  Jij gaf dit bier een {{ formatScore(stats.communityLeastFavorite.userScore) }}
+                </p>
+
                 <p class="text-[11px] text-base-content/50">
                   Over smaak valt niet te twisten — smaken verschillen gelukkig!
                 </p>
@@ -976,6 +999,20 @@
                   </span>
                   <span class="text-xs text-base-content/60 font-semibold">
                     ({{ stats.communityFavorite.totalRatings }} reviews)
+                  </span>
+                </div>
+                <div class="pt-1">
+                  <span
+                    v-if="isCommunityFavoriteAlsoUserTop"
+                    class="badge badge-warning badge-md font-black text-neutral-950 shadow"
+                  >
+                    Ook jouw #1! 🏆
+                  </span>
+                  <span
+                    v-else-if="stats.communityFavorite.userScore !== undefined"
+                    class="badge badge-neutral badge-md border border-amber-500/30 text-amber-300 font-bold"
+                  >
+                    Jij gaf dit een {{ formatScore(stats.communityFavorite.userScore) }}
                   </span>
                 </div>
               </router-link>
@@ -1150,7 +1187,6 @@ import type { WrappedStats, BeerAgeVibe } from '@/types';
 import { formatScore } from '@/services/wrapped';
 import { StarIcon } from '@heroicons/vue/24/solid';
 import {
-  SparklesIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   Squares2X2Icon,
@@ -1198,28 +1234,29 @@ const firstName = computed(() => props.userName?.split(' ')[0] || 'Proever');
 
 const visibleSlides = computed<SlideId[]>(() => {
   const s = props.stats;
-  const list: SlideId[] = ['intro', 'overview'];
+  const list: SlideId[] = ['intro'];
 
-  // Act 1: Journey & habits
+  // Hoofdstuk 1: Jouw Smaak (personal first!)
+  if (s.topFive.length > 0) list.push('top-five');
+  if (s.lowestRated) list.push('lowest-rated');
+  if (s.tastingProfile.topTags.length > 0) list.push('tasting-profile');
+  if (s.beerAge) list.push('beer-age');
+
+  // Hoofdstuk 2: Jouw Reis
+  list.push('overview');
   if (s.hasReviews) list.push('advent-streak');
   if (s.dailyPace) list.push('daily-pace');
   if (s.earliestBeer) list.push('earliest-beer');
   if (s.punctuality.classification !== 'insufficient_data') list.push('punctuality');
 
-  // Act 2: Taste & favorites
-  if (s.tastingProfile.topTags.length > 0) list.push('tasting-profile');
-  if (s.beerAge) list.push('beer-age');
-  if (s.lowestRated) list.push('lowest-rated');
-  if (s.topFive.length > 0) list.push('top-five');
-
-  // Act 3: Community
+  // Hoofdstuk 3: Jij & De Groep (climaxing with #1 Publieksfavoriet)
   if (s.generosity.classification !== 'no_data') list.push('generosity');
   if (s.beerBuddy) list.push('beer-buddy');
   if (s.mostDivisive) list.push('most-divisive');
   if (s.communityLeastFavorite) list.push('community-least');
   if (s.communityFavorite) list.push('community-favorite');
 
-  // Act 4: Finale
+  // Finale
   list.push('summary');
   return list;
 });
@@ -1234,6 +1271,44 @@ watch(
 );
 
 const activeSlide = computed<SlideId>(() => visibleSlides.value[currentSlide.value] ?? 'intro');
+
+const activeChapter = computed<{ label: string; dotClass: string } | null>(() => {
+  const slide = activeSlide.value;
+  if (slide === 'intro') return null;
+  if (
+    slide === 'top-five' ||
+    slide === 'lowest-rated' ||
+    slide === 'tasting-profile' ||
+    slide === 'beer-age'
+  ) {
+    return { label: 'Hoofdstuk 1 · Jouw Smaak', dotClass: 'bg-amber-400' };
+  }
+  if (
+    slide === 'overview' ||
+    slide === 'advent-streak' ||
+    slide === 'daily-pace' ||
+    slide === 'earliest-beer' ||
+    slide === 'punctuality'
+  ) {
+    return { label: 'Hoofdstuk 2 · Jouw Reis', dotClass: 'bg-emerald-400' };
+  }
+  if (
+    slide === 'generosity' ||
+    slide === 'beer-buddy' ||
+    slide === 'most-divisive' ||
+    slide === 'community-least' ||
+    slide === 'community-favorite'
+  ) {
+    return { label: 'Hoofdstuk 3 · Jij & De Groep', dotClass: 'bg-indigo-400' };
+  }
+  return { label: 'Finale · Samenvatting', dotClass: 'bg-warning' };
+});
+
+const isCommunityFavoriteAlsoUserTop = computed(
+  () =>
+    Boolean(props.stats.communityFavorite) &&
+    props.stats.topFive[0]?.beer.id === props.stats.communityFavorite?.beer.id,
+);
 
 const ambientGlowTopClass = computed(() => {
   if (activeSlide.value === 'lowest-rated' || activeSlide.value === 'community-least') {
@@ -1277,7 +1352,8 @@ function goToSlide(index: number) {
   if (index < 0 || index >= visibleSlides.value.length) return;
   slideDirection.value = index >= currentSlide.value ? 'next' : 'prev';
   currentSlide.value = index;
-  if (index === visibleSlides.value.length - 1) {
+  const targetSlide = visibleSlides.value[index];
+  if (targetSlide === 'community-favorite' || targetSlide === 'summary') {
     emit('confetti');
   }
 }

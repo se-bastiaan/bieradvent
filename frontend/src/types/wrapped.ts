@@ -37,6 +37,7 @@ export interface CommunityHighlightBeer {
   beer: Beer;
   averageScore: number;
   totalRatings: number;
+  userScore?: number;
 }
 
 export interface DivisiveBeer {
@@ -46,6 +47,7 @@ export interface DivisiveBeer {
   maxScore: number;
   scoreRangeFormatted: string; // e.g. "4,0 → 9,5"
   totalRatings: number;
+  userScore?: number;
 }
 
 export type PunctualityClassification = 'early' | 'late' | 'insufficient_data';

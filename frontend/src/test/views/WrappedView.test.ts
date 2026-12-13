@@ -149,14 +149,24 @@ describe('WrappedView.vue', () => {
     expect(slides).not.toContain('punctuality');
     expect(slides).not.toContain('generosity');
     expect(slides).not.toContain('beer-buddy');
-    expect(slides).toContain('intro');
-    expect(slides).toContain('top-five');
-    expect(slides).toContain('lowest-rated');
-    expect(slides).toContain('summary');
 
-    // Click Start CTA on intro slide -> moves to overview
+    // Personal-first arc: Intro -> Top 5 -> Lowest Rated -> Beer Age -> Overview -> Streak -> Daily Pace -> Earliest -> Summary
+    expect(slides).toEqual([
+      'intro',
+      'top-five',
+      'lowest-rated',
+      'beer-age',
+      'overview',
+      'advent-streak',
+      'daily-pace',
+      'earliest-beer',
+      'summary',
+    ]);
+
+    // Click Start CTA on intro slide -> moves to Hoofdstuk 1 (Top 5)
     await wrapper.find('button.btn-primary').trigger('click');
-    expect(wrapper.text()).toContain('Jouw advent in cijfers');
+    expect(wrapper.text()).toContain('Hoofdstuk 1 · Jouw Smaak');
+    expect(wrapper.text()).toContain('Jouw top 5 bieren');
 
     // Keyboard ArrowLeft returns to intro
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
@@ -201,6 +211,8 @@ describe('WrappedView.vue', () => {
 
     const overview = wrapper.findComponent(WrappedOverview);
     expect(overview.exists()).toBe(true);
+    expect(overview.text()).toContain('Jouw Smaak');
+    expect(overview.text()).toContain('Jouw Reis');
     expect(overview.text()).toContain('Jouw top 5 bieren');
     expect(overview.text()).toContain('De tegenvaller');
     expect(overview.text()).toContain('Jouw smaakprofiel');

@@ -823,10 +823,14 @@ export function calculateWrappedStats(
       return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
     });
 
+    const favUserRev = userReviewsByBeer[sortedFav[0].beer.id];
     communityFavorite = {
       beer: sortedFav[0].beer,
       averageScore: sortedFav[0].stats.average,
       totalRatings: sortedFav[0].stats.count,
+      ...(favUserRev && typeof favUserRev.score === 'number' && !isNaN(favUserRev.score)
+        ? { userScore: Number(favUserRev.score) }
+        : {}),
     };
 
     // Least favorite (lowest average)
@@ -837,10 +841,14 @@ export function calculateWrappedStats(
       return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
     });
 
+    const leastUserRev = userReviewsByBeer[sortedLeast[0].beer.id];
     communityLeastFavorite = {
       beer: sortedLeast[0].beer,
       averageScore: sortedLeast[0].stats.average,
       totalRatings: sortedLeast[0].stats.count,
+      ...(leastUserRev && typeof leastUserRev.score === 'number' && !isNaN(leastUserRev.score)
+        ? { userScore: Number(leastUserRev.score) }
+        : {}),
     };
   }
 
@@ -851,6 +859,7 @@ export function calculateWrappedStats(
       const stdDev = calculateSampleStandardDeviation(item.stats.scores);
       const minScore = Math.min(...item.stats.scores);
       const maxScore = Math.max(...item.stats.scores);
+      const divUserRev = userReviewsByBeer[item.beer.id];
       return {
         beer: item.beer,
         standardDeviation: stdDev,
@@ -858,6 +867,9 @@ export function calculateWrappedStats(
         maxScore,
         scoreRangeFormatted: `${formatScore(minScore)} → ${formatScore(maxScore)}`,
         totalRatings: item.stats.count,
+        ...(divUserRev && typeof divUserRev.score === 'number' && !isNaN(divUserRev.score)
+          ? { userScore: Number(divUserRev.score) }
+          : {}),
       };
     });
 

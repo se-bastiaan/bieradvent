@@ -816,6 +816,36 @@ describe('Wrapped Calculation Service', () => {
         expect(shareText).toContain('#1 Bier: Gouden Egel Tripel (9,5)');
         expect(shareText).toContain('🏆 Top proever!');
       });
+
+      it('attaches userScore to community highlights and most divisive beer when reviewed by user', () => {
+        const b1 = makeBeer({ id: 'b1', name: 'Topper' });
+        const b2 = makeBeer({ id: 'b2', name: 'Minder' });
+        const user: User = { id: 'u1', email: 'u1@test.nl', name: 'Tom', role: 'user' };
+
+        const r1 = makeReview({ id: 'r1', beer: 'b1', user: 'u1', score: 9.0 });
+        const r2 = makeReview({ id: 'r2', beer: 'b2', user: 'u1', score: 5.5 });
+
+        const allReviews: Record<string, Review[]> = {
+          b1: [
+            r1,
+            makeReview({ id: 'o1', beer: 'b1', user: 'u2', score: 9.0 }),
+            makeReview({ id: 'o2', beer: 'b1', user: 'u3', score: 8.5 }),
+          ],
+          b2: [
+            r2,
+            makeReview({ id: 'o3', beer: 'b2', user: 'u2', score: 3.0 }),
+            makeReview({ id: 'o4', beer: 'b2', user: 'u3', score: 8.5 }),
+          ],
+        };
+
+        const stats = calculateWrappedStats(user, [b1, b2], { b1: r1, b2: r2 }, allReviews);
+        expect(stats.communityFavorite?.beer.id).toBe('b1');
+        expect(stats.communityFavorite?.userScore).toBe(9.0);
+        expect(stats.communityLeastFavorite?.beer.id).toBe('b2');
+        expect(stats.communityLeastFavorite?.userScore).toBe(5.5);
+        expect(stats.mostDivisive?.beer.id).toBe('b2');
+        expect(stats.mostDivisive?.userScore).toBe(5.5);
+      });
     });
   });
 });
