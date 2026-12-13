@@ -5,35 +5,40 @@
   >
     <div class="beer-pour-body absolute inset-x-0 bottom-0" :style="{ height: `${clampedFill}%` }">
       <!-- Undulating Creamy Foam Crest (refined opacity for contrast) -->
-      <div class="relative -top-5 h-7 w-[200%] flex foam-wave-back opacity-55">
-        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-100/25">
+      <div class="relative -top-8 h-10 w-[200%] flex foam-wave-back opacity-70">
+        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-100/35">
           <path
             d="M0,22 C55,6 105,36 165,18 C225,2 285,34 345,16 C405,2 465,34 525,18 C555,10 580,16 600,22 L600,40 L0,40 Z"
           />
         </svg>
-        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-100/25">
+        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-100/35">
           <path
             d="M0,22 C55,6 105,36 165,18 C225,2 285,34 345,16 C405,2 465,34 525,18 C555,10 580,16 600,22 L600,40 L0,40 Z"
           />
         </svg>
       </div>
 
-      <div class="relative -top-11 h-7 w-[200%] flex foam-wave-front">
-        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-50/35">
+      <div class="relative -top-16 h-9 w-[200%] flex foam-wave-front">
+        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-50/48">
           <path
             d="M0,24 C65,36 125,8 190,22 C255,36 315,6 380,22 C445,36 510,10 565,20 C582,23 592,24 600,24 L600,40 L0,40 Z"
           />
         </svg>
-        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-50/35">
+        <svg viewBox="0 0 600 40" preserveAspectRatio="none" class="w-1/2 h-full fill-amber-50/48">
           <path
             d="M0,24 C65,36 125,8 190,22 C255,36 315,6 380,22 C445,36 510,10 565,20 C582,23 592,24 600,24 L600,40 L0,40 Z"
           />
         </svg>
       </div>
+
+      <!-- Creamy Foam Collar Transitioning Into Beer Liquid -->
+      <div
+        class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-amber-50/32 via-amber-100/18 to-transparent"
+      ></div>
 
       <!-- Warm Translucent Amber Beer Liquid -->
       <div
-        class="absolute inset-0 bg-gradient-to-t from-amber-700/30 via-amber-600/20 to-amber-400/12"
+        class="absolute inset-0 bg-gradient-to-t from-amber-700/30 via-amber-600/20 to-amber-400/14"
       ></div>
     </div>
 

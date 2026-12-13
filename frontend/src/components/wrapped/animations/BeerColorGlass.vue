@@ -5,47 +5,74 @@
   >
     <svg viewBox="0 0 96 124" class="w-20 h-26 sm:w-24 sm:h-30 overflow-visible drop-shadow-xl">
       <defs>
-        <clipPath id="tulip-glass-clip">
-          <path d="M22 18 C20 46 24 68 48 74 C72 68 76 46 74 18 Z" />
+        <clipPath id="beer-glass-clip">
+          <path
+            d="M20 24 C18 36 20 46 24 62 L29.5 100 C30 102.5 33 104 38 104 L58 104 C63 104 66 102.5 66.5 100 L72 62 C76 46 78 36 76 24 Z"
+          />
         </clipPath>
         <linearGradient id="glass-highlight" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
-          <stop offset="28%" stop-color="#ffffff" stop-opacity="0.06" />
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3" />
+          <stop offset="26%" stop-color="#ffffff" stop-opacity="0.06" />
           <stop offset="75%" stop-color="#000000" stop-opacity="0.08" />
           <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
         </linearGradient>
       </defs>
 
+      <!-- Thick Glass Base Backdrop -->
+      <path
+        d="M29.5 100 L30 104 C30.5 109 34 112 39 112 L57 112 C62 112 65.5 109 66 104 L66.5 100 C62 103.5 34 103.5 29.5 100 Z"
+        fill="rgba(253, 230, 138, 0.14)"
+      />
+
       <!-- Beer Liquid Inside Glass (tinted with user's weighted EBC color!) -->
-      <g clip-path="url(#tulip-glass-clip)">
-        <rect x="16" y="26" width="64" height="54" class="glass-liquid" :fill="beerHex" />
-        <!-- Creamy Foam Head -->
+      <g clip-path="url(#beer-glass-clip)">
+        <rect x="16" y="34" width="64" height="72" class="glass-liquid" :fill="beerHex" />
+        <!-- Creamy Foam Head (Inside Rim) -->
         <path
-          d="M16 26 C26 21 36 27 48 23 C60 19 70 25 80 26 L80 14 L16 14 Z"
+          d="M16 38 C28 34 38 41 50 37 C62 33 72 39 80 38 L80 20 L16 20 Z"
           class="glass-foam"
           :fill="foamColor"
         />
         <!-- Tiny Rising Bubbles Inside Glass -->
-        <circle cx="38" cy="60" r="1.5" fill="rgba(255,255,255,0.55)" class="mini-bubble-1" />
-        <circle cx="52" cy="64" r="1.3" fill="rgba(255,255,255,0.5)" class="mini-bubble-2" />
-        <circle cx="45" cy="54" r="1.1" fill="rgba(255,255,255,0.45)" class="mini-bubble-3" />
+        <circle cx="38" cy="90" r="1.5" fill="rgba(255,255,255,0.55)" class="mini-bubble-1" />
+        <circle cx="54" cy="94" r="1.3" fill="rgba(255,255,255,0.5)" class="mini-bubble-2" />
+        <circle cx="46" cy="80" r="1.1" fill="rgba(255,255,255,0.45)" class="mini-bubble-3" />
+        <circle cx="59" cy="76" r="1.2" fill="rgba(255,255,255,0.4)" class="mini-bubble-4" />
         <!-- Specular Glass Shading -->
-        <rect x="16" y="14" width="64" height="66" fill="url(#glass-highlight)" />
+        <rect x="16" y="20" width="64" height="86" fill="url(#glass-highlight)" />
       </g>
 
-      <!-- Tulip Glass Outline, Stem & Base -->
+      <!-- Craft Pint Glass Outline & Thick Base Line -->
       <path
-        d="M22 18 C20 46 24 68 48 74 C72 68 76 46 74 18 Z"
+        d="M20 24 C18 36 20 46 24 62 L30 104 C30.5 109 34 112 39 112 L57 112 C62 112 65.5 109 66 104 L72 62 C76 46 78 36 76 24"
         fill="none"
-        stroke="rgba(253, 230, 138, 0.55)"
+        stroke="rgba(253, 230, 138, 0.6)"
         stroke-width="2"
-      />
-      <path
-        d="M48 74 L48 106 M30 108 C38 104 58 104 66 108"
-        fill="none"
-        stroke="rgba(253, 230, 138, 0.5)"
-        stroke-width="3"
         stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <!-- Inner Thick Base Floor Curve -->
+      <path
+        d="M30 102 Q48 106 66 102"
+        fill="none"
+        stroke="rgba(253, 230, 138, 0.35)"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+      <!-- Vertical Specular Glint -->
+      <path
+        d="M26 42 C25.5 54 28 74 32.5 94"
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.35)"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+
+      <!-- Puffy Creamy Foam Crown Over Rim -->
+      <path
+        d="M19 25 C18 18 25 14 33 16 C37 10 46 9 53 12 C59 9 68 12 71 17 C77 16 79 20 77 25 C68 28 58 25 48 27 C38 29 28 25 19 25 Z"
+        class="glass-foam"
+        :fill="foamColor"
       />
     </svg>
   </div>
@@ -94,10 +121,13 @@ const foamColor = computed(() => {
 .mini-bubble-3 {
   animation: glass-bubble 2.1s ease-in 1.3s infinite;
 }
+.mini-bubble-4 {
+  animation: glass-bubble 2.6s ease-in 0.35s infinite;
+}
 
 @keyframes liquid-fill {
   from {
-    transform: translateY(48px);
+    transform: translateY(68px);
   }
   to {
     transform: translateY(0);
@@ -124,7 +154,7 @@ const foamColor = computed(() => {
     opacity: 0.7;
   }
   100% {
-    transform: translateY(-30px);
+    transform: translateY(-44px);
     opacity: 0;
   }
 }
@@ -134,7 +164,8 @@ const foamColor = computed(() => {
   .glass-foam,
   .mini-bubble-1,
   .mini-bubble-2,
-  .mini-bubble-3 {
+  .mini-bubble-3,
+  .mini-bubble-4 {
     animation: none;
   }
 }
