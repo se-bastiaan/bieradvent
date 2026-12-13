@@ -55,13 +55,90 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function truncateText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
-  if (ctx.measureText(text).width <= maxWidth) return text;
-  let trimmed = text;
-  while (trimmed.length > 1 && ctx.measureText(`${trimmed}…`).width > maxWidth) {
-    trimmed = trimmed.slice(0, -1);
+/**
+ * Picks the largest font size between minSize and maxSize that fits `text` within `maxWidth` on one line.
+ */
+function fitSingleLineFont(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  maxSize: number,
+  minSize: number,
+  maxWidth: number,
+): number {
+  let size = maxSize;
+  while (size > minSize) {
+    ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
+    if (ctx.measureText(text).width <= maxWidth) {
+      return size;
+    }
+    size -= 1;
   }
-  return `${trimmed}…`;
+  ctx.font = `${weight} ${minSize}px ${FONT_FAMILY}`;
+  return minSize;
+}
+
+/**
+ * Word-wraps `text` into at most `maxLines` lines, shrinking font size between `maxSize` and `minSize`
+ * until the entire text fits without needing ellipsis.
+ */
+function layoutWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  maxSize: number,
+  minSize: number,
+  maxWidth: number,
+  maxLines: number,
+): { fontSize: number; lines: string[] } {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return { fontSize: maxSize, lines: [''] };
+
+  const buildLines = (size: number): string[] | null => {
+    ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
+    const lines: string[] = [];
+    let current = '';
+
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+        if (lines.length >= maxLines) return null;
+      }
+    }
+    if (current) lines.push(current);
+    if (lines.length > maxLines) return null;
+    if (lines.some((line) => ctx.measureText(line).width > maxWidth)) return null;
+    return lines;
+  };
+
+  for (let size = maxSize; size >= minSize; size -= 1) {
+    const fitted = buildLines(size);
+    if (fitted) {
+      return { fontSize: size, lines: fitted };
+    }
+  }
+
+  // At minSize, still wrap cleanly without cutting words mid-word
+  ctx.font = `${weight} ${minSize}px ${FONT_FAMILY}`;
+  const fallback: string[] = [];
+  let current = '';
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth || !current) {
+      current = candidate;
+    } else if (fallback.length + 1 < maxLines) {
+      fallback.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) fallback.push(current);
+  return { fontSize: minSize, lines: fallback };
 }
 
 function drawImageCover(
@@ -99,7 +176,8 @@ function drawImageCover(
 }
 
 /**
- * Generates a visually balanced 1080x1350 (4:5 portrait) PNG poster of the user's Wrapped results.
+ * Generates a visually balanced 1080x1350 (4:5 portrait) PNG poster of the user's Wrapped results
+ * with adaptive typography so text never gets truncated with ellipsis.
  */
 export async function generateWrappedShareImage(options: WrappedShareImageOptions): Promise<Blob> {
   const { stats, userName, verdictText } = options;
@@ -193,28 +271,28 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   ctx.fillText('OFFICIËLE TERUGBLIK', padX, 110);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `900 56px ${FONT_FAMILY}`;
-  ctx.fillText(`Egel Bier Wrapped ${stats.year}`, padX, 174);
+  ctx.font = `900 54px ${FONT_FAMILY}`;
+  ctx.fillText(`Egel Bier Wrapped ${stats.year}`, padX, 172);
 
-  // User name pill
-  ctx.font = `800 25px ${FONT_FAMILY}`;
-  const nameLabel = truncateText(ctx, `Proever · ${firstName}`, 640);
+  // User name pill (auto-sized)
+  const nameLabel = `Proever · ${firstName}`;
+  fitSingleLineFont(ctx, nameLabel, 800, 24, 17, 620);
   const namePillW = ctx.measureText(nameLabel).width + 36;
-  drawRoundedRect(ctx, padX, 194, namePillW, 42, 21);
+  drawRoundedRect(ctx, padX, 192, namePillW, 42, 21);
   ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = '#fde68a';
-  ctx.fillText(nameLabel, padX + 18, 223);
+  ctx.fillText(nameLabel, padX + 18, 221);
 
   // Framed Mascot Medallion (top-right)
-  const medX = WIDTH - padX - 68;
+  const medX = WIDTH - padX - 66;
   const medY = 154;
   ctx.beginPath();
-  ctx.arc(medX, medY, 68, 0, Math.PI * 2);
-  const medGrad = ctx.createLinearGradient(medX - 68, medY - 68, medX + 68, medY + 68);
+  ctx.arc(medX, medY, 66, 0, Math.PI * 2);
+  const medGrad = ctx.createLinearGradient(medX - 66, medY - 66, medX + 66, medY + 66);
   medGrad.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
   medGrad.addColorStop(1, 'rgba(30, 22, 16, 0.92)');
   ctx.fillStyle = medGrad;
@@ -224,11 +302,11 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   ctx.stroke();
 
   if (mascotImg) {
-    ctx.drawImage(mascotImg, medX - 54, medY - 54, 108, 108);
+    ctx.drawImage(mascotImg, medX - 52, medY - 52, 104, 104);
   }
 
   // Divider
-  const dividerY = 264;
+  const dividerY = 260;
   ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -237,9 +315,9 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   ctx.stroke();
 
   // 3. 4 KPI Tiles
-  const kpiY = dividerY + 30;
+  const kpiY = dividerY + 28;
   const tileW = (innerW - gap * 3) / 4;
-  const tileH = 142;
+  const tileH = 136;
 
   const kpis = [
     { label: 'BEOORDEELD', value: `${stats.reviewedBeers}/${stats.totalBeers}`, color: '#fbbf24' },
@@ -263,12 +341,12 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
     ctx.textAlign = 'center';
     ctx.fillStyle = kpi.color;
-    ctx.font = `900 44px ${FONT_FAMILY}`;
-    ctx.fillText(kpi.value, tx + tileW / 2, kpiY + 74);
+    fitSingleLineFont(ctx, kpi.value, 900, 42, 28, tileW - 20);
+    ctx.fillText(kpi.value, tx + tileW / 2, kpiY + 72);
 
     ctx.fillStyle = '#a8a29e';
-    ctx.font = `800 17px ${FONT_FAMILY}`;
-    ctx.fillText(kpi.label, tx + tileW / 2, kpiY + 112);
+    ctx.font = `800 16px ${FONT_FAMILY}`;
+    ctx.fillText(kpi.label, tx + tileW / 2, kpiY + 108);
   });
   ctx.textAlign = 'left';
 
@@ -316,23 +394,27 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
   const chosenHighlights = highlights.slice(0, 4);
 
-  // Anchor bottom Verdict & Footer so vertical spacing is always balanced (no dead voids!)
-  const footerY = HEIGHT - 66;
-  const verdictH = 92;
-  const verdictY = footerY - 36 - verdictH;
+  // Anchor bottom Verdict & Footer
+  const footerY = HEIGHT - 64;
+  const verdictH = 96;
+  const verdictY = footerY - 34 - verdictH;
 
-  // Compute remaining vertical space between KPI row and Verdict banner
-  const contentTop = kpiY + tileH + 28;
-  const contentBottom = verdictY - 28;
+  const contentTop = kpiY + tileH + 26;
+  const contentBottom = verdictY - 26;
   const availableH = contentBottom - contentTop;
 
-  // 4. Top-3 Podium Card (#1 Spotlight + #2/#3 strip)
+  // 4. Top-3 Podium Card (#1 Spotlight + full-width #2 & #3 rows so names never clip)
   const runnersUp = stats.topFive.slice(1, 3);
-  const podiumCardH = topBeer ? (runnersUp.length > 0 ? 316 : 244) : 0;
+  const runnerRowH = 52;
+  const runnerGap = 10;
+  const runnersBlockH =
+    runnersUp.length > 0
+      ? 18 + runnersUp.length * runnerRowH + (runnersUp.length - 1) * runnerGap
+      : 0;
+  const podiumCardH = topBeer ? 236 + runnersBlockH : 0;
   let cursorY = contentTop;
 
   if (topBeer) {
-    // If no highlights exist, center the podium card gracefully
     const topCardY =
       chosenHighlights.length === 0
         ? contentTop + Math.max(0, (availableH - podiumCardH) / 2)
@@ -350,41 +432,51 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
     let textStartX = padX + 34;
     if (topBeerImg) {
-      drawImageCover(ctx, topBeerImg, padX + 26, topCardY + 26, 148, 180, 22);
-      drawRoundedRect(ctx, padX + 26, topCardY + 26, 148, 180, 22);
+      drawImageCover(ctx, topBeerImg, padX + 26, topCardY + 24, 146, 178, 22);
+      drawRoundedRect(ctx, padX + 26, topCardY + 24, 146, 178, 22);
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
       ctx.lineWidth = 2;
       ctx.stroke();
-      textStartX = padX + 202;
+      textStartX = padX + 200;
     }
 
-    const availW = WIDTH - padX - textStartX - 32;
+    const availW = WIDTH - padX - textStartX - 30;
 
     ctx.fillStyle = '#fbbf24';
-    ctx.font = `800 20px ${FONT_FAMILY}`;
-    ctx.fillText('JOUW #1 FAVORIETE BIER', textStartX, topCardY + 62);
+    ctx.font = `800 19px ${FONT_FAMILY}`;
+    ctx.fillText('JOUW #1 FAVORIETE BIER', textStartX, topCardY + 52);
 
+    // #1 Beer name: adaptive 1-2 lines, never truncated
+    const titleLayout = layoutWrappedText(ctx, topBeer.beer.name, 900, 38, 24, availW, 2);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 40px ${FONT_FAMILY}`;
-    ctx.fillText(truncateText(ctx, topBeer.beer.name, availW), textStartX, topCardY + 112);
+    ctx.font = `900 ${titleLayout.fontSize}px ${FONT_FAMILY}`;
+    const titleLineH = Math.round(titleLayout.fontSize * 1.15);
+    titleLayout.lines.forEach((line, idx) => {
+      ctx.fillText(line, textStartX, topCardY + 94 + idx * titleLineH);
+    });
 
-    ctx.fillStyle = '#d6d3d1';
-    ctx.font = `600 23px ${FONT_FAMILY}`;
+    const afterTitleY = topCardY + 94 + (titleLayout.lines.length - 1) * titleLineH;
+
+    // Brewery & style: adaptive single line
     const meta = `${topBeer.beer.brewery} · ${topBeer.beer.style}`;
-    ctx.fillText(truncateText(ctx, meta, availW), textStartX, topCardY + 148);
+    ctx.fillStyle = '#d6d3d1';
+    fitSingleLineFont(ctx, meta, 600, 22, 15, availW);
+    ctx.fillText(meta, textStartX, afterTitleY + 32);
 
+    // Score pill
     const scoreLabel = `★ ${formatScore(topBeer.userScore)} / 10`;
-    ctx.font = `900 23px ${FONT_FAMILY}`;
-    const pillW = ctx.measureText(scoreLabel).width + 36;
-    drawRoundedRect(ctx, textStartX, topCardY + 166, pillW, 42, 21);
+    ctx.font = `900 22px ${FONT_FAMILY}`;
+    const pillW = ctx.measureText(scoreLabel).width + 34;
+    const pillY = Math.min(topCardY + 168, afterTitleY + 46);
+    drawRoundedRect(ctx, textStartX, pillY, pillW, 40, 20);
     ctx.fillStyle = '#f59e0b';
     ctx.fill();
     ctx.fillStyle = '#120e08';
-    ctx.fillText(scoreLabel, textStartX + 18, topCardY + 195);
+    ctx.fillText(scoreLabel, textStartX + 17, pillY + 28);
 
-    // Compact #2 & #3 Podium Strip
+    // Full-width #2 & #3 Rows (plenty of room so long beer names never clip!)
     if (runnersUp.length > 0) {
-      const stripY = topCardY + 228;
+      const stripY = topCardY + 220;
       ctx.strokeStyle = 'rgba(245, 158, 11, 0.2)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -392,11 +484,11 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       ctx.lineTo(padX + innerW - 26, stripY);
       ctx.stroke();
 
-      const subW = (innerW - 52 - (runnersUp.length - 1) * 18) / runnersUp.length;
+      const rowW = innerW - 52;
       runnersUp.forEach((item, idx) => {
-        const sx = padX + 26 + idx * (subW + 18);
-        const sy = stripY + 16;
-        drawRoundedRect(ctx, sx, sy, subW, 56, 16);
+        const sx = padX + 26;
+        const sy = stripY + 14 + idx * (runnerRowH + runnerGap);
+        drawRoundedRect(ctx, sx, sy, rowW, runnerRowH, 16);
         ctx.fillStyle = 'rgba(18, 14, 10, 0.65)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
@@ -405,35 +497,37 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
         // Rank badge
         ctx.beginPath();
-        ctx.arc(sx + 26, sy + 28, 14, 0, Math.PI * 2);
+        ctx.arc(sx + 26, sy + runnerRowH / 2, 14, 0, Math.PI * 2);
         ctx.fillStyle = item.rank === 2 ? '#cbd5e1' : '#b45309';
         ctx.fill();
         ctx.textAlign = 'center';
         ctx.fillStyle = item.rank === 2 ? '#0f172a' : '#ffffff';
         ctx.font = `900 16px ${FONT_FAMILY}`;
-        ctx.fillText(String(item.rank), sx + 26, sy + 34);
+        ctx.fillText(String(item.rank), sx + 26, sy + runnerRowH / 2 + 6);
 
+        // Full beer name + brewery (auto-sized, no ellipsis)
         ctx.textAlign = 'left';
         ctx.fillStyle = '#f5f5f4';
-        ctx.font = `800 20px ${FONT_FAMILY}`;
-        ctx.fillText(truncateText(ctx, item.beer.name, subW - 122), sx + 50, sy + 35);
+        const runnerLabel = `${item.beer.name} — ${item.beer.brewery}`;
+        fitSingleLineFont(ctx, runnerLabel, 700, 20, 14, rowW - 135);
+        ctx.fillText(runnerLabel, sx + 52, sy + runnerRowH / 2 + 7);
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fbbf24';
         ctx.font = `900 20px ${FONT_FAMILY}`;
-        ctx.fillText(formatScore(item.userScore), sx + subW - 16, sy + 35);
+        ctx.fillText(formatScore(item.userScore), sx + rowW - 18, sy + runnerRowH / 2 + 7);
         ctx.textAlign = 'left';
       });
     }
 
-    cursorY = topCardY + podiumCardH + 26;
+    cursorY = topCardY + podiumCardH + 22;
   }
 
-  // 5. Smart Highlight Grid (stretches cleanly into remaining height, zero orphan holes!)
+  // 5. Smart Highlight Grid (adaptive typography + 2-line wrap, zero ellipsis!)
   if (chosenHighlights.length > 0) {
     const remainingH = contentBottom - cursorY;
     const rows = chosenHighlights.length <= 2 ? 1 : 2;
-    const rowH = Math.min(188, Math.max(132, Math.floor((remainingH - (rows - 1) * gap) / rows)));
+    const rowH = Math.min(182, Math.max(126, Math.floor((remainingH - (rows - 1) * gap) / rows)));
     const totalGridH = rows * rowH + (rows - 1) * gap;
     const gridStartY = cursorY + Math.max(0, Math.floor((remainingH - totalGridH) / 2));
 
@@ -454,29 +548,37 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       ctx.stroke();
 
       // Subtle left accent bar
-      drawRoundedRect(ctx, hx + 16, hy + 24, 5, rowH - 48, 3);
+      drawRoundedRect(ctx, hx + 16, hy + 22, 5, rowH - 44, 3);
       ctx.fillStyle = item.accent;
       ctx.fill();
 
       const textX = hx + 36;
-      const maxTextW = w - 58;
-      const centerOffset = Math.max(0, (rowH - 126) / 2);
+      const maxTextW = w - 56;
+
+      const titleLayout = layoutWrappedText(ctx, item.title, 900, 30, 20, maxTextW, 2);
+      const titleLineH = Math.round(titleLayout.fontSize * 1.15);
+      const subSize = fitSingleLineFont(ctx, item.sub, 600, 19, 14, maxTextW);
+
+      const blockH = 22 + titleLayout.lines.length * titleLineH + 24;
+      const startY = hy + Math.max(26, Math.floor((rowH - blockH) / 2) + 14);
 
       ctx.fillStyle = item.accent;
-      ctx.font = `800 18px ${FONT_FAMILY}`;
-      ctx.fillText(item.kicker, textX, hy + 40 + centerOffset);
+      ctx.font = `800 17px ${FONT_FAMILY}`;
+      ctx.fillText(item.kicker, textX, startY);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = `900 32px ${FONT_FAMILY}`;
-      ctx.fillText(truncateText(ctx, item.title, maxTextW), textX, hy + 84 + centerOffset);
+      ctx.font = `900 ${titleLayout.fontSize}px ${FONT_FAMILY}`;
+      titleLayout.lines.forEach((line, lIdx) => {
+        ctx.fillText(line, textX, startY + 34 + lIdx * titleLineH);
+      });
 
       ctx.fillStyle = '#a8a29e';
-      ctx.font = `600 20px ${FONT_FAMILY}`;
-      ctx.fillText(truncateText(ctx, item.sub, maxTextW), textX, hy + 118 + centerOffset);
+      ctx.font = `600 ${subSize}px ${FONT_FAMILY}`;
+      ctx.fillText(item.sub, textX, startY + 34 + (titleLayout.lines.length - 1) * titleLineH + 28);
     });
   }
 
-  // 6. Verdict Banner (anchored cleanly above footer)
+  // 6. Verdict Banner (adaptive 1-2 lines, never truncated)
   drawRoundedRect(ctx, padX, verdictY, innerW, verdictH, 24);
   ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
   ctx.fill();
@@ -484,10 +586,19 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   ctx.lineWidth = 2;
   ctx.stroke();
 
+  const verdictLayout = layoutWrappedText(ctx, verdictText, 800, 25, 18, innerW - 56, 2);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fde68a';
-  ctx.font = `800 26px ${FONT_FAMILY}`;
-  ctx.fillText(truncateText(ctx, verdictText, innerW - 48), WIDTH / 2, verdictY + 55);
+  ctx.font = `800 ${verdictLayout.fontSize}px ${FONT_FAMILY}`;
+  const vLineH = Math.round(verdictLayout.fontSize * 1.25);
+  const vStartY =
+    verdictY +
+    verdictH / 2 -
+    ((verdictLayout.lines.length - 1) * vLineH) / 2 +
+    verdictLayout.fontSize * 0.35;
+  verdictLayout.lines.forEach((line, idx) => {
+    ctx.fillText(line, WIDTH / 2, vStartY + idx * vLineH);
+  });
 
   // 7. Footer
   ctx.fillStyle = 'rgba(214, 211, 209, 0.58)';
