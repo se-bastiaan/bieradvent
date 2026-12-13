@@ -11,28 +11,28 @@
 <style scoped>
 .golden-rays-disc {
   position: absolute;
-  width: 145%;
+  width: 148%;
   aspect-ratio: 1;
   background: repeating-conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(251, 191, 36, 0.055) 12deg,
-    transparent 24deg,
-    transparent 45deg
+    rgba(251, 191, 36, 0.095) 11deg,
+    transparent 22deg,
+    transparent 36deg
   );
-  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.65) 0%, transparent 58%);
-  -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.65) 0%, transparent 58%);
-  animation: rays-spin 55s linear infinite;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.78) 0%, transparent 64%);
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.78) 0%, transparent 64%);
+  animation: rays-spin 40s linear infinite;
   will-change: transform;
 }
 
 .golden-halo-pulse {
   position: absolute;
-  width: 20rem;
-  height: 20rem;
+  width: 21rem;
+  height: 21rem;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
-  animation: halo-breathe 6s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, transparent 70%);
+  animation: halo-breathe 5.2s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
@@ -48,12 +48,12 @@
 @keyframes halo-breathe {
   0%,
   100% {
-    transform: scale(0.96);
-    opacity: 0.55;
+    transform: scale(0.95);
+    opacity: 0.6;
   }
   50% {
-    transform: scale(1.04);
-    opacity: 0.85;
+    transform: scale(1.05);
+    opacity: 0.9;
   }
 }
 
