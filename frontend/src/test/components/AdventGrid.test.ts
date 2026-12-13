@@ -85,7 +85,7 @@ describe('AdventGrid.vue', () => {
     const lockedCards = details.findAllComponents(AdventDoorCard);
 
     expect(unlockedCards.map((c) => c.props('day'))).toEqual([5, 4, 3, 2, 1]);
-    expect(lockedCards.map((c) => c.props('day'))).toEqual(
+    expect(lockedCards.map((c: { props: (k: string) => unknown }) => c.props('day'))).toEqual(
       Array.from({ length: 19 }, (_, i) => i + 6),
     );
   });
@@ -101,7 +101,11 @@ describe('AdventGrid.vue', () => {
     const details = wrapper.find('details');
     expect(details.exists()).toBe(true);
     expect(details.find('summary').text()).toContain('Nog 1 gesloten deurtje');
-    expect(details.findAllComponents(AdventDoorCard).map((c) => c.props('day'))).toEqual([24]);
+    expect(
+      details
+        .findAllComponents(AdventDoorCard)
+        .map((c: { props: (k: string) => unknown }) => c.props('day')),
+    ).toEqual([24]);
   });
 
   it('hides the collapsible section on mobile when all doors are unlocked', () => {

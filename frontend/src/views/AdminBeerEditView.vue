@@ -288,7 +288,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue';
+import { ref, reactive, onMounted, onBeforeUnmount, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import WysiwygEditor from '@/components/WysiwygEditor.vue';
@@ -305,21 +305,22 @@ import {
   TrashIcon,
   PlusCircleIcon,
 } from '@heroicons/vue/24/outline';
-import { getBeerImageUrl } from '@/services/pocketbase.ts';
+import { getBeerImageUrl } from '@/services/pocketbase';
 import { getBeerDateKey } from '@/services/dates';
 
 const route = useRoute();
 const router = useRouter();
 const beersStore = useBeersStore();
 
-const beerId = route.params.id as string;
+const beerId = computed(() => String(route.params.id || ''));
 const isCreate = computed(
-  () => route.name === 'admin-beer-create' || beerId === 'nieuw' || !beerId,
+  () => route.name === 'admin-beer-create' || beerId.value === 'nieuw' || !beerId.value,
 );
 
 const selectedImagePreview = ref<string | null>(null);
 const detectingFocus = ref<boolean>(false);
 let focusDetectToken = 0;
+let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
 const imagePreview = computed(() => {
   if (selectedImagePreview.value) {
@@ -327,7 +328,7 @@ const imagePreview = computed(() => {
   }
   if (isCreate.value) return undefined;
 
-  const beer = beersStore.beers.find((b) => b.id === beerId);
+  const beer = beersStore.beers.find((b) => b.id === beerId.value);
   return beer ? getBeerImageUrl(beer, '0x600') : undefined;
 });
 
@@ -360,7 +361,7 @@ function getNextAvailableUnlockDate(): string {
     beersStore.beers.map((b) => getBeerDateKey(b.unlock_date)).filter(Boolean),
   );
 
-  const year = 2026;
+  const year = Temporal.Now.plainDateISO('Europe/Amsterdam').year;
   for (let d = 1; d <= 24; d++) {
     const dayStr = `${year}-12-${String(d).padStart(2, '0')}`;
     if (!existingDates.has(dayStr)) {
@@ -370,14 +371,21 @@ function getNextAvailableUnlockDate(): string {
   return `${year}-12-25`;
 }
 
-onMounted(async () => {
+async function loadBeerForm() {
   loading.value = true;
+  successMessage.value = null;
+  errorMessage.value = null;
+  if (selectedImagePreview.value) {
+    URL.revokeObjectURL(selectedImagePreview.value);
+    selectedImagePreview.value = null;
+  }
   try {
     if (beersStore.beers.length === 0) {
       await beersStore.fetchBeers();
     }
 
     if (isCreate.value) {
+      formData.id = '';
       formData.unlock_date = getNextAvailableUnlockDate();
       formData.name = '';
       formData.brewery = '';
@@ -392,7 +400,7 @@ onMounted(async () => {
       formData.image_url = null;
       formData.image_focus = null;
     } else {
-      const b = await beersStore.getBeerById(beerId);
+      const b = await beersStore.getBeerById(beerId.value);
       if (b) {
         Object.assign(formData, {
           id: b.id,
@@ -405,6 +413,7 @@ onMounted(async () => {
           ebc: b.ebc || 0,
           serving_temp: b.serving_temp || '',
           tasting_notes: b.tasting_notes || '',
+          image: null,
           image_url: b.image || null,
           image_focus: b.image_focus ?? null,
           description: b.description || '',
@@ -414,6 +423,14 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
+}
+
+onMounted(() => {
+  void loadBeerForm();
+});
+
+watch(beerId, () => {
+  void loadBeerForm();
 });
 
 async function handleFileSelect(e: Event) {
@@ -446,6 +463,9 @@ onBeforeUnmount(() => {
   if (selectedImagePreview.value) {
     URL.revokeObjectURL(selectedImagePreview.value);
   }
+  if (feedbackTimer) {
+    clearTimeout(feedbackTimer);
+  }
 });
 
 function openDeleteDialog() {
@@ -457,10 +477,10 @@ function closeDeleteDialog() {
 }
 
 async function confirmDelete() {
-  if (!beerId || isCreate.value) return;
+  if (!beerId.value || isCreate.value) return;
   deleting.value = true;
   try {
-    await beersStore.deleteBeer(beerId);
+    await beersStore.deleteBeer(beerId.value);
     closeDeleteDialog();
     router.push('/admin');
   } catch (err: unknown) {
@@ -501,13 +521,13 @@ async function handleSave() {
     if (isCreate.value) {
       await beersStore.createBeer(payload);
       successMessage.value = `Bier ("${formData.name}") is succesvol toegevoegd!`;
-      setTimeout(() => {
+      feedbackTimer = setTimeout(() => {
         router.push('/admin');
       }, 1200);
     } else {
-      await beersStore.updateBeer(beerId, payload);
+      await beersStore.updateBeer(beerId.value, payload);
       successMessage.value = `Bier ("${formData.name}") is succesvol opgeslagen!`;
-      setTimeout(() => {
+      feedbackTimer = setTimeout(() => {
         successMessage.value = null;
       }, 4000);
     }

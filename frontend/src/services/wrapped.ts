@@ -903,9 +903,9 @@ export function calculateWrappedStats(
     );
     if (otherReviews.length === 0) return;
 
-    const userTime = Temporal.Instant.from(review.created).epochMilliseconds;
+    const userTime = parseToZonedDateTime(review.created)?.epochMilliseconds ?? 0;
     const otherTimes = otherReviews
-      .map((r) => Temporal.Instant.from(r.created).epochMilliseconds)
+      .map((r) => parseToZonedDateTime(r.created)?.epochMilliseconds ?? 0)
       .filter((t) => t > 0);
 
     if (userTime === 0 || otherTimes.length === 0) return;

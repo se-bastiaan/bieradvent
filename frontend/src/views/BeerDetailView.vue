@@ -127,7 +127,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-start">
         <div
-          class="lg:col-span-4 lg:sticky lg:top-6 relative bg-base-300 overflow-hidden rounded-t-3xl lg:rounded-3xl border border-b-0 lg:border-b border-amber-500/25 shadow-2xl"
+          class="lg:col-span-4 lg:sticky lg:top-24 relative bg-base-300 overflow-hidden rounded-t-3xl lg:rounded-3xl border border-b-0 lg:border-b border-amber-500/25 shadow-2xl"
         >
           <img
             :src="getBeerImageUrl(beer, '0x600')"
@@ -365,12 +365,17 @@ const untappdSearchUrl = computed(() => {
   return `https://untappd.com/search?q=${encodeURIComponent(query)}`;
 });
 
+let loadRequestToken = 0;
+
 async function loadBeerData() {
+  const token = ++loadRequestToken;
   loading.value = true;
   try {
     if (beersStore.beers.length === 0) {
       await beersStore.fetchBeers();
     }
+    if (token !== loadRequestToken) return;
+
     const param = String(props.day || route.params.day || '1');
     let found: Beer | null = null;
 
@@ -385,12 +390,17 @@ async function loadBeerData() {
         found = await beersStore.getBeerById(param);
       }
     }
+    if (token !== loadRequestToken) return;
 
     if (found && (beersStore.isBeerUnlocked(found) || authStore.isAdmin)) {
       beer.value = found;
 
       if (authStore.isAuthenticated) {
-        await reviewsStore.fetchUserReviews();
+        if (Object.keys(reviewsStore.userReviewsByBeer).length === 0) {
+          await reviewsStore.fetchUserReviews();
+        }
+        if (token !== loadRequestToken) return;
+
         if (reviewsStore.isScoreUnlocked(found.id)) {
           await reviewsStore.fetchReviewsForBeer(found.id);
         } else {
@@ -401,7 +411,9 @@ async function loadBeerData() {
       beer.value = null;
     }
   } finally {
-    loading.value = false;
+    if (token === loadRequestToken) {
+      loading.value = false;
+    }
   }
 }
 

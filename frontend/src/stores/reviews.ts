@@ -20,6 +20,13 @@ export const useReviewsStore = defineStore('reviews', () => {
   const submitting = ref<boolean>(false);
   const error = ref<string | null>(null);
 
+  let inFlightUserReviews: Promise<void> | null = null;
+  let inFlightAllReviews: Promise<void> | null = null;
+
+  function buildFilter(expr: string, params: Record<string, unknown>, fallback: string): string {
+    return typeof pb.filter === 'function' ? pb.filter(expr, params) : fallback;
+  }
+
   // Checks if current user has already submitted a review for this beer
   function hasUserReviewed(beerId: string | undefined): boolean {
     if (!beerId) return false;
@@ -116,7 +123,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     if (!beerId) return;
     try {
       const records = await pb.collection('reviews').getFullList<ReviewerPreview>({
-        filter: `beer="${beerId}"`,
+        filter: buildFilter('beer = {:beerId}', { beerId }, `beer="${beerId}"`),
         sort: '-created',
         fields: 'id,user,userName,userAvatar',
       });
@@ -132,7 +139,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     loading.value = true;
     try {
       const records = await pb.collection('reviews').getFullList<Review>({
-        filter: `beer="${beerId}"`,
+        filter: buildFilter('beer = {:beerId}', { beerId }, `beer="${beerId}"`),
         sort: '-created',
       });
       reviewsByBeer.value[beerId] = records;
@@ -157,47 +164,68 @@ export const useReviewsStore = defineStore('reviews', () => {
       userReviewsByBeer.value = {};
       return;
     }
+    if (inFlightUserReviews) return inFlightUserReviews;
 
-    try {
-      const records = await pb.collection('reviews').getFullList<Review>({
-        sort: '-created',
-        filter: `user="${authStore.user.id}"`,
-      });
-      const mapping: Record<string, Review> = {};
-      records.forEach((r) => {
-        mapping[r.beer] = r;
-      });
-      userReviewsByBeer.value = mapping;
-    } catch (err) {
-      console.error('Error fetching user reviews:', err);
-    }
+    const userId = authStore.user.id;
+    inFlightUserReviews = (async () => {
+      try {
+        const records = await pb.collection('reviews').getFullList<Review>({
+          sort: '-created',
+          filter: buildFilter('user = {:userId}', { userId }, `user="${userId}"`),
+        });
+        const mapping: Record<string, Review> = {};
+        records.forEach((r) => {
+          // Records are sorted newest-first (-created); preserve the newest entry per beer
+          if (!mapping[r.beer]) {
+            mapping[r.beer] = r;
+          }
+        });
+        userReviewsByBeer.value = mapping;
+      } catch (err) {
+        console.error('Error fetching user reviews:', err);
+      } finally {
+        inFlightUserReviews = null;
+      }
+    })();
+
+    return inFlightUserReviews;
   }
 
   // Fetch all reviews in database (useful for admin or preloading stats)
   async function fetchAllReviews() {
-    try {
-      const records = await pb.collection('reviews').getFullList<Review>({
-        sort: '-created',
-      });
-      const grouped: Record<string, Review[]> = {};
-      const userGrouped: Record<string, Review> = {};
+    if (inFlightAllReviews) return inFlightAllReviews;
 
-      records.forEach((r) => {
-        if (!grouped[r.beer]) grouped[r.beer] = [];
-        grouped[r.beer].push(r);
+    error.value = null;
+    inFlightAllReviews = (async () => {
+      try {
+        const records = await pb.collection('reviews').getFullList<Review>({
+          sort: '-created',
+        });
+        const grouped: Record<string, Review[]> = {};
+        const userGrouped: Record<string, Review> = {};
 
-        if (authStore.user && r.user === authStore.user.id) {
-          userGrouped[r.beer] = r;
+        records.forEach((r) => {
+          if (!grouped[r.beer]) grouped[r.beer] = [];
+          grouped[r.beer].push(r);
+
+          if (authStore.user && r.user === authStore.user.id && !userGrouped[r.beer]) {
+            userGrouped[r.beer] = r;
+          }
+        });
+
+        reviewsByBeer.value = grouped;
+        if (authStore.user) {
+          userReviewsByBeer.value = userGrouped;
         }
-      });
-
-      reviewsByBeer.value = grouped;
-      if (authStore.user) {
-        userReviewsByBeer.value = userGrouped;
+      } catch (err: unknown) {
+        console.error('Error fetching all reviews:', err);
+        error.value = err instanceof Error ? err.message : 'Kon de beoordelingen niet ophalen.';
+      } finally {
+        inFlightAllReviews = null;
       }
-    } catch (err) {
-      console.error('Error fetching all reviews:', err);
-    }
+    })();
+
+    return inFlightAllReviews;
   }
 
   // Submit or update a review

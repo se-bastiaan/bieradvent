@@ -114,7 +114,7 @@ export const useBeersStore = defineStore('beers', () => {
     }
 
     const matching = getBeersByDay(day);
-    return matching[0] ?? beers.value[day - 1] ?? null;
+    return matching[0] ?? null;
   }
 
   async function getBeerById(id: string): Promise<Beer | null> {

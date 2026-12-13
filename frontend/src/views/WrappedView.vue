@@ -263,12 +263,13 @@ async function loadWrappedData() {
   isLoading.value = true;
   loadError.value = null;
   try {
+    const tasks: Promise<unknown>[] = [reviewsStore.fetchAllReviews()];
     if (beersStore.beers.length === 0) {
-      await beersStore.fetchBeers();
+      tasks.push(beersStore.fetchBeers());
     }
-    await reviewsStore.fetchAllReviews();
-    if (beersStore.error) {
-      loadError.value = beersStore.error;
+    await Promise.all(tasks);
+    if (beersStore.error || reviewsStore.error) {
+      loadError.value = beersStore.error || reviewsStore.error;
     }
   } catch (err: unknown) {
     loadError.value = err instanceof Error ? err.message : 'Kon de Wrapped-gegevens niet ophalen.';

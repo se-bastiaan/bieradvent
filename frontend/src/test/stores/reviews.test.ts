@@ -122,7 +122,7 @@ describe('useReviewsStore', () => {
       await reviewsStore.fetchReviewsForBeer('beer_01');
 
       expect(getFullListSpy).toHaveBeenCalledWith({
-        filter: 'beer="beer_01"',
+        filter: 'beer = "beer_01"',
         sort: '-created',
       });
       expect(reviewsStore.reviewsByBeer['beer_01'].length).toBe(2);
@@ -253,7 +253,7 @@ describe('useReviewsStore', () => {
       await reviewsStore.fetchReviewersForBeer('beer_01');
 
       expect(getFullListSpy).toHaveBeenCalledWith({
-        filter: 'beer="beer_01"',
+        filter: 'beer = "beer_01"',
         sort: '-created',
         fields: 'id,user,userName,userAvatar',
       });

@@ -22,7 +22,7 @@ const props = defineProps<{
   beer?: Beer | null;
 }>();
 
-const imageUrl = computed(() => (props.beer?.image ? getBeerImageUrl(props.beer, '300x0') : ''));
+const imageUrl = computed(() => (props.beer?.image ? getBeerImageUrl(props.beer, '600x0') : ''));
 </script>
 
 <style scoped>

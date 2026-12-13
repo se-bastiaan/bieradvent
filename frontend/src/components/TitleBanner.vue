@@ -34,6 +34,8 @@
 </template>
 
 <script setup lang="ts">
+import { SparklesIcon } from '@heroicons/vue/24/outline';
+
 defineProps<{
   year: number;
 }>();

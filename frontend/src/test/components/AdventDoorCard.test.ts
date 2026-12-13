@@ -110,7 +110,7 @@ describe('AdventDoorCard.vue', () => {
     const wrapper = mount(AdventDoorCard, {
       props: {
         day: 3,
-        beer: null,
+        beer: undefined,
       },
     });
 

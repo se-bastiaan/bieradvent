@@ -16,8 +16,10 @@ const replaceMock = vi.fn((location: { params?: Record<string, string | undefine
   return Promise.resolve();
 });
 
-const generateImageMock = vi.fn(() => Promise.resolve(new Blob(['png'], { type: 'image/png' })));
-const downloadBlobMock = vi.fn();
+const generateImageMock = vi.fn((..._args: unknown[]) =>
+  Promise.resolve(new Blob(['png'], { type: 'image/png' })),
+);
+const downloadBlobMock = vi.fn((..._args: unknown[]) => undefined);
 
 vi.mock('@/services/wrappedShareImage', () => ({
   generateWrappedShareImage: (...args: unknown[]) => generateImageMock(...args),
