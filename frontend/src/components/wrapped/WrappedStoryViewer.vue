@@ -1202,7 +1202,7 @@
             <div v-else-if="activeSlide === 'summary'" class="text-center space-y-5">
               <div class="space-y-1 story-step-1">
                 <h3 class="text-2xl sm:text-3xl font-black text-white">
-                  🎄 Egel Bier Wrapped {{ stats.year }}
+                  Egel Bier Wrapped {{ stats.year }}
                 </h3>
                 <p class="text-xs sm:text-sm text-base-content/70">
                   Deel jouw officiële terugblik met de rest van de groep!
@@ -1211,7 +1211,7 @@
 
               <div
                 id="wrapped-summary-card"
-                class="foil-shimmer bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 rounded-3xl p-5 sm:p-7 max-w-md mx-auto border-2 border-amber-500/40 shadow-2xl space-y-4 text-left relative overflow-hidden story-step-2"
+                class="foil-shimmer bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 rounded-3xl p-5 sm:p-6 max-w-md mx-auto border-2 border-amber-500/40 shadow-2xl space-y-4 text-left relative overflow-hidden story-step-2"
               >
                 <div class="flex items-center justify-between border-b border-amber-500/20 pb-3.5">
                   <div>
@@ -1235,22 +1235,54 @@
                   <HedgehogIcon v-else pose="toast" class="w-12 h-12" />
                 </div>
 
-                <div class="space-y-3 text-xs sm:text-sm font-bold text-base-content/90">
-                  <p class="text-base sm:text-lg text-white font-black">
-                    {{ stats.reviewedBeers }} bieren · {{ formatScore(stats.averageScore) }} score ·
-                    {{ stats.sameDayCount }} op tijd · {{ stats.longestSameDayStreak }} dg streak
-                  </p>
+                <!-- 4 Balanced Mini KPI Tiles -->
+                <div class="grid grid-cols-4 gap-2 text-center">
+                  <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
+                    <span class="text-sm sm:text-base font-black text-warning block leading-tight">
+                      {{ stats.reviewedBeers }}/{{ stats.totalBeers }}
+                    </span>
+                    <span class="text-[9px] uppercase font-bold text-base-content/60">Bieren</span>
+                  </div>
+                  <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
+                    <span
+                      class="text-sm sm:text-base font-black text-amber-400 block leading-tight"
+                    >
+                      {{ stats.hasReviews ? formatScore(stats.averageScore) : '—' }}
+                    </span>
+                    <span class="text-[9px] uppercase font-bold text-base-content/60">Gem.</span>
+                  </div>
+                  <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
+                    <span
+                      class="text-sm sm:text-base font-black text-emerald-400 block leading-tight"
+                    >
+                      {{ stats.sameDayCount }}
+                    </span>
+                    <span class="text-[9px] uppercase font-bold text-base-content/60">Op tijd</span>
+                  </div>
+                  <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
+                    <span
+                      class="text-sm sm:text-base font-black text-orange-400 block leading-tight"
+                    >
+                      {{ stats.longestSameDayStreak }} dg
+                    </span>
+                    <span class="text-[9px] uppercase font-bold text-base-content/60">Streak</span>
+                  </div>
+                </div>
 
+                <div class="space-y-3 text-xs sm:text-sm font-bold text-base-content/90">
                   <router-link
                     v-if="stats.topFive[0]"
                     :to="`/bier/${stats.topFive[0].beer.id}`"
-                    class="bg-base-200/80 hover:bg-base-200 rounded-xl p-2.5 border border-amber-500/25 flex items-center gap-3 transition-colors"
+                    class="bg-base-200/85 hover:bg-base-200 rounded-2xl p-3 border border-amber-500/30 flex items-center gap-3 transition-colors"
                   >
                     <WrappedBeerThumb :beer="stats.topFive[0].beer" size="sm" />
                     <div class="min-w-0 flex-1">
-                      <span class="text-[10px] uppercase text-warning font-black block"
-                        >🏆 Jouw #1 Bier</span
+                      <span
+                        class="inline-flex items-center gap-1 text-[10px] uppercase text-warning font-black"
                       >
+                        <AnimatedCrownIcon />
+                        Jouw #1 Bier
+                      </span>
                       <span class="text-sm font-black text-white truncate block">
                         {{ stats.topFive[0].beer.name }}
                       </span>
@@ -1262,7 +1294,8 @@
 
                   <div
                     v-if="stats.beerAge || stats.beerBuddy"
-                    class="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 text-xs"
+                    class="grid gap-2 text-xs"
+                    :class="stats.beerAge && stats.beerBuddy ? 'grid-cols-2' : 'grid-cols-1'"
                   >
                     <div
                       v-if="stats.beerAge"
@@ -1271,7 +1304,7 @@
                       <span class="text-[10px] uppercase text-base-content/60 block"
                         >Bierleeftijd</span
                       >
-                      <span class="font-black text-white"> 🎂 {{ stats.beerAge.age }} jaar </span>
+                      <span class="font-black text-white"> {{ stats.beerAge.age }} bierjaar </span>
                     </div>
 
                     <div
@@ -1282,7 +1315,7 @@
                         >Bierbuddy</span
                       >
                       <span class="font-black text-warning truncate block">
-                        🤝 {{ stats.beerBuddy.userName.split(' ')[0] }} ({{
+                        {{ stats.beerBuddy.userName.split(' ')[0] }} ({{
                           stats.beerBuddy.matchPercentage
                         }}%)
                       </span>
@@ -1290,9 +1323,9 @@
                   </div>
 
                   <div
-                    class="bg-base-200/80 rounded-xl p-3 border border-base-content/10 space-y-1"
+                    class="bg-amber-500/10 rounded-xl p-3 border border-amber-500/30 text-center"
                   >
-                    <p class="text-warning font-extrabold text-xs sm:text-sm">
+                    <p class="text-amber-200 font-extrabold text-xs sm:text-sm">
                       {{ verdictText }}
                     </p>
                   </div>
