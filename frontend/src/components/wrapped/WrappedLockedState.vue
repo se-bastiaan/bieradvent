@@ -4,7 +4,9 @@
   >
     <div class="mx-auto">
       <div
-        class="bg-gradient-to-br from-amber-500 to-amber-800 text-neutral-950 rounded-3xl w-24 h-24 shadow-xl flex items-center justify-center mx-auto"
+        class="bg-gradient-to-br from-amber-500 to-amber-800 text-neutral-950 rounded-3xl w-24 h-24 shadow-xl flex items-center justify-center mx-auto select-none"
+        data-testid="locked-mascot"
+        @click="handleMascotTap"
       >
         <HedgehogIcon pose="advent-box" class="w-20 h-20" />
       </div>
@@ -72,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onUnmounted } from 'vue';
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 
@@ -82,6 +84,30 @@ const props = defineProps<{
   reviewedCount: number;
   totalBeers: number;
 }>();
+
+const emit = defineEmits<{
+  'secret-unlock': [];
+}>();
+
+let tapCount = 0;
+let tapResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+function handleMascotTap() {
+  tapCount++;
+  if (tapResetTimer) clearTimeout(tapResetTimer);
+  if (tapCount >= 5) {
+    tapCount = 0;
+    emit('secret-unlock');
+    return;
+  }
+  tapResetTimer = setTimeout(() => {
+    tapCount = 0;
+  }, 3000);
+}
+
+onUnmounted(() => {
+  if (tapResetTimer) clearTimeout(tapResetTimer);
+});
 
 const allDoorsUnlocked = computed(
   () => props.totalBeers > 0 && props.unlockedCount >= props.totalBeers,

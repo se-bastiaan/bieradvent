@@ -116,6 +116,17 @@ describe('WrappedView.vue', () => {
     expect(wrapper.text()).toContain('24 / 24');
     expect(wrapper.text()).toContain('20 / 24');
     expect(wrapper.text()).toContain('Beoordeel nog 4 bieren');
+
+    // Secret 5-tap on the Hedgehog mascot unlocks Wrapped preview
+    const mascot = wrapper.find('[data-testid="locked-mascot"]');
+    for (let i = 0; i < 4; i++) {
+      await mascot.trigger('click');
+    }
+    expect(wrapper.findComponent(WrappedLockedState).exists()).toBe(true);
+
+    await mascot.trigger('click');
+    expect(wrapper.findComponent(WrappedLockedState).exists()).toBe(false);
+    expect(wrapper.findComponent(WrappedStoryViewer).exists()).toBe(true);
   });
 
   it('allows admins to bypass the Wrapped lock gate', async () => {

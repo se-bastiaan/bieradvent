@@ -42,6 +42,7 @@
       :unlocked-count="unlockedCount"
       :reviewed-count="reviewedCount"
       :total-beers="beersStore.beers.length"
+      @secret-unlock="secretUnlocked = true"
     />
 
     <!-- Unlocked Wrapped Story Experience -->
@@ -105,6 +106,7 @@ const reviewsStore = useReviewsStore();
 
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
+const secretUnlocked = ref(false);
 const shareFeedback = ref('');
 const isSharingImage = ref(false);
 let shareFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -134,8 +136,8 @@ const reviewedCount = computed(
 );
 
 const isLocked = computed(() => {
-  // Unlocked via dev simulator override or admin preview
-  if (beersStore.forceWrapped || authStore.isAdmin) return false;
+  // Unlocked via dev simulator override, admin preview, or secret 5-tap on the mascot
+  if (beersStore.forceWrapped || authStore.isAdmin || secretUnlocked.value) return false;
   if (beersStore.beers.length === 0) return true;
   // Fair-play gate: all Advent doors must be unlocked and reviewed by the user
   return (
