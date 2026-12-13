@@ -5,6 +5,8 @@ node_modules/
 # Build output
 frontend/dist/
 frontend/.vite/
+frontend/.vitest/
+.vitest/
 
 # PocketBase data & binary (don't commit the binary or DB)
 backend/pb_data/

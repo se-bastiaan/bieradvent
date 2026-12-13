@@ -10,8 +10,8 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY frontend/ ./
 RUN pnpm run build
 
-FROM alpine:3.24
-ARG PB_VERSION=0.41.1
+FROM alpine:3.25
+ARG PB_VERSION=0.43.1
 ARG TARGETARCH
 
 RUN mkdir -p /home/nonroot /pb/pb_data

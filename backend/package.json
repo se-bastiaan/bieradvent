@@ -5,15 +5,15 @@
   "type": "module",
   "scripts": {
     "start": "./pocketbase serve --http=127.0.0.1:8090",
-    "download": "curl -L https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v0.41.1/pocketbase_0.41.1_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m).zip -o pocketbase.zip && unzip -o -p pocketbase.zip pocketbase > pocketbase && chmod +x pocketbase && rm pocketbase.zip",
+    "download": "curl -L https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v0.43.1/pocketbase_0.43.1_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m).zip -o pocketbase.zip && rm -f pocketbase && unzip -o -p pocketbase.zip pocketbase > pocketbase && chmod +x pocketbase && rm pocketbase.zip",
     "seed": "tsx seed.ts"
   },
   "dependencies": {
-    "pocketbase": "^0.27.3"
+    "pocketbase": "^0.29.0"
   },
   "devDependencies": {
-    "@types/node": "^24.13.3",
-    "tsx": "^4.19.4",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }
