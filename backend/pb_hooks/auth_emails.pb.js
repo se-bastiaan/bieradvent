@@ -5,7 +5,9 @@ onMailerRecordOTPSend((e) => {
   const otpCode = e.meta.password;
   if (!otpCode) return e.next();
 
-  const rawAppUrl = $app.settings().meta.appURL || "https://advent.egelbier.nl";
+  const rawAppUrl = e.app.settings().meta.appURL || "https://advent.egelbier.nl";
+  const otpDurationSecs = (e.record && e.record.collection && e.record.collection().otp && e.record.collection().otp.duration) || 600;
+  const otpMinutes = Math.max(1, Math.round(otpDurationSecs / 60));
   const appUrl = rawAppUrl.replace(/\/+$/, "");
   // Fall back to production URL if appUrl is localhost so remote mail clients can render the mascot image
   const logoUrl = (appUrl.startsWith("http://localhost") || appUrl.startsWith("http://127.0.0.1"))
@@ -90,7 +92,7 @@ onMailerRecordOTPSend((e) => {
               </div>
               <!-- Expiry & Security Notice -->
               <p style="margin: 28px 0 0 0; font-size: 13px; line-height: 1.6; color: #a89f91; text-align: center;">
-                Deze code is <strong style="color: #fed7aa;">10 minuten geldig</strong>.<br>
+                Deze code is <strong style="color: #fed7aa;">${otpMinutes} minuten geldig</strong>.<br>
                 Heb je deze code niet zelf aangevraagd? Dan kun je dit bericht veilig negeren.
               </p>
             </td>
@@ -110,6 +112,6 @@ onMailerRecordOTPSend((e) => {
 
   e.message.subject = subject;
   e.message.html = html;
-  e.message.text = `Inloggen bij de Egel Bier Adventbox\n\nJe inlogcode is: ${otpCode}\n\nDeze code is 10 minuten geldig.`;
+  e.message.text = `Inloggen bij de Egel Bier Adventbox\n\nJe inlogcode is: ${otpCode}\n\nDeze code is ${otpMinutes} minuten geldig.`;
   return e.next();
 }, "users");

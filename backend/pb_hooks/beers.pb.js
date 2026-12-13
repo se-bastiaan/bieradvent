@@ -1,11 +1,18 @@
+/// <reference path="../pb_data/types.d.ts" />
+
 routerAdd("GET", "/api/custom/secret-beers", (e) => {
     const beers = arrayOf(new Record())
 
-    $app
-        .recordQuery("beers")
-        .select("id", "unlock_date")
-        .orderBy("unlock_date ASC")
-        .all(beers)
+    try {
+        e.app
+            .recordQuery("beers")
+            .select("id", "unlock_date")
+            .orderBy("unlock_date ASC")
+            .all(beers)
+    } catch (err) {
+        e.app.logger().error("Failed to query secret-beers", "error", err)
+        return e.json(500, { message: "Kon bieren niet ophalen." })
+    }
 
     // Deduplicate by calendar date (YYYY-MM-DD in Europe/Amsterdam) so locked dates never reveal multiple beers before unlock
     const seenDates = {}
@@ -17,12 +24,18 @@ routerAdd("GET", "/api/custom/secret-beers", (e) => {
         let dateKey = ""
         if (unlock) {
             try {
-                // In PocketBase, unlock is UTC. In December in Amsterdam, CET is UTC+1 (+3600000 ms).
-                const d = new Date(String(unlock).replace(" ", "T"))
-                const amsTime = new Date(d.getTime() + 3600000)
-                dateKey = amsTime.toISOString().slice(0, 10)
-            } catch (err) {
-                dateKey = String(unlock).slice(0, 10)
+                // PocketBase stores UTC ("YYYY-MM-DD HH:mm:ss.SSSZ"). Normalize to ISO UTC before shifting to CET (UTC+1 in Dec).
+                let iso = String(unlock).trim().replace(" ", "T")
+                if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(iso)) {
+                    iso += "Z"
+                }
+                const d = new Date(iso)
+                if (!isNaN(d.getTime())) {
+                    const amsTime = new Date(d.getTime() + 3600000)
+                    dateKey = amsTime.toISOString().slice(0, 10)
+                }
+            } catch (_) {
+                dateKey = ""
             }
         }
         if (dateKey && !seenDates[dateKey]) {

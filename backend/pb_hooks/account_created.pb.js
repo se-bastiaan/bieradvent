@@ -1,19 +1,24 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 onRecordCreateRequest((e) => {
+    // Validate and persist the user record first so failed requests never send welcome emails
+    e.next();
+
+    if (!e.record) return;
+
     const year = new Date().getFullYear();
-    const body = e.requestInfo().body;
-    const email = body ? body.email : null;
-    const rawName = body && body.name ? body.name.split(' ')[0] : 'proever';
-    const name = rawName ? String(rawName)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;') : '';
+    const email = e.record.email();
+    const fullName = String(e.record.getString("name") || "").trim();
+    const rawName = fullName ? fullName.split(/\s+/)[0] : "proever";
+    const escapedName = rawName
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 
     if (email) {
-        const rawAppUrl = $app.settings().meta.appURL || "https://advent.egelbier.nl";
+        const rawAppUrl = e.app.settings().meta.appURL || "https://advent.egelbier.nl";
         const appUrl = rawAppUrl.replace(/\/+$/, "");
         const loginUrl = `${appUrl}/inloggen`;
         const logoUrl = (appUrl.startsWith("http://localhost") || appUrl.startsWith("http://127.0.0.1"))
@@ -27,7 +32,7 @@ onRecordCreateRequest((e) => {
             Welkom bij de Adventbox!
           </h1>
           <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #d1cbc3; text-align: center;">
-            Beste ${name},<br>
+            Beste ${escapedName},<br>
             Je bent uitgenodigd om deel te nemen aan de <strong style="color: #fed7aa;">Egel Bier Adventbox</strong>.
           </p>
           <table role="presentation" border="0" cellspacing="0" cellpadding="0" align="center" style="margin: 28px auto;">
@@ -121,12 +126,12 @@ onRecordCreateRequest((e) => {
 </body>
 </html>`;
 
-        const text = `Welkom bij de Egel Bier Adventbox ${year}!\n\nBeste ${name},\nJe bent uitgenodigd om deel te nemen aan de Egel Bier Adventbox.\n\nInloggen doe je eenvoudig zonder wachtwoord op:\n${loginUrl}\n\nVul je e-mailadres (${email}) in en je ontvangt direct een verificatiecode.`;
+        const text = `Welkom bij de Egel Bier Adventbox ${year}!\n\nBeste ${rawName},\nJe bent uitgenodigd om deel te nemen aan de Egel Bier Adventbox.\n\nInloggen doe je eenvoudig zonder wachtwoord op:\n${loginUrl}\n\nVul je e-mailadres (${email}) in en je ontvangt direct een verificatiecode.`;
 
         const message = new MailerMessage({
             from: {
-                address: $app.settings().meta.senderAddress,
-                name: $app.settings().meta.senderName,
+                address: e.app.settings().meta.senderAddress,
+                name: e.app.settings().meta.senderName,
             },
             to: [{ address: email }],
             subject: subject,
@@ -134,8 +139,10 @@ onRecordCreateRequest((e) => {
             text: text,
         });
 
-        $app.newMailClient().send(message);
+        try {
+            e.app.newMailClient().send(message);
+        } catch (err) {
+            e.app.logger().error("Failed to send welcome email", "email", email, "error", err);
+        }
     }
-
-    return e.next();
 }, "users");
