@@ -101,7 +101,33 @@
               </div>
             </div>
 
-            <!-- HOOFDSTUK 1 OPENER: CRITICAL TASTE VERDICT (Replaces Overview) -->
+            <!-- HOOFDSTUK 1 CHAPTER OPENER: JOUW SMAAK -->
+            <div
+              v-else-if="activeSlide === 'chapter-taste'"
+              class="text-center space-y-6 max-w-md mx-auto py-6"
+            >
+              <div class="relative inline-block mx-auto story-step-1">
+                <div
+                  class="absolute inset-0 -m-4 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"
+                ></div>
+                <HedgehogIcon pose="tasting" class="relative w-24 h-24 sm:w-28 sm:h-28" />
+              </div>
+
+              <div class="space-y-3 story-step-2">
+                <span class="text-xs font-black uppercase tracking-[0.2em] text-amber-300 block">
+                  {{ storyCopy.tasteChapter.kicker }}
+                </span>
+                <h3 class="text-2xl sm:text-4xl font-black text-white leading-tight">
+                  {{ storyCopy.tasteChapter.headline }}
+                </h3>
+              </div>
+
+              <p class="text-sm sm:text-base font-bold text-amber-300 story-step-3">
+                {{ storyCopy.tasteChapter.teaser }}
+              </p>
+            </div>
+
+            <!-- HOOFDSTUK 1: CRITICAL TASTE VERDICT -->
             <div
               v-else-if="activeSlide === 'act-taste'"
               class="text-center space-y-6 max-w-md mx-auto py-4"
@@ -715,7 +741,7 @@
                 <div
                   class="absolute inset-0 -m-4 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none"
                 ></div>
-                <HedgehogIcon pose="tasting" class="relative w-24 h-24 sm:w-28 sm:h-28" />
+                <HedgehogIcon pose="chilling" class="relative w-24 h-24 sm:w-28 sm:h-28" />
               </div>
 
               <div class="space-y-3 story-step-2">
@@ -902,46 +928,78 @@
                 </div>
               </router-link>
 
-              <!-- 0-10 Score Spread Track -->
+              <!-- Clear Laagste vs Hoogste + 0-10 Track -->
               <div
-                class="bg-base-200/80 rounded-2xl p-4 border border-base-content/10 space-y-3 text-left story-step-3"
+                class="bg-base-200/80 rounded-2xl p-4 border border-base-content/10 space-y-4 story-step-3"
               >
-                <div class="flex items-center justify-between text-xs font-bold">
-                  <span class="text-stone-300">
-                    Scores:
-                    <strong class="text-white">{{ stats.mostDivisive.scoreRangeFormatted }}</strong>
-                  </span>
-                  <span class="text-warning font-mono">
-                    σ = {{ formatScore(stats.mostDivisive.standardDeviation, 2) }}
-                  </span>
+                <div class="grid grid-cols-3 items-center gap-2 text-center">
+                  <div class="bg-base-300/80 rounded-xl p-2.5 border border-error/25">
+                    <span class="text-[10px] font-bold uppercase text-error/90 block">Laagste</span>
+                    <span class="text-xl font-black text-white">
+                      {{ formatScore(stats.mostDivisive.minScore) }}
+                    </span>
+                  </div>
+
+                  <div class="flex flex-col items-center justify-center">
+                    <span class="badge badge-warning badge-sm font-black text-neutral-950">
+                      {{ formatScore(divisiveSpread) }} pt
+                    </span>
+                    <span class="text-[10px] font-bold text-base-content/60 mt-1"> verschil </span>
+                  </div>
+
+                  <div class="bg-base-300/80 rounded-xl p-2.5 border border-emerald-500/25">
+                    <span class="text-[10px] font-bold uppercase text-emerald-400 block"
+                      >Hoogste</span
+                    >
+                    <span class="text-xl font-black text-white">
+                      {{ formatScore(stats.mostDivisive.maxScore) }}
+                    </span>
+                  </div>
                 </div>
 
-                <div class="relative h-3 rounded-full bg-base-300">
-                  <div
-                    class="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-error/80 via-amber-400 to-emerald-400"
-                    :style="divisiveRangeStyle"
-                  ></div>
-                  <div
-                    v-if="stats.mostDivisive.userScore !== undefined"
-                    class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-neutral-950 shadow"
-                    :style="{
-                      left: `${Math.max(4, Math.min(96, stats.mostDivisive.userScore * 10))}%`,
-                    }"
-                    :title="`Jouw score: ${formatScore(stats.mostDivisive.userScore)}`"
-                  ></div>
-                </div>
+                <!-- 0-10 Track with Min, Max, and User Pins -->
+                <div class="space-y-1.5 px-1">
+                  <div class="relative h-2 rounded-full bg-base-300">
+                    <div
+                      class="absolute top-0 bottom-0 rounded-full bg-amber-400/35"
+                      :style="divisiveRangeStyle"
+                    ></div>
+                    <!-- Min dot -->
+                    <div
+                      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-error border-2 border-neutral-950"
+                      :style="{
+                        left: `${Math.max(3, Math.min(97, stats.mostDivisive.minScore * 10))}%`,
+                      }"
+                    ></div>
+                    <!-- Max dot -->
+                    <div
+                      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-emerald-400 border-2 border-neutral-950"
+                      :style="{
+                        left: `${Math.max(3, Math.min(97, stats.mostDivisive.maxScore * 10))}%`,
+                      }"
+                    ></div>
+                    <!-- User dot -->
+                    <div
+                      v-if="stats.mostDivisive.userScore !== undefined"
+                      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-neutral-950 shadow-md shadow-amber-400/50 z-10"
+                      :style="{
+                        left: `${Math.max(4, Math.min(96, stats.mostDivisive.userScore * 10))}%`,
+                      }"
+                    ></div>
+                  </div>
 
-                <div
-                  class="flex items-center justify-between text-[10px] text-base-content/50 font-mono"
-                >
-                  <span>0</span>
-                  <span
-                    v-if="storyCopy.mostDivisive.userPositionText"
-                    class="text-amber-300 font-sans font-bold text-xs"
+                  <div
+                    class="flex items-center justify-between text-[10px] text-base-content/50 font-mono"
                   >
-                    ● {{ storyCopy.mostDivisive.userPositionText }}
-                  </span>
-                  <span>10</span>
+                    <span>0</span>
+                    <span
+                      v-if="storyCopy.mostDivisive.userPositionText"
+                      class="text-amber-300 font-sans font-bold text-xs"
+                    >
+                      ● {{ storyCopy.mostDivisive.userPositionText }}
+                    </span>
+                    <span>10</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1257,6 +1315,7 @@ import WrappedBeerThumb from './WrappedBeerThumb.vue';
 
 type SlideId =
   | 'intro'
+  | 'chapter-taste'
   | 'act-taste'
   | 'top-five'
   | 'lowest-rated'
@@ -1298,12 +1357,16 @@ const visibleSlides = computed<SlideId[]>(() => {
   const s = props.stats;
   const list: SlideId[] = ['intro'];
 
-  // Hoofdstuk 1: Jouw Smaak (opens with critical-taste verdict replacing redundant overview)
-  if (s.hasReviews) list.push('act-taste');
-  if (s.topFive.length > 0) list.push('top-five');
-  if (s.lowestRated) list.push('lowest-rated');
-  if (s.tastingProfile.topTags.length > 0) list.push('tasting-profile');
-  if (s.beerAge) list.push('beer-age');
+  // Hoofdstuk 1: Jouw Smaak (opens with chapter card + critical-taste verdict)
+  const tasteSlides: SlideId[] = [];
+  if (s.hasReviews) tasteSlides.push('act-taste');
+  if (s.topFive.length > 0) tasteSlides.push('top-five');
+  if (s.lowestRated) tasteSlides.push('lowest-rated');
+  if (s.tastingProfile.topTags.length > 0) tasteSlides.push('tasting-profile');
+  if (s.beerAge) tasteSlides.push('beer-age');
+  if (tasteSlides.length > 0) {
+    list.push('chapter-taste', ...tasteSlides);
+  }
 
   // Hoofdstuk 2: Jouw Reis
   const journeySlides: SlideId[] = [];
@@ -1346,6 +1409,7 @@ const activeChapter = computed<{ label: string; dotClass: string } | null>(() =>
   const slide = activeSlide.value;
   if (slide === 'intro') return null;
   if (
+    slide === 'chapter-taste' ||
     slide === 'act-taste' ||
     slide === 'top-five' ||
     slide === 'lowest-rated' ||
@@ -1392,6 +1456,12 @@ const beerAgeSpectrumPercent = computed(() => {
   if (vibe === 'modern') return 18;
   if (vibe === 'classic') return 82;
   return 50;
+});
+
+const divisiveSpread = computed(() => {
+  const d = props.stats.mostDivisive;
+  if (!d) return 0;
+  return Math.max(0, d.maxScore - d.minScore);
 });
 
 const divisiveRangeStyle = computed(() => {

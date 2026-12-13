@@ -6,6 +6,11 @@ export interface WrappedStoryCopy {
     greeting: string;
     body: string;
   };
+  tasteChapter: {
+    kicker: string;
+    headline: string;
+    teaser: string;
+  };
   tasteOpener: {
     badge: string;
     headline: string;
@@ -85,6 +90,13 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
   const intro = {
     greeting: `December zit erop, ${safeName}.`,
     body: `${stats.totalBeers} deurtjes gingen open — en elke slok vertelde iets over jou. Klaar om terug te kijken?`,
+  };
+
+  // Act 1 Chapter Opener: Jouw Smaak
+  const tasteChapter = {
+    kicker: 'Hoofdstuk 1 · Jouw Smaak',
+    headline: 'Laten we beginnen bij waar het allemaal om draait: jouw smaak.',
+    teaser: 'Wat liet je hart sneller kloppen — en wat liet je liever staan?',
   };
 
   // Act 1 Opener: Critical vs. Enthusiastic Taste Verdict (replaces redundant overview slide)
@@ -315,6 +327,7 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
 
   return {
     intro,
+    tasteChapter,
     tasteOpener,
     topFive,
     lowestRated,

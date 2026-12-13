@@ -151,11 +151,12 @@ describe('WrappedView.vue', () => {
     expect(slides).not.toContain('beer-buddy');
 
     // Personal-first story arc without redundant overview:
-    // Intro -> Act 1 Opener -> Top 5 -> Lowest Rated -> Beer Age -> Act 2 Opener -> Streak -> Daily Pace -> Earliest -> Summary
+    // Intro -> Act 1 Chapter -> Taste Verdict -> Top 5 -> Lowest Rated -> Beer Age -> Act 2 Chapter -> Streak -> Daily Pace -> Earliest -> Summary
     expect(slides).not.toContain('overview');
     expect(slides).not.toContain('chapter-group');
     expect(slides).toEqual([
       'intro',
+      'chapter-taste',
       'act-taste',
       'top-five',
       'lowest-rated',
@@ -167,10 +168,10 @@ describe('WrappedView.vue', () => {
       'summary',
     ]);
 
-    // Click Start CTA on intro slide -> moves to Hoofdstuk 1 Opener (critical taste verdict)
+    // Click Start CTA on intro slide -> moves to Hoofdstuk 1 Chapter Opener
     await wrapper.find('button.btn-primary').trigger('click');
     expect(wrapper.text()).toContain('Hoofdstuk 1 · Jouw Smaak');
-    expect(wrapper.text()).toContain('op 10');
+    expect(wrapper.text()).toContain('jouw smaak');
 
     // Keyboard ArrowLeft returns to intro
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
