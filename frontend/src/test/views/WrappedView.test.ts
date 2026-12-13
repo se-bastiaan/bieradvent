@@ -17,6 +17,14 @@ const replaceMock = vi.fn((location: { query?: Record<string, string | undefined
   return Promise.resolve();
 });
 
+const generateImageMock = vi.fn(() => Promise.resolve(new Blob(['png'], { type: 'image/png' })));
+const downloadBlobMock = vi.fn();
+
+vi.mock('@/services/wrappedShareImage', () => ({
+  generateWrappedShareImage: (...args: unknown[]) => generateImageMock(...args),
+  downloadBlob: (...args: unknown[]) => downloadBlobMock(...args),
+}));
+
 vi.mock('vue-router', () => ({
   useRoute: () => mockRoute,
   useRouter: () => ({ replace: replaceMock, push: vi.fn() }),
@@ -56,6 +64,8 @@ describe('WrappedView.vue', () => {
     vi.restoreAllMocks();
     mockRoute.query = {};
     replaceMock.mockClear();
+    generateImageMock.mockClear();
+    downloadBlobMock.mockClear();
   });
 
   it('shows a loading state while fetching wrapped data', async () => {
@@ -238,15 +248,25 @@ describe('WrappedView.vue', () => {
     // Generosity must not render when there are no other reviewers
     expect(overview.text()).not.toContain('Jij vs. de rest');
 
-    // Share button copies summary with #1 beer
+    // Share button generates and downloads PNG image on desktop fallback
     const shareBtn = overview.findAll('button').find((b) => b.text().includes('Deel jouw Wrapped'));
     expect(shareBtn).toBeDefined();
     await shareBtn!.trigger('click');
     await flushPromises();
 
+    expect(generateImageMock).toHaveBeenCalledTimes(1);
+    expect(downloadBlobMock).toHaveBeenCalledTimes(1);
+    expect(overview.text()).toContain('Afbeelding opgeslagen!');
+
+    // Secondary button copies plain-text summary with #1 beer
+    const copyBtn = overview.findAll('button').find((b) => b.text().includes('Kopieer tekst'));
+    expect(copyBtn).toBeDefined();
+    await copyBtn!.trigger('click');
+    await flushPromises();
+
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('#1 Bier: Advent Bier #1 (9,5)');
-    expect(overview.text()).toContain('Gekopieerd!');
+    expect(overview.text()).toContain('Tekst gekopieerd!');
   });
 
   it('restores slide and overview mode from URL query params and syncs slide changes via router.replace', async () => {

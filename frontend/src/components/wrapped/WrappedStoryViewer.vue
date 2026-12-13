@@ -1300,11 +1300,22 @@
               <div class="flex flex-wrap items-center justify-center gap-2 pt-1 story-step-3">
                 <button
                   type="button"
+                  :disabled="isSharing"
                   class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 px-5 shadow-lg shadow-warning/20"
                   @click="emit('share')"
                 >
-                  <ShareIcon class="w-4 h-4 mr-1.5" />
-                  {{ shareFeedback || 'Deel jouw Wrapped' }}
+                  <span v-if="isSharing" class="loading loading-spinner loading-xs mr-1"></span>
+                  <ShareIcon v-else class="w-4 h-4 mr-1.5" />
+                  {{ isSharing ? 'Afbeelding maken…' : shareFeedback || 'Deel jouw Wrapped' }}
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm rounded-xl font-bold border border-base-content/15"
+                  @click="emit('copy-text')"
+                >
+                  <ClipboardDocumentIcon class="w-4 h-4 mr-1" />
+                  Kopieer tekst
                 </button>
 
                 <button
@@ -1380,6 +1391,7 @@ import {
   ChevronRightIcon,
   Squares2X2Icon,
   ShareIcon,
+  ClipboardDocumentIcon,
   ArrowPathIcon,
 } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
@@ -1429,11 +1441,13 @@ const props = defineProps<{
   userName?: string;
   verdictText: string;
   shareFeedback: string;
+  isSharing?: boolean;
   initialSlide?: string;
 }>();
 
 const emit = defineEmits<{
   share: [];
+  'copy-text': [];
   'open-overview': [];
   confetti: [];
   'slide-change': [slideId: SlideId];

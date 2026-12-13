@@ -405,11 +405,22 @@
     <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
       <button
         type="button"
+        :disabled="isSharing"
         class="btn btn-primary font-black text-neutral-950 rounded-xl px-6 shadow-lg shadow-warning/20"
         @click="emit('share')"
       >
-        <ShareIcon class="w-4 h-4 mr-1" />
-        {{ shareFeedback || 'Deel jouw Wrapped' }}
+        <span v-if="isSharing" class="loading loading-spinner loading-xs mr-1"></span>
+        <ShareIcon v-else class="w-4 h-4 mr-1" />
+        {{ isSharing ? 'Afbeelding maken…' : shareFeedback || 'Deel jouw Wrapped' }}
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-ghost font-bold border border-base-content/15 rounded-xl px-5"
+        @click="emit('copy-text')"
+      >
+        <ClipboardDocumentIcon class="w-4 h-4 mr-1" />
+        Kopieer tekst
       </button>
 
       <button
@@ -429,7 +440,7 @@ import { computed } from 'vue';
 import type { WrappedStats, BeerAgeVibe } from '@/types';
 import { formatScore } from '@/services/wrapped';
 import { StarIcon } from '@heroicons/vue/24/solid';
-import { ArrowPathIcon, ShareIcon } from '@heroicons/vue/24/outline';
+import { ArrowPathIcon, ClipboardDocumentIcon, ShareIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import WrappedBeerThumb from './WrappedBeerThumb.vue';
 
@@ -437,10 +448,12 @@ const props = defineProps<{
   stats: WrappedStats;
   verdictText: string;
   shareFeedback: string;
+  isSharing?: boolean;
 }>();
 
 const emit = defineEmits<{
   share: [];
+  'copy-text': [];
   'replay-story': [];
 }>();
 

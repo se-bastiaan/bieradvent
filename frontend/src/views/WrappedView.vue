@@ -101,8 +101,10 @@
       :user-name="authStore.user?.name"
       :verdict-text="verdictText"
       :share-feedback="shareFeedback"
+      :is-sharing="isSharingImage"
       :initial-slide="activeSlideQuery"
-      @share="shareSummary"
+      @share="shareImage"
+      @copy-text="copyTextSummary"
       @open-overview="setOverviewMode(true)"
       @confetti="triggerConfetti"
       @slide-change="handleSlideChange"
@@ -113,7 +115,9 @@
       :stats="wrappedStats"
       :verdict-text="verdictText"
       :share-feedback="shareFeedback"
-      @share="shareSummary"
+      :is-sharing="isSharingImage"
+      @share="shareImage"
+      @copy-text="copyTextSummary"
       @replay-story="replayStory"
     />
   </div>
@@ -126,6 +130,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { calculateWrappedStats, buildWrappedShareText } from '@/services/wrapped';
+import { generateWrappedShareImage, downloadBlob } from '@/services/wrappedShareImage';
 import confetti from 'canvas-confetti';
 import { ArrowLeftIcon, SparklesIcon, Squares2X2Icon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
@@ -146,6 +151,7 @@ const lastSlideId = ref<string>(
   typeof route.query.slide === 'string' ? route.query.slide : 'intro',
 );
 const shareFeedback = ref('');
+const isSharingImage = ref(false);
 let shareFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
 const activeSlideQuery = computed(() =>
@@ -264,31 +270,63 @@ function setTransientFeedback(message: string) {
   }, 2500);
 }
 
-async function shareSummary() {
+async function copyTextSummary() {
   const stats = wrappedStats.value;
   const text = buildWrappedShareText(stats, authStore.user?.name, verdictText.value);
 
-  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-    try {
-      await navigator.share({
-        title: `Egel Bier Wrapped ${stats.year}`,
-        text,
-      });
-      setTransientFeedback('Gedeeld! 🎉');
-      return;
-    } catch (err: unknown) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        return;
-      }
-      // Fall through to clipboard copy if Web Share is unavailable or fails
-    }
-  }
-
   try {
     await navigator.clipboard.writeText(text);
-    setTransientFeedback('Gekopieerd! 🎉');
+    setTransientFeedback('Tekst gekopieerd! 🎉');
   } catch {
     setTransientFeedback('Kopiëren mislukt');
+  }
+}
+
+async function shareImage() {
+  if (isSharingImage.value) return;
+  isSharingImage.value = true;
+
+  const stats = wrappedStats.value;
+  const text = buildWrappedShareText(stats, authStore.user?.name, verdictText.value);
+  const filename = `egel-bier-wrapped-${stats.year}.png`;
+
+  try {
+    const blob = await generateWrappedShareImage({
+      stats,
+      userName: authStore.user?.name,
+      verdictText: verdictText.value,
+    });
+
+    const file = new File([blob], filename, { type: 'image/png' });
+
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    ) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `Egel Bier Wrapped ${stats.year}`,
+          text,
+        });
+        setTransientFeedback('Gedeeld! 🎉');
+        return;
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    downloadBlob(blob, filename);
+    setTransientFeedback('Afbeelding opgeslagen! 🎉');
+  } catch {
+    // Graceful fallback to plain-text clipboard copy if Canvas generation fails
+    await copyTextSummary();
+  } finally {
+    isSharingImage.value = false;
   }
 }
 
