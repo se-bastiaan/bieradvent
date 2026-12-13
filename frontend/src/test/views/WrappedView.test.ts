@@ -4,16 +4,15 @@ import { mount, flushPromises } from '@vue/test-utils';
 import WrappedView from '@/views/WrappedView.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
 import WrappedStoryViewer from '@/components/wrapped/WrappedStoryViewer.vue';
-import WrappedOverview from '@/components/wrapped/WrappedOverview.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { mockBeers, mockUsers } from '../mocks/testData';
 import type { Review } from '@/types';
 
-const mockRoute = reactive<{ query: Record<string, string | undefined> }>({ query: {} });
-const replaceMock = vi.fn((location: { query?: Record<string, string | undefined> }) => {
-  mockRoute.query = { ...(location.query ?? {}) };
+const mockRoute = reactive<{ params: Record<string, string | undefined> }>({ params: {} });
+const replaceMock = vi.fn((location: { params?: Record<string, string | undefined> }) => {
+  mockRoute.params = { ...(location.params ?? {}) };
   return Promise.resolve();
 });
 
@@ -62,7 +61,7 @@ function makeAllUserReviews(userId: string): Record<string, Review> {
 describe('WrappedView.vue', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    mockRoute.query = {};
+    mockRoute.params = {};
     replaceMock.mockClear();
     generateImageMock.mockClear();
     downloadBlobMock.mockClear();
@@ -103,7 +102,6 @@ describe('WrappedView.vue', () => {
 
     const reviewsStore = useReviewsStore();
     vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
-    // Only reviewed 20 of 24 beers
     const partial = makeAllUserReviews(mockUsers.user1.id);
     delete partial['beer_21'];
     delete partial['beer_22'];
@@ -150,7 +148,6 @@ describe('WrappedView.vue', () => {
     const reviewsStore = useReviewsStore();
     vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
     const userRevs = makeAllUserReviews(mockUsers.user1.id);
-    // Remove all aroma tags and leave no other users' reviews
     Object.values(userRevs).forEach((r) => {
       r.taste_aroma = '';
     });
@@ -167,17 +164,7 @@ describe('WrappedView.vue', () => {
     const story = wrapper.findComponent(WrappedStoryViewer);
     expect(story.exists()).toBe(true);
 
-    // Without aroma tags or other users, tasting-profile, punctuality, generosity, beer-buddy, and community slides are skipped
     const slides = (story.vm as unknown as { visibleSlides: string[] }).visibleSlides;
-    expect(slides).not.toContain('tasting-profile');
-    expect(slides).not.toContain('punctuality');
-    expect(slides).not.toContain('generosity');
-    expect(slides).not.toContain('beer-buddy');
-
-    // Personal-first story arc without redundant overview:
-    // Intro -> Act 1 Chapter -> Taste Verdict -> Top 5 -> Lowest Rated -> Beer Age -> Act 2 Chapter -> Streak -> Daily Pace -> Earliest -> Summary
-    expect(slides).not.toContain('overview');
-    expect(slides).not.toContain('chapter-group');
     expect(slides).toEqual([
       'intro',
       'chapter-taste',
@@ -203,7 +190,7 @@ describe('WrappedView.vue', () => {
     expect(wrapper.text()).toContain('Start jouw Wrapped');
   });
 
-  it('renders complete Overview Mode without bogus generosity card when no_data and supports sharing', async () => {
+  it('restores slide from URL path param, syncs changes via router.replace, and supports PNG + text sharing', async () => {
     const authStore = useAuthStore();
     authStore.user = mockUsers.user1;
 
@@ -231,77 +218,40 @@ describe('WrappedView.vue', () => {
       value: { writeText },
     });
 
+    // 1. Direct return to a specific slide via /wrapped/lowest-rated
+    mockRoute.params = { slide: 'lowest-rated' };
     const wrapper = mount(WrappedView, mountOptions);
     await flushPromises();
 
-    // Switch to Overview tab
-    const overviewTab = wrapper.findAll('button[role="tab"]')[1];
-    await overviewTab.trigger('click');
+    expect(wrapper.text()).toContain('Elke proever heeft een grens.');
 
-    const overview = wrapper.findComponent(WrappedOverview);
-    expect(overview.exists()).toBe(true);
-    expect(overview.text()).toContain('Jouw Smaak');
-    expect(overview.text()).toContain('Jouw Reis');
-    expect(overview.text()).toContain('Jouw top 5 bieren');
-    expect(overview.text()).toContain('De tegenvaller');
-    expect(overview.text()).toContain('Jouw smaakprofiel');
-    // Generosity must not render when there are no other reviewers
-    expect(overview.text()).not.toContain('Jij vs. de rest');
+    // Advancing updates the path param via router.replace
+    await wrapper.find('button[aria-label="Volgende kaart"]').trigger('click');
+    expect(replaceMock).toHaveBeenCalledWith({
+      name: 'wrapped',
+      params: { slide: 'tasting-profile' },
+    });
 
-    // Share button generates and downloads PNG image on desktop fallback
-    const shareBtn = overview.findAll('button').find((b) => b.text().includes('Deel jouw Wrapped'));
+    // 2. Direct jump to /wrapped/summary -> test PNG share + text copy
+    mockRoute.params = { slide: 'summary' };
+    await flushPromises();
+
+    const shareBtn = wrapper.findAll('button').find((b) => b.text().includes('Deel jouw Wrapped'));
     expect(shareBtn).toBeDefined();
     await shareBtn!.trigger('click');
     await flushPromises();
 
     expect(generateImageMock).toHaveBeenCalledTimes(1);
     expect(downloadBlobMock).toHaveBeenCalledTimes(1);
-    expect(overview.text()).toContain('Afbeelding opgeslagen!');
+    expect(wrapper.text()).toContain('Afbeelding opgeslagen!');
 
-    // Secondary button copies plain-text summary with #1 beer
-    const copyBtn = overview.findAll('button').find((b) => b.text().includes('Kopieer tekst'));
+    const copyBtn = wrapper.findAll('button').find((b) => b.text().includes('Kopieer tekst'));
     expect(copyBtn).toBeDefined();
     await copyBtn!.trigger('click');
     await flushPromises();
 
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('#1 Bier: Advent Bier #1 (9,5)');
-    expect(overview.text()).toContain('Tekst gekopieerd!');
-  });
-
-  it('restores slide and overview mode from URL query params and syncs slide changes via router.replace', async () => {
-    const authStore = useAuthStore();
-    authStore.user = mockUsers.user1;
-
-    const beersStore = useBeersStore();
-    beersStore.beers = [...mockBeers];
-    beersStore.setSimulatedDate('2026-12-25');
-
-    const reviewsStore = useReviewsStore();
-    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
-    const userRevs = makeAllUserReviews(mockUsers.user1.id);
-    reviewsStore.userReviewsByBeer = userRevs;
-    const allByBeer: Record<string, Review[]> = {};
-    Object.entries(userRevs).forEach(([beerId, rev]) => {
-      allByBeer[beerId] = [rev];
-    });
-    reviewsStore.reviewsByBeer = allByBeer;
-
-    // 1. Direct return to a specific slide via ?slide=lowest-rated
-    mockRoute.query = { slide: 'lowest-rated' };
-    const wrapper = mount(WrappedView, mountOptions);
-    await flushPromises();
-
-    expect(wrapper.text()).toContain('Elke proever heeft een grens.');
-
-    // Advancing to the next slide updates the URL query via router.replace
-    await wrapper.find('button[aria-label="Volgende kaart"]').trigger('click');
-    expect(replaceMock).toHaveBeenCalledWith({ query: { slide: 'tasting-profile' } });
-
-    // 2. Switching to Overview updates URL to ?view=overview
-    const overviewTab = wrapper.findAll('button[role="tab"]')[1];
-    await overviewTab.trigger('click');
-    expect(replaceMock).toHaveBeenLastCalledWith({ query: { view: 'overview' } });
-    expect(wrapper.findComponent(WrappedOverview).exists()).toBe(true);
+    expect(wrapper.text()).toContain('Tekst gekopieerd!');
   });
 });

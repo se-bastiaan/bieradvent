@@ -1401,15 +1401,14 @@
           Volgende
           <ChevronRightIcon class="w-5 h-5 ml-1" />
         </button>
-        <button
+        <router-link
           v-else
-          type="button"
+          to="/"
           class="btn btn-sm btn-warning rounded-xl font-black text-neutral-950 px-4"
-          @click="emit('open-overview')"
         >
-          Overzicht
-          <Squares2X2Icon class="w-4 h-4 ml-1" />
-        </button>
+          Kalender
+          <ChevronRightIcon class="w-4 h-4 ml-1" />
+        </router-link>
       </div>
     </div>
   </div>
@@ -1424,7 +1423,6 @@ import { StarIcon } from '@heroicons/vue/24/solid';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  Squares2X2Icon,
   ShareIcon,
   ClipboardDocumentIcon,
   ArrowPathIcon,
@@ -1485,7 +1483,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   share: [];
   'copy-text': [];
-  'open-overview': [];
   confetti: [];
   'slide-change': [slideId: SlideId];
 }>();

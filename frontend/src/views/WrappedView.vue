@@ -1,4 +1,5 @@
 <template>
+  <!-- Loading State -->
   <div
     v-if="isLoading"
     class="card glass-panel border border-amber-500/25 shadow-2xl p-8 sm:p-12 text-center space-y-5 min-h-[420px] flex flex-col items-center justify-center"
@@ -42,7 +43,7 @@
     :total-beers="beersStore.beers.length"
   />
 
-  <!-- Unlocked Wrapped Experience -->
+  <!-- Unlocked Wrapped Story Experience -->
   <div v-else class="space-y-4 sm:space-y-6">
     <!-- Top Controls Bar -->
     <div class="flex items-center justify-between gap-2 px-1">
@@ -54,77 +55,34 @@
         <span class="hidden min-[380px]:inline">Kalender</span>
       </router-link>
 
-      <div class="flex items-center gap-1.5">
-        <button
-          type="button"
-          class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
-          title="Confetti!"
-          aria-label="Vuur confetti af"
-          @click="triggerConfetti"
-        >
-          🎉
-        </button>
-        <div
-          class="join bg-base-200/80 border border-base-content/15 rounded-xl p-0.5"
-          role="tablist"
-          aria-label="Weergave"
-        >
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="!isOverviewMode"
-            class="btn btn-xs sm:btn-sm join-item rounded-lg font-bold border-none gap-1"
-            :class="!isOverviewMode ? 'btn-warning text-neutral-950' : 'btn-ghost'"
-            @click="setOverviewMode(false)"
-          >
-            <SparklesIcon class="w-3.5 h-3.5" />
-            <span class="text-xs">Verhaal</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="isOverviewMode"
-            class="btn btn-xs sm:btn-sm join-item rounded-lg font-bold border-none gap-1"
-            :class="isOverviewMode ? 'btn-warning text-neutral-950' : 'btn-ghost'"
-            @click="setOverviewMode(true)"
-          >
-            <Squares2X2Icon class="w-3.5 h-3.5" />
-            <span class="text-xs">Overzicht</span>
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
+        title="Confetti!"
+        aria-label="Vuur confetti af"
+        @click="triggerConfetti"
+      >
+        🎉
+      </button>
     </div>
 
     <WrappedStoryViewer
-      v-if="!isOverviewMode"
       :stats="wrappedStats"
       :user-name="authStore.user?.name"
       :verdict-text="verdictText"
       :share-feedback="shareFeedback"
       :is-sharing="isSharingImage"
-      :initial-slide="activeSlideQuery"
+      :initial-slide="activeSlideParam"
       @share="shareImage"
       @copy-text="copyTextSummary"
-      @open-overview="setOverviewMode(true)"
       @confetti="triggerConfetti"
       @slide-change="handleSlideChange"
-    />
-
-    <WrappedOverview
-      v-else
-      :stats="wrappedStats"
-      :verdict-text="verdictText"
-      :share-feedback="shareFeedback"
-      :is-sharing="isSharingImage"
-      @share="shareImage"
-      @copy-text="copyTextSummary"
-      @replay-story="replayStory"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
@@ -132,11 +90,10 @@ import { useReviewsStore } from '@/stores/reviews';
 import { calculateWrappedStats, buildWrappedShareText } from '@/services/wrapped';
 import { generateWrappedShareImage, downloadBlob } from '@/services/wrappedShareImage';
 import confetti from 'canvas-confetti';
-import { ArrowLeftIcon, SparklesIcon, Squares2X2Icon } from '@heroicons/vue/24/outline';
+import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
 import WrappedStoryViewer from '@/components/wrapped/WrappedStoryViewer.vue';
-import WrappedOverview from '@/components/wrapped/WrappedOverview.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -146,55 +103,25 @@ const reviewsStore = useReviewsStore();
 
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
-const isOverviewMode = ref(route.query.view === 'overview');
-const lastSlideId = ref<string>(
-  typeof route.query.slide === 'string' ? route.query.slide : 'intro',
-);
 const shareFeedback = ref('');
 const isSharingImage = ref(false);
 let shareFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
-const activeSlideQuery = computed(() =>
-  typeof route.query.slide === 'string' ? route.query.slide : lastSlideId.value,
-);
-
-function syncUrlQuery(next: { view?: 'overview'; slide?: string }) {
-  const query: Record<string, string> = {};
-  if (next.view === 'overview') {
-    query.view = 'overview';
-  } else if (next.slide && next.slide !== 'intro') {
-    query.slide = next.slide;
-  }
-  void router.replace({ query });
-}
-
-function setOverviewMode(overview: boolean) {
-  isOverviewMode.value = overview;
-  syncUrlQuery(overview ? { view: 'overview' } : { slide: lastSlideId.value });
-}
+const activeSlideParam = computed(() => {
+  const param = route.params.slide;
+  return typeof param === 'string' && param.length > 0 ? param : 'intro';
+});
 
 function handleSlideChange(slideId: string) {
-  lastSlideId.value = slideId;
-  if (!isOverviewMode.value) {
-    syncUrlQuery({ slide: slideId });
+  const nextSlide = slideId === 'intro' ? undefined : slideId;
+  if (route.params.slide === (nextSlide ?? '') || (!route.params.slide && !nextSlide)) {
+    return;
   }
+  void router.replace({
+    name: 'wrapped',
+    params: nextSlide ? { slide: nextSlide } : {},
+  });
 }
-
-function replayStory() {
-  lastSlideId.value = 'intro';
-  isOverviewMode.value = false;
-  syncUrlQuery({ slide: 'intro' });
-}
-
-watch(
-  () => route.query,
-  (q) => {
-    isOverviewMode.value = q.view === 'overview';
-    if (typeof q.slide === 'string' && q.slide) {
-      lastSlideId.value = q.slide;
-    }
-  },
-);
 
 const unlockedCount = computed(
   () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,
@@ -323,7 +250,6 @@ async function shareImage() {
     downloadBlob(blob, filename);
     setTransientFeedback('Afbeelding opgeslagen! 🎉');
   } catch {
-    // Graceful fallback to plain-text clipboard copy if Canvas generation fails
     await copyTextSummary();
   } finally {
     isSharingImage.value = false;

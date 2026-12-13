@@ -43,7 +43,7 @@ const router = createRouter({
       meta: { requiresAdmin: true },
     },
     {
-      path: '/wrapped',
+      path: '/wrapped/:slide?',
       name: 'wrapped',
       component: () => import('@/views/WrappedView.vue'),
       meta: { requiresAuth: true },
