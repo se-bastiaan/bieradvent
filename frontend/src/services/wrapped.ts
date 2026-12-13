@@ -28,21 +28,12 @@ import {
   parseToPlainDate,
   parseToZonedDateTime,
   getBeerDateKey,
+  getWrappedYear,
   formatDate,
   compareBeerUnlockDates,
 } from '@/services/dates';
 
-/**
- * Determines dynamic year of the Wrapped edition from beer unlock dates or current year using Temporal.
- */
-export function getWrappedYear(beers: Beer[]): number {
-  if (!beers || beers.length === 0 || !beers[0].unlock_date) {
-    return Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
-  }
-
-  const pd = parseToPlainDate(beers[0].unlock_date);
-  return pd ? pd.year : Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
-}
+export { getWrappedYear };
 
 /**
  * Format numeric score with Dutch comma separator (e.g. 8.7 -> "8,7").

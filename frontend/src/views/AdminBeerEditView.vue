@@ -288,11 +288,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onBeforeUnmount, computed, watch } from 'vue';
+import {
+  ref,
+  reactive,
+  onMounted,
+  onBeforeUnmount,
+  computed,
+  watch,
+  defineAsyncComponent,
+} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
-import WysiwygEditor from '@/components/WysiwygEditor.vue';
 import ImageFocusPicker from '@/components/ImageFocusPicker.vue';
+
+const WysiwygEditor = defineAsyncComponent(() => import('@/components/WysiwygEditor.vue'));
 import { detectImageFocus } from '@/services/imageFocus';
 import type { BeerImageFocus } from '@/types';
 import {

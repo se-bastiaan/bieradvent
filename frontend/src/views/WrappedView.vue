@@ -91,8 +91,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { calculateWrappedStats, buildWrappedShareText } from '@/services/wrapped';
-import { generateWrappedShareImage, downloadBlob } from '@/services/wrappedShareImage';
-import confetti from 'canvas-confetti';
+import { triggerConfetti as fireConfetti } from '@/services/motion';
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
@@ -171,26 +170,13 @@ const verdictText = computed(() => {
   return '⚖️ Een evenwichtige proever in perfecte harmonie met de box!';
 });
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
 function triggerConfetti() {
-  if (prefersReducedMotion()) return;
-  try {
-    confetti({
-      particleCount: 75,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ['#f59e0b', '#fbbf24', '#10b981', '#ffffff'],
-    });
-  } catch (err) {
-    console.error('Confetti error:', err);
-  }
+  void fireConfetti({
+    particleCount: 75,
+    spread: 70,
+    origin: { y: 0.6 },
+    colors: ['#f59e0b', '#fbbf24', '#10b981', '#ffffff'],
+  });
 }
 
 function setTransientFeedback(message: string) {
@@ -222,6 +208,8 @@ async function shareImage() {
   const filename = `egel-bier-wrapped-${stats.year}.png`;
 
   try {
+    const { generateWrappedShareImage, downloadBlob } =
+      await import('@/services/wrappedShareImage');
     const blob = await generateWrappedShareImage({
       stats,
       verdictText: verdictText.value,

@@ -50,16 +50,22 @@ export const useBeersStore = defineStore('beers', () => {
       loading.value = true;
       error.value = null;
       try {
-        const records = await pb.collection('beers').getFullList<Beer>({
-          sort: 'unlock_date',
-        });
+        const [beersResult, secretResult] = await Promise.allSettled([
+          pb.collection('beers').getFullList<Beer>({
+            sort: 'unlock_date',
+          }),
+          pb.send<Beer[] | { beers: Beer[] }>('/api/custom/secret-beers', {}),
+        ]);
+
+        if (beersResult.status === 'rejected') {
+          throw beersResult.reason;
+        }
+        const records = beersResult.value;
 
         let secretRecords: Beer[] = [];
-        try {
-          const res = await pb.send<Beer[] | { beers: Beer[] }>('/api/custom/secret-beers', {});
+        if (secretResult.status === 'fulfilled') {
+          const res = secretResult.value;
           secretRecords = Array.isArray(res) ? res : res && 'beers' in res ? res.beers : [];
-        } catch {
-          // Gracefully continue with unlocked records if secret-beers endpoint fails or in mocked test env
         }
 
         const combined = (() => {

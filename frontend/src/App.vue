@@ -46,10 +46,11 @@ const showDateSimulator = computed(() => import.meta.env.DEV || authStore.isAdmi
 onMounted(async () => {
   // Proactively refresh auth token in background to extend 30-day session
   await authStore.refreshAuth();
-  await beersStore.fetchBeers();
+  const tasks: Promise<unknown>[] = [beersStore.fetchBeers()];
   if (authStore.isAuthenticated) {
-    await reviewsStore.fetchUserReviews();
+    tasks.push(reviewsStore.fetchUserReviews());
   }
+  await Promise.all(tasks);
 });
 </script>
 

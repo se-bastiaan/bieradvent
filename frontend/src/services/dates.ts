@@ -105,3 +105,17 @@ export function formatDate(dateStr?: string | null, timeZone = APP_TIMEZONE): st
     year: 'numeric',
   });
 }
+
+/**
+ * Derives the Advent calendar year from the first beer's unlock_date (or current Amsterdam year).
+ */
+export function getWrappedYear(
+  beers: Array<{ unlock_date?: string | null }>,
+  timeZone = APP_TIMEZONE,
+): number {
+  if (!beers || beers.length === 0 || !beers[0].unlock_date) {
+    return Temporal.Now.zonedDateTimeISO(timeZone).year;
+  }
+  const pd = parseToPlainDate(beers[0].unlock_date, timeZone);
+  return pd ? pd.year : Temporal.Now.zonedDateTimeISO(timeZone).year;
+}

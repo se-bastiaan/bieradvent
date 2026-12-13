@@ -454,11 +454,11 @@ const newUser = reactive({
 });
 
 onMounted(async () => {
-  await beersStore.fetchBeers();
-  await reviewsStore.fetchAllReviews();
+  const tasks: Promise<unknown>[] = [beersStore.fetchBeers(), reviewsStore.fetchAllReviews()];
   if (authStore.isAdmin) {
-    await authStore.fetchParticipants();
+    tasks.push(authStore.fetchParticipants());
   }
+  await Promise.all(tasks);
 });
 
 const totalReviewsCount = computed(() => {
@@ -478,7 +478,7 @@ const overallAverageScore = computed(() => {
       totalCount++;
     }
   }
-  return totalCount > 0 ? (totalSum / totalCount).toFixed(1) : '?';
+  return totalCount > 0 ? (totalSum / totalCount).toFixed(1) : '—';
 });
 
 function getAvgScoreForBeer(beerId: string): string {

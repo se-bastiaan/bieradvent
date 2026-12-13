@@ -53,7 +53,7 @@ import { computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
-import { getWrappedYear } from '@/services/wrapped';
+import { getWrappedYear } from '@/services/dates';
 import TodayBeerHero from '@/components/TodayBeerHero.vue';
 import AdventGrid from '@/components/AdventGrid.vue';
 import WrappedHero from '@/components/WrappedHero.vue';
