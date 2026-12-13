@@ -85,6 +85,15 @@ export interface BeerAgeStats {
   personaDescription: string;
   dominantVibe: BeerAgeVibe;
   weightedAbv: number;
+  weightedEbc: number | null;
+}
+
+export type AdventDayStatus = 'on-time' | 'late' | 'missed';
+
+export interface AdventDayTile {
+  day: number;
+  status: AdventDayStatus;
+  inLongestStreak: boolean;
 }
 
 export interface EarliestBeerStats {
@@ -146,6 +155,7 @@ export interface WrappedStats {
   dailyPace: DailyPaceStats | null;
   sameDayCount: number;
   longestSameDayStreak: number;
+  adventDays: AdventDayTile[];
   isWareAdventist: boolean;
   generosity: GenerosityStats;
   beerBuddy: BeerBuddyStats | null;

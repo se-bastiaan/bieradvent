@@ -17,6 +17,7 @@ import type {
   GenerosityClassification,
   BeerAgeStats,
   BeerAgeVibe,
+  AdventDayTile,
   EarliestBeerStats,
   DailyBeerCount,
   DailyPaceStats,
@@ -290,6 +291,8 @@ export function calculateBeerAge(
   let weightedAgeSum = 0;
   let weightedStyleOffsetSum = 0;
   let weightedAbvSum = 0;
+  let weightedEbcSum = 0;
+  let weightedEbcWeight = 0;
 
   userReviewedBeers.forEach(({ beer, review }) => {
     const score = Number(review.score) || 0;
@@ -304,6 +307,8 @@ export function calculateBeerAge(
     if (typeof beer.ebc === 'number' && !isNaN(beer.ebc) && beer.ebc > 0) {
       if (beer.ebc >= 50) ebcOffset = 6;
       else if (beer.ebc <= 15) ebcOffset = -4;
+      weightedEbcSum += beer.ebc * weight;
+      weightedEbcWeight += weight;
     }
 
     let ibuOffset = 0;
@@ -355,6 +360,7 @@ export function calculateBeerAge(
     personaDescription,
     dominantVibe,
     weightedAbv,
+    weightedEbc: weightedEbcWeight > 0 ? weightedEbcSum / weightedEbcWeight : null,
   };
 }
 
@@ -958,36 +964,54 @@ export function calculateWrappedStats(
     };
   }
 
-  // 10. Same-Day Advent Streak
+  // 10. Same-Day Advent Streak & 24-day visual heatmap
   // Compare review date with beer's unlock_date in Europe/Amsterdam timezone
   const sortedBeersByDate = [...beers].sort(compareBeerUnlockDates);
 
   let sameDayCount = 0;
   let currentStreak = 0;
+  let currentStreakStart = -1;
   let longestSameDayStreak = 0;
+  let longestStreakStart = -1;
+  let longestStreakEnd = -1;
 
-  sortedBeersByDate.forEach((beer) => {
+  const adventDays: AdventDayTile[] = sortedBeersByDate.map((beer, index) => {
     const userRev = userReviewsByBeer[beer.id];
-    let isOnTime = false;
+    const unlockDate = beer.unlock_date ? parseToPlainDate(beer.unlock_date) : null;
+    const day = unlockDate ? unlockDate.day : index + 1;
 
-    if (userRev && userRev.created && beer.unlock_date) {
+    let isOnTime = false;
+    if (userRev && userRev.created && unlockDate) {
       const reviewDate = parseToPlainDate(userRev.created);
-      const unlockDate = parseToPlainDate(beer.unlock_date);
-      if (reviewDate && unlockDate && reviewDate.equals(unlockDate)) {
+      if (reviewDate && reviewDate.equals(unlockDate)) {
         isOnTime = true;
       }
     }
 
     if (isOnTime) {
+      if (currentStreak === 0) currentStreakStart = index;
       sameDayCount++;
       currentStreak++;
       if (currentStreak > longestSameDayStreak) {
         longestSameDayStreak = currentStreak;
+        longestStreakStart = currentStreakStart;
+        longestStreakEnd = index;
       }
-    } else {
-      currentStreak = 0;
+      return { day, status: 'on-time', inLongestStreak: false };
     }
+
+    currentStreak = 0;
+    currentStreakStart = -1;
+    return { day, status: userRev ? 'late' : 'missed', inLongestStreak: false };
   });
+
+  if (longestSameDayStreak > 0 && longestStreakStart >= 0 && longestStreakEnd >= 0) {
+    for (let i = longestStreakStart; i <= longestStreakEnd; i++) {
+      if (adventDays[i]) {
+        adventDays[i].inLongestStreak = true;
+      }
+    }
+  }
 
   const isWareAdventist =
     totalBeers >= 24 && sameDayCount === totalBeers && longestSameDayStreak === totalBeers;
@@ -1073,6 +1097,7 @@ export function calculateWrappedStats(
     dailyPace,
     sameDayCount,
     longestSameDayStreak,
+    adventDays,
     isWareAdventist,
     generosity,
     beerBuddy,

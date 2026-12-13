@@ -27,6 +27,7 @@ function makeBaseStats(overrides: Partial<WrappedStats> = {}): WrappedStats {
       personaDescription: 'Je schakelt moeiteloos.',
       dominantVibe: 'balanced',
       weightedAbv: 7.2,
+      weightedEbc: 28,
     },
     communityFavorite: { beer: mockBeers[0], averageScore: 8.8, totalRatings: 10, userScore: 9.2 },
     communityLeastFavorite: {
@@ -79,6 +80,7 @@ function makeBaseStats(overrides: Partial<WrappedStats> = {}): WrappedStats {
     },
     sameDayCount: 18,
     longestSameDayStreak: 8,
+    adventDays: [],
     isWareAdventist: false,
     generosity: {
       userAverage: 7.8,

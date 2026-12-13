@@ -846,6 +846,55 @@ describe('Wrapped Calculation Service', () => {
         expect(stats.mostDivisive?.beer.id).toBe('b2');
         expect(stats.mostDivisive?.userScore).toBe(5.5);
       });
+
+      it('computes preference-weighted EBC and adventDays longest-streak tiles', () => {
+        const b1 = makeBeer({ id: 'b1', unlock_date: '2026-12-01 00:00:00.000Z', ebc: 12 });
+        const b2 = makeBeer({ id: 'b2', unlock_date: '2026-12-02 00:00:00.000Z', ebc: 65 });
+        const b3 = makeBeer({ id: 'b3', unlock_date: '2026-12-03 00:00:00.000Z', ebc: 70 });
+        const b4 = makeBeer({ id: 'b4', unlock_date: '2026-12-04 00:00:00.000Z', ebc: 20 });
+        const user: User = { id: 'u1', email: 'u1@test.nl', name: 'Tom', role: 'user' };
+
+        // Day 1 late, Day 2 & 3 on-time (longest streak = 2), Day 4 missed
+        const r1 = makeReview({
+          id: 'r1',
+          beer: 'b1',
+          user: 'u1',
+          score: 5.0,
+          created: '2026-12-05T18:00:00.000Z',
+        });
+        const r2 = makeReview({
+          id: 'r2',
+          beer: 'b2',
+          user: 'u1',
+          score: 9.0,
+          created: '2026-12-02T18:00:00.000Z',
+        });
+        const r3 = makeReview({
+          id: 'r3',
+          beer: 'b3',
+          user: 'u1',
+          score: 9.0,
+          created: '2026-12-03T18:00:00.000Z',
+        });
+
+        const stats = calculateWrappedStats(
+          user,
+          [b1, b2, b3, b4],
+          { b1: r1, b2: r2, b3: r3 },
+          { b1: [r1], b2: [r2], b3: [r3] },
+        );
+
+        // High-rated dark beers (65 & 70 EBC) dominate weightedEbc
+        expect(stats.beerAge?.weightedEbc).not.toBeNull();
+        expect(stats.beerAge!.weightedEbc!).toBeGreaterThan(55);
+
+        expect(stats.adventDays).toEqual([
+          { day: 1, status: 'late', inLongestStreak: false },
+          { day: 2, status: 'on-time', inLongestStreak: true },
+          { day: 3, status: 'on-time', inLongestStreak: true },
+          { day: 4, status: 'missed', inLongestStreak: false },
+        ]);
+      });
     });
   });
 });
