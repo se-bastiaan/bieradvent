@@ -1,5 +1,4 @@
 <template>
-  <!-- Loading State -->
   <div
     v-if="isLoading"
     class="card glass-panel border border-amber-500/25 shadow-2xl p-8 sm:p-12 text-center space-y-5 min-h-[420px] flex flex-col items-center justify-center"
@@ -56,6 +55,15 @@
       </router-link>
 
       <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
+          title="Confetti!"
+          aria-label="Vuur confetti af"
+          @click="triggerConfetti"
+        >
+          🎉
+        </button>
         <div
           class="join bg-base-200/80 border border-base-content/15 rounded-xl p-0.5"
           role="tablist"
@@ -67,7 +75,7 @@
             :aria-selected="!isOverviewMode"
             class="btn btn-xs sm:btn-sm join-item rounded-lg font-bold border-none gap-1"
             :class="!isOverviewMode ? 'btn-warning text-neutral-950' : 'btn-ghost'"
-            @click="isOverviewMode = false"
+            @click="setOverviewMode(false)"
           >
             <SparklesIcon class="w-3.5 h-3.5" />
             <span class="text-xs">Verhaal</span>
@@ -78,22 +86,12 @@
             :aria-selected="isOverviewMode"
             class="btn btn-xs sm:btn-sm join-item rounded-lg font-bold border-none gap-1"
             :class="isOverviewMode ? 'btn-warning text-neutral-950' : 'btn-ghost'"
-            @click="isOverviewMode = true"
+            @click="setOverviewMode(true)"
           >
             <Squares2X2Icon class="w-3.5 h-3.5" />
             <span class="text-xs">Overzicht</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
-          title="Confetti!"
-          aria-label="Vuur confetti af"
-          @click="triggerConfetti"
-        >
-          🎉
-        </button>
       </div>
     </div>
 
@@ -103,9 +101,11 @@
       :user-name="authStore.user?.name"
       :verdict-text="verdictText"
       :share-feedback="shareFeedback"
+      :initial-slide="activeSlideQuery"
       @share="shareSummary"
-      @open-overview="isOverviewMode = true"
+      @open-overview="setOverviewMode(true)"
       @confetti="triggerConfetti"
+      @slide-change="handleSlideChange"
     />
 
     <WrappedOverview
@@ -114,13 +114,14 @@
       :verdict-text="verdictText"
       :share-feedback="shareFeedback"
       @share="shareSummary"
-      @replay-story="isOverviewMode = false"
+      @replay-story="replayStory"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -132,15 +133,62 @@ import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
 import WrappedStoryViewer from '@/components/wrapped/WrappedStoryViewer.vue';
 import WrappedOverview from '@/components/wrapped/WrappedOverview.vue';
 
+const route = useRoute();
+const router = useRouter();
 const authStore = useAuthStore();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
-const isOverviewMode = ref(false);
+const isOverviewMode = ref(route.query.view === 'overview');
+const lastSlideId = ref<string>(
+  typeof route.query.slide === 'string' ? route.query.slide : 'intro',
+);
 const shareFeedback = ref('');
 let shareFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+const activeSlideQuery = computed(() =>
+  typeof route.query.slide === 'string' ? route.query.slide : lastSlideId.value,
+);
+
+function syncUrlQuery(next: { view?: 'overview'; slide?: string }) {
+  const query: Record<string, string> = {};
+  if (next.view === 'overview') {
+    query.view = 'overview';
+  } else if (next.slide && next.slide !== 'intro') {
+    query.slide = next.slide;
+  }
+  void router.replace({ query });
+}
+
+function setOverviewMode(overview: boolean) {
+  isOverviewMode.value = overview;
+  syncUrlQuery(overview ? { view: 'overview' } : { slide: lastSlideId.value });
+}
+
+function handleSlideChange(slideId: string) {
+  lastSlideId.value = slideId;
+  if (!isOverviewMode.value) {
+    syncUrlQuery({ slide: slideId });
+  }
+}
+
+function replayStory() {
+  lastSlideId.value = 'intro';
+  isOverviewMode.value = false;
+  syncUrlQuery({ slide: 'intro' });
+}
+
+watch(
+  () => route.query,
+  (q) => {
+    isOverviewMode.value = q.view === 'overview';
+    if (typeof q.slide === 'string' && q.slide) {
+      lastSlideId.value = q.slide;
+    }
+  },
+);
 
 const unlockedCount = computed(
   () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { reactive } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import WrappedView from '@/views/WrappedView.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
@@ -9,6 +10,17 @@ import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { mockBeers, mockUsers } from '../mocks/testData';
 import type { Review } from '@/types';
+
+const mockRoute = reactive<{ query: Record<string, string | undefined> }>({ query: {} });
+const replaceMock = vi.fn((location: { query?: Record<string, string | undefined> }) => {
+  mockRoute.query = { ...(location.query ?? {}) };
+  return Promise.resolve();
+});
+
+vi.mock('vue-router', () => ({
+  useRoute: () => mockRoute,
+  useRouter: () => ({ replace: replaceMock, push: vi.fn() }),
+}));
 
 const mountOptions = {
   global: {
@@ -42,6 +54,8 @@ function makeAllUserReviews(userId: string): Record<string, Review> {
 describe('WrappedView.vue', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    mockRoute.query = {};
+    replaceMock.mockClear();
   });
 
   it('shows a loading state while fetching wrapped data', async () => {
@@ -233,5 +247,41 @@ describe('WrappedView.vue', () => {
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('#1 Bier: Advent Bier #1 (9,5)');
     expect(overview.text()).toContain('Gekopieerd!');
+  });
+
+  it('restores slide and overview mode from URL query params and syncs slide changes via router.replace', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+    const userRevs = makeAllUserReviews(mockUsers.user1.id);
+    reviewsStore.userReviewsByBeer = userRevs;
+    const allByBeer: Record<string, Review[]> = {};
+    Object.entries(userRevs).forEach(([beerId, rev]) => {
+      allByBeer[beerId] = [rev];
+    });
+    reviewsStore.reviewsByBeer = allByBeer;
+
+    // 1. Direct return to a specific slide via ?slide=lowest-rated
+    mockRoute.query = { slide: 'lowest-rated' };
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Elke proever heeft een grens.');
+
+    // Advancing to the next slide updates the URL query via router.replace
+    await wrapper.find('button[aria-label="Volgende kaart"]').trigger('click');
+    expect(replaceMock).toHaveBeenCalledWith({ query: { slide: 'tasting-profile' } });
+
+    // 2. Switching to Overview updates URL to ?view=overview
+    const overviewTab = wrapper.findAll('button[role="tab"]')[1];
+    await overviewTab.trigger('click');
+    expect(replaceMock).toHaveBeenLastCalledWith({ query: { view: 'overview' } });
+    expect(wrapper.findComponent(WrappedOverview).exists()).toBe(true);
   });
 });

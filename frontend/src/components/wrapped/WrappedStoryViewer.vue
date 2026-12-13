@@ -1481,12 +1481,14 @@ const props = defineProps<{
   userName?: string;
   verdictText: string;
   shareFeedback: string;
+  initialSlide?: string;
 }>();
 
 const emit = defineEmits<{
   share: [];
   'open-overview': [];
   confetti: [];
+  'slide-change': [slideId: SlideId];
 }>();
 
 const currentSlide = ref(0);
@@ -1537,12 +1539,24 @@ const visibleSlides = computed<SlideId[]>(() => {
 });
 
 watch(
-  () => visibleSlides.value.length,
-  (len) => {
-    if (currentSlide.value >= len) {
-      currentSlide.value = Math.max(0, len - 1);
+  () => visibleSlides.value,
+  (slides) => {
+    if (currentSlide.value >= slides.length) {
+      currentSlide.value = Math.max(0, slides.length - 1);
     }
   },
+);
+
+watch(
+  () => props.initialSlide,
+  (target) => {
+    if (!target) return;
+    const idx = visibleSlides.value.indexOf(target as SlideId);
+    if (idx !== -1 && idx !== currentSlide.value) {
+      currentSlide.value = idx;
+    }
+  },
+  { immediate: true },
 );
 
 const activeSlide = computed<SlideId>(() => visibleSlides.value[currentSlide.value] ?? 'intro');
@@ -1770,6 +1784,9 @@ function goToSlide(index: number) {
   slideDirection.value = index >= currentSlide.value ? 'next' : 'prev';
   currentSlide.value = index;
   const targetSlide = visibleSlides.value[index];
+  if (targetSlide) {
+    emit('slide-change', targetSlide);
+  }
   if (targetSlide === 'community-favorite' || targetSlide === 'summary') {
     emit('confetti');
   }
