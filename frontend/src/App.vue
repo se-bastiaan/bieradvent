@@ -1,12 +1,25 @@
 <template>
   <div class="min-h-screen flex flex-col bg-base-300 text-base-content font-sans">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:btn focus:btn-primary focus:btn-sm focus:font-bold"
+    >
+      Direct naar inhoud
+    </a>
+
     <DateSimulatorBar v-if="showDateSimulator" />
 
     <!-- Main Navigation Bar -->
     <Navbar />
 
+    <!-- Global Toast Notifications -->
+    <ToastContainer />
+
     <!-- Main Content View -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-12">
+    <main
+      id="main-content"
+      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-[calc(3rem+env(safe-area-inset-bottom))]"
+    >
       <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
           <component :is="Component" />
@@ -19,6 +32,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, computed, onMounted } from 'vue';
 import Navbar from '@/components/Navbar.vue';
+import ToastContainer from '@/components/ToastContainer.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';

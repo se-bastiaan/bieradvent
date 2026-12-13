@@ -67,7 +67,7 @@
         <!-- Countdown tiles -->
         <div
           class="grid grid-cols-4 gap-3 sm:gap-5 w-full max-w-sm sm:max-w-md"
-          aria-live="polite"
+          role="timer"
           aria-label="Aftellen tot de advent"
         >
           <div

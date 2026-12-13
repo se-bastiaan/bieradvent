@@ -8,9 +8,14 @@
     <div class="navbar-start gap-3">
       <!-- Mobile Dropdown Menu -->
       <div v-if="authStore.isAdmin" class="dropdown lg:hidden">
-        <label tabindex="0" class="btn btn-ghost btn-circle btn-sm">
+        <button
+          type="button"
+          class="btn btn-ghost btn-circle btn-sm"
+          aria-label="Menu openen"
+          aria-haspopup="menu"
+        >
           <Bars3Icon class="w-5 h-5" />
-        </label>
+        </button>
         <ul
           tabindex="0"
           class="menu menu-sm dropdown-content mt-3 z-50 p-2 shadow-2xl bg-base-100 rounded-box w-52 border border-base-content/10"
@@ -86,9 +91,11 @@
       <!-- If logged in: DaisyUI Dropdown with Avatar -->
       <template v-if="authStore.isAuthenticated && authStore.user">
         <div class="dropdown dropdown-end">
-          <label
-            tabindex="0"
+          <button
+            type="button"
             class="btn btn-ghost btn-md gap-2 normal-case border border-base-content/20 rounded-xl"
+            aria-haspopup="menu"
+            :aria-label="`Accountmenu voor ${authStore.user.name}`"
           >
             <!-- DaisyUI Avatar Placeholder -->
             <div class="avatar placeholder">
@@ -108,7 +115,7 @@
             >
               ADMIN
             </span>
-          </label>
+          </button>
 
           <ul
             tabindex="0"

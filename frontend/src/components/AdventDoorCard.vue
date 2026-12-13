@@ -1,11 +1,20 @@
 <template>
   <div
-    class="card bg-base-100 shadow-xl border border-amber-500/25 hover:border-primary transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer select-none overflow-hidden group door-locked opacity-95 hover:opacity-100"
+    role="button"
+    tabindex="0"
+    :aria-label="
+      isUnlocked && beer
+        ? `Dag ${day}: ${beer.name} van ${beer.brewery}`
+        : `Dag ${day} (vergrendeld)`
+    "
+    class="card bg-base-100 shadow-xl border border-amber-500/25 hover:border-primary transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer select-none overflow-hidden group door-locked opacity-95 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
     :class="[
       isToday ? 'ring-2 ring-primary ring-offset-2 ring-offset-base-300 shadow-primary/30' : '',
       isUnlocked && beer ? 'flex-row sm:flex-col' : '',
     ]"
     @click="handleClick"
+    @keydown.enter.prevent="handleClick"
+    @keydown.space.prevent="handleClick"
   >
     <div
       class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 flex flex-wrap items-center gap-1.5"

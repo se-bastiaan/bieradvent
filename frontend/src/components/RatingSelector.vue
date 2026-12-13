@@ -17,7 +17,7 @@
         </div>
 
         <!-- DaisyUI Rating Component with mask-star-2 -->
-        <div class="stat-figure hidden sm:block">
+        <div class="stat-figure hidden sm:block" aria-hidden="true">
           <div class="rating rating-md rating-half pointer-events-none">
             <template v-for="i in 10" :key="i">
               <input
@@ -37,11 +37,14 @@
     <!-- DaisyUI Range Slider (0 to 10 in steps of 0.5) -->
     <div class="px-1">
       <input
+        id="beer-score-slider"
         type="range"
         min="1"
         max="10"
         step="0.5"
         :value="modelValue"
+        aria-label="Jouw cijfer van 1 tot 10"
+        :aria-valuetext="`${Number(modelValue).toFixed(1)} van 10 — ${getScoreDescription(modelValue)}`"
         class="range range-warning range-md w-full"
         @input="handleInput"
       />
@@ -51,7 +54,7 @@
         <span>1 (Spoelwater)</span>
         <span>3 (Niet mijn smaak)</span>
         <span>5 (Gemiddeld)</span>
-        <span>7.0 (Lekker bier)</span>
+        <span>7 (Lekker bier)</span>
         <span>10 (Legendarisch)</span>
       </div>
     </div>
@@ -59,12 +62,13 @@
     <!-- DaisyUI Join Component with Quick Score Buttons -->
     <div class="flex flex-wrap items-center gap-1.5 pt-1">
       <span class="text-xs text-base-content/60 font-semibold mr-1">Snelkeuze:</span>
-      <div class="join flex-wrap gap-1">
+      <div class="join flex-wrap gap-1.5">
         <button
           v-for="btnScore in quickScores"
           :key="btnScore"
           type="button"
-          class="btn btn-xs rounded-lg transition-all"
+          class="btn btn-sm min-h-9 px-2.5 rounded-lg transition-all"
+          :aria-pressed="modelValue === btnScore"
           :class="
             modelValue === btnScore
               ? 'btn-warning font-black text-neutral-950 shadow-md'

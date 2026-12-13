@@ -34,7 +34,7 @@
         <span>{{ ebc || '—' }}</span>
         <span
           v-if="ebc"
-          class="w-3.5 h-3.5 rounded-full inline-block shrink-0"
+          class="w-3.5 h-3.5 rounded-full inline-block shrink-0 ring-1 ring-white/25"
           :style="{ background: convertEbcToHex(ebc) }"
         ></span>
       </div>
@@ -47,7 +47,7 @@
         Schenktemp.
       </div>
       <div class="text-warning text-sm sm:text-base font-bold leading-tight mt-1 truncate">
-        {{ servingTemp || '-' }}
+        {{ servingTemp || '—' }}
       </div>
       <div class="font-semibold text-[10px] text-base-content/50 mt-0.5">Optimaal</div>
     </div>
@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { convertEbcToHex } from '@/services/ebcColor.ts';
+import { convertEbcToHex } from '@/services/ebcColor';
 
 defineProps<{
   abv: number;

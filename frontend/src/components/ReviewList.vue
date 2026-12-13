@@ -46,7 +46,7 @@
             :class="
               rev.user === currentUserId
                 ? 'chat-bubble-primary'
-                : 'chat-bubble-secondary text-secondary-content'
+                : 'bg-neutral border border-amber-500/25 text-base-content'
             "
           >
             <!-- Score & Tags Header inside bubble -->
@@ -85,7 +85,7 @@
 import type { Review } from '@/types';
 import { ChatBubbleLeftRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';
-import { formatDate } from '@/services/dates.ts';
+import { formatDate, parseToZonedDateTime } from '@/services/dates';
 
 defineProps<{
   reviews: Review[];
@@ -94,11 +94,8 @@ defineProps<{
 
 function wasUpdated(review: Review): boolean {
   if (!review.created || !review.updated) return false;
-
-  return (
-    Temporal.Instant.from(review.updated).epochMilliseconds -
-      Temporal.Instant.from(review.created).epochMilliseconds >
-    1000
-  );
+  const createdMs = parseToZonedDateTime(review.created)?.epochMilliseconds ?? 0;
+  const updatedMs = parseToZonedDateTime(review.updated)?.epochMilliseconds ?? 0;
+  return updatedMs - createdMs > 1000;
 }
 </script>

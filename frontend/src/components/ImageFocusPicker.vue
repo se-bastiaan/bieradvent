@@ -42,11 +42,15 @@
           role="slider"
           tabindex="0"
           aria-label="Focuspunt op bierafbeelding"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-valuenow="Math.round(activeFocus.x)"
           :aria-valuetext="`Horizontaal ${Math.round(activeFocus.x)}%, Verticaal ${Math.round(activeFocus.y)}%`"
           @pointerdown="handlePointerDown"
           @pointermove="handlePointerMove"
           @pointerup="handlePointerUp"
           @pointercancel="handlePointerUp"
+          @keydown="handleKeyDown"
         >
           <img
             :src="src"
@@ -221,6 +225,27 @@ function handlePointerUp(e: PointerEvent) {
   if (!isDragging.value) return;
   isDragging.value = false;
   (e.currentTarget as HTMLElement | null)?.releasePointerCapture?.(e.pointerId);
+}
+
+function handleKeyDown(e: KeyboardEvent) {
+  const step = e.shiftKey ? 5 : 2;
+  let dx = 0;
+  let dy = 0;
+  if (e.key === 'ArrowLeft') dx = -step;
+  else if (e.key === 'ArrowRight') dx = step;
+  else if (e.key === 'ArrowUp') dy = -step;
+  else if (e.key === 'ArrowDown') dy = step;
+  else return;
+
+  e.preventDefault();
+  const next = normalizeImageFocus({
+    x: activeFocus.value.x + dx,
+    y: activeFocus.value.y + dy,
+    zoom: activeFocus.value.zoom,
+  });
+  if (next) {
+    emit('update:modelValue', next);
+  }
 }
 
 function handleZoomInput(e: Event) {

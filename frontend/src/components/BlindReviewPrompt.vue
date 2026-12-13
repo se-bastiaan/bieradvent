@@ -28,7 +28,7 @@
           <div
             tabindex="0"
             role="button"
-            class="avatar-group -space-x-3 cursor-pointer focus:outline-none"
+            class="avatar-group -space-x-3 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             :aria-label="`Toon alle ${reviewers.length} proevers`"
           >
             <div

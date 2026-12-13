@@ -3,7 +3,6 @@
     <!-- Today's Beer Card (Front and Center) -->
     <div
       class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral via-base-100 to-amber-950/80 border-2 border-warning/50 shadow-2xl p-5 sm:p-8 gold-glow"
-      @click="router.push(`/bier/${todayBeer.id}`)"
     >
       <!-- Ambient Glow Behind Card -->
       <div
@@ -33,7 +32,10 @@
           </span>
         </div>
 
-        <div v-if="todayBeers.length > 1" class="flex flex-wrap items-center gap-2 pt-1">
+        <div
+          v-if="todayBeers.length > 1"
+          class="relative z-10 flex flex-wrap items-center gap-2 pt-1"
+        >
           <button
             v-for="b in todayBeers"
             :key="b.id"
@@ -125,7 +127,7 @@
             <!-- Big Action Button (Optimized for Mobile Tapping) -->
             <router-link
               :to="`/bier/${todayBeer.id}`"
-              class="btn btn-primary btn-md sm:btn-lg rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3"
+              class="btn btn-primary btn-md sm:btn-lg rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             >
               Bekijk bier van vandaag
               <ArrowRightIcon class="w-5 h-5" />
@@ -141,16 +143,14 @@
 import { ref, computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { getBeerImageUrl } from '@/services/pocketbase';
 import { getBeerImageStyle } from '@/services/imageFocus';
 import { SparklesIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 import { formatDate, getBeerDateKey, getBeerDayNumber } from '@/services/dates';
-import { useRouter } from 'vue-router';
 
-const router = useRouter();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
