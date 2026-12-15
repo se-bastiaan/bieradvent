@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { reactive } from 'vue';
-import { mount, flushPromises } from '@vue/test-utils';
+import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils';
 import WrappedView from '@/views/WrappedView.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
 import WrappedStoryViewer from '@/components/wrapped/WrappedStoryViewer.vue';
@@ -61,6 +61,8 @@ function makeAllUserReviews(userId: string): Record<string, Review> {
 }
 
 describe('WrappedView.vue', () => {
+  enableAutoUnmount(afterEach);
+
   beforeEach(() => {
     vi.restoreAllMocks();
     mockRoute.params = {};
@@ -267,5 +269,54 @@ describe('WrappedView.vue', () => {
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('#1 Bier: Advent Bier #1 (9,5)');
     expect(wrapper.text()).toContain('Tekst gekopieerd!');
+  });
+
+  it('pre-generates PNG on summary slide and invokes native file share synchronously for mobile apps', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+    const userRevs = makeAllUserReviews(mockUsers.user1.id);
+    reviewsStore.userReviewsByBeer = userRevs;
+    const allByBeer: Record<string, Review[]> = {};
+    Object.entries(userRevs).forEach(([beerId, rev]) => {
+      allByBeer[beerId] = [rev];
+    });
+    reviewsStore.reviewsByBeer = allByBeer;
+
+    const shareMock = vi.fn().mockResolvedValue(undefined);
+    const canShareMock = vi.fn().mockReturnValue(true);
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: shareMock,
+    });
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: canShareMock,
+    });
+
+    mockRoute.params = { slide: 'summary' };
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+
+    // PNG should already be pre-generated upon reaching summary
+    expect(generateImageMock).toHaveBeenCalledTimes(1);
+
+    const shareBtn = wrapper.findAll('button').find((b) => b.text().includes('Deel jouw Wrapped'));
+    await shareBtn!.trigger('click');
+    await flushPromises();
+
+    expect(shareMock).toHaveBeenCalledTimes(1);
+    const sharePayload = shareMock.mock.calls[0][0];
+    expect(sharePayload.files).toHaveLength(1);
+    expect(sharePayload.files[0]).toBeInstanceOf(File);
+    expect(sharePayload.text).toBeUndefined();
+    expect(downloadBlobMock).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain('Gedeeld!');
   });
 });

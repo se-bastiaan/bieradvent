@@ -85,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
@@ -110,12 +110,26 @@ const shareFeedback = ref('');
 const isSharingImage = ref(false);
 let shareFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
+interface PreparedShareAsset {
+  blob: Blob;
+  file: File;
+  filename: string;
+  downloadBlob: (blob: Blob, filename: string) => void;
+}
+const preparedShareAsset = ref<PreparedShareAsset | null>(null);
+let prepareSharePromise: Promise<PreparedShareAsset> | null = null;
+
 const activeSlideParam = computed(() => {
   const param = route.params.slide;
   return typeof param === 'string' && param.length > 0 ? param : 'intro';
 });
 
 function handleSlideChange(slideId: string) {
+  if (slideId === 'summary') {
+    void prepareShareAsset().catch(() => {
+      // Ignore background pre-generation failure; shareImage() handles fallback on tap
+    });
+  }
   const nextSlide = slideId === 'intro' ? undefined : slideId;
   if (route.params.slide === (nextSlide ?? '') || (!route.params.slide && !nextSlide)) {
     return;
@@ -199,36 +213,69 @@ async function copyTextSummary() {
   }
 }
 
-async function shareImage() {
-  if (isSharingImage.value) return;
-  isSharingImage.value = true;
+async function prepareShareAsset(): Promise<PreparedShareAsset> {
+  if (preparedShareAsset.value) return preparedShareAsset.value;
+  if (prepareSharePromise) return prepareSharePromise;
 
   const stats = wrappedStats.value;
-  const text = buildWrappedShareText(stats, verdictText.value);
   const filename = `egel-bier-wrapped-${stats.year}.png`;
 
-  try {
+  prepareSharePromise = (async () => {
     const { generateWrappedShareImage, downloadBlob } =
       await import('@/services/wrappedShareImage');
     const blob = await generateWrappedShareImage({
       stats,
       verdictText: verdictText.value,
     });
-
     const file = new File([blob], filename, { type: 'image/png' });
+    const asset: PreparedShareAsset = { blob, file, filename, downloadBlob };
+    preparedShareAsset.value = asset;
+    return asset;
+  })();
 
-    if (
-      typeof navigator !== 'undefined' &&
-      typeof navigator.share === 'function' &&
-      typeof navigator.canShare === 'function' &&
-      navigator.canShare({ files: [file] })
-    ) {
+  try {
+    return await prepareSharePromise;
+  } finally {
+    prepareSharePromise = null;
+  }
+}
+
+watch(
+  [activeSlideParam, isLoading, isLocked],
+  ([slide, loading, locked]) => {
+    if (slide === 'summary' && !loading && !locked) {
+      void prepareShareAsset().catch(() => {
+        // Ignore background pre-generation failure; shareImage() handles fallback on tap
+      });
+    }
+  },
+  { immediate: true },
+);
+
+watch([wrappedStats, verdictText], () => {
+  preparedShareAsset.value = null;
+});
+
+function canNativeShareFile(file: File): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [file] })
+  );
+}
+
+async function shareImage() {
+  if (isSharingImage.value) return;
+  isSharingImage.value = true;
+
+  try {
+    // Use pre-generated File synchronously when ready so iOS/Android preserve the tap gesture for navigator.share()
+    const ready = preparedShareAsset.value;
+    if (ready && canNativeShareFile(ready.file)) {
       try {
-        await navigator.share({
-          files: [file],
-          title: `Egel Bier Wrapped ${stats.year}`,
-          text,
-        });
+        // Share image file only so Instagram & WhatsApp stay visible in mobile share sheets
+        await navigator.share({ files: [ready.file] });
         setTransientFeedback('Gedeeld! 🎉');
         return;
       } catch (err: unknown) {
@@ -238,7 +285,21 @@ async function shareImage() {
       }
     }
 
-    downloadBlob(blob, filename);
+    const asset = ready ?? (await prepareShareAsset());
+
+    if (!ready && canNativeShareFile(asset.file)) {
+      try {
+        await navigator.share({ files: [asset.file] });
+        setTransientFeedback('Gedeeld! 🎉');
+        return;
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    asset.downloadBlob(asset.blob, asset.filename);
     setTransientFeedback('Afbeelding opgeslagen! 🎉');
   } catch {
     await copyTextSummary();
