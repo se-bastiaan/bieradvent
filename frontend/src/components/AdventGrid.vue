@@ -86,7 +86,7 @@ const unlockedBeersCount = computed(() => {
 });
 
 const reviewedCount = computed(() => {
-  return Object.keys(reviewsStore.userReviewsByBeer).length;
+  return beersStore.beers.filter((b) => reviewsStore.hasUserReviewed(b.id)).length;
 });
 
 const allDoors = computed<DoorItem[]>(() => {
