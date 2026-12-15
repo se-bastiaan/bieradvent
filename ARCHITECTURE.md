@@ -1,251 +1,154 @@
-# 📐 Design & Architectuurdocument — Egel Bier Adventbox
+# 📐 Architectuur — Bier Adventbox
 
-> **Origineel plan**: opgesteld vóór de implementatie.
-> **Revisies**: bijgewerkt op basis van beslissingen tijdens de bouwfase, vermeld als *"→ Wijziging"*.
-
----
-
-## Probleemstelling & Doelstelling
-
-Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**. De applicatie bevat:
-
-- Een **24-daagse bier-adventskalender** waarbij elke dag een nieuw ambachtelijk bier onthuld wordt.
-- Een **community reviewmodule** met een **eerlijk blind-beoordelingssysteem**: scores en commentaar van anderen zijn pas zichtbaar nadat de gebruiker zelf een beoordeling heeft ingevuld.
-- Een **beheerpaneel** voor beheerders om biergegevens en brouwverhalen te beheren, en deelnemers te beheren.
-- Volledig **invite-only**: geen openbare registratie.
+Dit document beschrijft de technische opzet, beveiligingsregels, datamodellen en white-label theming van **Bier Adventbox**.
 
 ---
 
-## Architectuur & Technologieën
+## Overzicht
 
-| Onderdeel | Keuze | Toelichting |
+Bier Adventbox is een single-container webapplicatie:
+
+- **Productie**: een multi-stage [Dockerfile](./Dockerfile) bouwt de Vue 3 SPA met Vite en kopieert `dist/` naar `/pb/pb_public`. PocketBase serveert zowel de API (`/api/*`) als de frontend op dezelfde origin.
+- **Database & Auth**: PocketBase (SQLite) met migraties in `backend/pb_migrations/` en server-side JavaScript hooks in `backend/pb_hooks/`.
+- **White-labeling**: `BRAND_*` en `THEME_*` worden tijdens de frontend-build ingebakken in CSS, `index.html` en de JS-bundle (geen runtime fetch of theme-flash) en door PocketBase uit environment variables gelezen voor e-mails.
+
+---
+
+## Tech Stack
+
+| Onderdeel | Technologie | Rol |
 | :--- | :--- | :--- |
-| **Frontend Framework** | Vue 3 (Composition API, `<script setup>`) | — |
-| **Build Tool** | Vite | — |
-| **TypeScript** | TypeScript 6/7 (`vue-tsc` + `@typescript/native`) | *→ Wijziging: `typecheck` draait `vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json` voor volledige SFC- en script-typechecking.* |
-| **Package Manager** | ~~npm~~ → **pnpm** | *→ Wijziging: gebruiker gaf voorkeur aan pnpm + workspaces.* |
-| **Styling & UI** | TailwindCSS v4 + DaisyUI 5 | Geünificeerd `egelbier` thema met warm-donkere moutachtergronden en hoog-contrast amber/goud accenten. |
-| **Icon Library** | ~~Lucide Vue~~ → **Heroicons** (`@heroicons/vue`) | *→ Wijziging: gebruiker gaf voorkeur aan Heroicons.* |
-| **Rich Text Editor** | TipTap (`@tiptap/vue-3`, `@tiptap/starter-kit`) | Voor bierbeschrijvingen en brouwverhalen. |
-| **State Management** | Pinia (Auth, Beers, Reviews, Advent status) | — |
-| **Routing** | Vue Router | — |
-| **Animaties** | canvas-confetti | Confetti-animatie na het indienen van een review. |
-| **Backend & Database** | PocketBase v0.43.1 (standalone binary, JS SDK `^0.29.0`) | REST API + hooks (`pb_hooks/`) + migrations (`pb_migrations/`), lokaal zelfgehost. |
-| **Taal** | Volledig **Nederlands (NL)** | Alle UI-teksten, knoppen, verhalen en notificaties in het Nederlands. |
+| **Frontend** | Vue 3 (`<script setup>`), TypeScript, Vite | SPA, reactieve UI |
+| **Styling & UI** | Tailwind CSS v4 + daisyUI 5 + Heroicons | Semantische tokens, hoog-contrast donker thema |
+| **State & Routing** | Pinia + Vue Router | Auth, bieren, reviews, auth/admin route guards |
+| **Rich Text** | TipTap (`@tiptap/vue-3`, `@tiptap/starter-kit`) | Brouwverhalen in het adminpaneel |
+| **Visuals** | Canvas Confetti, HTML5 Canvas | Review-confetti en Wrapped PNG-poster |
+| **Backend** | PocketBase v0.43.1 (`pb_hooks/` + `pb_migrations/`) | REST API, OTP-auth, blind-rating regels, e-mails |
+| **Testing** | Vitest + Vue Test Utils + `node:test` | Frontend unit/integratietests & backend hook-tests |
 
 ---
 
-## Belangrijkste Functionaliteiten
+## Beveiliging & Fair-Play Ontwerp
 
-### 1. 24-Dagen Adventskalender Overzicht
-
-- **Interactief 24-deurs grid** (`AdventGrid.vue` + `AdventDoorCard.vue`): Dagen 1 t/m 24 met feestelijke bier-adventslook.
-- **Vergrendelde / Ontgrendelde status**:
-  - Dagen in de toekomst zijn vergrendeld met countdown en geheimzinnig design.
-  - Dagen van vandaag en het verleden zijn ontgrendeld en leiden naar de detailpagina.
-  - **Datum Simulator Toolbar** (`DateSimulatorBar.vue`): Snelknoppen voor testdatums (1 Dec, 5 Dec, 12 Dec, 24 Dec) + vrij te kiezen datum + "Ontgrendel Alles"-toggle.
-
-### 2. Bier van Vandaag — Front & Center *(→ Toegevoegd)*
-
-*→ Wijziging: gebruiker vroeg om een mobiel-geoptimaliseerde prominente weergave van het bier van vandaag.*
-
-- `TodayBeerHero.vue`: direct bovenaan de startpagina staat een grote, touch-vriendelijke actiekaart voor het bier van de huidige adventdag.
-- 1 grote aanraakknop met duidelijke statusindicator (al beoordeeld / nog niet geproefd).
-- Toont brouwerij, bierstijl, ABV en proefnotities.
-
-### 3. Bier Detailpagina & Brouwverhalen
-
-- Volledige bierprofielinformatie:
-  - Biernaam, Brouwerij, Bierstijl (Quadrupel, Winter IPA, Imperial Stout, Tripel, etc.)
-  - Specificaties: ABV %, IBU, EBC, Schenktemperatuur, Glasadvies, Food Pairing
-  - Rijke beschrijving / brouwverhaal via TipTap WYSIWYG
-  - Afbeelding (URL)
-- Vergrendeld scherm als de dag nog niet aangebroken is, met countdown en testknop.
-
-### 4. Eerlijk Review- & Beoordelingssysteem (Blind Rating)
-
-- **Score 0–10** met interactieve knoppen, schuifregelaar en sterweergave (DaisyUI `rating`).
-- **Optionele smaaknotities** en keuze uit smaaktags (Kruidig, Moutig, Hoppig, Fruitig, etc.).
-- **Fair-Play Regel**:
-  - Zolang de gebruiker *nog geen* score heeft ingevuld, blijft het community-gemiddelde en de lijst met reviews verborgen.
-  - Zodra de review is ingediend, ontgrendelt direct alles + confetti-animatie 🎉.
-  - Gebruikers kunnen hun eigen review achteraf bewerken of verwijderen.
-
-### 5. Admin Beheerportaal & Invite-Only Deelnemersbeheer *(→ Uitgebreid)*
-
-*→ Wijziging: openbare registratie volledig verwijderd. Deelname uitsluitend op uitnodiging via het beheerpaneel.*
-
-- **Geen openbare registratie**: de `/inloggen` pagina heeft geen registratieknop.
-- **PocketBase `createRule`**: uitsluitend admins mogen nieuwe `users`-records aanmaken.
-- **Deelnemersbeheer in Admin** (`AdminDashboardView.vue`, tab "Deelnemers & Uitnodigingen"):
-  - Nieuwe proevers aanmaken met naam en e-mailadres (wachtwoordloos inloggen via eenmalige OTP-code per e-mail).
-  - Overzicht van alle proevers en hun ingeleverde reviews.
-  - Proevers verwijderen.
-- **Bierbeheer & TipTap WYSIWYG Editor** (`AdminBeerEditView.vue`): volledige controle over alle 24 bieren.
-- **Live statistieken**: totaal reviews, gemiddelde box-score, per-bier overzicht.
-
-### 6. Hoog-Contrast & Mobiel-Eerst Design *(→ Toegevoegd)*
-
-*→ Wijziging: gebruiker vroeg uitdrukkelijk om 100% mobielvriendelijk en hoge leesbaarheid.*
-
-- Geünificeerd `egelbier` DaisyUI-thema met:
-  - Diepe, warme moutachtergronden (`#0a0806`, `#130f0c`, `#1a1511`)
-  - Hoofd tekstkleur `#fdfbf7` (crème/wit): **contrastverhouding 16:1** (WCAG AAA)
-  - Secundaire tekst `#d1d5db` (grijs-200): **9.5:1 contrast**
-  - Amber/goud accenten (`#fbbf24`, `#f59e0b`) voor interactieve elementen
-- Grote touch-targets (min. 48px hoogte voor knoppen)
-- DaisyUI componenten volledig benut: `navbar`, `card`, `stats`, `chat`, `rating`, `table`, `tabs`, `join`, `badge`, `progress`, `alert`
+1. **Invite-only & wachtwoordloze OTP-login**:
+   - Openbare registratie is uitgeschakeld; alleen admins mogen nieuwe `users`-records aanmaken (`createRule`).
+   - Gebruikers loggen in met een eenmalige 6-cijferige code per e-mail (`auth_emails.pb.js`) en ontvangen een welkomstmail bij uitnodiging (`account_created.pb.js`).
+2. **Server-side afgedwongen blind ratings**:
+   - API-regels op `reviews` verhinderen dat niet-admins reviews van anderen opvragen voor een bier zolang ze zelf nog geen review voor dat bier hebben ingediend.
+   - Voor de voorvertoning ("wie heeft al geproefd?") serveert `reviews.pb.js` een geauthenticeerde route `GET /api/custom/beer-reviewers/{beerId}` die uitsluitend `id`, `user`, `userName` en `userAvatar` teruggeeft (nooit scores of notities).
+   - `reviews.pb.js` overschrijft `userName` en `userAvatar` server-side vanuit het ingelogde account om spoofing te voorkomen.
+3. **Afgeschermde toekomstige deurtjes**:
+   - De `beers`-collectie schermt toekomstige bieren af via `unlock_date`.
+   - `GET /api/custom/secret-beers` (`beers.pb.js`) levert uitsluitend gededupliceerde december-`unlock_date` stubs zodat de kalender gesloten deurtjes kan tonen zonder bierdata te lekken.
+4. **XSS-bescherming**:
+   - TipTap HTML-beschrijvingen worden voor weergave gesanitized met DOMPurify.
+   - E-mailtemplates escapen alle dynamische waarden (`escapeHtml` in `email_layout.js`).
 
 ---
 
-## Projectstructuur (Zoals Gebouwd)
+## Build-Time White-Labeling & Theming
 
-```
-egel-bier-adventbox/
-├── .gitignore
-├── .npmrc
+De configuratie gebruikt dezelfde environment variables voor frontend en backend (zie [.env.example](./.env.example)):
+
+- **Frontend (`frontend/vite.config.ts` + `frontend/src/services/brand.ts`)**:
+  - `resolveBrandConfig()` leest `BRAND_NAME` (default `Bier` → volledige naam `Bier Adventbox`), `BRAND_TAGLINE` en `THEME_*` (gevalideerd als `#RRGGBB`).
+  - Een Vite-plugin injecteert de `:root` CSS-variabelen rechtstreeks in `src/style.css` (inclusief afgeleide Tailwind v4 `--color-amber-200..950` schaal via `color-mix(in oklch, ...)` wanneer `THEME_PRIMARY` afwijkt van standaard amber), past `index.html` aan (`<title>`, `theme-color`, OG-tags) en definieert `__BRAND_CONFIG__` statisch.
+- **Backend (`backend/pb_hooks/brand_config.js` + `email_layout.js`)**:
+  - Leest dezelfde `BRAND_*` en `THEME_*` variabelen via `$os.getenv(...)` voor OTP- en welkomstmails.
+
+---
+
+## Projectstructuur
+
+```text
+bieradvent/
+├── Dockerfile                      # Multi-stage build (Vite + PocketBase)
+├── compose.yaml                    # Productie met prebuilt image
+├── compose.local.yaml              # Lokale / Coolify build met white-label build args
+├── .env.example                    # Voorbeeldconfiguratie voor BRAND_* en THEME_*
+├── LICENSE                         # GNU AGPL-3.0-or-later
 ├── README.md
-├── package.json                    # pnpm workspaces root
+├── ARCHITECTURE.md
 │
 ├── backend/
-│   ├── pocketbase                  # PocketBase binary (darwin arm64 v0.25.9) [gitignored]
-│   ├── pb_data/                    # SQLite database [gitignored]
-│   ├── pb_migrations/              # Automatisch gegenereerde migraties
-│   │   ├── 1787077280_created_beers.js
-│   │   ├── 1787077280_created_reviews.js
-│   │   └── 1787077280_updated_users.js
+│   ├── pb_hooks/
+│   │   ├── account_created.pb.js   # Welkomstmail bij aanmaken deelnemer
+│   │   ├── auth_emails.pb.js       # Opgemaakte OTP-inlogmail
+│   │   ├── beers.pb.js             # GET /api/custom/secret-beers
+│   │   ├── brand_config.js         # Env-config voor e-mail branding & kleuren
+│   │   ├── email_layout.js         # Gedeelde HTML e-mail layout + escaping
+│   │   └── reviews.pb.js           # GET /api/custom/beer-reviewers/{beerId} + anti-spoofing
+│   ├── pb_migrations/              # PocketBase schema- & API-regel migraties
+│   ├── test/
+│   │   └── pb_hooks.test.mjs       # Unit tests voor PocketBase hooks (node:test)
 │   ├── package.json
-│   └── seed.ts                     # 24 bieren, demo accounts & voorbeeldreviews
+│   └── seed.ts                     # Dev-only seed script (24 bieren + demo-accounts)
 │
 └── frontend/
-    ├── index.html                  # data-theme="egelbier"
+    ├── index.html
     ├── package.json
-    ├── tsconfig.app.json           # TypeScript 7.0.2 (geen verouderde opties)
-    ├── vite.config.ts
+    ├── vite.config.ts              # Build-time brand & theme plugin
+    ├── vitest.config.ts
     └── src/
-        ├── main.ts
         ├── App.vue
-        ├── style.css               # egelbier thema + DaisyUI plugin
-        ├── router/
-        │   └── index.ts            # Auth guards, invite-only redirect
-        ├── stores/
-        │   ├── auth.ts             # PocketBase auth + deelnemersbeheer
-        │   ├── beers.ts            # Bierdata + datumsimulatie
-        │   └── reviews.ts          # Reviews + blind rating logica
-        ├── services/
-        │   ├── pocketbase.ts       # PocketBase client + helpers
+        ├── main.ts
+        ├── style.css               # Tailwind v4 + daisyUI 5 basis-thema
+        ├── router/index.ts         # Routes + auth/admin guards + dynamische titels
+        ├── stores/                 # Pinia stores (auth, beers, reviews)
+        ├── services/               # pocketbase, brand, auth, dates, ebcColor, wrapped*
         ├── components/
-        │   ├── Navbar.vue          # DaisyUI navbar + dropdown + avatar
-        │   ├── DateSimulatorBar.vue # Test toolbar (DaisyUI alert + join)
-        │   ├── TodayBeerHero.vue   # Bier van vandaag front & center
-        │   ├── AdventGrid.vue      # 24-deurs grid met filters/zoeken
-        │   ├── AdventDoorCard.vue  # DaisyUI card per deur
-        │   ├── BeerSpecsBadge.vue  # DaisyUI stats (ABV, IBU, EBC...)
-        │   ├── BlindReviewPrompt.vue # Fair-play vergrendelingsprompt
-        │   ├── ReviewForm.vue      # DaisyUI form + tags + confetti
-        │   ├── RatingSelector.vue  # DaisyUI rating + range + join
-        │   ├── CommunityScoreCard.vue # DaisyUI stats + progress bars
-        │   ├── ReviewList.vue      # DaisyUI chat bubbles
-        │   └── WysiwygEditor.vue   # TipTap rich text editor
-        └── views/
-            ├── HomeView.vue        # TodayBeerHero + AdventGrid
-            ├── BeerDetailView.vue  # Volledig bierprofiel + reviews
-            ├── LoginView.vue       # Invite-only inlogpagina (geen registratie)
-            ├── AdminDashboardView.vue # DaisyUI tabs: bieren + deelnemers
-            └── AdminBeerEditView.vue  # TipTap editor + bierspecificaties
+        │   ├── wrapped/            # Wrapped viewer + 4 hoofdstuk-slides + animaties
+        │   └── *.vue               # Navbar, TodayBeerHero, AdventGrid, ReviewForm, etc.
+        ├── views/                  # Home, BeerDetail, Login, Wrapped, Admin*
+        └── test/                   # Vitest unit- & integratietests
 ```
 
 ---
 
-## PocketBase Collections Schema
+## PocketBase Datamodel
 
 ### `beers`
 | Veld | Type | Beschrijving |
 | :--- | :--- | :--- |
-| `unlock_date` | Date | Ontgrendelmoment (bijv. `2026-12-01`, unieke index) |
+| `unlock_date` | Date | Ontgrendelmoment in december (unieke dag) |
 | `name` | Text | Naam van het bier |
-| `brewery` | Text | Naam van de brouwerij |
-| `style` | Text | Bierstijl (bijv. Imperial Stout) |
+| `brewery` | Text | Brouwerij |
+| `style` | Text | Bierstijl (bijv. Imperial Stout, Tripel, NEIPA) |
 | `abv` | Number | Alcoholpercentage |
 | `ibu` | Number | Bitterheidswaarde |
-| `ebc` | Number | Kleurwaarde |
-| `serving_temp` | Text | Schenktemperatuur (bijv. "8–10 °C") |
-| `food_pairing` | Text | Bijpassend gerecht / spijzen |
+| `ebc` | Number | Kleurwaarde (0–120+, gebruikt voor EBC-visualisatie & bierzielkleur) |
+| `serving_temp` | Text | Schenktemperatuur |
+| `food_pairing` | Text | Bijpassend gerecht |
 | `tasting_notes` | Text | Korte smaaknotities |
 | `description` | Editor | Volledig brouwverhaal (HTML via TipTap) |
-| `image` | File | Foto van fles of glas (met 600x0 / 0x600 thumbs) |
+| `image` | File | Foto van fles of glas (met thumbnails) |
+| `image_focus_x` / `image_focus_y` | Number | Optioneel focuspunt (0–100) voor uitsnede |
 
 ### `reviews`
 | Veld | Type | Beschrijving |
 | :--- | :--- | :--- |
-| `beer` | Relation → beers | Gekoppeld bier |
-| `user` | Relation → users | Ingelogde proever |
-| `userName` | Text | Naam snapshot |
-| `score` | Number | Score 0.0–10.0 |
-| `comment` | Text | Proefnotities / toelichting |
+| `beer` | Relation → `beers` | Gekoppeld bier |
+| `user` | Relation → `users` | Proever |
+| `userName` / `userAvatar` | Text | Server-side gesynchroniseerde profielsnapshot |
+| `score` | Number | Score `0.0–10.0` |
+| `comment` | Text | Proefnotities |
 | `taste_aroma` | Text | Kommagescheiden smaaktags |
 
 ### `users`
 | Veld | Type | Beschrijving |
 | :--- | :--- | :--- |
 | `name` | Text | Naam van de proever |
-| `email` | Email | E-mailadres |
+| `email` | Email | E-mailadres (voor OTP-login) |
 | `role` | Select (`admin` / `user`) | Beheerdersrol |
 
-> **`createRule`**: uitsluitend admins mogen nieuwe `users`-records aanmaken (invite-only).
-
 ---
 
-## Demo Accounts (Seed Data)
+## Lokale Ontwikkeling & Seed Data
 
-| Rol | Naam | E-mail | Wachtwoord |
-| :--- | :--- | :--- | :--- |
-| **Superuser** | — | `admin@example.com` | `AdventEgel2026!` |
-| **Admin / Bierista** | Bierista Admin | `bierista@example.com` | `AdventEgel2026!` |
-| **Proever** | Tom Proever | `proever@example.com` | `AdventEgel2026!` |
-| **Proever** | Emma Smaakmaker | `emma@example.com` | `AdventEgel2026!` |
+`pnpm --dir backend seed` vult een lokale PocketBase-instantie met 24 voorbeeldbieren en demo-accounts (alleen bedoeld voor lokale ontwikkeling; wachtwoord en URL zijn overschrijfbaar via `PB_URL`, `SUPERUSER_EMAIL`, `SUPERUSER_PASS`):
 
----
-
-## Verificatieplan
-
-### Geautomatiseerd (Vitest Unit- & Integratietesten)
-`pnpm test` voert de volledige Vitest test suite uit in < 1 seconde:
-1. ✅ **Services**: `authService` (OTP request, verify, refresh, participant management), `dates`, `ebcColor`, `pocketbase`, `wrapped`
-2. ✅ **Stores**: `useAuthStore` (login flows, session state), `useBeersStore` (ontgrendeling op datum, simulatie), `useReviewsStore` (blind review fair-play regel, score distributie)
-3. ✅ **Componenten & Views**: `LoginView` (2-staps OTP), `AdventDoorCard` (vergrendeld/ontgrendeld, vandaag badge), `BlindReviewPrompt`, `TodayBeerHero`
-4. ✅ **End-to-End User Journey**: `adventFlow.test.ts` (OTP login → kalender ontgrendeling op datum → blind beoordelen → directe onthulling van scores & stats)
-
-### Build
-```bash
-# TypeScript 7 type check
-pnpm --filter frontend tsc --noEmit
-
-# Vite productie-bundle
-pnpm --filter frontend build
-```
-
-### Handmatige Browsertests
-1. Open adventkalender, verifieer vergrendelde en ontgrendelde deuren
-2. Simuleer datum met de `DateSimulatorBar`
-3. Inloggen als proever → bevestig dat community score **verborgen** is
-4. Review indienen → bevestig confetti + community scores **zichtbaar**
-5. Inloggen als beheerder → bier bewerken via TipTap WYSIWYG
-6. Mobiel: controleer "Bier van Vandaag" hero en aanraakbaarheid
-
----
-
-## Wijzigingenlog (t.o.v. Origineel Plan)
-
-| # | Wijziging | Reden |
-| :--- | :--- | :--- |
-| 1 | TypeScript 7.0.2 (was 6.x) | Gebruiker: "volgens Microsoft is TS 7.0.2 stabiel" |
-| 2 | pnpm i.p.v. npm | Gebruiker voorkeur |
-| 3 | Heroicons i.p.v. Lucide Vue | Gebruiker: "Heroicons please" |
-| 4 | Geen openbare registratie; invite-only via admin | Gebruiker: "registratie should not be possible" |
-| 5 | `TodayBeerHero.vue` toegevoegd | Gebruiker: "current day should be front and center for easy opening" |
-| 6 | Unified `egelbier` DaisyUI thema | Gebruiker: "choices of colours should take readability into account" |
-| 7 | `vue-tsc` vervangen door `tsc --noEmit` | `vue-tsc 3.x` heeft bekende bug met TS 7 subpath exports |
-| 8 | `RegisterView.vue` verwijderd | Geen openbare registratie |
-| 9 | DaisyUI componenten consequent gebruikt | Gebruiker: "I don't see any usage of DaisyUI at all" |
-| 10 | 100% Wachtwoordloze OTP Login & Branded E-mails | Wachtwoord-authenticatie volledig verwijderd ten gunste van PocketBase OTP met 6-cijferige verificatiecodes, responsieve feestelijke e-mails in warme mout/amber tinten, en eenvoudige 30-dagen sessies via PocketBase authToken.duration met background refresh. |
+| Rol | E-mail |
+| :--- | :--- |
+| **Superuser** | `admin@example.com` |
+| **Admin** | `bierista@example.com` |
+| **Proevers** | `proever@example.com`, `emma@example.com` |

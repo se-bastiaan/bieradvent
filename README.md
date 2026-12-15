@@ -1,105 +1,115 @@
 # 🍺 Bier Adventbox
 
-Een interactieve, white-label webapplicatie voor een **24-daagse Bier Adventbox**, met handgekozen speciaalbieren.
+Een open-source, white-label webapplicatie voor een **24-daagse Bier Adventbox** met handgekozen speciaalbieren.
 
-De applicatie bevat een 24-daagse bier-adventskalender, een beveiligde community reviewmodule met een **eerlijk blind-beoordelingssysteem** (waarbij community-gemiddelden en reviews pas getoond worden nadat een gebruiker zelf een score heeft ingevuld), een **mobiel-eerst design met het bier van vandaag front & center**, en een admin beheerpaneel met **TipTap WYSIWYG-editor** en **invite-only deelnemersbeheer**.
+Gebouwd rondom één compacte Docker-container (PocketBase + Vue 3 SPA): elke dag opent een nieuw deurtje, proevers beoordelen bieren via een **eerlijk blind-review systeem**, en na afloop (of via de simulator) bekijkt elke deelnemer een persoonlijke **Wrapped** met deelbare PNG-poster.
 
-> 📐 Volledig ontwerpdocument met projectarchitectuur, schema's en wijzigingenlog: zie [ARCHITECTURE.md](./ARCHITECTURE.md)
-
----
-
-## 🚀 Technologieën
-
-- **Frontend**: Vue 3 (Composition API met `<script setup>`), TypeScript 7.0.2, Vite, pnpm
-- **Styling & UI**: TailwindCSS v4 + DaisyUI (met een sfeervol, hoog-contrast winter/craftbeer thema)
-- **Visuals & Icons**: Heroicons (`@heroicons/vue`)
-- **WYSIWYG Editor**: TipTap (`@tiptap/vue-3`, `@tiptap/starter-kit`)
-- **State Management & Routing**: Pinia + Vue Router
-- **Feestelijke Animaties**: Canvas Confetti
-- **Backend & Database**: PocketBase (Pocketbase.io) standalone server
+> 📐 Technische architectuur, database-schema, beveiligingsregels en projectstructuur: zie [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ---
 
-## 📦 Snelle Start & Uitvoeren
+## ✨ Functionaliteiten
 
-### 1. Repository & Afhankelijkheden
+1. **Bier van Vandaag Front & Center (Mobiel-Eerst)**:
+   - Grote, touch-friendly hero-kaart bovenaan de startpagina voor het bier van vandaag met foto, brouwerij, stijl, ABV en proefnotities.
+   - Hoog-contrast donker thema (WCAG AAA) voor optimale leesbaarheid op mobiel.
+2. **24-Dagen Adventskalender Grid**:
+   - Dagen 1 t/m 24 met gesloten/geopende deurtjes, aftelklok en statusbadges.
+   - Ongeopende toekomstige bieren worden server-side afgeschermd via PocketBase API-regels en `/api/custom/secret-beers`.
+3. **Eerlijk Blind-Review Systeem (Fair-Play Rating)**:
+   - Score van **0 tot 10**, smaaktags en proefnotities.
+   - **Server-side afgedwongen**: scores en notities van anderen worden pas vrijgegeven nadat de proever zelf een beoordeling heeft ingevuld.
+4. **Persoonlijke Wrapped (`/wrapped`)**:
+   - 4-delige jaaroverzicht-story met o.a. favoriete bieren, community-vergelijking, **bierzielkleur** op basis van de EBC-schaal (0–120+), bierleeftijd en een deelbare PNG-samenvatting (incl. native mobile share).
+5. **Invite-Only Deelnemersbeheer & Admin Paneel (`/admin`)**:
+   - Geen openbare registratie; beheerders nodigen proevers uit op naam + e-mail.
+   - 100% wachtwoordloos inloggen via eenmalige 6-cijferige OTP-verificatiecodes per e-mail.
+   - Bierbeheer met TipTap WYSIWYG-editor, beeld-focuspunt en specificaties (ABV, IBU, EBC, glasadvies, food pairing).
+6. **Build-Time White-Labeling & Theming**:
+   - Merknaam, tagline en Tailwind/daisyUI-kleuren worden tijdens de build in CSS/HTML/JS meegebakken via environment variables (en hergebruikt door PocketBase voor e-mails).
+
+---
+
+## 🚀 Tech Stack
+
+- **Frontend**: Vue 3 (`<script setup>`), TypeScript, Vite, Pinia, Vue Router
+- **Styling & UI**: Tailwind CSS v4 + daisyUI 5 + Heroicons
+- **Editor & Visuals**: TipTap WYSIWYG, Canvas Confetti, HTML5 Canvas (Wrapped share PNG)
+- **Backend & Database**: PocketBase (standalone Go binary met SQLite, JS hooks & migraties)
+
+---
+
+## 🐳 Zelf Hosten met Docker / Coolify
+
+De Docker-image draait één proces: PocketBase serveert zowel de REST API als de gebouwde Vue-app op dezelfde origin (geen losse frontend-server of CORS nodig).
+
+```bash
+# Eigen white-label build (aanbevolen voor eigen branding/kleuren en Coolify)
+cp .env.example .env
+docker compose -f compose.local.yaml up -d --build
+
+# Of met de voorgebouwde standaard-image
+docker compose up -d
+```
+
+Open daarna `http://<server>:7090` (intern luistert PocketBase op poort `8090`). De volume `pocketbase_data` bewaart database, uploads en SMTP-instellingen tussen deploys.
+
+Maak als eerste een PocketBase superuser aan:
+
+```bash
+docker compose -f compose.local.yaml exec adventbox ./pocketbase superuser upsert admin@example.com 'kies-een-sterk-uniek-wachtwoord'
+```
+
+Log in op `http://<server>:7090/_/` om SMTP in te stellen (voor OTP- en welkomstmails), bieren toe te voegen en deelnemers uit te nodigen. Gebruik HTTPS via een reverse proxy (Caddy, Traefik, Coolify of nginx) en maak periodiek back-ups van `pocketbase_data`.
+
+### White-Label & Kleuren
+
+Zet deze optionele variabelen in `.env` of in Coolify (**Build + Runtime** aangevinkt) om naam, teksten, e-mails en Tailwind/daisyUI-kleuren aan te passen (zie [.env.example](./.env.example)):
+
+- **Branding**: `BRAND_NAME` (bijv. `Mijn Bier` → volledige titel `Mijn Bier Adventbox`), `BRAND_TAGLINE`
+- **Kleuren (`#RRGGBB`)**: `THEME_PRIMARY`, `THEME_SECONDARY`, `THEME_ACCENT`, `THEME_BASE_100`, `THEME_BASE_200`, `THEME_BASE_300`, `THEME_BASE_CONTENT`
+
+---
+
+## 🛠️ Lokaal Ontwikkelen
+
+### 1. Afhankelijkheden installeren
+
 ```bash
 pnpm --dir frontend install
 pnpm --dir backend install
 pnpm --dir backend download
 ```
 
-### 2. PocketBase Backend Starten
+### 2. PocketBase starten & optioneel seeden
+
 ```bash
 cd backend
 ./pocketbase serve --http=127.0.0.1:8090
-```
-- REST API: `http://127.0.0.1:8090/api/`
-- PocketBase Beheerpaneel: `http://127.0.0.1:8090/_/`
 
-### 3. Database Seeden (alleen ontwikkeling)
-```bash
-cd backend
-pnpm seed
+# In een tweede terminal (alleen voor lokale ontwikkeling):
+pnpm --dir backend seed
 ```
 
-### 4. Frontend Starten
-```bash
-cd frontend
-pnpm dev
-```
-Open [http://localhost:5173/](http://localhost:5173/) in je browser.
-
----
-
-## 🐳 Productie met Docker
-
-De Docker-image bevat één proces: PocketBase serveert zowel de API als de gebouwde Vue-app op dezelfde origin. Er is dus geen aparte frontend-host of CORS-configuratie nodig.
+### 3. Frontend starten
 
 ```bash
-# Productie (prebuilt image uit compose.yaml)
-docker compose up -d
-
-# Lokaal bouwen (compose.local.yaml)
-docker compose -f compose.local.yaml up -d --build
+pnpm --dir frontend dev
 ```
 
-Open daarna `http://<server>:7090` (intern luistert PocketBase op poort `8090`). De named volume `pocketbase_data` bewaart de database, uploads en PocketBase-instellingen tussen deploys. Maak eerst een beheerder aan:
+Open [http://localhost:5173/](http://localhost:5173/).
+
+### 4. Testen & Linten
 
 ```bash
-docker compose exec adventbox ./pocketbase superuser upsert admin@example.com 'kies-een-sterk-uniek-wachtwoord'
+pnpm --dir backend test      # PocketBase hook unit tests (node:test)
+pnpm --dir frontend test     # Vitest unit & integratietests
+pnpm --dir frontend lint     # ESLint
+pnpm --dir frontend build    # Typecheck + productiebuild
 ```
-
-Log vervolgens in via `http://<server>:7090/_/` om de bieren toe te voegen en deelnemers uit te nodigen. Gebruik HTTPS via een reverse proxy (bijvoorbeeld Caddy, Traefik of nginx) en maak periodieke back-ups van de `pocketbase_data` volume.
-
-### White-label & Kleuren (Environment Variables)
-
-Met `compose.local.yaml` (en Coolify) worden optionele `BRAND_*` en `THEME_*` variabelen (zie `.env.example`) tijdens de build rechtstreeks in de frontend CSS/HTML/JS meegebakken (geen flits of runtime-fetch) en als environment variables aan PocketBase doorgegeven voor de e-mails:
-
-- **Branding**: `BRAND_NAME` (bijv. `Egel Bier` → volledige naam `Egel Bier Adventbox`), `BRAND_TAGLINE`
-- **Kleuren (`#RRGGBB`)**: `THEME_PRIMARY`, `THEME_SECONDARY`, `THEME_ACCENT`, `THEME_BASE_100`, `THEME_BASE_200`, `THEME_BASE_300`, `THEME_BASE_CONTENT`
-
----
-
-## ✨ Belangrijkste Functionaliteiten
-
-1. **Bier van Vandaag Front & Center (100% Mobiel Geoptimaliseerd)**:
-   - Direct bovenaan de pagina staat een grote, touch-friendly actiekaart voor het bier van vandaag met flesfoto, brouwerij, ABV en proefnotities.
-   - Hoog contrast (heldere witte/crème tekst op diepe warme achtergronden) voor perfecte leesbaarheid op alle mobiele schermen.
-
-2. **24-Dagen Adventskalender Grid**:
-   - Dagen 1 t/m 24 met gesloten/open deuren en statusbadges.
-
-3. **Eerlijk Blind-Review Systeem (Fair Play Rating)**:
-   - Score van **0 tot 10** met interactieve cijferknoppen, schuifregelaar en smaaktags.
-   - **Fair-Play Regel**: Community score en reviews zijn **vergrendeld** totdat de proever zelf een cijfer heeft ingevuld.
-
-4. **Admin Beheerpaneel & Invite-Only Deelnemersbeheer (`/admin`)**:
-   - **Bierbeheer & TipTap WYSIWYG Editor**: Volledige controle over de 24 bieren, verhalen en specificaties.
-   - **Deelnemers Beheren**: Nieuwe proevers uitnodigen/aanmaken met naam en e-mailadres (wachtwoordloos inloggen via OTP-verificatiecode).
 
 ---
 
 ## 📄 Licentie
 
-Dit project is gelicenseerd onder de **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)** — zie [LICENSE](./LICENSE) voor details.
+Dit project is gelicenseerd onder de **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)** — zie [LICENSE](./LICENSE) voor de volledige licentietekst.
