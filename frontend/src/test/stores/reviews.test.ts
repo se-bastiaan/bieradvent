@@ -247,16 +247,11 @@ describe('useReviewsStore', () => {
         { id: 'rev_1', user: 'u1', userName: 'Aart', userAvatar: '' },
         { id: 'rev_2', user: 'u2', userName: 'Bennie', userAvatar: '' },
       ];
-      const getFullListSpy = vi.fn().mockResolvedValue(mockPreviews);
-      pb.collection = vi.fn().mockReturnValue({ getFullList: getFullListSpy });
+      const sendSpy = vi.spyOn(pb, 'send').mockResolvedValue(mockPreviews);
 
       await reviewsStore.fetchReviewersForBeer('beer_01');
 
-      expect(getFullListSpy).toHaveBeenCalledWith({
-        filter: 'beer = "beer_01"',
-        sort: '-created',
-        fields: 'id,user,userName,userAvatar',
-      });
+      expect(sendSpy).toHaveBeenCalledWith('/api/custom/beer-reviewers/beer_01', {});
       expect(reviewsStore.reviewersByBeer['beer_01']).toEqual(mockPreviews);
 
       reviewsStore.removeBeerReviews('beer_01');

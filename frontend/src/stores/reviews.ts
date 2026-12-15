@@ -122,12 +122,11 @@ export const useReviewsStore = defineStore('reviews', () => {
   async function fetchReviewersForBeer(beerId: string) {
     if (!beerId) return;
     try {
-      const records = await pb.collection('reviews').getFullList<ReviewerPreview>({
-        filter: buildFilter('beer = {:beerId}', { beerId }, `beer="${beerId}"`),
-        sort: '-created',
-        fields: 'id,user,userName,userAvatar',
-      });
-      reviewersByBeer.value[beerId] = records;
+      const records = await pb.send<ReviewerPreview[]>(
+        `/api/custom/beer-reviewers/${encodeURIComponent(beerId)}`,
+        {},
+      );
+      reviewersByBeer.value[beerId] = Array.isArray(records) ? records : [];
     } catch (err: unknown) {
       console.error(`Error fetching reviewers for beer ${beerId}:`, err);
     }

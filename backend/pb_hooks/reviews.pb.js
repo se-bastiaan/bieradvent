@@ -1,46 +1,53 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-// Server-side blind rating enforcement:
-// Users can always see *who* has already reviewed a beer (id, beer, user, userName, userAvatar, created, updated),
-// but score, comment, and taste_aroma of other participants are redacted until the requester has reviewed that beer.
-onRecordEnrich((e) => {
-  if (!e.record || !e.requestInfo) return e.next();
-
-  const auth = e.requestInfo.auth;
-  if (auth) {
-    if (auth.isSuperuser()) return e.next();
-    if (String(auth.getString("role") || "").toLowerCase() === "admin") return e.next();
-    if (e.record.getString("user") === auth.id) return e.next();
-  }
-
-  const beerId = e.record.getString("beer");
-  let hasReviewed = false;
-
-  if (auth && beerId) {
-    try {
-      const existing = e.app.findFirstRecordByFilter(
-        "reviews",
-        "beer = {:beer} && user = {:user}",
-        { beer: beerId, user: auth.id }
-      );
-      hasReviewed = !!existing;
-    } catch (_) {
-      hasReviewed = false;
+// Score-free reviewer preview endpoint used by BlindReviewPrompt before the user submits their own rating.
+// Never exposes score, comment, or taste_aroma and does not allow arbitrary score filters/sorts.
+routerAdd(
+  "GET",
+  "/api/custom/beer-reviewers/{beerId}",
+  (e) => {
+    const beerId = String(e.request.pathValue("beerId") || "").trim();
+    if (!beerId) {
+      return e.json(400, { message: "Ongeldig bier-ID." });
     }
-  }
 
-  if (!hasReviewed) {
-    e.record.set("score", 0);
-    e.record.set("comment", "");
-    e.record.set("taste_aroma", "");
-  }
+    const reviews = arrayOf(new Record());
+    try {
+      e.app
+        .recordQuery("reviews")
+        .select("id", "user", "userName", "userAvatar")
+        .andWhere($dbx.hashExp({ beer: beerId }))
+        .orderBy("created DESC")
+        .all(reviews);
+    } catch (err) {
+      e.app.logger().error("Failed to query beer reviewers", "beerId", beerId, "error", err);
+      return e.json(500, { message: "Kon proevers niet ophalen." });
+    }
 
-  return e.next();
-}, "reviews");
+    const result = [];
+    for (let i = 0; i < reviews.length; i++) {
+      const r = reviews[i];
+      result.push({
+        id: r.id,
+        user: r.getString("user"),
+        userName: r.getString("userName"),
+        userAvatar: r.getString("userAvatar"),
+      });
+    }
+
+    return e.json(200, result);
+  },
+  $apis.requireAuth(),
+);
 
 // Ensure non-admin participants cannot spoof another user's display name or avatar on review creation/update
 onRecordCreateRequest((e) => {
-  if (e.auth && !e.auth.isSuperuser() && String(e.auth.getString("role") || "").toLowerCase() !== "admin" && e.record) {
+  if (
+    e.auth &&
+    !e.auth.isSuperuser() &&
+    String(e.auth.getString("role") || "").toLowerCase() !== "admin" &&
+    e.record
+  ) {
     const fallbackName = (e.auth.email() || "").split("@")[0] || "Proever";
     e.record.set("userName", e.auth.getString("name") || fallbackName);
     e.record.set("userAvatar", e.auth.getString("avatar") || "");
@@ -49,7 +56,12 @@ onRecordCreateRequest((e) => {
 }, "reviews");
 
 onRecordUpdateRequest((e) => {
-  if (e.auth && !e.auth.isSuperuser() && String(e.auth.getString("role") || "").toLowerCase() !== "admin" && e.record) {
+  if (
+    e.auth &&
+    !e.auth.isSuperuser() &&
+    String(e.auth.getString("role") || "").toLowerCase() !== "admin" &&
+    e.record
+  ) {
     const fallbackName = (e.auth.email() || "").split("@")[0] || "Proever";
     e.record.set("userName", e.auth.getString("name") || fallbackName);
     e.record.set("userAvatar", e.auth.getString("avatar") || "");
