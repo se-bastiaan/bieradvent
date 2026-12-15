@@ -5,7 +5,7 @@ WORKDIR /app/frontend
 ENV PNPM_STORE_DIR=/pnpm/store
 RUN npm install -g pnpm@12
 
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 COPY frontend/ ./
