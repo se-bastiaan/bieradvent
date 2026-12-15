@@ -314,79 +314,80 @@ export function calculateSoulColour(
     tier = 'bleek';
     colourName = 'Parelend Bleek';
     vibeLabel = 'Ultralicht & Fris';
-    description = 'Zo licht als een zomerse bries: kraakhelder, subtiel en maximaal doordrinkbaar.';
+    description =
+      'Een vederlichte bierziel: kraakhelder, subtiel en zo verfrissend als een eerste zomerse bries.';
   } else if (ebc <= 6) {
     tier = 'stro';
     colourName = 'Helder Strogeel';
     vibeLabel = 'Licht & Knisperend';
     description =
-      'Fris, dorstlessend en kraakhelder — jij houdt van bieren waar de zon dwars doorheen schijnt.';
+      'Jouw bierziel is puur en knisperend — jij straalt het meest bij lichte bieren waar de zon doorheen schijnt.';
   } else if (ebc <= 8) {
     tier = 'lichtblond';
     colourName = 'Zomers Lichtblond';
     vibeLabel = 'Zonnig & Speels';
     description =
-      'Stralend lichtblond met een sprankelend karakter: fris, lichtvoetig en altijd welkom.';
+      'Een zonnige, lichtvoetige bierziel: speels, dorstlessend en altijd in voor een fris glas.';
   } else if (ebc <= 12) {
     tier = 'blond';
     colourName = 'Zonnig Goudblond';
     vibeLabel = 'Blond & Sprankelend';
     description =
-      'Klassiek goudblond met een frisse glans: toegankelijke toppers en speelse hoppen zijn helemaal jouw ding.';
+      'Jouw bierziel heeft een klassieke gouden glans: toegankelijke toppers en levendige hoppen laten je stralen.';
   } else if (ebc <= 20) {
     tier = 'geel';
     colourName = 'Stralend Zonnegoud';
     vibeLabel = 'Fris & Fruitig';
     description =
-      'Levendig geel met een volle geur: precies de sweet spot voor frisse, aromatische speciaalbieren.';
+      'Een levendige, aromatische bierziel: precies de sweet spot waar fris fruit en volle smaak samenkomen.';
   } else if (ebc <= 25) {
     tier = 'goud';
     colourName = 'Warm Honinggoud';
     vibeLabel = 'Vol & Fruitig';
     description =
-      'Rijk goud met een zachte gloed: je zoekt die perfecte balans tussen fris fruit en volle smaak.';
+      'Jouw bierziel gloeit warm goud — altijd op zoek naar de perfecte balans tussen zacht fruit en rijke smaak.';
   } else if (ebc <= 30) {
     tier = 'amber';
     colourName = 'Koperen Amber';
     vibeLabel = 'Amber & Kruidig';
     description =
-      'Karamel, warmte en karakter — precies op het snijvlak van soepel doordrinken en stevig genieten.';
+      'Een warme bierziel vol karakter: karamel en gloed, precies op de grens tussen soepel en stevig.';
   } else if (ebc <= 35) {
     tier = 'koper';
     colourName = 'Vurig Koperrood';
     vibeLabel = 'Warm & Moutig';
     description =
-      'Diepe kopertinten met een kruidige kick: jij valt voor bieren met pit, kleur en karakter.';
+      'Jouw bierziel heeft pit en vuur: diepe kopertinten, kruidige warmte en bieren met een eigen wil.';
   } else if (ebc <= 40) {
     tier = 'bruin';
     colourName = 'Geroosterd Hazelnootbruin';
     vibeLabel = 'Zacht & Karamel';
     description =
-      'Geroosterde mout, karamel en een ronde body: warme, toegankelijke klassiekers staan bij jou voorop.';
+      'Een aardse, warme bierziel: geroosterde mout, zachte karamel en een ronde body zijn helemaal jouw thuis.';
   } else if (ebc <= 50) {
     tier = 'roodbruin';
     colourName = 'Gloeiend Robijnrood';
     vibeLabel = 'Rijk & Robijn';
     description =
-      'Diepe roodbruine gloed met fruitige diepte: jij waardeert bieren met body en een eigen wil.';
+      'Jouw bierziel kleurt diep robijn — vol body, rijp donker fruit en een karakter waar je niet omheen kunt.';
   } else if (ebc <= 60) {
     tier = 'donkerbruin';
     colourName = 'Diep Kastanjebruin';
     vibeLabel = 'Vol & Verwarmend';
     description =
-      'Toffee, gedroogd fruit en een lange afdronk — jij kiest graag bieren waar je rustig voor gaat zitten.';
+      'Een rustige, doorgewinterde bierziel: toffee, gedroogd fruit en een lange afdronk waar je echt voor gaat zitten.';
   } else if (ebc < 120) {
     tier = 'zeer-donkerbruin';
     colourName = 'Gebrand Espresso';
     vibeLabel = 'Donker & Geroosterd';
     description =
-      'Cacao, espresso en fluweelzachte diepte: hoe donkerder het glas, hoe blijer jij wordt.';
+      'Jouw bierziel neigt naar het donkere spectrum: cacao, espresso en fluweelzachte diepte maken jou het gelukkigst.';
   } else {
     tier = 'zwart';
     colourName = 'Fluwelen Nachtzwart';
     vibeLabel = 'Pikzwart & Intens';
     description =
-      'Ondoorgrondelijk donker en vol intensiteit — jouw hart klopt sneller voor stevige stouts en zware klassiekers.';
+      'Een mysterieuze, intense bierziel — ondoorgrondelijk donker en helemaal thuis bij zware stouts en grote klassiekers.';
   }
 
   return {

@@ -298,9 +298,14 @@
     v-else-if="slide === 'soul-colour' && stats.soulColour"
     class="text-center space-y-5 max-w-md mx-auto py-1"
   >
-    <p class="text-xs sm:text-sm text-base-content/75 font-semibold story-step-1">
-      {{ storyCopy.soulColour.leadIn }}
-    </p>
+    <div class="space-y-1.5 story-step-1">
+      <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+        {{ storyCopy.soulColour.kicker }}
+      </span>
+      <p class="text-xs sm:text-sm text-base-content/75 font-semibold max-w-sm mx-auto">
+        {{ storyCopy.soulColour.leadIn }}
+      </p>
+    </div>
 
     <div class="flex flex-col items-center gap-3 py-1 story-step-2">
       <div class="relative inline-flex items-center justify-center">
