@@ -21,9 +21,11 @@
         De
         <span
           class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500"
-          >Egel Bier</span
+          >{{ brandConfig.shortName }}</span
         >
-        Adventbox
+        <template v-if="!brandConfig.shortName.toLowerCase().includes('advent')">
+          Adventbox</template
+        >
       </h1>
 
       <p class="text-sm sm:text-base text-neutral-content/85 leading-relaxed max-w-2xl mb-6">
@@ -35,6 +37,7 @@
 
 <script setup lang="ts">
 import { SparklesIcon } from '@heroicons/vue/24/outline';
+import { brandConfig } from '@/services/brand';
 
 defineProps<{
   year: number;

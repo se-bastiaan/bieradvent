@@ -10,7 +10,7 @@ const props = withDefaults(
   }>(),
   {
     pose: 'standing',
-    alt: 'Egel Bier Mascotte',
+    alt: 'Adventbox Mascotte',
   },
 );
 

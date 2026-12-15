@@ -1,8 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { prefersReducedMotion } from '@/services/motion';
-
-const DEFAULT_TITLE = 'Egel Bier Adventbox | 24 Dagen Handgekozen Biergenot';
+import { brandConfig } from '@/services/brand';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -11,20 +10,20 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: () => import('@/views/HomeView.vue'),
-      meta: { title: DEFAULT_TITLE },
+      meta: { titleSuffix: '' },
     },
     {
       path: '/bier/:day',
       name: 'beer-detail',
       component: () => import('@/views/BeerDetailView.vue'),
       props: true,
-      meta: { title: 'Bier details | Egel Bier Adventbox' },
+      meta: { titlePrefix: 'Bier details' },
     },
     {
       path: '/inloggen',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { title: 'Inloggen | Egel Bier Adventbox' },
+      meta: { titlePrefix: 'Inloggen' },
     },
     {
       path: '/registreren',
@@ -34,25 +33,25 @@ const router = createRouter({
       path: '/admin',
       name: 'admin-dashboard',
       component: () => import('@/views/AdminDashboardView.vue'),
-      meta: { requiresAdmin: true, title: 'Beheer | Egel Bier Adventbox' },
+      meta: { requiresAdmin: true, titlePrefix: 'Beheer' },
     },
     {
       path: '/admin/bier/nieuw',
       name: 'admin-beer-create',
       component: () => import('@/views/AdminBeerEditView.vue'),
-      meta: { requiresAdmin: true, title: 'Nieuw bier | Egel Bier Adventbox' },
+      meta: { requiresAdmin: true, titlePrefix: 'Nieuw bier' },
     },
     {
       path: '/admin/bier/:id',
       name: 'admin-beer-edit',
       component: () => import('@/views/AdminBeerEditView.vue'),
-      meta: { requiresAdmin: true, title: 'Bier bewerken | Egel Bier Adventbox' },
+      meta: { requiresAdmin: true, titlePrefix: 'Bier bewerken' },
     },
     {
       path: '/wrapped/:slide?',
       name: 'wrapped',
       component: () => import('@/views/WrappedView.vue'),
-      meta: { requiresAuth: true, title: 'Advent Wrapped | Egel Bier Adventbox' },
+      meta: { requiresAuth: true, titlePrefix: 'Advent Wrapped' },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -86,8 +85,10 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   if (typeof document !== 'undefined') {
-    const title = typeof to.meta.title === 'string' ? to.meta.title : DEFAULT_TITLE;
-    document.title = title;
+    const prefix = typeof to.meta.titlePrefix === 'string' ? to.meta.titlePrefix : '';
+    document.title = prefix
+      ? `${prefix} | ${brandConfig.name}`
+      : `${brandConfig.name} | ${brandConfig.tagline}`;
   }
 });
 

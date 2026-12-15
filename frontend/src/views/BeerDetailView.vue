@@ -322,6 +322,7 @@ import {
 } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import { formatDate, getBeerDayNumber } from '@/services/dates';
+import { brandConfig } from '@/services/brand';
 
 const props = defineProps<{
   day: string | number;
@@ -438,7 +439,7 @@ async function loadBeerData() {
       beer.value = found;
       markDoorOpened(found.id);
       if (typeof document !== 'undefined') {
-        document.title = `Dag ${currentDayNumber.value}: ${found.name} | Egel Bier Adventbox`;
+        document.title = `Dag ${currentDayNumber.value}: ${found.name} | ${brandConfig.name}`;
       }
 
       if (authStore.isAuthenticated) {

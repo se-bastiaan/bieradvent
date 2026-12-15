@@ -9,35 +9,35 @@ onRecordCreateRequest((e) => {
   const email = e.record.email();
   if (!email) return null;
 
-  const { resolveLogoUrl, renderEmailLayout } = require(`${__hooks}/email_layout.js`);
+  const { getBrandConfig } = require(`${__hooks}/brand_config.js`);
+  const { escapeHtml, resolveLogoUrl, renderEmailLayout } = require(`${__hooks}/email_layout.js`);
+  const brand = getBrandConfig();
   const year = new Date().getFullYear();
   const fullName = String(e.record.getString("name") || "").trim();
   const rawName = fullName ? fullName.split(/\s+/)[0] : "proever";
-  const escapedName = rawName
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+  const escapedName = escapeHtml(rawName);
+  const escapedBrandName = escapeHtml(brand.name);
 
   const rawAppUrl = e.app.settings().meta.appURL || "https://example.com";
   const appUrl = rawAppUrl.replace(/\/+$/, "");
   const loginUrl = `${appUrl}/inloggen`;
   const logoUrl = resolveLogoUrl(rawAppUrl);
-  const subject = `Welkom bij de Egel Bier Adventbox ${year}`;
-  const preheader = "Je bent uitgenodigd voor de Egel Bier Adventbox";
+  const primary = brand.theme.primary;
+  const secondary = brand.theme.secondary;
+  const subject = `Welkom bij ${brand.name} ${year}`;
+  const preheader = `Je bent uitgenodigd voor ${brand.name}`;
 
   const contentHtml = `
     <h1 style="margin: 0 0 14px 0; font-size: 22px; font-weight: 800; color: #ffffff; text-align: center;">
-      Welkom bij de Adventbox!
+      Welkom bij ${escapedBrandName}!
     </h1>
     <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #d1cbc3; text-align: center;">
       Beste ${escapedName},<br>
-      Je bent uitgenodigd om deel te nemen aan de <strong style="color: #fed7aa;">Egel Bier Adventbox</strong>.
+      Je bent uitgenodigd om deel te nemen aan <strong style="color: #fed7aa;">${escapedBrandName}</strong>.
     </p>
     <table role="presentation" border="0" cellspacing="0" cellpadding="0" align="center" style="margin: 28px auto;">
       <tr>
-        <td align="center" style="border-radius: 12px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);">
+        <td align="center" style="border-radius: 12px; background: linear-gradient(135deg, ${primary} 0%, ${secondary} 100%); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);">
           <a href="${loginUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 800; color: #120e08; text-decoration: none; border-radius: 12px; letter-spacing: 0.3px;">
             Naar de Adventbox &rarr;
           </a>
@@ -45,12 +45,12 @@ onRecordCreateRequest((e) => {
       </tr>
     </table>
     <p style="margin: 28px 0 0 0; font-size: 13px; line-height: 1.5; color: #a89f91; text-align: center;">
-      Direct inloggen: <a href="${loginUrl}" style="color: #f59e0b; text-decoration: underline;">${loginUrl}</a>
+      Direct inloggen: <a href="${loginUrl}" style="color: ${primary}; text-decoration: underline;">${loginUrl}</a>
     </p>
   `;
 
-  const html = renderEmailLayout({ subject, preheader, logoUrl, contentHtml });
-  const text = `Welkom bij de Egel Bier Adventbox ${year}!\n\nBeste ${rawName},\nJe bent uitgenodigd om deel te nemen aan de Egel Bier Adventbox.\n\nInloggen doe je eenvoudig zonder wachtwoord op:\n${loginUrl}\n\nVul je e-mailadres (${email}) in en je ontvangt direct een verificatiecode.`;
+  const html = renderEmailLayout({ subject, preheader, logoUrl, contentHtml, brand });
+  const text = `Welkom bij ${brand.name} ${year}!\n\nBeste ${rawName},\nJe bent uitgenodigd om deel te nemen aan ${brand.name}.\n\nInloggen doe je eenvoudig zonder wachtwoord op:\n${loginUrl}\n\nVul je e-mailadres (${email}) in en je ontvangt direct een verificatiecode.`;
 
   const message = new MailerMessage({
     from: {

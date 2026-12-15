@@ -1,8 +1,33 @@
 services:
   adventbox:
-    build: .
+    build:
+      context: .
+      args:
+        BRAND_NAME: ${BRAND_NAME:-}
+        BRAND_SHORT_NAME: ${BRAND_SHORT_NAME:-}
+        BRAND_BADGE: ${BRAND_BADGE:-}
+        BRAND_TAGLINE: ${BRAND_TAGLINE:-}
+        THEME_PRIMARY: ${THEME_PRIMARY:-}
+        THEME_SECONDARY: ${THEME_SECONDARY:-}
+        THEME_ACCENT: ${THEME_ACCENT:-}
+        THEME_BASE_100: ${THEME_BASE_100:-}
+        THEME_BASE_200: ${THEME_BASE_200:-}
+        THEME_BASE_300: ${THEME_BASE_300:-}
+        THEME_BASE_CONTENT: ${THEME_BASE_CONTENT:-}
     ports:
       - "7090:8090"
+    environment:
+      BRAND_NAME: ${BRAND_NAME:-}
+      BRAND_SHORT_NAME: ${BRAND_SHORT_NAME:-}
+      BRAND_BADGE: ${BRAND_BADGE:-}
+      BRAND_TAGLINE: ${BRAND_TAGLINE:-}
+      THEME_PRIMARY: ${THEME_PRIMARY:-}
+      THEME_SECONDARY: ${THEME_SECONDARY:-}
+      THEME_ACCENT: ${THEME_ACCENT:-}
+      THEME_BASE_100: ${THEME_BASE_100:-}
+      THEME_BASE_200: ${THEME_BASE_200:-}
+      THEME_BASE_300: ${THEME_BASE_300:-}
+      THEME_BASE_CONTENT: ${THEME_BASE_CONTENT:-}
     volumes:
       - pocketbase_data:/pb/pb_data
     restart: unless-stopped

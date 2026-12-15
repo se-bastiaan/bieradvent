@@ -95,7 +95,7 @@
 
               <div class="space-y-2 story-step-2">
                 <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-                  Egel Bier Wrapped
+                  {{ brandConfig.shortName }} Wrapped
                   <span
                     class="block text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500"
                   >
@@ -217,6 +217,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import type { WrappedStats } from '@/types';
 import { buildWrappedStoryCopy } from '@/services/wrappedStory';
+import { brandConfig } from '@/services/brand';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import BeerBubblesBackdrop from './animations/BeerBubblesBackdrop.vue';

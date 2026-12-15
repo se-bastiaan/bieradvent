@@ -92,6 +92,7 @@ import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { calculateWrappedStats, buildWrappedShareText } from '@/services/wrapped';
 import { triggerConfetti as fireConfetti } from '@/services/motion';
+import { getBrandSlug } from '@/services/brand';
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
@@ -218,7 +219,7 @@ async function prepareShareAsset(): Promise<PreparedShareAsset> {
   if (prepareSharePromise) return prepareSharePromise;
 
   const stats = wrappedStats.value;
-  const filename = `egel-bier-wrapped-${stats.year}.png`;
+  const filename = `${getBrandSlug()}-wrapped-${stats.year}.png`;
 
   prepareSharePromise = (async () => {
     const { generateWrappedShareImage, downloadBlob } =

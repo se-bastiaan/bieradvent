@@ -1,5 +1,6 @@
 import type { WrappedStats } from '@/types';
 import { formatScore } from './wrapped';
+import { brandConfig } from './brand';
 
 export interface WrappedStoryCopy {
   intro: {
@@ -274,7 +275,7 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
   const groupOpener = {
     kicker: 'Hoofdstuk 3 · Jij & De Groep',
     headline: 'Je proefde niet alleen.',
-    body: 'Tijd om te zien hoe jouw smaak zich verhoudt tot de rest van de Egel Bier-groep.',
+    body: `Tijd om te zien hoe jouw smaak zich verhoudt tot de rest van de ${brandConfig.shortName}-groep.`,
   };
 
   // Generosity

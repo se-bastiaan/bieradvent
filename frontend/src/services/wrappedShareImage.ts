@@ -1,6 +1,7 @@
 import type { WrappedStats } from '@/types';
 import { formatScore } from './wrapped';
 import { getBeerImageUrl } from './pocketbase';
+import { brandConfig } from './brand';
 
 export interface WrappedShareImageOptions {
   stats: WrappedStats;
@@ -270,7 +271,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
   ctx.fillStyle = '#ffffff';
   ctx.font = `900 58px ${FONT_FAMILY}`;
-  ctx.fillText(`Egel Bier Wrapped ${stats.year}`, padX, 194);
+  ctx.fillText(`${brandConfig.shortName} Wrapped ${stats.year}`, padX, 194);
 
   ctx.fillStyle = '#d6d3d1';
   ctx.font = `600 24px ${FONT_FAMILY}`;
@@ -620,7 +621,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   // 7. Footer
   ctx.fillStyle = 'rgba(214, 211, 209, 0.58)';
   ctx.font = `700 20px ${FONT_FAMILY}`;
-  ctx.fillText(`Egel Bier Adventbox ${stats.year}`, WIDTH / 2, footerY);
+  ctx.fillText(`${brandConfig.name} ${stats.year}`, WIDTH / 2, footerY);
   ctx.textAlign = 'left';
 
   return new Promise<Blob>((resolve, reject) => {

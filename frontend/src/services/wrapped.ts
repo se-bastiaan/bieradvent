@@ -35,6 +35,7 @@ import {
   compareBeerUnlockDates,
 } from '@/services/dates';
 import { convertEbcToHex } from '@/services/ebcColor';
+import { brandConfig } from '@/services/brand';
 
 export { getWrappedYear };
 
@@ -1314,7 +1315,7 @@ export function calculateWrappedStats(
  */
 export function buildWrappedShareText(stats: WrappedStats, verdictText: string): string {
   const lines = [
-    `🎄 Egel Bier Wrapped ${stats.year} 🦔🍺`,
+    `🎄 ${brandConfig.shortName} Wrapped ${stats.year} 🍺`,
     `📊 ${stats.reviewedBeers}/${stats.totalBeers} bieren · Gemiddelde score: ${formatScore(stats.averageScore)}`,
     `🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak`,
   ];

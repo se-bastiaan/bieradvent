@@ -11,8 +11,8 @@
             <h1 class="card-title text-2xl font-black text-base-content">Bierista Beheerpaneel</h1>
           </div>
           <p class="text-xs text-base-content/70 mt-1">
-            Beheer de bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor de
-            Egel Adventbox.
+            Beheer de bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor
+            {{ brandConfig.name }}.
           </p>
         </div>
       </div>
@@ -215,7 +215,7 @@
             <h2>Nieuwe deelnemer uitnodigen</h2>
           </div>
           <p class="text-base-content/70">
-            Omdat de Egel Bier Adventbox exclusief op uitnodiging is, maak je hier als beheerder
+            Omdat {{ brandConfig.name }} exclusief op uitnodiging is, maak je hier als beheerder
             accounts aan voor de proevers.
           </p>
 
@@ -399,6 +399,7 @@ import {
   PlusIcon,
 } from '@heroicons/vue/24/outline';
 import { formatDate } from '@/services/dates.ts';
+import { brandConfig } from '@/services/brand';
 
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();

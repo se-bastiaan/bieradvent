@@ -1,6 +1,6 @@
-# 🦔 Egel Bier Adventbox
+# 🍺 Bier Adventbox
 
-Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, met 24 handgekozen speciaalbieren.
+Een interactieve, white-label webapplicatie voor een **24-daagse Bier Adventbox**, met handgekozen speciaalbieren.
 
 De applicatie bevat een 24-daagse bier-adventskalender, een beveiligde community reviewmodule met een **eerlijk blind-beoordelingssysteem** (waarbij community-gemiddelden en reviews pas getoond worden nadat een gebruiker zelf een score heeft ingevuld), een **mobiel-eerst design met het bier van vandaag front & center**, en een admin beheerpaneel met **TipTap WYSIWYG-editor** en **invite-only deelnemersbeheer**.
 
@@ -71,6 +71,13 @@ docker compose exec adventbox ./pocketbase superuser upsert admin@example.com 'k
 ```
 
 Log vervolgens in via `http://<server>:7090/_/` om de bieren toe te voegen en deelnemers uit te nodigen. Gebruik HTTPS via een reverse proxy (bijvoorbeeld Caddy, Traefik of nginx) en maak periodieke back-ups van de `pocketbase_data` volume.
+
+### White-label & Kleuren (Environment Variables)
+
+Met `compose.local.yaml` (en Coolify) worden optionele `BRAND_*` en `THEME_*` variabelen (zie `.env.example`) tijdens de build rechtstreeks in de frontend CSS/HTML/JS meegebakken (geen flits of runtime-fetch) en als environment variables aan PocketBase doorgegeven voor de e-mails:
+
+- **Branding**: `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_BADGE`, `BRAND_TAGLINE`
+- **Kleuren (`#RRGGBB`)**: `THEME_PRIMARY`, `THEME_SECONDARY`, `THEME_ACCENT`, `THEME_BASE_100`, `THEME_BASE_200`, `THEME_BASE_300`, `THEME_BASE_CONTENT`
 
 ---
 

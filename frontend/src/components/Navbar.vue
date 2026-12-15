@@ -49,13 +49,13 @@
             <span
               class="font-black text-lg hidden sm:inline tracking-tight text-warning group-hover:text-amber-300 transition-colors"
             >
-              Egel Bier
+              {{ brandConfig.shortName }}
             </span>
             <!-- DaisyUI Badge -->
             <span
               class="badge badge-warning hidden sm:flex badge-outline badge-sm font-extrabold uppercase tracking-wider text-[9px]"
             >
-              Adventbox
+              {{ brandConfig.badge }}
             </span>
           </div>
           <p class="text-[10px] text-base-content/60 hidden sm:block">24 Handgekozen Bieren</p>
@@ -152,6 +152,7 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
+import { brandConfig } from '@/services/brand';
 import {
   CalendarIcon,
   ShieldCheckIcon,

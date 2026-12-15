@@ -9,6 +9,17 @@ COPY frontend/package.json frontend/pnpm-lock.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 COPY frontend/ ./
+ARG BRAND_NAME
+ARG BRAND_SHORT_NAME
+ARG BRAND_BADGE
+ARG BRAND_TAGLINE
+ARG THEME_PRIMARY
+ARG THEME_SECONDARY
+ARG THEME_ACCENT
+ARG THEME_BASE_100
+ARG THEME_BASE_200
+ARG THEME_BASE_300
+ARG THEME_BASE_CONTENT
 RUN pnpm run build
 
 FROM alpine:3.25

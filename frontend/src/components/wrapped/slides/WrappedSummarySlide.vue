@@ -1,7 +1,9 @@
 <template>
   <div class="text-center space-y-5">
     <div class="space-y-1 story-step-1">
-      <h3 class="text-2xl sm:text-3xl font-black text-white">Egel Bier Wrapped {{ stats.year }}</h3>
+      <h3 class="text-2xl sm:text-3xl font-black text-white">
+        {{ brandConfig.shortName }} Wrapped {{ stats.year }}
+      </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
         Deel jouw officiële terugblik met de rest van de groep!
       </p>
@@ -168,6 +170,7 @@
 import { computed } from 'vue';
 import type { WrappedStats } from '@/types';
 import { formatScore } from '@/services/wrapped';
+import { brandConfig } from '@/services/brand';
 import { ShareIcon, ClipboardDocumentIcon, ArrowPathIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import WrappedBeerThumb from '../WrappedBeerThumb.vue';

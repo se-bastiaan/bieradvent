@@ -18,7 +18,9 @@
       >
         Binnenkort beschikbaar
       </span>
-      <h1 class="text-2xl sm:text-4xl font-black text-white">Egel Bier Wrapped {{ year }}</h1>
+      <h1 class="text-2xl sm:text-4xl font-black text-white">
+        {{ brandConfig.shortName }} Wrapped {{ year }}
+      </h1>
       <p class="text-sm sm:text-base text-base-content/80 leading-relaxed">
         {{ lockExplanation }}
       </p>
@@ -77,6 +79,7 @@
 import { computed, onUnmounted } from 'vue';
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import { brandConfig } from '@/services/brand';
 
 const props = defineProps<{
   year: number;
