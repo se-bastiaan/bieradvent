@@ -1,0 +1,285 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const HOOKS_DIR = path.resolve(__dirname, '../pb_hooks');
+
+function loadCjsModule(modPath) {
+  const mod = { exports: {} };
+  const code = fs.readFileSync(modPath, 'utf8');
+  vm.runInNewContext(code, { module: mod, exports: mod.exports, String, Number, Math, Date }, { filename: modPath });
+  return mod.exports;
+}
+
+function loadHook(filename) {
+  const routes = [];
+  const createHooks = [];
+  const updateHooks = [];
+  const otpHooks = [];
+  const requireAuthMiddleware = { name: 'requireAuth' };
+
+  const sandbox = {
+    __hooks: HOOKS_DIR,
+    require: loadCjsModule,
+    console,
+    Date,
+    String,
+    Number,
+    Math,
+    parseInt,
+    isNaN,
+    $apis: {
+      requireAuth: () => requireAuthMiddleware,
+    },
+    $dbx: {
+      hashExp: (obj) => obj,
+    },
+    Record: class MockRecord {
+      constructor(data = {}) {
+        this.id = data.id || '';
+        this._data = { ...data };
+      }
+      get(key) {
+        return this._data[key];
+      }
+      getString(key) {
+        return String(this._data[key] ?? '');
+      }
+      set(key, val) {
+        this._data[key] = val;
+      }
+      email() {
+        return this._data.email || '';
+      }
+    },
+    arrayOf: () => [],
+    MailerMessage: class MockMailerMessage {
+      constructor(opts) {
+        Object.assign(this, opts);
+      }
+    },
+    routerAdd: (method, routePath, handler, ...middlewares) => {
+      routes.push({ method, routePath, handler, middlewares });
+    },
+    onRecordCreateRequest: (handler, collection) => {
+      createHooks.push({ handler, collection });
+    },
+    onRecordUpdateRequest: (handler, collection) => {
+      updateHooks.push({ handler, collection });
+    },
+    onMailerRecordOTPSend: (handler, collection) => {
+      otpHooks.push({ handler, collection });
+    },
+  };
+
+  const code = fs.readFileSync(path.join(HOOKS_DIR, filename), 'utf8');
+  vm.runInNewContext(code, sandbox, { filename });
+
+  return { routes, createHooks, updateHooks, otpHooks, requireAuthMiddleware, sandbox };
+}
+
+test('account_created.pb.js returns e.next() error and skips welcome email on failure', () => {
+  const { createHooks, sandbox } = loadHook('account_created.pb.js');
+  assert.equal(createHooks.length, 1);
+  assert.equal(createHooks[0].collection, 'users');
+
+  let mailSent = 0;
+  const validationError = new Error('validation_not_unique');
+  const record = new sandbox.Record({ id: 'u1', email: 'dup@egelbier.nl', name: 'Tom' });
+
+  const result = createHooks[0].handler({
+    next: () => validationError,
+    record,
+    app: {
+      settings: () => ({ meta: { appURL: 'https://advent.egelbier.nl' } }),
+      newMailClient: () => ({
+        send: () => {
+          mailSent++;
+        },
+      }),
+      logger: () => ({ error: () => {} }),
+    },
+  });
+
+  assert.equal(result, validationError);
+  assert.equal(mailSent, 0);
+});
+
+test('account_created.pb.js sends welcome email with escaped name when e.next() succeeds', () => {
+  const { createHooks, sandbox } = loadHook('account_created.pb.js');
+
+  const sentMessages = [];
+  const record = new sandbox.Record({
+    id: 'u2',
+    email: 'tom@egelbier.nl',
+    name: '<Tom> Proever',
+  });
+
+  const result = createHooks[0].handler({
+    next: () => null,
+    record,
+    app: {
+      settings: () => ({
+        meta: {
+          appURL: 'http://127.0.0.1:8090',
+          senderAddress: 'noreply@egelbier.nl',
+          senderName: 'Egel Bier',
+        },
+      }),
+      newMailClient: () => ({
+        send: (msg) => sentMessages.push(msg),
+      }),
+      logger: () => ({ error: () => {} }),
+    },
+  });
+
+  assert.equal(result, null);
+  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages[0].to[0].address, 'tom@egelbier.nl');
+  assert.match(sentMessages[0].html, /&lt;Tom&gt;/);
+  assert.match(sentMessages[0].html, /https:\/\/advent\.egelbier\.nl\/hedgehog-logo\.png/);
+});
+
+test('auth_emails.pb.js formats OTP email using shared layout and production logo fallback', () => {
+  const { otpHooks } = loadHook('auth_emails.pb.js');
+  assert.equal(otpHooks.length, 1);
+  assert.equal(otpHooks[0].collection, 'users');
+
+  const message = { subject: '', html: '', text: '' };
+  let nextCalled = false;
+
+  otpHooks[0].handler({
+    message,
+    meta: { password: '87654321' },
+    record: { collection: () => ({ otp: { duration: 600 } }) },
+    app: { settings: () => ({ meta: { appURL: 'http://localhost:8090' } }) },
+    next: () => {
+      nextCalled = true;
+      return null;
+    },
+  });
+
+  assert.equal(nextCalled, true);
+  assert.match(message.html, /87654321/);
+  assert.match(message.html, /10 minuten geldig/);
+  assert.match(message.html, /https:\/\/advent\.egelbier\.nl\/hedgehog-logo\.png/);
+  assert.match(message.text, /87654321/);
+});
+
+test('reviews.pb.js exposes authenticated score-free beer-reviewers route and blocks name spoofing', () => {
+  const { routes, createHooks, updateHooks, requireAuthMiddleware, sandbox } =
+    loadHook('reviews.pb.js');
+
+  assert.equal(routes.length, 1);
+  assert.equal(routes[0].method, 'GET');
+  assert.equal(routes[0].routePath, '/api/custom/beer-reviewers/{beerId}');
+  assert.deepEqual(routes[0].middlewares, [requireAuthMiddleware]);
+
+  // Verify route returns only score-free preview fields
+  let responseStatus = 0;
+  let responseBody = null;
+  routes[0].handler({
+    request: { pathValue: () => 'beer_01' },
+    app: {
+      recordQuery: () => ({
+        select: () => ({
+          andWhere: () => ({
+            orderBy: () => ({
+              all: (arr) => {
+                arr.push(
+                  new sandbox.Record({
+                    id: 'rev_1',
+                    user: 'u1',
+                    userName: 'Emma',
+                    userAvatar: 'emma.png',
+                    score: 9.5,
+                    comment: 'Secret!',
+                  }),
+                );
+              },
+            }),
+          }),
+        }),
+      }),
+      logger: () => ({ error: () => {} }),
+    },
+    json: (status, body) => {
+      responseStatus = status;
+      responseBody = body;
+    },
+  });
+
+  assert.equal(responseStatus, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(responseBody)), [
+    { id: 'rev_1', user: 'u1', userName: 'Emma', userAvatar: 'emma.png' },
+  ]);
+
+  // Verify non-admin cannot spoof userName/userAvatar on create or update
+  const reviewRecord = new sandbox.Record({
+    userName: 'Spoofed Admin',
+    userAvatar: 'evil.png',
+  });
+  const regularAuth = {
+    isSuperuser: () => false,
+    email: () => 'tom@egelbier.nl',
+    getString: (k) => (k === 'role' ? 'user' : k === 'name' ? 'Tom' : 'tom.png'),
+  };
+
+  createHooks[0].handler({ auth: regularAuth, record: reviewRecord, next: () => null });
+  assert.equal(reviewRecord.get('userName'), 'Tom');
+  assert.equal(reviewRecord.get('userAvatar'), 'tom.png');
+
+  reviewRecord.set('userName', 'Spoofed Again');
+  updateHooks[0].handler({ auth: regularAuth, record: reviewRecord, next: () => null });
+  assert.equal(reviewRecord.get('userName'), 'Tom');
+});
+
+test('beers.pb.js deduplicates multi-beer December dates and hides non-December dates', () => {
+  const { routes, sandbox } = loadHook('beers.pb.js');
+  assert.equal(routes.length, 1);
+  assert.equal(routes[0].routePath, '/api/custom/secret-beers');
+
+  let status = 0;
+  let body = null;
+
+  routes[0].handler({
+    app: {
+      recordQuery: () => ({
+        select: () => ({
+          orderBy: () => ({
+            all: (arr) => {
+              arr.push(
+                new sandbox.Record({
+                  id: 'b_nov',
+                  unlock_date: '2026-11-30 22:00:00.000Z', // 23:00 CET Nov 30 -> excluded
+                }),
+                new sandbox.Record({
+                  id: 'b_dec5_a',
+                  unlock_date: '2026-12-04 23:00:00.000Z', // 00:00 CET Dec 5 -> kept
+                }),
+                new sandbox.Record({
+                  id: 'b_dec5_b',
+                  unlock_date: '2026-12-05 12:00:00.000Z', // Dec 5 duplicate -> hidden
+                }),
+              );
+            },
+          }),
+        }),
+      }),
+      logger: () => ({ error: () => {} }),
+    },
+    json: (s, b) => {
+      status = s;
+      body = b;
+    },
+  });
+
+  assert.equal(status, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(body)), [
+    { id: 'b_dec5_a', unlock_date: '2026-12-04 23:00:00.000Z' },
+  ]);
+});
