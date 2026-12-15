@@ -97,3 +97,9 @@ Met `compose.local.yaml` (en Coolify) worden optionele `BRAND_*` en `THEME_*` va
 4. **Admin Beheerpaneel & Invite-Only Deelnemersbeheer (`/admin`)**:
    - **Bierbeheer & TipTap WYSIWYG Editor**: Volledige controle over de 24 bieren, verhalen en specificaties.
    - **Deelnemers Beheren**: Nieuwe proevers uitnodigen/aanmaken met naam en e-mailadres (wachtwoordloos inloggen via OTP-verificatiecode).
+
+---
+
+## 📄 Licentie
+
+Dit project is gelicenseerd onder de **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)** — zie [LICENSE](./LICENSE) voor details.
