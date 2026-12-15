@@ -7,11 +7,9 @@ import {
 } from '@/services/brand';
 
 describe('brand config (build-time)', () => {
-  it('resolves valid env overrides and falls back on invalid hex colors', () => {
+  it('derives full Adventbox name from BRAND_NAME and falls back on invalid hex colors', () => {
     const resolved = resolveBrandConfig({
-      BRAND_NAME: 'Egel Bier Adventbox',
-      BRAND_SHORT_NAME: 'Egel Bier',
-      BRAND_BADGE: 'EGEL',
+      BRAND_NAME: 'Egel Bier',
       BRAND_TAGLINE: '24 Dagen Egelbier',
       THEME_PRIMARY: '#16a34a',
       THEME_SECONDARY: 'javascript:alert(1)',

@@ -11,7 +11,6 @@ export interface BrandTheme {
 export interface BrandConfig {
   name: string;
   shortName: string;
-  badge: string;
   tagline: string;
   theme: BrandTheme;
 }
@@ -20,8 +19,7 @@ const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 export const DEFAULT_BRAND_CONFIG: BrandConfig = {
   name: 'Bier Adventbox',
-  shortName: 'Bier Adventbox',
-  badge: 'ADVENTBOX',
+  shortName: 'Bier',
   tagline: '24 Dagen Handgekozen Biergenot',
   theme: {
     primary: '#f59e0b',
@@ -43,11 +41,11 @@ function pickString(val: unknown, fallback: string): string {
 }
 
 export function resolveBrandConfig(env: Record<string, string | undefined>): BrandConfig {
-  const name = pickString(env.BRAND_NAME, DEFAULT_BRAND_CONFIG.name);
+  const shortName = pickString(env.BRAND_NAME, DEFAULT_BRAND_CONFIG.shortName);
+  const name = shortName.toLowerCase().includes('advent') ? shortName : `${shortName} Adventbox`;
   return {
     name,
-    shortName: pickString(env.BRAND_SHORT_NAME, name),
-    badge: pickString(env.BRAND_BADGE, DEFAULT_BRAND_CONFIG.badge),
+    shortName,
     tagline: pickString(env.BRAND_TAGLINE, DEFAULT_BRAND_CONFIG.tagline),
     theme: {
       primary: pickHex(env.THEME_PRIMARY, DEFAULT_BRAND_CONFIG.theme.primary),

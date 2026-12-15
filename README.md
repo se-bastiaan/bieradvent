@@ -76,7 +76,7 @@ Log vervolgens in via `http://<server>:7090/_/` om de bieren toe te voegen en de
 
 Met `compose.local.yaml` (en Coolify) worden optionele `BRAND_*` en `THEME_*` variabelen (zie `.env.example`) tijdens de build rechtstreeks in de frontend CSS/HTML/JS meegebakken (geen flits of runtime-fetch) en als environment variables aan PocketBase doorgegeven voor de e-mails:
 
-- **Branding**: `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_BADGE`, `BRAND_TAGLINE`
+- **Branding**: `BRAND_NAME` (bijv. `Egel Bier` → volledige naam `Egel Bier Adventbox`), `BRAND_TAGLINE`
 - **Kleuren (`#RRGGBB`)**: `THEME_PRIMARY`, `THEME_SECONDARY`, `THEME_ACCENT`, `THEME_BASE_100`, `THEME_BASE_200`, `THEME_BASE_300`, `THEME_BASE_CONTENT`
 
 ---

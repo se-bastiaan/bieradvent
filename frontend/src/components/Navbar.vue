@@ -55,7 +55,7 @@
             <span
               class="badge badge-warning hidden sm:flex badge-outline badge-sm font-extrabold uppercase tracking-wider text-[9px]"
             >
-              {{ brandConfig.badge }}
+              ADVENTBOX
             </span>
           </div>
           <p class="text-[10px] text-base-content/60 hidden sm:block">24 Handgekozen Bieren</p>

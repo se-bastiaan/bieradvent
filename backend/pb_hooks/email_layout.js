@@ -21,8 +21,8 @@ function renderEmailLayout(opts) {
   const brand = opts.brand || {};
   const theme = brand.theme || {};
   const brandName = escapeHtml(brand.name || "Bier Adventbox");
-  const brandShort = escapeHtml(brand.shortName || brand.name || "Bier Adventbox");
-  const brandBadge = escapeHtml(brand.badge || "ADVENTBOX");
+  const brandShort = escapeHtml(brand.shortName || "Bier");
+  const brandBadge = "ADVENTBOX";
   const primary = theme.primary || "#f59e0b";
   const secondary = theme.secondary || "#b45309";
   const base100 = theme.base100 || "#1a1511";

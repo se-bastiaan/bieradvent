@@ -306,8 +306,7 @@ test('brand_config.js returns white-label defaults and respects valid BRAND_*/TH
   assert.equal(parsedDefault.theme.primary, '#f59e0b');
 
   const customMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'), {
-    BRAND_NAME: 'Egel Bier Adventbox',
-    BRAND_SHORT_NAME: 'Egel Bier',
+    BRAND_NAME: 'Egel Bier',
     THEME_PRIMARY: '#22c55e',
     THEME_SECONDARY: 'not-a-color',
   });

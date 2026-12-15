@@ -10,8 +10,6 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 COPY frontend/ ./
 ARG BRAND_NAME
-ARG BRAND_SHORT_NAME
-ARG BRAND_BADGE
 ARG BRAND_TAGLINE
 ARG THEME_PRIMARY
 ARG THEME_SECONDARY

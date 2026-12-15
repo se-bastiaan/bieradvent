@@ -17,15 +17,13 @@ function readHexColor(key, fallback) {
 }
 
 function getBrandConfig() {
-  const name = readEnv("BRAND_NAME", "Bier Adventbox");
-  const shortName = readEnv("BRAND_SHORT_NAME", name);
-  const badge = readEnv("BRAND_BADGE", "ADVENTBOX");
+  const shortName = readEnv("BRAND_NAME", "Bier");
+  const name = shortName.toLowerCase().includes("advent") ? shortName : `${shortName} Adventbox`;
   const tagline = readEnv("BRAND_TAGLINE", "24 Dagen Handgekozen Biergenot");
 
   return {
     name,
     shortName,
-    badge,
     tagline,
     theme: {
       primary: readHexColor("THEME_PRIMARY", "#f59e0b"),

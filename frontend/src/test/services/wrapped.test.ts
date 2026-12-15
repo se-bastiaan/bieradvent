@@ -932,7 +932,7 @@ describe('Wrapped Calculation Service', () => {
         const stats = calculateWrappedStats(user, [b1], { b1: r1 }, { b1: [r1] });
         const shareText = buildWrappedShareText(stats, '🏆 Top proever!');
 
-        expect(shareText).toContain('Bier Adventbox Wrapped 2026');
+        expect(shareText).toContain('Bier Wrapped 2026');
         expect(shareText).not.toContain('Tom Proever');
         expect(shareText).toContain('#1 Bier: Gouden Egel Tripel (9,5)');
         expect(shareText).toContain('🏆 Top proever!');
