@@ -18,7 +18,8 @@ export const useBeersStore = defineStore('beers', () => {
   const error = ref<string | null>(null);
 
   // Development-only controls are rendered only by the Vite dev build.
-  const simulatedDate = ref<string>('2026-12-05');
+  const defaultYear = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
+  const simulatedDate = ref<string>(`${defaultYear}-12-05`);
   const isSimulationActive = ref<boolean>(import.meta.env.DEV);
   const forceWrapped = ref<boolean>(false);
 

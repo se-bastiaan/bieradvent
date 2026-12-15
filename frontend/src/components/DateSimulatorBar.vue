@@ -59,8 +59,8 @@
       <input
         type="date"
         :value="beersStore.simulatedDate"
-        min="2026-12-01"
-        max="2026-12-25"
+        :min="`${simulatorYear}-12-01`"
+        :max="`${simulatorYear}-12-25`"
         class="input input-xs input-bordered bg-base-100 border-warning/40 text-warning w-32 focus:border-warning font-bold rounded-lg ml-1"
         @change="handleDateChange"
       />
@@ -107,20 +107,26 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
+import { getWrappedYear } from '@/services/dates';
 import { AdjustmentsHorizontalIcon, SparklesIcon } from '@heroicons/vue/24/outline';
 
 const route = useRoute();
 const beersStore = useBeersStore();
 const isDev = import.meta.env.DEV;
 
-const presets = [
-  { label: '1 Nov', value: '2026-11-01' },
-  { label: '1 Dec', value: '2026-12-01' },
-  { label: '5 Dec', value: '2026-12-05' },
-  { label: '12 Dec', value: '2026-12-12' },
-  { label: '24 Dec', value: '2026-12-24' },
-  { label: '25 Dec', value: '2026-12-25' },
-];
+const simulatorYear = computed(() => getWrappedYear(beersStore.beers));
+
+const presets = computed(() => {
+  const y = simulatorYear.value;
+  return [
+    { label: '1 Nov', value: `${y}-11-01` },
+    { label: '1 Dec', value: `${y}-12-01` },
+    { label: '5 Dec', value: `${y}-12-05` },
+    { label: '12 Dec', value: `${y}-12-12` },
+    { label: '24 Dec', value: `${y}-12-24` },
+    { label: '25 Dec', value: `${y}-12-25` },
+  ];
+});
 
 const formattedEffectiveDate = computed(() => {
   const dateStr = beersStore.effectiveDate.toLocaleString('nl-NL', {

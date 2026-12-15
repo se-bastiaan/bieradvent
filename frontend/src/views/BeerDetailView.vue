@@ -425,6 +425,16 @@ async function loadBeerData() {
     if (token !== loadRequestToken) return;
 
     if (found && (beersStore.isBeerUnlocked(found) || authStore.isAdmin)) {
+      // If cached record is a locked stub (no name yet, e.g. device clock slightly ahead of server),
+      // attempt to fetch the full record from the server before revealing details.
+      if (!found.name) {
+        found = await beersStore.getBeerById(found.id);
+        if (token !== loadRequestToken) return;
+      }
+      if (!found || !found.name) {
+        beer.value = null;
+        return;
+      }
       beer.value = found;
       markDoorOpened(found.id);
       if (typeof document !== 'undefined') {
