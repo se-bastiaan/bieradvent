@@ -122,7 +122,7 @@ describe('BeerDetailView.vue', () => {
     beersStore.setSimulatedDate('2026-12-01'); // Day 5 is locked!
 
     const authStore = useAuthStore();
-    authStore.user = { id: 'admin1', email: 'admin@egelbier.nl', name: 'Admin', role: 'admin' };
+    authStore.user = { id: 'admin1', email: 'admin@example.com', name: 'Admin', role: 'admin' };
 
     const wrapper = mountView({ day: '5' });
     await new Promise((r) => setTimeout(r, 0));
@@ -149,7 +149,7 @@ describe('BeerDetailView.vue', () => {
     };
     const allBeers = [...mockBeers, extraBeer];
     const authStore = useAuthStore();
-    authStore.user = { id: 'admin1', email: 'admin@egelbier.nl', name: 'Admin', role: 'admin' };
+    authStore.user = { id: 'admin1', email: 'admin@example.com', name: 'Admin', role: 'admin' };
 
     mockRouteParams = { day: '5' };
     const wrapper = mountView({ day: '5' }, allBeers);
@@ -208,7 +208,7 @@ describe('BeerDetailView.vue', () => {
     beersStore.setSimulatedDate('2026-12-10');
 
     const authStore = useAuthStore();
-    authStore.user = { id: 'user1', email: 'user1@egelbier.nl', name: 'Jan', role: 'user' };
+    authStore.user = { id: 'user1', email: 'user1@example.com', name: 'Jan', role: 'user' };
     vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
 
     const wrapper = mountView({ day: '5' });

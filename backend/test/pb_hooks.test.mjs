@@ -89,13 +89,13 @@ test('account_created.pb.js returns e.next() error and skips welcome email on fa
 
   let mailSent = 0;
   const validationError = new Error('validation_not_unique');
-  const record = new sandbox.Record({ id: 'u1', email: 'dup@egelbier.nl', name: 'Tom' });
+  const record = new sandbox.Record({ id: 'u1', email: 'dup@example.com', name: 'Tom' });
 
   const result = createHooks[0].handler({
     next: () => validationError,
     record,
     app: {
-      settings: () => ({ meta: { appURL: 'https://advent.egelbier.nl' } }),
+      settings: () => ({ meta: { appURL: 'https://example.com' } }),
       newMailClient: () => ({
         send: () => {
           mailSent++;
@@ -115,7 +115,7 @@ test('account_created.pb.js sends welcome email with escaped name when e.next() 
   const sentMessages = [];
   const record = new sandbox.Record({
     id: 'u2',
-    email: 'tom@egelbier.nl',
+    email: 'tom@example.com',
     name: '<Tom> Proever',
   });
 
@@ -126,7 +126,7 @@ test('account_created.pb.js sends welcome email with escaped name when e.next() 
       settings: () => ({
         meta: {
           appURL: 'http://127.0.0.1:8090',
-          senderAddress: 'noreply@egelbier.nl',
+          senderAddress: 'noreply@example.com',
           senderName: 'Egel Bier',
         },
       }),
@@ -139,9 +139,9 @@ test('account_created.pb.js sends welcome email with escaped name when e.next() 
 
   assert.equal(result, null);
   assert.equal(sentMessages.length, 1);
-  assert.equal(sentMessages[0].to[0].address, 'tom@egelbier.nl');
+  assert.equal(sentMessages[0].to[0].address, 'tom@example.com');
   assert.match(sentMessages[0].html, /&lt;Tom&gt;/);
-  assert.match(sentMessages[0].html, /https:\/\/advent\.egelbier\.nl\/hedgehog-logo\.png/);
+  assert.match(sentMessages[0].html, /https:\/\/example\.com\/hedgehog-logo\.png/);
 });
 
 test('auth_emails.pb.js formats OTP email using shared layout and production logo fallback', () => {
@@ -166,7 +166,7 @@ test('auth_emails.pb.js formats OTP email using shared layout and production log
   assert.equal(nextCalled, true);
   assert.match(message.html, /87654321/);
   assert.match(message.html, /10 minuten geldig/);
-  assert.match(message.html, /https:\/\/advent\.egelbier\.nl\/hedgehog-logo\.png/);
+  assert.match(message.html, /https:\/\/example\.com\/hedgehog-logo\.png/);
   assert.match(message.text, /87654321/);
 });
 
@@ -225,7 +225,7 @@ test('reviews.pb.js exposes authenticated score-free beer-reviewers route and bl
   });
   const regularAuth = {
     isSuperuser: () => false,
-    email: () => 'tom@egelbier.nl',
+    email: () => 'tom@example.com',
     getString: (k) => (k === 'role' ? 'user' : k === 'name' ? 'Tom' : 'tom.png'),
   };
 

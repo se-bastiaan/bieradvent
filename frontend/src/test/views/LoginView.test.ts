@@ -42,13 +42,13 @@ describe('LoginView.vue', () => {
 
     const wrapper = mount(LoginView);
     const input = wrapper.find('input[type="email"]');
-    await input.setValue('proever@egelbier.nl');
+    await input.setValue('proever@example.com');
 
     await wrapper.find('form').trigger('submit.prevent');
 
-    expect(authStore.sendOTP).toHaveBeenCalledWith('proever@egelbier.nl');
+    expect(authStore.sendOTP).toHaveBeenCalledWith('proever@example.com');
     expect(wrapper.text()).toContain('Voer je verificatiecode in');
-    expect(wrapper.text()).toContain('proever@egelbier.nl');
+    expect(wrapper.text()).toContain('proever@example.com');
     expect(wrapper.find('input[inputmode="numeric"]').exists()).toBe(true);
   });
 
@@ -58,7 +58,7 @@ describe('LoginView.vue', () => {
     vi.spyOn(authStore, 'verifyOTP').mockResolvedValue(true);
 
     const wrapper = mount(LoginView);
-    await wrapper.find('input[type="email"]').setValue('proever@egelbier.nl');
+    await wrapper.find('input[type="email"]').setValue('proever@example.com');
     await wrapper.find('form').trigger('submit.prevent');
 
     const codeInput = wrapper.find('input[inputmode="numeric"]');
@@ -77,7 +77,7 @@ describe('LoginView.vue', () => {
     vi.spyOn(authStore, 'verifyOTP').mockResolvedValue(true);
 
     const wrapper = mount(LoginView);
-    await wrapper.find('input[type="email"]').setValue('proever@egelbier.nl');
+    await wrapper.find('input[type="email"]').setValue('proever@example.com');
     await wrapper.find('form').trigger('submit.prevent');
 
     const codeInput = wrapper.find('input[inputmode="numeric"]');
@@ -92,7 +92,7 @@ describe('LoginView.vue', () => {
     vi.spyOn(authStore, 'sendOTP').mockResolvedValue('otp-12345');
 
     const wrapper = mount(LoginView);
-    await wrapper.find('input[type="email"]').setValue('proever@egelbier.nl');
+    await wrapper.find('input[type="email"]').setValue('proever@example.com');
     await wrapper.find('form').trigger('submit.prevent');
 
     const backButton = wrapper
@@ -106,7 +106,7 @@ describe('LoginView.vue', () => {
 
   it('redirects immediately if already authenticated on mount', () => {
     const authStore = useAuthStore();
-    authStore.user = { id: 'u1', email: 'test@egelbier.nl', name: 'Tester', role: 'user' };
+    authStore.user = { id: 'u1', email: 'test@example.com', name: 'Tester', role: 'user' };
     vi.spyOn(authStore, 'isAuthenticated', 'get').mockReturnValue(true);
 
     mount(LoginView);

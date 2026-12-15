@@ -25,13 +25,13 @@ describe('useAuthStore', () => {
       const spy = vi.spyOn(authService, 'requestOTP').mockResolvedValue('otp-999');
       const store = useAuthStore();
 
-      const otpPromise = store.sendOTP('test@egelbier.nl');
+      const otpPromise = store.sendOTP('test@example.com');
       expect(store.loading).toBe(true);
 
       const otpId = await otpPromise;
       expect(store.loading).toBe(false);
       expect(otpId).toBe('otp-999');
-      expect(spy).toHaveBeenCalledWith('test@egelbier.nl');
+      expect(spy).toHaveBeenCalledWith('test@example.com');
       expect(store.error).toBeNull();
     });
 
@@ -39,7 +39,7 @@ describe('useAuthStore', () => {
       vi.spyOn(authService, 'requestOTP').mockRejectedValue(new Error('Network error'));
       const store = useAuthStore();
 
-      await expect(store.sendOTP('bad@egelbier.nl')).rejects.toThrow('Network error');
+      await expect(store.sendOTP('bad@example.com')).rejects.toThrow('Network error');
       expect(store.loading).toBe(false);
       expect(store.error).toBe('Network error');
     });
@@ -111,7 +111,7 @@ describe('useAuthStore', () => {
       store.user = mockUsers.user1; // regular user
 
       await expect(
-        store.createParticipant({ email: 'new@egelbier.nl', name: 'Newbie' }),
+        store.createParticipant({ email: 'new@example.com', name: 'Newbie' }),
       ).rejects.toThrow('Alleen beheerders kunnen deelnemers toevoegen.');
     });
 
@@ -121,14 +121,14 @@ describe('useAuthStore', () => {
 
       const newParticipant = {
         id: 'usr_created',
-        email: 'new@egelbier.nl',
+        email: 'new@example.com',
         name: 'Newbie',
         role: 'user' as const,
       };
       vi.spyOn(authService, 'createParticipant').mockResolvedValue(newParticipant);
 
       const result = await store.createParticipant({
-        email: 'new@egelbier.nl',
+        email: 'new@example.com',
         name: 'Newbie',
       });
 

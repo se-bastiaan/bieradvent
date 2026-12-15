@@ -2,7 +2,7 @@ import PocketBase from 'pocketbase';
 import { execFileSync } from 'child_process';
 
 const PB_URL = process.env.PB_URL || 'http://127.0.0.1:8090';
-const SUPERUSER_EMAIL = process.env.SUPERUSER_EMAIL || 'admin@egelbier.nl';
+const SUPERUSER_EMAIL = process.env.SUPERUSER_EMAIL || 'admin@example.com';
 const SUPERUSER_PASS = process.env.SUPERUSER_PASS || 'AdventEgel2026!';
 
 try {
@@ -39,9 +39,9 @@ const BEERS_DATA: BeerSeed[] = [
     serving_temp: '8 - 10 °C',
     tasting_notes: 'Rijpe banaan, sinaasappelschil, steranijs, honing en een zachte kardemom-afdronk.',
     image_url: 'https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=800&auto=format&fit=crop&q=80',
-    description: `<h2>Het Welkomstbier van Bierista Chris Jager</h2>
+    description: `<h2>Het Welkomstbier van de Egelbier Bierista</h2>
 <p>Welkom bij de allereerste dag van de <strong>Egel Bier Adventbox</strong>! Vandaag openen we samen de adventsperiode met een uitzonderlijk feestelijke Tripel. Speciaal voor deze box gebrouwen met een subtiele toevoeging van winterse specerijen zoals steranijs, korianderzaad en biologische sinaasappelschil.</p>
-<blockquote>"Een goede adventbox begint niet met een bescheiden pilsje, maar met een knallende binnenkomer die je meteen in de warme kerstsfeer brengt." — Chris Jager</blockquote>
+<blockquote>"Een goede adventbox begint niet met een bescheiden pilsje, maar met een knallende binnenkomer die je meteen in de warme kerstsfeer brengt." — de Egelbier Bierista</blockquote>
 <p>Schenk dit bier rustig in een tulpvormig glas bij ongeveer 8 tot 10 graden. Neem eerst de tijd om de aroma's op te snuiven voordat je die eerste gulle slok neemt. Proost op een smaakvolle decembermaand!</p>`
   },
   {
@@ -102,7 +102,7 @@ const BEERS_DATA: BeerSeed[] = [
     image_url: 'https://images.unsplash.com/photo-1571613316887-6f8d5cbf7ef7?w=800&auto=format&fit=crop&q=80',
     description: `<h2>Pakjesavond Special: Een Eerbetoon aan de Goedheiligman</h2>
 <p>Het is 5 december! Terwijl de cadeautjes worden uitgepakt, schenken wij deze meesterlijke 10% Quadrupel in. Gebrouwen met speculaaskruiden, geroosterde amandelen en Madagascar bourbon-vanille.</p>
-<blockquote>"Een dessert op zichzelf. Schenk het in een royaal glas en geniet van elke complexe slok tijdens deze feestelijke avond." — Chris Jager</blockquote>`
+<blockquote>"Een dessert op zichzelf. Schenk het in een royaal glas en geniet van elke complexe slok tijdens deze feestelijke avond." — de Egelbier Bierista</blockquote>`
   },
   {
     unlock_date: '2026-12-05',
@@ -373,7 +373,7 @@ const BEERS_DATA: BeerSeed[] = [
   {
     unlock_date: '2026-12-24',
     name: 'Egel Grand Prestige Kerst Grand Cru',
-    brewery: 'Brouwerij De Egel & Chris Jager Special Reserve',
+    brewery: 'Brouwerij De Egel Special Reserve',
     style: 'Vintage Quadrupel 2026 (Cognac & Vanille BA)',
     abv: 12.0,
     ibu: 36,
@@ -383,7 +383,7 @@ const BEERS_DATA: BeerSeed[] = [
     image_url: 'https://images.unsplash.com/photo-1518176258639-9be8b779a28a?w=800&auto=format&fit=crop&q=80',
     description: `<h2>Het Kroonjuweel van de Adventbox: Dag 24</h2>
 <p>Het is Kerstavond! 24 dagen lang hebben we samen een ontdekkingsreis gemaakt door de rijke wereld van het ambachtelijke bier. Vandaag bereiken we het absolute hoogtepunt met de <strong>Egel Grand Prestige Kerst Grand Cru</strong>.</p>
-<blockquote>"Dit bier is het ultieme resultaat van passie voor het brouwersambacht. Schenk het in je allermooiste glas, omring je met dierbaren en geniet van een onvergetelijke kerstavond." — Chris Jager (Bierista)</blockquote>
+<blockquote>"Dit bier is het ultieme resultaat van passie voor het brouwersambacht. Schenk het in je allermooiste glas, omring je met dierbaren en geniet van een onvergetelijke kerstavond." — de Egelbier Bierista</blockquote>
 <p>Dank aan alle proevers van de community voor jullie fantastische reviews, discussies en scores gedurende deze 24 dagen. Proost op een gezegend en smaakvol Kerstfeest!</p>`
   }
 ];
@@ -416,31 +416,31 @@ async function seed() {
     // 3. Create Demo Users
     console.log('👤 Aanmaken / updaten van demo gebruikers...');
 
-    // Chris Jager (Bierista / Admin)
+    // Bierista / Admin
     let chrisUser;
     try {
-      chrisUser = await pb.collection('users').getFirstListItem('email="chris@egelbier.nl"');
-      console.log('ℹ️ Chris Jager (Admin) bestaat al.');
+      chrisUser = await pb.collection('users').getFirstListItem('email="bierista@example.com"');
+      console.log('ℹ️ Bierista (Admin) bestaat al.');
     } catch {
       chrisUser = await pb.collection('users').create({
-        email: 'chris@egelbier.nl',
+        email: 'bierista@example.com',
         password: 'AdventEgel2026!',
         passwordConfirm: 'AdventEgel2026!',
-        name: 'Chris Jager',
+        name: 'Bierista Admin',
         role: 'admin',
         verified: true,
       });
-      console.log('✅ Admin gebruiker Chris Jager aangemaakt.');
+      console.log('✅ Admin gebruiker Bierista Admin aangemaakt.');
     }
 
     // Tom Proever (Regular User)
     let tomUser;
     try {
-      tomUser = await pb.collection('users').getFirstListItem('email="proever@egelbier.nl"');
+      tomUser = await pb.collection('users').getFirstListItem('email="proever@example.com"');
       console.log('ℹ️ Proever Tom bestaat al.');
     } catch {
       tomUser = await pb.collection('users').create({
-        email: 'proever@egelbier.nl',
+        email: 'proever@example.com',
         password: 'AdventEgel2026!',
         passwordConfirm: 'AdventEgel2026!',
         name: 'Tom Proever',
@@ -453,11 +453,11 @@ async function seed() {
     // Emma Smaakmaker (Regular User)
     let emmaUser;
     try {
-      emmaUser = await pb.collection('users').getFirstListItem('email="emma@egelbier.nl"');
+      emmaUser = await pb.collection('users').getFirstListItem('email="emma@example.com"');
       console.log('ℹ️ Proever Emma bestaat al.');
     } catch {
       emmaUser = await pb.collection('users').create({
-        email: 'emma@egelbier.nl',
+        email: 'emma@example.com',
         password: 'AdventEgel2026!',
         passwordConfirm: 'AdventEgel2026!',
         name: 'Emma Smaakmaker',

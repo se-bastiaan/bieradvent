@@ -96,13 +96,13 @@ describe('Wrapped Calculation Service', () => {
     const testUser: User = {
       id: 'u1',
       name: 'Tom Proever',
-      email: 'proever@egelbier.nl',
+      email: 'proever@example.com',
       role: 'user',
     };
     const chrisUser: User = {
       id: 'u_chris',
-      name: 'Chris Jager',
-      email: 'chris@egelbier.nl',
+      name: 'Bierista Admin',
+      email: 'chris@example.com',
       role: 'admin',
     };
 

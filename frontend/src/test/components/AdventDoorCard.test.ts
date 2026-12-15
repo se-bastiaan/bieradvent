@@ -123,7 +123,7 @@ describe('AdventDoorCard.vue', () => {
     beersStore.setSimulatedDate('2026-11-20'); // All beers locked
 
     const authStore = useAuthStore();
-    authStore.user = { id: 'admin1', email: 'admin@egelbier.nl', name: 'Admin', role: 'admin' };
+    authStore.user = { id: 'admin1', email: 'admin@example.com', name: 'Admin', role: 'admin' };
 
     const wrapper = mount(AdventDoorCard, {
       props: {

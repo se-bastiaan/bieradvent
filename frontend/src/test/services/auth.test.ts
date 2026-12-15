@@ -19,13 +19,13 @@ describe('authService', () => {
     it('maps record fields properly and falls back to email prefix when name is missing', () => {
       const user = mapUser({
         id: 'u123',
-        email: 'brouwer@egelbier.nl',
+        email: 'brouwer@example.com',
         role: 'user',
         created: '2026-11-01',
       });
 
       expect(user.id).toBe('u123');
-      expect(user.email).toBe('brouwer@egelbier.nl');
+      expect(user.email).toBe('brouwer@example.com');
       expect(user.name).toBe('brouwer');
       expect(user.role).toBe('user');
     });
@@ -33,12 +33,12 @@ describe('authService', () => {
     it('preserves custom name and admin role', () => {
       const user = mapUser({
         id: 'u_admin',
-        name: 'Chris Jager',
-        email: 'chris@egelbier.nl',
+        name: 'Bierista Admin',
+        email: 'chris@example.com',
         role: 'admin',
       });
 
-      expect(user.name).toBe('Chris Jager');
+      expect(user.name).toBe('Bierista Admin');
       expect(user.role).toBe('admin');
     });
   });
@@ -53,7 +53,7 @@ describe('authService', () => {
       const validToken = makeMockToken(Math.floor(Date.now() / 1000) + 3600);
       pb.authStore.save(validToken, {
         id: 'u1',
-        email: 'test@egelbier.nl',
+        email: 'test@example.com',
         name: 'Tester',
         role: 'user',
       } as unknown as RecordModel);
@@ -61,7 +61,7 @@ describe('authService', () => {
       expect(authService.isAuthenticated()).toBe(true);
       const user = authService.getCurrentUser();
       expect(user).not.toBeNull();
-      expect(user?.email).toBe('test@egelbier.nl');
+      expect(user?.email).toBe('test@example.com');
       expect(user?.name).toBe('Tester');
     });
   });
@@ -71,10 +71,10 @@ describe('authService', () => {
       const requestOTP = vi.fn().mockResolvedValue({ otpId: 'otp-abc-123' });
       pb.collection = vi.fn().mockReturnValue({ requestOTP });
 
-      const otpId = await authService.requestOTP('tom@egelbier.nl');
+      const otpId = await authService.requestOTP('tom@example.com');
 
       expect(pb.collection).toHaveBeenCalledWith('users');
-      expect(requestOTP).toHaveBeenCalledWith('tom@egelbier.nl');
+      expect(requestOTP).toHaveBeenCalledWith('tom@example.com');
       expect(otpId).toBe('otp-abc-123');
     });
   });
@@ -85,7 +85,7 @@ describe('authService', () => {
       const authWithOTP = vi.fn().mockImplementation(async () => {
         pb.authStore.save(validToken, {
           id: 'u_tom',
-          email: 'tom@egelbier.nl',
+          email: 'tom@example.com',
           name: 'Tom Proever',
           role: 'user',
         } as unknown as RecordModel);
@@ -187,21 +187,21 @@ describe('authService', () => {
     it('creates participant with unusable random password and role', async () => {
       const create = vi.fn().mockResolvedValue({
         id: 'usr_new',
-        email: 'proever2@egelbier.nl',
+        email: 'proever2@example.com',
         name: 'Klaas',
         role: 'user',
       });
       pb.collection = vi.fn().mockReturnValue({ create });
 
       const user = await authService.createParticipant({
-        email: 'proever2@egelbier.nl',
+        email: 'proever2@example.com',
         name: 'Klaas',
       });
 
       expect(pb.collection).toHaveBeenCalledWith('users');
       expect(create).toHaveBeenCalledWith(
         expect.objectContaining({
-          email: 'proever2@egelbier.nl',
+          email: 'proever2@example.com',
           name: 'Klaas',
           role: 'user',
           password: expect.any(String),

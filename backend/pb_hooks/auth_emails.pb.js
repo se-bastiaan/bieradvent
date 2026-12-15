@@ -6,7 +6,7 @@ onMailerRecordOTPSend((e) => {
   if (!otpCode) return e.next();
 
   const { resolveLogoUrl, renderEmailLayout } = require(`${__hooks}/email_layout.js`);
-  const rawAppUrl = e.app.settings().meta.appURL || "https://advent.egelbier.nl";
+  const rawAppUrl = e.app.settings().meta.appURL || "https://example.com";
   const otpDurationSecs =
     (e.record && e.record.collection && e.record.collection().otp && e.record.collection().otp.duration) ||
     600;

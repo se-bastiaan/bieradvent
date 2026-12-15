@@ -1,6 +1,6 @@
 # 🦔 Egel Bier Adventbox
 
-Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samengesteld door bierista **Chris Jager**.
+Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, met 24 handgekozen speciaalbieren.
 
 De applicatie bevat een 24-daagse bier-adventskalender, een beveiligde community reviewmodule met een **eerlijk blind-beoordelingssysteem** (waarbij community-gemiddelden en reviews pas getoond worden nadat een gebruiker zelf een score heeft ingevuld), een **mobiel-eerst design met het bier van vandaag front & center**, en een admin beheerpaneel met **TipTap WYSIWYG-editor** en **invite-only deelnemersbeheer**.
 
@@ -77,7 +77,7 @@ Log vervolgens in via `http://<server>:7090/_/` om de bieren toe te voegen en de
 ## ✨ Belangrijkste Functionaliteiten
 
 1. **Bier van Vandaag Front & Center (100% Mobiel Geoptimaliseerd)**:
-   - Direct bovenaan de pagina staat een grote, touch-friendly actiekaart voor het bier van vandaag met flesfoto, brouwerij, ABV en proefcitaat van Chris Jager.
+   - Direct bovenaan de pagina staat een grote, touch-friendly actiekaart voor het bier van vandaag met flesfoto, brouwerij, ABV en proefnotities.
    - Hoog contrast (heldere witte/crème tekst op diepe warme achtergronden) voor perfecte leesbaarheid op alle mobiele schermen.
 
 2. **24-Dagen Adventskalender Grid**:

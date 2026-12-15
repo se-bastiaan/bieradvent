@@ -1,9 +1,9 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 function resolveLogoUrl(rawAppUrl) {
-  const appUrl = String(rawAppUrl || "https://advent.egelbier.nl").replace(/\/+$/, "");
+  const appUrl = String(rawAppUrl || "https://example.com").replace(/\/+$/, "");
   if (appUrl.startsWith("http://localhost") || appUrl.startsWith("http://127.0.0.1")) {
-    return "https://advent.egelbier.nl/hedgehog-logo.png";
+    return "https://example.com/hedgehog-logo.png";
   }
   return `${appUrl}/hedgehog-logo.png`;
 }
@@ -11,7 +11,7 @@ function resolveLogoUrl(rawAppUrl) {
 function renderEmailLayout(opts) {
   const subject = opts.subject || "Egel Bier Adventbox";
   const preheader = opts.preheader || "";
-  const logoUrl = opts.logoUrl || "https://advent.egelbier.nl/hedgehog-logo.png";
+  const logoUrl = opts.logoUrl || "https://example.com/hedgehog-logo.png";
   const contentHtml = opts.contentHtml || "";
 
   return `<!DOCTYPE html>

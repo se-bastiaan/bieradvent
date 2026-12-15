@@ -20,7 +20,7 @@ onRecordCreateRequest((e) => {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 
-  const rawAppUrl = e.app.settings().meta.appURL || "https://advent.egelbier.nl";
+  const rawAppUrl = e.app.settings().meta.appURL || "https://example.com";
   const appUrl = rawAppUrl.replace(/\/+$/, "");
   const loginUrl = `${appUrl}/inloggen`;
   const logoUrl = resolveLogoUrl(rawAppUrl);

@@ -7,11 +7,11 @@
 
 ## Probleemstelling & Doelstelling
 
-Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samengesteld door biersommelier & bierista **Chris Jager**. De applicatie bevat:
+Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**. De applicatie bevat:
 
 - Een **24-daagse bier-adventskalender** waarbij elke dag een nieuw ambachtelijk bier onthuld wordt.
 - Een **community reviewmodule** met een **eerlijk blind-beoordelingssysteem**: scores en commentaar van anderen zijn pas zichtbaar nadat de gebruiker zelf een beoordeling heeft ingevuld.
-- Een **beheerpaneel** voor Chris Jager om biergegevens en brouwverhalen te beheren, en deelnemers te beheren.
+- Een **beheerpaneel** voor beheerders om biergegevens en brouwverhalen te beheren, en deelnemers te beheren.
 - Volledig **invite-only**: geen openbare registratie.
 
 ---
@@ -51,14 +51,14 @@ Een interactieve, moderne webapplicatie voor de **Egel Bier Adventbox**, samenge
 
 - `TodayBeerHero.vue`: direct bovenaan de startpagina staat een grote, touch-vriendelijke actiekaart voor het bier van de huidige adventdag.
 - 1 grote aanraakknop met duidelijke statusindicator (al beoordeeld / nog niet geproefd).
-- Toont brouwerij, bierstijl, ABV en Chris Jager's proefcitaat.
+- Toont brouwerij, bierstijl, ABV en proefnotities.
 
-### 3. Bier Detailpagina & Chris Jager's Brouwverhalen
+### 3. Bier Detailpagina & Brouwverhalen
 
 - Volledige bierprofielinformatie:
   - Biernaam, Brouwerij, Bierstijl (Quadrupel, Winter IPA, Imperial Stout, Tripel, etc.)
   - Specificaties: ABV %, IBU, EBC, Schenktemperatuur, Glasadvies, Food Pairing
-  - Rijke beschrijving / brouwverhaal van bierista Chris Jager via TipTap WYSIWYG
+  - Rijke beschrijving / brouwverhaal via TipTap WYSIWYG
   - Afbeelding (URL)
 - Vergrendeld scherm als de dag nog niet aangebroken is, met countdown en testknop.
 
@@ -200,10 +200,10 @@ egel-bier-adventbox/
 
 | Rol | Naam | E-mail | Wachtwoord |
 | :--- | :--- | :--- | :--- |
-| **Superuser** | — | `admin@egelbier.nl` | `AdventEgel2026!` |
-| **Admin / Bierista** | Chris Jager | `chris@egelbier.nl` | `AdventEgel2026!` |
-| **Proever** | Tom Proever | `proever@egelbier.nl` | `AdventEgel2026!` |
-| **Proever** | Emma Smaakmaker | `emma@egelbier.nl` | `AdventEgel2026!` |
+| **Superuser** | — | `admin@example.com` | `AdventEgel2026!` |
+| **Admin / Bierista** | Bierista Admin | `bierista@example.com` | `AdventEgel2026!` |
+| **Proever** | Tom Proever | `proever@example.com` | `AdventEgel2026!` |
+| **Proever** | Emma Smaakmaker | `emma@example.com` | `AdventEgel2026!` |
 
 ---
 
@@ -230,7 +230,7 @@ pnpm --filter frontend build
 2. Simuleer datum met de `DateSimulatorBar`
 3. Inloggen als proever → bevestig dat community score **verborgen** is
 4. Review indienen → bevestig confetti + community scores **zichtbaar**
-5. Inloggen als Chris Jager → bier bewerken via TipTap WYSIWYG
+5. Inloggen als beheerder → bier bewerken via TipTap WYSIWYG
 6. Mobiel: controleer "Bier van Vandaag" hero en aanraakbaarheid
 
 ---

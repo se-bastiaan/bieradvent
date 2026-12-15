@@ -3,15 +3,15 @@ import type { Beer, User, Review } from '@/types';
 export const mockUsers: Record<string, User> = {
   admin: {
     id: 'usr_admin',
-    email: 'chris@egelbier.nl',
-    name: 'Chris Jager',
+    email: 'bierista@example.com',
+    name: 'Bierista Admin',
     role: 'admin',
     created: '2026-11-01T10:00:00.000Z',
     updated: '2026-11-01T10:00:00.000Z',
   },
   user1: {
     id: 'usr_tom',
-    email: 'tom@egelbier.nl',
+    email: 'tom@example.com',
     name: 'Tom Proever',
     role: 'user',
     created: '2026-11-15T12:00:00.000Z',
@@ -19,7 +19,7 @@ export const mockUsers: Record<string, User> = {
   },
   user2: {
     id: 'usr_emma',
-    email: 'emma@egelbier.nl',
+    email: 'emma@example.com',
     name: 'Emma Smaakmaker',
     role: 'user',
     created: '2026-11-20T14:30:00.000Z',
@@ -64,7 +64,7 @@ export const mockReviews: Review[] = [
     id: 'rev_2',
     beer: 'beer_01',
     user: 'usr_admin',
-    userName: 'Chris Jager',
+    userName: 'Bierista Admin',
     score: 9.0,
     comment: 'Uitstekende balans, mooie schuimkraag.',
     taste_aroma: 'Bloemig en hoppig.',

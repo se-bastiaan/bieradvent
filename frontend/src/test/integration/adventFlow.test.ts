@@ -24,7 +24,7 @@ describe('Advent Calendar End-to-End User Flow', () => {
     vi.spyOn(authService, 'verifyOTP').mockResolvedValue(mockUsers.user1);
     vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
 
-    const otpId = await authStore.sendOTP('tom@egelbier.nl');
+    const otpId = await authStore.sendOTP('tom@example.com');
     expect(otpId).toBe('otp-journey-123');
 
     const loginSuccess = await authStore.verifyOTP(otpId, '654321');
@@ -128,7 +128,7 @@ describe('Advent Calendar End-to-End User Flow', () => {
 
   it('demonstrates admin privileged bypass for beer editing and unmasked scores', async () => {
     const authStore = useAuthStore();
-    authStore.user = mockUsers.admin; // Chris Jager (admin)
+    authStore.user = mockUsers.admin; // Bierista Admin (admin)
     vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
 
     expect(authStore.isAdmin).toBe(true);
