@@ -180,7 +180,9 @@ const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
 
-const isUnlocked = computed(() => (props.beer ? beersStore.isBeerUnlocked(props.beer) : false));
+const isUnlocked = computed(() =>
+  props.beer ? beersStore.isBeerUnlocked(props.beer) && Boolean(props.beer.name) : false,
+);
 
 const isToday = computed(() => {
   if (!props.beer || !props.beer.unlock_date) {

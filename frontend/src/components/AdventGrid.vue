@@ -102,7 +102,7 @@ const allDoors = computed<DoorItem[]>(() => {
     key: beer.id,
     day: getBeerDay(beer, index),
     beer,
-    unlocked: beersStore.isBeerUnlocked(beer),
+    unlocked: beersStore.isBeerUnlocked(beer) && Boolean(beer.name),
   }));
 });
 
