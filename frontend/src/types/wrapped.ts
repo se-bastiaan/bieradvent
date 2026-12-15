@@ -85,7 +85,20 @@ export interface BeerAgeStats {
   personaDescription: string;
   dominantVibe: BeerAgeVibe;
   weightedAbv: number;
-  weightedEbc: number | null;
+  traits: string[];
+}
+
+export type SoulColourTier =
+  'straw' | 'blond' | 'honey' | 'amber' | 'ruby' | 'chestnut' | 'espresso' | 'ebony';
+
+export interface SoulColourStats {
+  ebc: number;
+  hex: string;
+  tier: SoulColourTier;
+  colourName: string;
+  vibeLabel: string;
+  description: string;
+  spectrumPercent: number;
 }
 
 export type AdventDayStatus = 'on-time' | 'partial' | 'late' | 'missed';
@@ -148,6 +161,7 @@ export interface WrappedStats {
   topFive: TopBeerItem[];
   lowestRated: LowestBeerItem | null;
   tastingProfile: TastingProfile;
+  soulColour: SoulColourStats | null;
   beerAge: BeerAgeStats | null;
   communityFavorite: CommunityHighlightBeer | null;
   communityLeastFavorite: CommunityHighlightBeer | null;

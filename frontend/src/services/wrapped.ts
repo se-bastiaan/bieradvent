@@ -17,6 +17,8 @@ import type {
   GenerosityClassification,
   BeerAgeStats,
   BeerAgeVibe,
+  SoulColourStats,
+  SoulColourTier,
   AdventDayTile,
   EarliestBeerStats,
   DailyBeerCount,
@@ -32,6 +34,7 @@ import {
   formatDate,
   compareBeerUnlockDates,
 } from '@/services/dates';
+import { convertEbcToHex } from '@/services/ebcColor';
 
 export { getWrappedYear };
 
@@ -266,8 +269,111 @@ function getStyleAgeOffset(style?: string): number {
 }
 
 /**
+ * Calculates a user's personal EBC "Soul Colour" (Jouw Zielkleur) weighted by their relative
+ * score preferences so personal favorites drive the colour even from a shared advent box.
+ */
+export function calculateSoulColour(
+  userReviewedBeers: Array<{ beer: Beer; review: Review }>,
+): SoulColourStats | null {
+  if (!userReviewedBeers || userReviewedBeers.length === 0) return null;
+
+  const beersWithEbc = userReviewedBeers.filter(
+    ({ beer }) => typeof beer.ebc === 'number' && !isNaN(beer.ebc) && beer.ebc > 0,
+  );
+  if (beersWithEbc.length === 0) return null;
+
+  const meanScore =
+    beersWithEbc.reduce((sum, item) => sum + (Number(item.review.score) || 0), 0) /
+    beersWithEbc.length;
+
+  let totalWeight = 0;
+  let weightedEbcSum = 0;
+
+  beersWithEbc.forEach(({ beer, review }) => {
+    const score = Number(review.score) || 0;
+    const weight = Math.exp((score - meanScore) * 1.1);
+    totalWeight += weight;
+    weightedEbcSum += Number(beer.ebc) * weight;
+  });
+
+  if (totalWeight <= 0) return null;
+
+  const ebc = Math.max(1, Math.round(weightedEbcSum / totalWeight));
+  const hex = convertEbcToHex(ebc);
+  const clampedForScale = Math.min(80, Math.max(4, ebc));
+  const spectrumPercent = Math.round(
+    Math.max(5, Math.min(95, ((clampedForScale - 4) / (80 - 4)) * 100)),
+  );
+
+  let tier: SoulColourTier;
+  let colourName: string;
+  let vibeLabel: string;
+  let description: string;
+
+  if (ebc <= 8) {
+    tier = 'straw';
+    colourName = 'Helder Strogeel';
+    vibeLabel = 'Licht & Knisperend';
+    description =
+      'Kraakhelder, licht en verfrissend — jij houdt van bieren waar de zon dwars doorheen schijnt.';
+  } else if (ebc <= 14) {
+    tier = 'blond';
+    colourName = 'Zonnig Goudblond';
+    vibeLabel = 'Blond & Sprankelend';
+    description =
+      'Stralend goud met een frisse glans: speelse hoppen en toegankelijke toppers zijn helemaal jouw ding.';
+  } else if (ebc <= 22) {
+    tier = 'honey';
+    colourName = 'Warm Honinggoud';
+    vibeLabel = 'Vol & Fruitig';
+    description =
+      'Rijk goud met een zachte gloed: je zoekt die perfecte balans tussen fris fruit en volle smaak.';
+  } else if (ebc <= 32) {
+    tier = 'amber';
+    colourName = 'Koperen Amber';
+    vibeLabel = 'Amber & Kruidig';
+    description =
+      'Karamel, warmte en karakter — precies op het snijvlak van soepel doordrinken en stevig genieten.';
+  } else if (ebc <= 44) {
+    tier = 'ruby';
+    colourName = 'Gloeiend Robijnrood';
+    vibeLabel = 'Rood & Moutig';
+    description =
+      'Diepe koper- en robijntinten: jij valt voor bieren met body, geroosterde mout en een eigen wil.';
+  } else if (ebc <= 56) {
+    tier = 'chestnut';
+    colourName = 'Diep Kastanjebruin';
+    vibeLabel = 'Rijk & Volmondig';
+    description =
+      'Toffee, gedroogd fruit en een warme afdronk — jij kiest graag bieren waar je rustig voor gaat zitten.';
+  } else if (ebc <= 70) {
+    tier = 'espresso';
+    colourName = 'Gebrand Espresso';
+    vibeLabel = 'Donker & Geroosterd';
+    description =
+      'Cacao, espresso en fluweelzachte diepte: hoe donkerder het glas, hoe blijer jij wordt.';
+  } else {
+    tier = 'ebony';
+    colourName = 'Fluwelen Nachtzwart';
+    vibeLabel = 'Pikzwart & Intens';
+    description =
+      'Ondoorgrondelijk donker en vol intensiteit — jouw hart klopt sneller voor stevige stouts en zware klassiekers.';
+  }
+
+  return {
+    ebc,
+    hex,
+    tier,
+    colourName,
+    vibeLabel,
+    description,
+    spectrumPercent,
+  };
+}
+
+/**
  * Calculates a playful "Beer Age" (18–85) weighted by each user's relative score preferences
- * across styles, ABV, EBC, and IBU.
+ * across styles, ABV, IBU, and tasting-note verbosity.
  */
 export function calculateBeerAge(
   userReviewedBeers: Array<{ beer: Beer; review: Review }>,
@@ -282,8 +388,8 @@ export function calculateBeerAge(
   let weightedAgeSum = 0;
   let weightedStyleOffsetSum = 0;
   let weightedAbvSum = 0;
-  let weightedEbcSum = 0;
-  let weightedEbcWeight = 0;
+  let weightedHighIbuWeight = 0;
+  let totalCommentLength = 0;
 
   userReviewedBeers.forEach(({ beer, review }) => {
     const score = Number(review.score) || 0;
@@ -294,36 +400,66 @@ export function calculateBeerAge(
     const abv = Number(beer.abv) || 7.5;
     const abvOffset = (abv - 7.5) * 1.8;
 
-    let ebcOffset = 0;
-    if (typeof beer.ebc === 'number' && !isNaN(beer.ebc) && beer.ebc > 0) {
-      if (beer.ebc >= 50) ebcOffset = 6;
-      else if (beer.ebc <= 15) ebcOffset = -4;
-      weightedEbcSum += beer.ebc * weight;
-      weightedEbcWeight += weight;
-    }
-
     let ibuOffset = 0;
     if (typeof beer.ibu === 'number' && !isNaN(beer.ibu) && beer.ibu > 0 && beer.ibu >= 45) {
       ibuOffset = 3;
+      weightedHighIbuWeight += weight;
     }
 
-    const beerAgeScore = 40 + styleOffset + abvOffset + ebcOffset + ibuOffset;
+    const beerAgeScore = 40 + styleOffset + abvOffset + ibuOffset;
 
     totalWeight += weight;
     weightedAgeSum += beerAgeScore * weight;
     weightedStyleOffsetSum += styleOffset * weight;
     weightedAbvSum += abv * weight;
+    totalCommentLength += (review.comment || '').trim().length;
   });
 
   if (totalWeight <= 0) return null;
 
-  const rawAge = weightedAgeSum / totalWeight;
+  const avgCommentLength = totalCommentLength / userReviewedBeers.length;
+  let commentOffset = 0;
+  let commentTrait: string | null = null;
+  if (avgCommentLength >= 80) {
+    commentOffset = 4;
+    commentTrait = 'Uitgebreide proefnotities';
+  } else if (avgCommentLength >= 40) {
+    commentOffset = 2;
+    commentTrait = 'Aandachtige proever';
+  } else if (avgCommentLength < 10) {
+    commentOffset = -2;
+    commentTrait = 'Kort maar krachtig';
+  }
+
+  const rawAge = weightedAgeSum / totalWeight + commentOffset;
   const age = Math.max(18, Math.min(85, Math.round(rawAge)));
   const avgStyleOffset = weightedStyleOffsetSum / totalWeight;
   const weightedAbv = weightedAbvSum / totalWeight;
+  const highIbuRatio = weightedHighIbuWeight / totalWeight;
 
   const dominantVibe: BeerAgeVibe =
     avgStyleOffset >= 4 ? 'classic' : avgStyleOffset <= -4 ? 'modern' : 'balanced';
+
+  const traits: string[] = [];
+  if (dominantVibe === 'classic') {
+    traits.push('Houdt van klassiekers');
+  } else if (dominantVibe === 'modern') {
+    traits.push('Fan van modern craft');
+  } else {
+    traits.push('Stijl-alleseter');
+  }
+
+  if (weightedAbv >= 8.5) {
+    traits.push('Liefhebber van zware bieren');
+  } else if (weightedAbv <= 6.2) {
+    traits.push('Frisse doordrinker');
+  } else if (highIbuRatio >= 0.4) {
+    traits.push('Houdt van hopbitter');
+  }
+
+  if (commentTrait) {
+    traits.push(commentTrait);
+  }
 
   let personaTitle: string;
   let personaDescription: string;
@@ -351,7 +487,7 @@ export function calculateBeerAge(
     personaDescription,
     dominantVibe,
     weightedAbv,
-    weightedEbc: weightedEbcWeight > 0 ? weightedEbcSum / weightedEbcWeight : null,
+    traits: traits.slice(0, 3),
   };
 }
 
@@ -1102,7 +1238,10 @@ export function calculateWrappedStats(
     }
   }
 
-  // 12. Beer Age (playful persona age 18–85)
+  // 12. Soul Colour (score-weighted EBC colour persona)
+  const soulColour = calculateSoulColour(userReviewedBeers);
+
+  // 13. Beer Age (playful persona age 18–85)
   const beerAge = calculateBeerAge(userReviewedBeers);
 
   // 13. Earliest Beer of the Day (strictly from 00:00 in Europe/Amsterdam)
@@ -1122,6 +1261,7 @@ export function calculateWrappedStats(
     topFive,
     lowestRated,
     tastingProfile,
+    soulColour,
     beerAge,
     communityFavorite,
     communityLeastFavorite,
@@ -1152,6 +1292,9 @@ export function buildWrappedShareText(stats: WrappedStats, verdictText: string):
   if (stats.topFive[0]) {
     const fav = stats.topFive[0];
     lines.push(`🏆 #1 Bier: ${fav.beer.name} (${formatScore(fav.userScore)})`);
+  }
+  if (stats.soulColour) {
+    lines.push(`🎨 Zielkleur: ${stats.soulColour.colourName} (${stats.soulColour.ebc} EBC)`);
   }
   if (stats.beerAge) {
     lines.push(`🎂 Bierleeftijd: ${stats.beerAge.age} jaar (${stats.beerAge.personaTitle})`);

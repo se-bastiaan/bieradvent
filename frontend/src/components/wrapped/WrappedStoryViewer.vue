@@ -29,10 +29,12 @@
       <div
         class="absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-colors duration-500"
         :class="ambientGlowTopClass"
+        :style="soulColourGlowStyle"
       ></div>
       <div
         class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-colors duration-500"
         :class="ambientGlowBottomClass"
+        :style="soulColourGlowStyle"
       ></div>
 
       <!-- Ambient Beer Carbonation, Pour & Chapter Scenes -->
@@ -429,6 +431,84 @@
               </div>
             </div>
 
+            <!-- HOOFDSTUK 1: SOUL COLOUR (EBC Beer Glass + Colour Spectrum) -->
+            <div
+              v-else-if="activeSlide === 'soul-colour' && stats.soulColour"
+              class="text-center space-y-5 max-w-md mx-auto py-1"
+            >
+              <p class="text-xs sm:text-sm text-base-content/75 font-semibold story-step-1">
+                {{ storyCopy.soulColour.leadIn }}
+              </p>
+
+              <div class="flex flex-col items-center gap-3 py-1 story-step-2">
+                <div class="relative inline-flex items-center justify-center">
+                  <div
+                    class="absolute inset-0 -m-5 rounded-full blur-2xl opacity-45 pointer-events-none"
+                    :style="{ backgroundColor: stats.soulColour.hex }"
+                  ></div>
+                  <BeerColorGlass :ebc="stats.soulColour.ebc" class="relative" />
+                </div>
+
+                <div class="space-y-2 px-2">
+                  <h3
+                    class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight"
+                  >
+                    {{ stats.soulColour.colourName }}
+                  </h3>
+                  <div class="flex items-center justify-center">
+                    <span
+                      class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-base-200/85 border border-amber-500/30 text-xs font-black tracking-wide text-amber-300 tabular-nums leading-none"
+                    >
+                      <span
+                        class="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"
+                        :style="{ backgroundColor: stats.soulColour.hex }"
+                      ></span>
+                      <span><AnimatedNumber :value="stats.soulColour.ebc" /> EBC</span>
+                    </span>
+                  </div>
+                  <p
+                    class="text-xs sm:text-sm text-base-content/80 leading-relaxed max-w-sm mx-auto pt-0.5"
+                  >
+                    {{ stats.soulColour.description }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- EBC Colour Spectrum Bar -->
+              <div
+                class="bg-base-200/75 rounded-2xl p-4 border border-base-content/10 space-y-3 text-left story-step-3"
+              >
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-base-content/60 font-semibold"
+                    >Jouw zielkleur op de EBC-schaal</span
+                  >
+                  <span class="badge badge-warning badge-sm font-black text-neutral-950">
+                    {{ stats.soulColour.vibeLabel }}
+                  </span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="relative h-2.5 rounded-full bg-base-300">
+                    <div
+                      class="absolute inset-0 rounded-full"
+                      :style="{ background: ebcSpectrumGradient }"
+                    ></div>
+                    <div
+                      class="story-pin-pop absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full border-2 border-white shadow-lg"
+                      :style="{
+                        left: `${stats.soulColour.spectrumPercent}%`,
+                        backgroundColor: stats.soulColour.hex,
+                      }"
+                    ></div>
+                  </div>
+                  <div class="grid grid-cols-3 text-[10px] font-bold text-base-content/55">
+                    <span class="text-left">Lichtblond</span>
+                    <span class="text-center">Amber</span>
+                    <span class="text-right">Diepzwart</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- HOOFDSTUK 1: BEER AGE (Magazine Cover + Style Spectrum) -->
             <div
               v-else-if="activeSlide === 'beer-age' && stats.beerAge"
@@ -438,29 +518,38 @@
                 {{ storyCopy.beerAge.leadIn }}
               </p>
 
-              <div class="flex items-center justify-center gap-5 py-1 story-step-2">
-                <BeerColorGlass :ebc="stats.beerAge.weightedEbc" />
-                <div class="text-left space-y-0.5">
-                  <span
-                    class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
-                  >
-                    <AnimatedNumber :value="stats.beerAge.age" />
-                  </span>
-                  <span
-                    class="text-xs font-black uppercase tracking-[0.25em] text-warning/90 block"
-                  >
-                    bierjaar
-                  </span>
-                </div>
+              <div class="py-1 story-step-2">
+                <span
+                  class="text-7xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
+                >
+                  <AnimatedNumber :value="stats.beerAge.age" />
+                </span>
+                <span
+                  class="text-xs font-black uppercase tracking-[0.25em] text-warning/90 block mt-1"
+                >
+                  bierjaar
+                </span>
               </div>
 
-              <div class="space-y-1.5 px-2 story-step-2">
+              <div class="space-y-2 px-2 story-step-2">
                 <h3 class="text-xl sm:text-2xl font-black text-white">
                   {{ stats.beerAge.personaTitle }}
                 </h3>
                 <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed">
                   {{ stats.beerAge.personaDescription }}
                 </p>
+                <div
+                  v-if="stats.beerAge.traits.length > 0"
+                  class="flex flex-wrap items-center justify-center gap-1.5 pt-1"
+                >
+                  <span
+                    v-for="trait in stats.beerAge.traits"
+                    :key="trait"
+                    class="badge badge-neutral badge-sm border border-amber-500/25 text-amber-200 font-bold px-2.5 py-2.5"
+                  >
+                    {{ trait }}
+                  </span>
+                </div>
               </div>
 
               <!-- Style Spectrum Bar (clean header + axis endpoints below) -->
@@ -1294,10 +1383,28 @@
                   </router-link>
 
                   <div
-                    v-if="stats.beerAge || stats.beerBuddy"
+                    v-if="stats.soulColour || stats.beerAge || stats.beerBuddy"
                     class="grid gap-2 text-xs"
-                    :class="stats.beerAge && stats.beerBuddy ? 'grid-cols-2' : 'grid-cols-1'"
+                    :class="summaryHighlightsGridClass"
                   >
+                    <div
+                      v-if="stats.soulColour"
+                      class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
+                    >
+                      <span class="text-[10px] uppercase text-base-content/60 block"
+                        >Zielkleur</span
+                      >
+                      <span
+                        class="font-black text-white inline-flex items-center gap-1.5 max-w-full"
+                      >
+                        <span
+                          class="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"
+                          :style="{ backgroundColor: stats.soulColour.hex }"
+                        ></span>
+                        <span class="truncate">{{ stats.soulColour.colourName }}</span>
+                      </span>
+                    </div>
+
                     <div
                       v-if="stats.beerAge"
                       class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
@@ -1311,6 +1418,7 @@
                     <div
                       v-if="stats.beerBuddy"
                       class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
+                      :class="stats.soulColour && stats.beerAge ? 'col-span-2' : ''"
                     >
                       <span class="text-[10px] uppercase text-base-content/60 block"
                         >Bierbuddy</span
@@ -1420,6 +1528,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import type { WrappedStats, BeerAgeVibe } from '@/types';
 import { formatScore } from '@/services/wrapped';
 import { buildWrappedStoryCopy } from '@/services/wrappedStory';
+import { convertEbcToHex } from '@/services/ebcColor';
 import { StarIcon } from '@heroicons/vue/24/solid';
 import {
   ChevronLeftIcon,
@@ -1458,6 +1567,7 @@ type SlideId =
   | 'top-five'
   | 'lowest-rated'
   | 'tasting-profile'
+  | 'soul-colour'
   | 'beer-age'
   | 'chapter-journey'
   | 'advent-streak'
@@ -1504,6 +1614,7 @@ const visibleSlides = computed<SlideId[]>(() => {
   if (s.topFive.length > 0) tasteSlides.push('top-five');
   if (s.lowestRated) tasteSlides.push('lowest-rated');
   if (s.tastingProfile.topTags.length > 0) tasteSlides.push('tasting-profile');
+  if (s.soulColour) tasteSlides.push('soul-colour');
   if (s.beerAge) tasteSlides.push('beer-age');
   if (tasteSlides.length > 0) {
     list.push('chapter-taste', ...tasteSlides);
@@ -1567,6 +1678,7 @@ const activeChapter = computed<{ label: string; dotClass: string } | null>(() =>
     slide === 'top-five' ||
     slide === 'lowest-rated' ||
     slide === 'tasting-profile' ||
+    slide === 'soul-colour' ||
     slide === 'beer-age'
   ) {
     return { label: 'Hoofdstuk 1 · Jouw Smaak', dotClass: 'bg-amber-400' };
@@ -1602,6 +1714,27 @@ const isCommunityFavoriteAlsoUserTop = computed(
 const onTimePercentage = computed(() => {
   if (props.stats.totalBeers <= 0) return 0;
   return Math.round((props.stats.sameDayCount / props.stats.totalBeers) * 100);
+});
+
+const ebcSpectrumGradient = `linear-gradient(to right, ${[6, 14, 24, 38, 55, 75]
+  .map((ebc) => convertEbcToHex(ebc))
+  .join(', ')})`;
+
+const soulColourGlowStyle = computed(() => {
+  if (activeSlide.value !== 'soul-colour' || !props.stats.soulColour) {
+    return undefined;
+  }
+  return {
+    backgroundColor: props.stats.soulColour.hex,
+    opacity: 0.24,
+  };
+});
+
+const summaryHighlightsGridClass = computed(() => {
+  const count = [props.stats.soulColour, props.stats.beerAge, props.stats.beerBuddy].filter(
+    Boolean,
+  ).length;
+  return count >= 2 ? 'grid-cols-2' : 'grid-cols-1';
 });
 
 const beerAgeSpectrumPercent = computed(() => {
@@ -1691,6 +1824,7 @@ const showHopMalt = computed(
   () =>
     activeSlide.value === 'chapter-taste' ||
     activeSlide.value === 'tasting-profile' ||
+    activeSlide.value === 'soul-colour' ||
     activeSlide.value === 'beer-age',
 );
 

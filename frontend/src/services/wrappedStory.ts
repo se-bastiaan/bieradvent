@@ -32,6 +32,9 @@ export interface WrappedStoryCopy {
     subtitle: string;
     bridge: string;
   };
+  soulColour: {
+    leadIn: string;
+  };
   beerAge: {
     leadIn: string;
   };
@@ -178,14 +181,20 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
     subtitle: mostTag
       ? `In ${mostTag.percentage}% van jouw proefnotities kwam deze smaak terug.`
       : 'De aroma-tags die jij het vaakst aanklikte.',
-    bridge: stats.beerAge
-      ? 'Al die smaken en voorkeuren samen verraden iets bijzonders…'
-      : 'Genoeg over smaak — hoe beleefde jij de reis?',
+    bridge:
+      stats.soulColour || stats.beerAge
+        ? 'Al die smaken en voorkeuren samen verraden iets bijzonders…'
+        : 'Genoeg over smaak — hoe beleefde jij de reis?',
+  };
+
+  // Soul Colour
+  const soulColour = {
+    leadIn: 'Als jouw smaak een kleur in het glas was…',
   };
 
   // Beer Age
   const beerAge = {
-    leadIn: 'Op basis van jouw favoriete stijlen en zwaarte is jouw smaak precies…',
+    leadIn: 'En op basis van jouw favoriete stijlen en proefnotities is jouw bierleeftijd…',
   };
 
   // Act 2 Opener: Jouw Reis
@@ -338,6 +347,7 @@ export function buildWrappedStoryCopy(stats: WrappedStats, firstName: string): W
     topFive,
     lowestRated,
     tastingProfile,
+    soulColour,
     beerAge,
     journeyOpener,
     streak,

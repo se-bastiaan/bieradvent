@@ -340,7 +340,22 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   ctx.textAlign = 'left';
 
   // Build Highlights pool (up to 4 rich personal/group tiles)
-  const highlights: Array<{ kicker: string; title: string; sub: string; accent: string }> = [];
+  const highlights: Array<{
+    kicker: string;
+    title: string;
+    sub: string;
+    accent: string;
+    swatchHex?: string;
+  }> = [];
+  if (stats.soulColour) {
+    highlights.push({
+      kicker: 'ZIELKLEUR',
+      title: stats.soulColour.colourName,
+      sub: `${stats.soulColour.ebc} EBC · ${stats.soulColour.vibeLabel}`,
+      accent: '#fbbf24',
+      swatchHex: stats.soulColour.hex,
+    });
+  }
   if (stats.beerAge) {
     highlights.push({
       kicker: 'BIERLEEFTIJD',
@@ -542,7 +557,8 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       ctx.fill();
 
       const textX = hx + 36;
-      const maxTextW = w - 56;
+      const swatchReserve = item.swatchHex ? 46 : 0;
+      const maxTextW = w - 56 - swatchReserve;
 
       const titleLayout = layoutWrappedText(ctx, item.title, 900, 30, 20, maxTextW, 2);
       const titleLineH = Math.round(titleLayout.fontSize * 1.15);
@@ -550,6 +566,18 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
       const blockH = 22 + titleLayout.lines.length * titleLineH + 24;
       const startY = hy + Math.max(26, Math.floor((rowH - blockH) / 2) + 14);
+
+      if (item.swatchHex) {
+        const swatchX = hx + w - 38;
+        const swatchY = hy + 38;
+        ctx.beginPath();
+        ctx.arc(swatchX, swatchY, 16, 0, Math.PI * 2);
+        ctx.fillStyle = item.swatchHex;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
 
       ctx.fillStyle = item.accent;
       ctx.font = `800 17px ${FONT_FAMILY}`;

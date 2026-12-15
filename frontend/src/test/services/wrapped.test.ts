@@ -3,6 +3,7 @@ import {
   calculateWrappedStats,
   calculateSampleStandardDeviation,
   calculateMedian,
+  calculateSoulColour,
   calculateBeerAge,
   calculateEarliestBeer,
   calculateDailyPace,
@@ -484,6 +485,91 @@ describe('Wrapped Calculation Service', () => {
       ...overrides,
     });
 
+    describe('calculateSoulColour', () => {
+      it('returns null when there are no reviews or no valid positive EBC values', () => {
+        expect(calculateSoulColour([])).toBeNull();
+        expect(
+          calculateSoulColour([
+            {
+              beer: makeBeer({ id: 'no-ebc', ebc: undefined }),
+              review: makeReview({ id: 'r1', beer: 'no-ebc', score: 8.5 }),
+            },
+            {
+              beer: makeBeer({ id: 'zero-ebc', ebc: 0 }),
+              review: makeReview({ id: 'r2', beer: 'zero-ebc', score: 9.0 }),
+            },
+          ]),
+        ).toBeNull();
+      });
+
+      it('maps EBC values across all 8 tiers with hex colour and clamped spectrumPercent', () => {
+        const cases: Array<{ ebc: number; tier: string; colourName: string }> = [
+          { ebc: 6, tier: 'straw', colourName: 'Helder Strogeel' },
+          { ebc: 12, tier: 'blond', colourName: 'Zonnig Goudblond' },
+          { ebc: 18, tier: 'honey', colourName: 'Warm Honinggoud' },
+          { ebc: 28, tier: 'amber', colourName: 'Koperen Amber' },
+          { ebc: 38, tier: 'ruby', colourName: 'Gloeiend Robijnrood' },
+          { ebc: 50, tier: 'chestnut', colourName: 'Diep Kastanjebruin' },
+          { ebc: 64, tier: 'espresso', colourName: 'Gebrand Espresso' },
+          { ebc: 95, tier: 'ebony', colourName: 'Fluwelen Nachtzwart' },
+        ];
+
+        cases.forEach(({ ebc, tier, colourName }) => {
+          const result = calculateSoulColour([
+            {
+              beer: makeBeer({ id: `ebc-${ebc}`, ebc }),
+              review: makeReview({ id: `r-${ebc}`, beer: `ebc-${ebc}`, score: 8.5 }),
+            },
+          ]);
+
+          expect(result).not.toBeNull();
+          expect(result!.ebc).toBe(ebc);
+          expect(result!.tier).toBe(tier);
+          expect(result!.colourName).toBe(colourName);
+          expect(result!.hex).toMatch(/^#[0-9a-f]{6}$/i);
+          expect(result!.spectrumPercent).toBeGreaterThanOrEqual(5);
+          expect(result!.spectrumPercent).toBeLessThanOrEqual(95);
+        });
+      });
+
+      it('differentiates two users on the same advent box based on their personal scores', () => {
+        const lightBeer = makeBeer({ id: 'l', ebc: 10 });
+        const darkBeer = makeBeer({ id: 'd', ebc: 80 });
+
+        const lightLover = calculateSoulColour([
+          { beer: lightBeer, review: makeReview({ id: 'rl1', beer: 'l', score: 9.5 }) },
+          { beer: darkBeer, review: makeReview({ id: 'rl2', beer: 'd', score: 5.0 }) },
+        ]);
+        const darkLover = calculateSoulColour([
+          { beer: lightBeer, review: makeReview({ id: 'rd1', beer: 'l', score: 5.0 }) },
+          { beer: darkBeer, review: makeReview({ id: 'rd2', beer: 'd', score: 9.5 }) },
+        ]);
+
+        expect(lightLover).not.toBeNull();
+        expect(darkLover).not.toBeNull();
+        expect(lightLover!.ebc).toBeLessThan(20);
+        expect(darkLover!.ebc).toBeGreaterThan(65);
+        expect(darkLover!.spectrumPercent).toBeGreaterThan(lightLover!.spectrumPercent);
+      });
+
+      it('ignores zero-valued EBC entries without distorting weighted EBC', () => {
+        const result = calculateSoulColour([
+          {
+            beer: makeBeer({ id: 'valid', ebc: 40 }),
+            review: makeReview({ id: 'rv1', beer: 'valid', score: 8.0 }),
+          },
+          {
+            beer: makeBeer({ id: 'missing', ebc: 0 }),
+            review: makeReview({ id: 'rv2', beer: 'missing', score: 10.0 }),
+          },
+        ]);
+
+        expect(result).not.toBeNull();
+        expect(result!.ebc).toBe(40);
+        expect(result!.tier).toBe('ruby');
+      });
+    });
+
     describe('calculateBeerAge', () => {
       it('returns null when there are no reviews', () => {
         expect(calculateBeerAge([])).toBeNull();
@@ -574,6 +660,36 @@ describe('Wrapped Calculation Service', () => {
         expect(classicFan!.age).toBeGreaterThan(modernFan!.age + 25);
         expect(classicFan!.dominantVibe).toBe('classic');
         expect(modernFan!.dominantVibe).toBe('modern');
+        expect(classicFan!.traits).toContain('Houdt van klassiekers');
+        expect(modernFan!.traits).toContain('Fan van modern craft');
+      });
+
+      it('adjusts beer age and traits based on tasting-note verbosity', () => {
+        const beer = makeBeer({ id: 'b1', style: 'Blond', abv: 7.5, ibu: 25 });
+        const verbose = calculateBeerAge([
+          {
+            beer,
+            review: makeReview({
+              id: 'rv',
+              beer: 'b1',
+              score: 8.0,
+              comment:
+                'Een schitterend gebalanceerd bier met tonen van rijpe peer, honing, zachte kruidigheid en een lange droge afdronk.',
+            }),
+          },
+        ]);
+        const terse = calculateBeerAge([
+          {
+            beer,
+            review: makeReview({ id: 'rt', beer: 'b1', score: 8.0, comment: '' }),
+          },
+        ]);
+
+        expect(verbose).not.toBeNull();
+        expect(terse).not.toBeNull();
+        expect(verbose!.age).toBeGreaterThan(terse!.age);
+        expect(verbose!.traits).toContain('Uitgebreide proefnotities');
+        expect(terse!.traits).toContain('Kort maar krachtig');
       });
     });
 
@@ -884,9 +1000,13 @@ describe('Wrapped Calculation Service', () => {
           { b1: [r1], b2: [r2], b3: [r3] },
         );
 
-        // High-rated dark beers (65 & 70 EBC) dominate weightedEbc
-        expect(stats.beerAge?.weightedEbc).not.toBeNull();
-        expect(stats.beerAge!.weightedEbc!).toBeGreaterThan(55);
+        // High-rated dark beers (65 & 70 EBC) dominate soulColour EBC
+        expect(stats.soulColour).not.toBeNull();
+        expect(stats.soulColour!.ebc).toBeGreaterThan(55);
+
+        const shareText = buildWrappedShareText(stats, 'Proost!');
+        expect(shareText).toContain('Zielkleur:');
+        expect(shareText).toContain('Bierleeftijd:');
 
         expect(stats.adventDays).toEqual([
           { day: 1, beerCount: 1, onTimeCount: 0, status: 'late', inLongestStreak: false },

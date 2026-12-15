@@ -21,13 +21,22 @@ function makeBaseStats(overrides: Partial<WrappedStats> = {}): WrappedStats {
       totalTagsCount: 15,
       uniqueTagsCount: 4,
     },
+    soulColour: {
+      ebc: 28,
+      hex: '#c35900',
+      tier: 'amber',
+      colourName: 'Warm Koperamber',
+      vibeLabel: 'Amber & Kruidig',
+      description: 'Karamel, gloed en karakter.',
+      spectrumPercent: 32,
+    },
     beerAge: {
       age: 34,
       personaTitle: 'Evenwichtige Bierliefhebber',
       personaDescription: 'Je schakelt moeiteloos.',
       dominantVibe: 'balanced',
       weightedAbv: 7.2,
-      weightedEbc: 28,
+      traits: ['Stijl-alleseter'],
     },
     communityFavorite: { beer: mockBeers[0], averageScore: 8.8, totalRatings: 10, userScore: 9.2 },
     communityLeastFavorite: {

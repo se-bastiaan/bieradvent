@@ -184,6 +184,7 @@ describe('WrappedView.vue', () => {
       'act-taste',
       'top-five',
       'lowest-rated',
+      'soul-colour',
       'beer-age',
       'chapter-journey',
       'advent-streak',
