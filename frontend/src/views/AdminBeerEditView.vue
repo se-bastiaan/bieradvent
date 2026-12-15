@@ -146,7 +146,10 @@
             <input
               v-model.number="formData.ebc"
               type="number"
+              min="0"
+              max="120"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
+              @blur="clampEbc"
             />
           </fieldset>
 
@@ -500,6 +503,16 @@ async function confirmDelete() {
   }
 }
 
+function clampEbcValue(value: unknown): number {
+  const num = Number(value);
+  if (isNaN(num)) return 0;
+  return Math.max(0, Math.min(120, Math.round(num)));
+}
+
+function clampEbc() {
+  formData.ebc = clampEbcValue(formData.ebc);
+}
+
 async function handleSave() {
   saving.value = true;
   successMessage.value = null;
@@ -516,7 +529,7 @@ async function handleSave() {
       style: formData.style,
       abv: formData.abv,
       ibu: formData.ibu,
-      ebc: formData.ebc,
+      ebc: clampEbcValue(formData.ebc),
       serving_temp: formData.serving_temp,
       tasting_notes: formData.tasting_notes,
       description: formData.description,

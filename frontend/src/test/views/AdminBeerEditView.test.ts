@@ -116,4 +116,28 @@ describe('AdminBeerEditView.vue', () => {
       }),
     );
   });
+
+  it('clamps EBC input between 0 and 120 on blur and submit', async () => {
+    const beersStore = useBeersStore();
+    const createSpy = vi.spyOn(beersStore, 'createBeer').mockResolvedValue(mockBeers[0]);
+
+    const wrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const ebcInput = wrapper.find('input[min="0"][max="120"]');
+    expect(ebcInput.exists()).toBe(true);
+
+    await ebcInput.setValue('250');
+    await ebcInput.trigger('blur');
+    expect((ebcInput.element as HTMLInputElement).value).toBe('120');
+
+    await ebcInput.setValue('-15');
+    await wrapper.find('form').trigger('submit.prevent');
+
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ebc: 0,
+      }),
+    );
+  });
 });
