@@ -300,9 +300,9 @@ export function calculateSoulColour(
 
   const ebc = Math.max(1, Math.round(weightedEbcSum / totalWeight));
   const hex = convertEbcToHex(ebc);
-  const clampedForScale = Math.min(80, Math.max(4, ebc));
+  const clampedForScale = Math.min(120, Math.max(0, ebc));
   const spectrumPercent = Math.round(
-    Math.max(5, Math.min(95, ((clampedForScale - 4) / (80 - 4)) * 100)),
+    Math.max(5, Math.min(95, Math.pow(clampedForScale / 120, 0.65) * 100)),
   );
 
   let tier: SoulColourTier;
@@ -310,50 +310,79 @@ export function calculateSoulColour(
   let vibeLabel: string;
   let description: string;
 
-  if (ebc <= 8) {
-    tier = 'straw';
+  if (ebc <= 4) {
+    tier = 'bleek';
+    colourName = 'Parelend Bleek';
+    vibeLabel = 'Ultralicht & Fris';
+    description = 'Zo licht als een zomerse bries: kraakhelder, subtiel en maximaal doordrinkbaar.';
+  } else if (ebc <= 6) {
+    tier = 'stro';
     colourName = 'Helder Strogeel';
     vibeLabel = 'Licht & Knisperend';
     description =
-      'Kraakhelder, licht en verfrissend — jij houdt van bieren waar de zon dwars doorheen schijnt.';
-  } else if (ebc <= 14) {
+      'Fris, dorstlessend en kraakhelder — jij houdt van bieren waar de zon dwars doorheen schijnt.';
+  } else if (ebc <= 8) {
+    tier = 'lichtblond';
+    colourName = 'Zomers Lichtblond';
+    vibeLabel = 'Zonnig & Speels';
+    description =
+      'Stralend lichtblond met een sprankelend karakter: fris, lichtvoetig en altijd welkom.';
+  } else if (ebc <= 12) {
     tier = 'blond';
     colourName = 'Zonnig Goudblond';
     vibeLabel = 'Blond & Sprankelend';
     description =
-      'Stralend goud met een frisse glans: speelse hoppen en toegankelijke toppers zijn helemaal jouw ding.';
-  } else if (ebc <= 22) {
-    tier = 'honey';
+      'Klassiek goudblond met een frisse glans: toegankelijke toppers en speelse hoppen zijn helemaal jouw ding.';
+  } else if (ebc <= 20) {
+    tier = 'geel';
+    colourName = 'Stralend Zonnegoud';
+    vibeLabel = 'Fris & Fruitig';
+    description =
+      'Levendig geel met een volle geur: precies de sweet spot voor frisse, aromatische speciaalbieren.';
+  } else if (ebc <= 25) {
+    tier = 'goud';
     colourName = 'Warm Honinggoud';
     vibeLabel = 'Vol & Fruitig';
     description =
       'Rijk goud met een zachte gloed: je zoekt die perfecte balans tussen fris fruit en volle smaak.';
-  } else if (ebc <= 32) {
+  } else if (ebc <= 30) {
     tier = 'amber';
     colourName = 'Koperen Amber';
     vibeLabel = 'Amber & Kruidig';
     description =
       'Karamel, warmte en karakter — precies op het snijvlak van soepel doordrinken en stevig genieten.';
-  } else if (ebc <= 44) {
-    tier = 'ruby';
+  } else if (ebc <= 35) {
+    tier = 'koper';
+    colourName = 'Vurig Koperrood';
+    vibeLabel = 'Warm & Moutig';
+    description =
+      'Diepe kopertinten met een kruidige kick: jij valt voor bieren met pit, kleur en karakter.';
+  } else if (ebc <= 40) {
+    tier = 'bruin';
+    colourName = 'Geroosterd Hazelnootbruin';
+    vibeLabel = 'Zacht & Karamel';
+    description =
+      'Geroosterde mout, karamel en een ronde body: warme, toegankelijke klassiekers staan bij jou voorop.';
+  } else if (ebc <= 50) {
+    tier = 'roodbruin';
     colourName = 'Gloeiend Robijnrood';
-    vibeLabel = 'Rood & Moutig';
+    vibeLabel = 'Rijk & Robijn';
     description =
-      'Diepe koper- en robijntinten: jij valt voor bieren met body, geroosterde mout en een eigen wil.';
-  } else if (ebc <= 56) {
-    tier = 'chestnut';
+      'Diepe roodbruine gloed met fruitige diepte: jij waardeert bieren met body en een eigen wil.';
+  } else if (ebc <= 60) {
+    tier = 'donkerbruin';
     colourName = 'Diep Kastanjebruin';
-    vibeLabel = 'Rijk & Volmondig';
+    vibeLabel = 'Vol & Verwarmend';
     description =
-      'Toffee, gedroogd fruit en een warme afdronk — jij kiest graag bieren waar je rustig voor gaat zitten.';
-  } else if (ebc <= 70) {
-    tier = 'espresso';
+      'Toffee, gedroogd fruit en een lange afdronk — jij kiest graag bieren waar je rustig voor gaat zitten.';
+  } else if (ebc < 120) {
+    tier = 'zeer-donkerbruin';
     colourName = 'Gebrand Espresso';
     vibeLabel = 'Donker & Geroosterd';
     description =
       'Cacao, espresso en fluweelzachte diepte: hoe donkerder het glas, hoe blijer jij wordt.';
   } else {
-    tier = 'ebony';
+    tier = 'zwart';
     colourName = 'Fluwelen Nachtzwart';
     vibeLabel = 'Pikzwart & Intens';
     description =

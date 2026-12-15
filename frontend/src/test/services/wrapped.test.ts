@@ -502,16 +502,21 @@ describe('Wrapped Calculation Service', () => {
         ).toBeNull();
       });
 
-      it('maps EBC values across all 8 tiers with hex colour and clamped spectrumPercent', () => {
+      it('maps EBC values across all 13 official EBC tiers with hex colour and clamped spectrumPercent', () => {
         const cases: Array<{ ebc: number; tier: string; colourName: string }> = [
-          { ebc: 6, tier: 'straw', colourName: 'Helder Strogeel' },
-          { ebc: 12, tier: 'blond', colourName: 'Zonnig Goudblond' },
-          { ebc: 18, tier: 'honey', colourName: 'Warm Honinggoud' },
+          { ebc: 3, tier: 'bleek', colourName: 'Parelend Bleek' },
+          { ebc: 6, tier: 'stro', colourName: 'Helder Strogeel' },
+          { ebc: 8, tier: 'lichtblond', colourName: 'Zomers Lichtblond' },
+          { ebc: 11, tier: 'blond', colourName: 'Zonnig Goudblond' },
+          { ebc: 16, tier: 'geel', colourName: 'Stralend Zonnegoud' },
+          { ebc: 23, tier: 'goud', colourName: 'Warm Honinggoud' },
           { ebc: 28, tier: 'amber', colourName: 'Koperen Amber' },
-          { ebc: 38, tier: 'ruby', colourName: 'Gloeiend Robijnrood' },
-          { ebc: 50, tier: 'chestnut', colourName: 'Diep Kastanjebruin' },
-          { ebc: 64, tier: 'espresso', colourName: 'Gebrand Espresso' },
-          { ebc: 95, tier: 'ebony', colourName: 'Fluwelen Nachtzwart' },
+          { ebc: 33, tier: 'koper', colourName: 'Vurig Koperrood' },
+          { ebc: 38, tier: 'bruin', colourName: 'Geroosterd Hazelnootbruin' },
+          { ebc: 45, tier: 'roodbruin', colourName: 'Gloeiend Robijnrood' },
+          { ebc: 55, tier: 'donkerbruin', colourName: 'Diep Kastanjebruin' },
+          { ebc: 90, tier: 'zeer-donkerbruin', colourName: 'Gebrand Espresso' },
+          { ebc: 125, tier: 'zwart', colourName: 'Fluwelen Nachtzwart' },
         ];
 
         cases.forEach(({ ebc, tier, colourName }) => {
@@ -566,7 +571,7 @@ describe('Wrapped Calculation Service', () => {
 
         expect(result).not.toBeNull();
         expect(result!.ebc).toBe(40);
-        expect(result!.tier).toBe('ruby');
+        expect(result!.tier).toBe('bruin');
       });
     });
 

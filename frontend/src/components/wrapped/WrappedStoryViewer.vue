@@ -501,9 +501,9 @@
                     ></div>
                   </div>
                   <div class="grid grid-cols-3 text-[10px] font-bold text-base-content/55">
-                    <span class="text-left">Lichtblond</span>
-                    <span class="text-center">Amber</span>
-                    <span class="text-right">Diepzwart</span>
+                    <span class="text-left">Bleek</span>
+                    <span class="text-center">Koper</span>
+                    <span class="text-right">Zwart</span>
                   </div>
                 </div>
               </div>
@@ -1716,8 +1716,8 @@ const onTimePercentage = computed(() => {
   return Math.round((props.stats.sameDayCount / props.stats.totalBeers) * 100);
 });
 
-const ebcSpectrumGradient = `linear-gradient(to right, ${[6, 14, 24, 38, 55, 75]
-  .map((ebc) => convertEbcToHex(ebc))
+const ebcSpectrumGradient = `linear-gradient(to right, ${[4, 10, 20, 32, 48, 75, 120]
+  .map((ebc) => `${convertEbcToHex(ebc)} ${Math.round(Math.pow(ebc / 120, 0.65) * 100)}%`)
   .join(', ')})`;
 
 const soulColourGlowStyle = computed(() => {

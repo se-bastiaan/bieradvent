@@ -76,20 +76,39 @@ export function rgbToHex(rgb: RGB): string {
 /**
  * Converts an EBC beer color value to its Hexadecimal color code representation.
  *
- * @param ebc - European Brewery Convention value (clamped between 0 and 80).
+ * Uses the standard SRM polynomial approximation for 0–80 EBC, then smoothly
+ * darkens from 80 EBC (zeer donkerbruin) down to 120+ EBC (zwart) so values
+ * above 80 remain distinct without polynomial overshoot.
+ *
+ * @param ebc - European Brewery Convention value (clamped between 0 and 120).
  * @param options - Optional configuration object (e.g., saturation).
  * @returns A hex color string starting with `#`.
  */
 export function convertEbcToHex(ebc: number, options: EbcOptions = {}): string {
   const { saturation = 1 } = options;
-  const clampedEbc = clamp(ebc, 0, 80);
-  const srm = ebcToSrm(clampedEbc);
+  const clampedEbc = clamp(ebc, 0, 120);
 
-  const rawRgb: RGB = {
-    r: calcRed(srm),
-    g: calcGreen(srm),
-    b: calcBlue(srm),
-  };
+  let rawRgb: RGB;
+  if (clampedEbc <= 80) {
+    const srm = ebcToSrm(clampedEbc);
+    rawRgb = {
+      r: calcRed(srm),
+      g: calcGreen(srm),
+      b: calcBlue(srm),
+    };
+  } else {
+    // Smoothly darken from EBC 80 (#320b00) to EBC 120 (#060302)
+    const srm80 = ebcToSrm(80);
+    const r80 = calcRed(srm80);
+    const g80 = calcGreen(srm80);
+    const b80 = calcBlue(srm80);
+    const t = (clampedEbc - 80) / 40;
+    rawRgb = {
+      r: Math.round(r80 + (6 - r80) * t),
+      g: Math.round(g80 + (3 - g80) * t),
+      b: Math.round(b80 + (2 - b80) * t),
+    };
+  }
 
   const desaturatedRgb = desaturate(rawRgb, saturation);
   return rgbToHex(desaturatedRgb);

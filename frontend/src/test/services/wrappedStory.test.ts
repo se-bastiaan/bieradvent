@@ -25,10 +25,10 @@ function makeBaseStats(overrides: Partial<WrappedStats> = {}): WrappedStats {
       ebc: 28,
       hex: '#c35900',
       tier: 'amber',
-      colourName: 'Warm Koperamber',
+      colourName: 'Koperen Amber',
       vibeLabel: 'Amber & Kruidig',
-      description: 'Karamel, gloed en karakter.',
-      spectrumPercent: 32,
+      description: 'Karamel, warmte en karakter.',
+      spectrumPercent: 39,
     },
     beerAge: {
       age: 34,

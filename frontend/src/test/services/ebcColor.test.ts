@@ -72,10 +72,12 @@ describe('ebcColor service', () => {
       expect(amberBeer).not.toBe(darkBeer);
     });
 
-    it('clamps EBC values beyond 80', () => {
-      const maxHex = convertEbcToHex(80);
+    it('distinguishes 80 EBC from 120 EBC and clamps values beyond 120', () => {
+      const darkBrownHex = convertEbcToHex(80);
+      const blackHex = convertEbcToHex(120);
       const overMaxHex = convertEbcToHex(150);
-      expect(overMaxHex).toBe(maxHex);
+      expect(blackHex).not.toBe(darkBrownHex);
+      expect(overMaxHex).toBe(blackHex);
     });
   });
 });

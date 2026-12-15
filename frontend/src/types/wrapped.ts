@@ -89,7 +89,19 @@ export interface BeerAgeStats {
 }
 
 export type SoulColourTier =
-  'straw' | 'blond' | 'honey' | 'amber' | 'ruby' | 'chestnut' | 'espresso' | 'ebony';
+  | 'bleek'
+  | 'stro'
+  | 'lichtblond'
+  | 'blond'
+  | 'geel'
+  | 'goud'
+  | 'amber'
+  | 'koper'
+  | 'bruin'
+  | 'roodbruin'
+  | 'donkerbruin'
+  | 'zeer-donkerbruin'
+  | 'zwart';
 
 export interface SoulColourStats {
   ebc: number;
