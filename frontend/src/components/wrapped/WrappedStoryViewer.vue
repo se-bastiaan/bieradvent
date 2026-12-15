@@ -28,12 +28,12 @@
       <!-- Ambient Mood Glow -->
       <div
         class="absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-colors duration-500"
-        :class="ambientGlowTopClass"
+        :class="ambientGlow.top"
         :style="soulColourGlowStyle"
       ></div>
       <div
         class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-colors duration-500"
-        :class="ambientGlowBottomClass"
+        :class="ambientGlow.bottom"
         :style="soulColourGlowStyle"
       ></div>
 
@@ -43,16 +43,19 @@
         :key="`photo-${spotlightBeer.id}`"
         :beer="spotlightBeer"
       />
-      <GoldenRaysBackdrop v-if="showGoldenRays" />
-      <HopMaltBackdrop v-if="showHopMalt" />
-      <AdventDoorsBackdrop v-if="showAdventDoors" />
-      <DivisiveSplitBackdrop v-if="activeSlide === 'most-divisive'" />
+      <GoldenRaysBackdrop v-if="slideMeta.backdrop === 'golden-rays'" />
+      <HopMaltBackdrop v-if="slideMeta.backdrop === 'hop-malt'" />
+      <AdventDoorsBackdrop v-if="slideMeta.backdrop === 'advent-doors'" />
+      <DivisiveSplitBackdrop v-if="slideMeta.backdrop === 'divisive-split'" />
       <div
-        v-if="activeSlide === 'earliest-beer'"
+        v-if="slideMeta.backdrop === 'dawn-arc'"
         class="dawn-arc-glow absolute inset-x-0 -bottom-28 h-64 rounded-full pointer-events-none select-none z-0"
         aria-hidden="true"
       ></div>
-      <BeerBubblesBackdrop :intensity="bubbleIntensity" :tone="bubbleTone" />
+      <BeerBubblesBackdrop
+        :intensity="slideMeta.lively ? 'lively' : 'calm'"
+        :tone="slideMeta.tone ?? 'amber'"
+      />
       <BeerPourFill
         v-if="pourFillPercent !== null"
         :key="`pour-${activeSlide}`"
@@ -127,7 +130,7 @@
 
             <!-- HOOFDSTUK 1: JOUW SMAAK -->
             <WrappedTasteChapter
-              v-else-if="isTasteSlide"
+              v-else-if="slideMeta.chapter === 'taste'"
               :slide="activeSlide"
               :stats="stats"
               :story-copy="storyCopy"
@@ -135,7 +138,7 @@
 
             <!-- HOOFDSTUK 2: JOUW REIS -->
             <WrappedJourneyChapter
-              v-else-if="isJourneySlide"
+              v-else-if="slideMeta.chapter === 'journey'"
               :slide="activeSlide"
               :stats="stats"
               :story-copy="storyCopy"
@@ -143,7 +146,7 @@
 
             <!-- HOOFDSTUK 3: JIJ & DE GROEP -->
             <WrappedGroupChapter
-              v-else-if="isGroupSlide"
+              v-else-if="slideMeta.chapter === 'group'"
               :slide="activeSlide"
               :stats="stats"
               :story-copy="storyCopy"
@@ -254,32 +257,61 @@ type SlideId =
   | 'community-favorite'
   | 'summary';
 
-const TASTE_SLIDES = new Set<SlideId>([
-  'chapter-taste',
-  'act-taste',
-  'top-five',
-  'lowest-rated',
-  'tasting-profile',
-  'soul-colour',
-  'beer-age',
-]);
+type BubbleTone = 'amber' | 'emerald' | 'rose' | 'indigo';
+type BackdropKind = 'golden-rays' | 'hop-malt' | 'advent-doors' | 'divisive-split' | 'dawn-arc';
+type ChapterKey = 'taste' | 'journey' | 'group' | 'summary';
 
-const JOURNEY_SLIDES = new Set<SlideId>([
-  'chapter-journey',
-  'advent-streak',
-  'daily-pace',
-  'earliest-beer',
-  'punctuality',
-]);
+interface SlideMeta {
+  chapter?: ChapterKey;
+  tone?: BubbleTone;
+  lively?: boolean;
+  backdrop?: BackdropKind;
+  glowTop?: string;
+  confetti?: boolean;
+}
 
-const GROUP_SLIDES = new Set<SlideId>([
-  'chapter-group',
-  'generosity',
-  'beer-buddy',
-  'most-divisive',
-  'community-least',
-  'community-favorite',
-]);
+const CHAPTER_META: Record<ChapterKey, { label: string; dotClass: string }> = {
+  taste: { label: 'Hoofdstuk 1 · Jouw Smaak', dotClass: 'bg-amber-400' },
+  journey: { label: 'Hoofdstuk 2 · Jouw Reis', dotClass: 'bg-emerald-400' },
+  group: { label: 'Hoofdstuk 3 · Jij & De Groep', dotClass: 'bg-indigo-400' },
+  summary: { label: 'Finale · Samenvatting', dotClass: 'bg-warning' },
+};
+
+const TONE_GLOW: Record<BubbleTone, { top: string; bottom: string }> = {
+  amber: { top: 'bg-amber-500/15', bottom: 'bg-amber-700/15' },
+  emerald: { top: 'bg-emerald-500/15', bottom: 'bg-amber-700/15' },
+  rose: { top: 'bg-error/15', bottom: 'bg-rose-800/15' },
+  indigo: { top: 'bg-indigo-500/15', bottom: 'bg-indigo-700/15' },
+};
+
+const SLIDE_META: Record<SlideId, SlideMeta> = {
+  intro: { lively: true, backdrop: 'golden-rays' },
+  'chapter-taste': { chapter: 'taste', backdrop: 'hop-malt' },
+  'act-taste': { chapter: 'taste', lively: true },
+  'top-five': { chapter: 'taste', lively: true, backdrop: 'golden-rays' },
+  'lowest-rated': { chapter: 'taste', tone: 'rose' },
+  'tasting-profile': { chapter: 'taste', backdrop: 'hop-malt' },
+  'soul-colour': { chapter: 'taste', backdrop: 'hop-malt' },
+  'beer-age': { chapter: 'taste', backdrop: 'hop-malt' },
+  'chapter-journey': { chapter: 'journey', tone: 'emerald', backdrop: 'advent-doors' },
+  'advent-streak': { chapter: 'journey', tone: 'emerald', backdrop: 'advent-doors' },
+  'daily-pace': { chapter: 'journey', tone: 'emerald' },
+  'earliest-beer': { chapter: 'journey', backdrop: 'dawn-arc' },
+  punctuality: { chapter: 'journey' },
+  'chapter-group': { chapter: 'group', tone: 'indigo' },
+  generosity: { chapter: 'group' },
+  'beer-buddy': { chapter: 'group', tone: 'indigo' },
+  'most-divisive': { chapter: 'group', tone: 'indigo', backdrop: 'divisive-split' },
+  'community-least': { chapter: 'group', tone: 'rose' },
+  'community-favorite': {
+    chapter: 'group',
+    lively: true,
+    backdrop: 'golden-rays',
+    glowTop: 'bg-amber-400/25',
+    confetti: true,
+  },
+  summary: { chapter: 'summary', lively: true, confetti: true },
+};
 
 const props = defineProps<{
   stats: WrappedStats;
@@ -366,24 +398,14 @@ watch(
 );
 
 const activeSlide = computed<SlideId>(() => visibleSlides.value[currentSlide.value] ?? 'intro');
+const slideMeta = computed(() => SLIDE_META[activeSlide.value]);
+const activeChapter = computed(() =>
+  slideMeta.value.chapter ? CHAPTER_META[slideMeta.value.chapter] : null,
+);
 
-const isTasteSlide = computed(() => TASTE_SLIDES.has(activeSlide.value));
-const isJourneySlide = computed(() => JOURNEY_SLIDES.has(activeSlide.value));
-const isGroupSlide = computed(() => GROUP_SLIDES.has(activeSlide.value));
-
-const activeChapter = computed<{ label: string; dotClass: string } | null>(() => {
-  const slide = activeSlide.value;
-  if (slide === 'intro') return null;
-  if (TASTE_SLIDES.has(slide)) {
-    return { label: 'Hoofdstuk 1 · Jouw Smaak', dotClass: 'bg-amber-400' };
-  }
-  if (JOURNEY_SLIDES.has(slide)) {
-    return { label: 'Hoofdstuk 2 · Jouw Reis', dotClass: 'bg-emerald-400' };
-  }
-  if (GROUP_SLIDES.has(slide)) {
-    return { label: 'Hoofdstuk 3 · Jij & De Groep', dotClass: 'bg-indigo-400' };
-  }
-  return { label: 'Finale · Samenvatting', dotClass: 'bg-warning' };
+const ambientGlow = computed(() => {
+  const glow = TONE_GLOW[slideMeta.value.tone ?? 'amber'];
+  return slideMeta.value.glowTop ? { ...glow, top: slideMeta.value.glowTop } : glow;
 });
 
 const soulColourGlowStyle = computed(() => {
@@ -396,117 +418,25 @@ const soulColourGlowStyle = computed(() => {
   };
 });
 
-const bubbleIntensity = computed<'calm' | 'lively'>(() => {
-  if (
-    activeSlide.value === 'intro' ||
-    activeSlide.value === 'act-taste' ||
-    activeSlide.value === 'top-five' ||
-    activeSlide.value === 'community-favorite' ||
-    activeSlide.value === 'summary'
-  ) {
-    return 'lively';
-  }
-  return 'calm';
-});
-
-const bubbleTone = computed<'amber' | 'emerald' | 'rose' | 'indigo'>(() => {
-  if (activeSlide.value === 'lowest-rated' || activeSlide.value === 'community-least') {
-    return 'rose';
-  }
-  if (
-    activeSlide.value === 'chapter-journey' ||
-    activeSlide.value === 'advent-streak' ||
-    activeSlide.value === 'daily-pace'
-  ) {
-    return 'emerald';
-  }
-  if (
-    activeSlide.value === 'chapter-group' ||
-    activeSlide.value === 'beer-buddy' ||
-    activeSlide.value === 'most-divisive'
-  ) {
-    return 'indigo';
-  }
-  return 'amber';
-});
-
 const spotlightBeer = computed(() => {
-  if (activeSlide.value === 'lowest-rated') return props.stats.lowestRated?.beer ?? null;
-  if (activeSlide.value === 'most-divisive') return props.stats.mostDivisive?.beer ?? null;
-  if (activeSlide.value === 'community-least') {
-    return props.stats.communityLeastFavorite?.beer ?? null;
+  switch (activeSlide.value) {
+    case 'lowest-rated':
+      return props.stats.lowestRated?.beer ?? null;
+    case 'most-divisive':
+      return props.stats.mostDivisive?.beer ?? null;
+    case 'community-least':
+      return props.stats.communityLeastFavorite?.beer ?? null;
+    case 'community-favorite':
+      return props.stats.communityFavorite?.beer ?? null;
+    default:
+      return null;
   }
-  if (activeSlide.value === 'community-favorite') {
-    return props.stats.communityFavorite?.beer ?? null;
-  }
-  return null;
 });
-
-const showGoldenRays = computed(
-  () =>
-    activeSlide.value === 'intro' ||
-    activeSlide.value === 'top-five' ||
-    activeSlide.value === 'community-favorite',
-);
-
-const showHopMalt = computed(
-  () =>
-    activeSlide.value === 'chapter-taste' ||
-    activeSlide.value === 'tasting-profile' ||
-    activeSlide.value === 'soul-colour' ||
-    activeSlide.value === 'beer-age',
-);
-
-const showAdventDoors = computed(
-  () => activeSlide.value === 'chapter-journey' || activeSlide.value === 'advent-streak',
-);
 
 const pourFillPercent = computed<number | null>(() => {
-  if (activeSlide.value === 'act-taste') {
-    return Math.round(props.stats.averageScore * 10);
-  }
-  if (activeSlide.value === 'community-favorite') {
-    return 86;
-  }
+  if (activeSlide.value === 'act-taste') return Math.round(props.stats.averageScore * 10);
+  if (activeSlide.value === 'community-favorite') return 86;
   return null;
-});
-
-const ambientGlowTopClass = computed(() => {
-  if (activeSlide.value === 'lowest-rated' || activeSlide.value === 'community-least') {
-    return 'bg-error/15';
-  }
-  if (
-    activeSlide.value === 'chapter-journey' ||
-    activeSlide.value === 'advent-streak' ||
-    activeSlide.value === 'daily-pace'
-  ) {
-    return 'bg-emerald-500/15';
-  }
-  if (
-    activeSlide.value === 'chapter-group' ||
-    activeSlide.value === 'beer-buddy' ||
-    activeSlide.value === 'most-divisive'
-  ) {
-    return 'bg-indigo-500/15';
-  }
-  if (activeSlide.value === 'community-favorite') {
-    return 'bg-amber-400/25';
-  }
-  return 'bg-amber-500/15';
-});
-
-const ambientGlowBottomClass = computed(() => {
-  if (activeSlide.value === 'lowest-rated' || activeSlide.value === 'community-least') {
-    return 'bg-rose-800/15';
-  }
-  if (
-    activeSlide.value === 'chapter-group' ||
-    activeSlide.value === 'beer-buddy' ||
-    activeSlide.value === 'most-divisive'
-  ) {
-    return 'bg-indigo-700/15';
-  }
-  return 'bg-amber-700/15';
 });
 
 function goToSlide(index: number) {
@@ -516,9 +446,9 @@ function goToSlide(index: number) {
   const targetSlide = visibleSlides.value[index];
   if (targetSlide) {
     emit('slide-change', targetSlide);
-  }
-  if (targetSlide === 'community-favorite' || targetSlide === 'summary') {
-    emit('confetti');
+    if (SLIDE_META[targetSlide].confetti) {
+      emit('confetti');
+    }
   }
 }
 
