@@ -6,6 +6,7 @@ import {
   getBeerDateKey,
   compareBeerUnlockDates,
   formatDate,
+  getWrappedYear,
 } from '@/services/dates';
 
 describe('dates service', () => {
@@ -34,6 +35,28 @@ describe('dates service', () => {
       expect(zdt?.day).toBe(5);
       expect(zdt?.month).toBe(12);
       expect(zdt?.hour).toBe(0);
+    });
+
+    it('parses bracketed IANA timezone strings and offset-less datetimes', () => {
+      const bracketed = parseToZonedDateTime('2026-12-05T00:00:00+01:00[Europe/Amsterdam]');
+      expect(bracketed?.toPlainDate().toString()).toBe('2026-12-05');
+      expect(bracketed?.hour).toBe(0);
+
+      const offsetLess = parseToZonedDateTime('2026-12-05 14:30:00');
+      expect(offsetLess?.toPlainDate().toString()).toBe('2026-12-05');
+      expect(offsetLess?.hour).toBe(14);
+    });
+
+    it('handles CET/CEST DST transitions accurately in Europe/Amsterdam', () => {
+      // Summer (CEST = UTC+2): 22:30Z on July 1 is 00:30 on July 2 in Amsterdam
+      const summer = parseToZonedDateTime('2026-07-01 22:30:00.000Z');
+      expect(summer?.toPlainDate().toString()).toBe('2026-07-02');
+      expect(summer?.hour).toBe(0);
+
+      // Winter (CET = UTC+1): 22:30Z on Dec 1 is still 23:30 on Dec 1 in Amsterdam
+      const winter = parseToZonedDateTime('2026-12-01 22:30:00.000Z');
+      expect(winter?.toPlainDate().toString()).toBe('2026-12-01');
+      expect(winter?.hour).toBe(23);
     });
 
     it('returns null for missing, empty, or invalid inputs', () => {
@@ -129,6 +152,16 @@ describe('dates service', () => {
 
     it('falls back to raw string when format is not a valid date', () => {
       expect(formatDate('invalid-date-format')).toBe('invalid-date-format');
+    });
+  });
+
+  describe('getWrappedYear', () => {
+    it('falls back to current Amsterdam year when beer list is empty or has invalid dates', () => {
+      const currentYear = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
+      expect(getWrappedYear([])).toBe(currentYear);
+      expect(getWrappedYear([{ unlock_date: '' }, { unlock_date: 'not-a-date' }])).toBe(
+        currentYear,
+      );
     });
   });
 });

@@ -55,4 +55,24 @@ describe('Vue Router Guards & Titles', () => {
     expect(router.currentRoute.value.params.slide).toBe('top-5');
     expect(document.title).toContain('Advent Wrapped');
   });
+
+  it('guards /admin/bier/* routes, allows /bier/:day, and redirects /registreren to /inloggen', async () => {
+    await router.push('/bier/5');
+    expect(router.currentRoute.value.name).toBe('beer-detail');
+    expect(router.currentRoute.value.params.day).toBe('5');
+
+    await router.push('/registreren');
+    expect(router.currentRoute.value.name).toBe('login');
+
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+    vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+    await router.push('/admin/bier/nieuw');
+    expect(router.currentRoute.value.name).toBe('home');
+
+    authStore.user = mockUsers.admin;
+    await router.push('/admin/bier/beer_01');
+    expect(router.currentRoute.value.name).toBe('admin-beer-edit');
+    expect(router.currentRoute.value.params.id).toBe('beer_01');
+  });
 });

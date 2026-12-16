@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { generateWrappedShareImage } from '@/services/wrappedShareImage';
+import { generateWrappedShareImage, downloadBlob } from '@/services/wrappedShareImage';
 import { mockBeers } from '../mocks/testData';
 import type { WrappedStats } from '@/types';
 
@@ -173,5 +173,66 @@ describe('wrappedShareImage', () => {
     });
 
     expect(blob).toBe(fakeBlob);
+  });
+
+  it('rejects when canvas 2d context or toBlob fails, and safely ignores zero-dimension images', async () => {
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'canvas') {
+        return { width: 0, height: 0, getContext: () => null } as unknown as HTMLCanvasElement;
+      }
+      return origCreate(tag);
+    });
+
+    await expect(
+      generateWrappedShareImage({ stats: makeStats(), verdictText: 'Test' }),
+    ).rejects.toThrow();
+
+    // Zero-dimension Image resolves null without dividing by zero
+    vi.stubGlobal(
+      'Image',
+      class {
+        naturalWidth = 0;
+        naturalHeight = 0;
+        onload: (() => void) | null = null;
+        set src(_v: string) {
+          queueMicrotask(() => this.onload?.());
+        }
+      },
+    );
+    const { ctx } = makeMockCanvasContext();
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'canvas') {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ctx,
+          toBlob: (cb: (b: Blob | null) => void) => cb(null),
+        } as unknown as HTMLCanvasElement;
+      }
+      return origCreate(tag);
+    });
+
+    await expect(
+      generateWrappedShareImage({ stats: makeStats(), verdictText: 'Test' }),
+    ).rejects.toThrow();
+  });
+
+  it('downloadBlob creates an object URL, clicks anchor, and revokes it', () => {
+    vi.useFakeTimers();
+    try {
+      const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
+      const revokeSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+      const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+      downloadBlob(new Blob(['x']), 'wrapped.png');
+      vi.runAllTimers();
+
+      expect(createUrlSpy).toHaveBeenCalled();
+      expect(clickSpy).toHaveBeenCalled();
+      expect(revokeSpy).toHaveBeenCalledWith('blob:mock');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

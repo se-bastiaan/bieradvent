@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useAuthStore } from '@/stores/auth';
+import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { authService } from '@/services/auth';
 import { pb } from '@/services/pocketbase';
@@ -8,6 +9,10 @@ import { mockUsers, mockReviews } from '../mocks/testData';
 describe('useAuthStore', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(pb, 'collection').mockReturnValue({
+      getFullList: vi.fn().mockResolvedValue([]),
+    } as never);
+    vi.spyOn(pb, 'send').mockResolvedValue([]);
     pb.authStore.clear();
   });
 
@@ -149,10 +154,50 @@ describe('useAuthStore', () => {
       await store.fetchParticipants();
       expect(store.participants.length).toBe(2);
 
+      const reviewsStore = useReviewsStore();
+      reviewsStore.reviewsByBeer['beer_01'] = [{ ...mockReviews[0], user: mockUsers.user1.id }];
+
       const deleted = await store.deleteParticipant(mockUsers.user1.id);
       expect(deleted).toBe(true);
       expect(store.participants.length).toBe(1);
       expect(store.participants[0].id).toBe(mockUsers.user2.id);
+      expect(reviewsStore.reviewsByBeer['beer_01']).toEqual([]);
+    });
+  });
+
+  describe('pb.authStore.onChange sync', () => {
+    it('fetches reviews/beers on login, skips duplicate fetches on same-user refresh, and resets simulation on logout', async () => {
+      const beersStore = useBeersStore();
+      const reviewsStore = useReviewsStore();
+      const fetchBeersSpy = vi.spyOn(beersStore, 'fetchBeers').mockResolvedValue();
+      const fetchUserReviewsSpy = vi.spyOn(reviewsStore, 'fetchUserReviews').mockResolvedValue();
+      const resetSimSpy = vi.spyOn(beersStore, 'resetSimulation');
+
+      const authStore = useAuthStore();
+      beersStore.setSimulatedDate('2026-12-20');
+
+      const getCurrentUserSpy = vi
+        .spyOn(authService, 'getCurrentUser')
+        .mockReturnValue(mockUsers.admin);
+
+      // Login
+      pb.authStore.save('tok-1', mockUsers.admin as never);
+      await vi.waitFor(() => expect(fetchUserReviewsSpy).toHaveBeenCalledTimes(1));
+      expect(fetchBeersSpy).toHaveBeenCalledTimes(1);
+      expect(authStore.user?.id).toBe(mockUsers.admin.id);
+
+      // Token refresh for same user/role should NOT re-fetch
+      pb.authStore.save('tok-2', mockUsers.admin as never);
+      await Promise.resolve();
+      expect(fetchUserReviewsSpy).toHaveBeenCalledTimes(1);
+      expect(fetchBeersSpy).toHaveBeenCalledTimes(1);
+
+      // Logout resets simulation and refetches beers
+      getCurrentUserSpy.mockReturnValue(null);
+      pb.authStore.clear();
+      await vi.waitFor(() => expect(resetSimSpy).toHaveBeenCalledTimes(1));
+      expect(beersStore.isSimulationActive).toBe(false);
+      expect(fetchBeersSpy).toHaveBeenCalledTimes(2);
     });
   });
 });

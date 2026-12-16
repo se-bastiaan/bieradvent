@@ -9,7 +9,6 @@ import {
   calculateDailyPace,
   calculateBeerBuddy,
   formatScore,
-  formatScoreDiff,
   formatDurationDutch,
   getWrappedYear,
   buildWrappedShareText,
@@ -83,12 +82,9 @@ describe('Wrapped Calculation Service', () => {
       expect(formatDurationDutch(60 * 1000)).toBe('1 minuut');
     });
 
-    it('formats scores and differences with Dutch commas', () => {
+    it('formats scores with Dutch commas', () => {
       expect(formatScore(8.5)).toBe('8,5');
       expect(formatScore(8.75, 2)).toBe('8,75');
-      expect(formatScoreDiff(1.2)).toBe('+1,2');
-      expect(formatScoreDiff(-0.5)).toBe('-0,5');
-      expect(formatScoreDiff(0)).toBe('0,0');
     });
   });
 

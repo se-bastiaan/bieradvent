@@ -124,6 +124,7 @@ describe('useReviewsStore', () => {
       expect(getFullListSpy).toHaveBeenCalledWith({
         filter: 'beer = "beer_01"',
         sort: '-created',
+        requestKey: 'reviews-beer-beer_01',
       });
       expect(reviewsStore.reviewsByBeer['beer_01'].length).toBe(2);
       expect(reviewsStore.userReviewsByBeer['beer_01']).toBeDefined();
@@ -277,6 +278,76 @@ describe('useReviewsStore', () => {
       expect(reviewsStore.userReviewsByBeer[rev.beer]).toBeUndefined();
       expect(reviewsStore.reviewsByBeer[rev.beer]).toBeUndefined();
       expect(reviewsStore.hasUserReviewed(rev.beer)).toBe(false);
+    });
+  });
+
+  describe('requestKey, 400 retry, errors, and removeUserReviews', () => {
+    it('passes distinct requestKey options to prevent PocketBase SDK auto-cancellation', async () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user1;
+      const reviewsStore = useReviewsStore();
+
+      const getFullListSpy = vi.fn().mockResolvedValue([]);
+      pb.collection = vi.fn().mockReturnValue({ getFullList: getFullListSpy });
+
+      await Promise.all([
+        reviewsStore.fetchReviewsForBeer('beer_01'),
+        reviewsStore.fetchUserReviews(),
+        reviewsStore.fetchAllReviews(),
+      ]);
+
+      const keys = getFullListSpy.mock.calls.map((c) => c[0]?.requestKey);
+      expect(keys).toEqual(['reviews-beer-beer_01', 'reviews-user', 'reviews-all']);
+    });
+
+    it('retries submitReview as update when create hits a 400 unique constraint', async () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user1;
+      const reviewsStore = useReviewsStore();
+
+      const updatedReview = { ...mockReviews[0], score: 9.0 };
+      const err400 = Object.assign(new Error('Failed to create record.'), { status: 400 });
+      const createSpy = vi.fn().mockRejectedValue(err400);
+      const getFirstListItemSpy = vi.fn().mockResolvedValue(mockReviews[0]);
+      const updateSpy = vi.fn().mockResolvedValue(updatedReview);
+
+      pb.collection = vi.fn().mockReturnValue({
+        create: createSpy,
+        getFirstListItem: getFirstListItemSpy,
+        update: updateSpy,
+      });
+
+      const res = await reviewsStore.submitReview({ beerId: 'beer_01', score: 9.0 });
+      expect(res.success).toBe(true);
+      expect(getFirstListItemSpy).toHaveBeenCalled();
+      expect(updateSpy).toHaveBeenCalledWith(
+        mockReviews[0].id,
+        expect.objectContaining({ score: 9.0 }),
+      );
+    });
+
+    it('records beerReviewsError on fetch failures and prunes deleted user reviews', async () => {
+      const reviewsStore = useReviewsStore();
+      pb.collection = vi.fn().mockReturnValue({
+        getFullList: vi.fn().mockRejectedValue(new Error('DB busy')),
+        delete: vi.fn().mockRejectedValue(new Error('Forbidden')),
+      });
+      vi.spyOn(pb, 'send').mockRejectedValue(new Error('Reviewers offline'));
+
+      await reviewsStore.fetchReviewsForBeer('beer_01');
+      expect(reviewsStore.beerReviewsError).toBe('DB busy');
+
+      await reviewsStore.fetchReviewersForBeer('beer_01');
+      expect(reviewsStore.beerReviewsError).toBe('Reviewers offline');
+
+      await reviewsStore.fetchAllReviews();
+      expect(reviewsStore.error).toBe('DB busy');
+
+      expect(await reviewsStore.deleteReview('rev_1', 'beer_01')).toBe(false);
+
+      reviewsStore.reviewsByBeer['beer_01'] = [mockReviews[0], mockReviews[1]];
+      reviewsStore.removeUserReviews(mockReviews[0].user);
+      expect(reviewsStore.reviewsByBeer['beer_01']).toEqual([mockReviews[1]]);
     });
   });
 });

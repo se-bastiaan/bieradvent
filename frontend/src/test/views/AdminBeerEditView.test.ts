@@ -140,4 +140,71 @@ describe('AdminBeerEditView.vue', () => {
       }),
     );
   });
+
+  it('shows not-found state when editing a nonexistent beer ID', async () => {
+    mockRouteName = 'admin-beer-edit';
+    mockParams = { id: 'missing_id' };
+
+    const beersStore = useBeersStore();
+    vi.spyOn(beersStore, 'getBeerById').mockResolvedValue(null);
+
+    const wrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(wrapper.text()).toContain('Bier niet gevonden');
+    expect(wrapper.find('form.card').exists()).toBe(false);
+  });
+
+  it('rejects unsupported MIME types and files over 5 MB on image select', async () => {
+    const wrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const fileInput = wrapper.find('input[type="file"]');
+    const badMime = new File(['abc'], 'photo.heic', { type: 'image/heic' });
+    Object.defineProperty(fileInput.element, 'files', { value: [badMime], configurable: true });
+    await fileInput.trigger('change');
+    expect(wrapper.text()).toContain('Alleen PNG, JPEG, WebP en GIF');
+
+    const tooBig = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'huge.png', {
+      type: 'image/png',
+    });
+    Object.defineProperty(fileInput.element, 'files', { value: [tooBig], configurable: true });
+    await fileInput.trigger('change');
+    expect(wrapper.text()).toContain('maximaal 5 MB');
+  });
+
+  it('prevents duplicate create submit during post-create redirect delay and handles delete errors', async () => {
+    const beersStore = useBeersStore();
+    const createSpy = vi.spyOn(beersStore, 'createBeer').mockResolvedValue(mockBeers[0]);
+
+    const wrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    await wrapper.find('form').trigger('submit.prevent');
+    await wrapper.find('form').trigger('submit.prevent');
+    expect(createSpy).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeDefined();
+  });
+
+  it('shows error message when confirmDelete fails in edit mode', async () => {
+    mockRouteName = 'admin-beer-edit';
+    mockParams = { id: 'beer_01' };
+
+    const beersStore = useBeersStore();
+    vi.spyOn(beersStore, 'getBeerById').mockResolvedValue(mockBeers[0]);
+    vi.spyOn(beersStore, 'deleteBeer').mockRejectedValue(new Error('Delete failed'));
+
+    const wrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const dialog = wrapper.find('dialog').element as HTMLDialogElement;
+    dialog.showModal = vi.fn();
+    dialog.close = vi.fn();
+
+    await wrapper.find('button.btn-outline.btn-error').trigger('click');
+    await wrapper.find('dialog button.btn-error').trigger('click');
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(wrapper.text()).toContain('Delete failed');
+  });
 });

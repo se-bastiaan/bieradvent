@@ -171,7 +171,7 @@ describe('useBeersStore', () => {
       expect(getFullListSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('gracefully keeps unlocked records if secret-beers endpoint throws', async () => {
+    it('sets error and does not commit unlocked-only list if secret-beers fails with no cached stubs', async () => {
       const store = useBeersStore();
       const getFullListSpy = vi.fn().mockResolvedValue(mockBeers.slice(0, 5));
       pb.collection = vi.fn().mockReturnValue({ getFullList: getFullListSpy });
@@ -179,8 +179,22 @@ describe('useBeersStore', () => {
 
       await store.fetchBeers();
 
-      expect(store.beers.length).toBe(5);
-      expect(store.error).toBeNull();
+      expect(store.beers.length).toBe(0);
+      expect(store.error).toBe('Endpoint not found');
+    });
+
+    it('preserves cached locked stubs and sets error if secret-beers fails on refresh', async () => {
+      const store = useBeersStore();
+      store.beers = [mockBeers[0], { id: 'locked_24', unlock_date: '2026-12-24' } as never];
+      pb.collection = vi.fn().mockReturnValue({
+        getFullList: vi.fn().mockResolvedValue(mockBeers.slice(0, 2)),
+      });
+      pb.send = vi.fn().mockRejectedValue(new Error('Timeout'));
+
+      await store.fetchBeers();
+
+      expect(store.beers.some((b) => b.id === 'locked_24')).toBe(true);
+      expect(store.error).toBe('Timeout');
     });
 
     it('sets error on fetch failure', async () => {

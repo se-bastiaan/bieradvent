@@ -219,4 +219,40 @@ describe('BeerDetailView.vue', () => {
     expect(reviewsStore.fetchReviewsForBeer).not.toHaveBeenCalled();
     expect(wrapper.find('.blind-prompt-stub').exists()).toBe(true);
   });
+
+  it('shows error retry state when beersStore fails to load instead of locked screen', async () => {
+    const beersStore = useBeersStore();
+    beersStore.beers = [];
+    beersStore.error = 'Netwerkfout';
+    vi.spyOn(beersStore, 'fetchBeers').mockResolvedValue();
+    vi.spyOn(beersStore, 'getBeerByDay').mockResolvedValue(null);
+
+    const wrapper = mountView({ day: '5' }, []);
+    beersStore.error = 'Netwerkfout';
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(wrapper.text()).toContain('Kon het bier niet laden');
+    expect(wrapper.text()).toContain('Opnieuw proberen');
+  });
+
+  it('reloads full beer record when cached entry is a locked stub and shows review error alert', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-10');
+
+    const authStore = useAuthStore();
+    authStore.user = { id: 'user1', email: 'user1@example.com', name: 'Jan', role: 'user' };
+    vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+
+    const stubBeer = { id: mockBeers[4].id, unlock_date: mockBeers[4].unlock_date } as never;
+    const getOneSpy = vi.spyOn(beersStore, 'getBeerById').mockResolvedValue(mockBeers[4]);
+
+    const wrapper = mountView({ day: '5' }, [stubBeer]);
+    const reviewsStore = useReviewsStore();
+    reviewsStore.beerReviewsError = 'Kon proevers niet ophalen';
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(getOneSpy).toHaveBeenCalledWith(mockBeers[4].id);
+    expect(wrapper.text()).toContain(mockBeers[4].name);
+    expect(wrapper.text()).toContain('Kon proevers niet ophalen');
+  });
 });
