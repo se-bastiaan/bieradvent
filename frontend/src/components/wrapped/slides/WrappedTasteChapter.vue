@@ -1,29 +1,6 @@
 <template>
-  <!-- HOOFDSTUK 1 CHAPTER OPENER: JOUW SMAAK -->
-  <div v-if="slide === 'chapter-taste'" class="text-center space-y-6 max-w-md mx-auto py-6">
-    <div class="relative inline-block mx-auto story-step-1">
-      <div
-        class="absolute inset-0 -m-4 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"
-      ></div>
-      <HedgehogIcon pose="tasting" class="relative w-24 h-24 sm:w-28 sm:h-28" />
-    </div>
-
-    <div class="space-y-3 story-step-2">
-      <span class="text-xs font-black uppercase tracking-[0.2em] text-amber-300 block">
-        {{ storyCopy.tasteChapter.kicker }}
-      </span>
-      <h3 class="text-2xl sm:text-4xl font-black text-white leading-tight">
-        {{ storyCopy.tasteChapter.headline }}
-      </h3>
-    </div>
-
-    <p class="text-sm sm:text-base font-bold text-amber-300 story-step-3">
-      {{ storyCopy.tasteChapter.teaser }}
-    </p>
-  </div>
-
   <!-- HOOFDSTUK 1: CRITICAL TASTE VERDICT -->
-  <div v-else-if="slide === 'act-taste'" class="text-center space-y-6 max-w-md mx-auto py-4">
+  <div v-if="slide === 'act-taste'" class="text-center space-y-6 max-w-md mx-auto py-4">
     <div class="space-y-2 story-step-1">
       <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
         {{ storyCopy.tasteOpener.badge }}
@@ -465,7 +442,6 @@ import type { WrappedStoryCopy } from '@/services/wrappedStory';
 import { formatScore } from '@/services/wrapped';
 import { convertEbcToHex } from '@/services/ebcColor';
 import { StarIcon } from '@heroicons/vue/24/solid';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import WrappedBeerThumb from '../WrappedBeerThumb.vue';
 import AnimatedNumber from '../animations/AnimatedNumber.vue';
 import AnimatedCrownIcon from '../animations/AnimatedCrownIcon.vue';

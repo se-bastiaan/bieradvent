@@ -1,29 +1,6 @@
 <template>
-  <!-- HOOFDSTUK 3 OPENER: JIJ & DE GROEP -->
-  <div v-if="slide === 'chapter-group'" class="text-center space-y-6 max-w-md mx-auto py-6">
-    <div class="relative inline-block mx-auto story-step-1">
-      <div
-        class="absolute inset-0 -m-4 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none"
-      ></div>
-      <BeerCheersIcon class="relative" />
-    </div>
-
-    <div class="space-y-3 story-step-2">
-      <span class="text-xs font-black uppercase tracking-[0.2em] text-indigo-300 block">
-        {{ storyCopy.groupOpener.kicker }}
-      </span>
-      <h3 class="text-3xl sm:text-4xl font-black text-white leading-tight">
-        {{ storyCopy.groupOpener.headline }}
-      </h3>
-    </div>
-
-    <p class="text-sm sm:text-base text-base-content/80 leading-relaxed story-step-3">
-      {{ storyCopy.groupOpener.body }}
-    </p>
-  </div>
-
   <!-- HOOFDSTUK 3: GENEROSITY -->
-  <div v-else-if="slide === 'generosity'" class="space-y-5 max-w-md mx-auto">
+  <div v-if="slide === 'generosity'" class="space-y-5 max-w-md mx-auto">
     <div class="text-center space-y-1.5 story-step-1">
       <p class="text-xs sm:text-sm font-semibold text-base-content/70">
         {{ storyCopy.generosity.leadIn }}

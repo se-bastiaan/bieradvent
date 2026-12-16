@@ -94,51 +94,39 @@ function layoutWrappedText(
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return { fontSize: maxSize, lines: [''] };
 
-  const buildLines = (size: number): string[] | null => {
+  const buildLines = (size: number, strict: boolean): string[] | null => {
     ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
     const lines: string[] = [];
     let current = '';
 
     for (const word of words) {
       const candidate = current ? `${current} ${word}` : word;
-      if (ctx.measureText(candidate).width <= maxWidth) {
+      if (ctx.measureText(candidate).width <= maxWidth || (!strict && !current)) {
+        current = candidate;
+      } else if (!strict && lines.length + 1 >= maxLines) {
         current = candidate;
       } else {
         if (current) lines.push(current);
         current = word;
-        if (lines.length >= maxLines) return null;
+        if (strict && lines.length >= maxLines) return null;
       }
     }
     if (current) lines.push(current);
-    if (lines.length > maxLines) return null;
-    if (lines.some((line) => ctx.measureText(line).width > maxWidth)) return null;
+    if (strict) {
+      if (lines.length > maxLines) return null;
+      if (lines.some((line) => ctx.measureText(line).width > maxWidth)) return null;
+    }
     return lines;
   };
 
   for (let size = maxSize; size >= minSize; size -= 1) {
-    const fitted = buildLines(size);
+    const fitted = buildLines(size, true);
     if (fitted) {
       return { fontSize: size, lines: fitted };
     }
   }
 
-  // At minSize, still wrap cleanly without cutting words mid-word
-  ctx.font = `${weight} ${minSize}px ${FONT_FAMILY}`;
-  const fallback: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (ctx.measureText(candidate).width <= maxWidth || !current) {
-      current = candidate;
-    } else if (fallback.length + 1 < maxLines) {
-      fallback.push(current);
-      current = word;
-    } else {
-      current = candidate;
-    }
-  }
-  if (current) fallback.push(current);
-  return { fontSize: minSize, lines: fallback };
+  return { fontSize: minSize, lines: buildLines(minSize, false) ?? [''] };
 }
 
 function drawImageCover(

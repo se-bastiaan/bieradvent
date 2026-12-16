@@ -29,8 +29,6 @@ export interface TastingProfile {
   mostUsedTag: TastingTagCount | null;
   topTags: TastingTagCount[];
   topCombination: TastingTagCombination | null;
-  totalTagsCount: number;
-  uniqueTagsCount: number;
 }
 
 export interface CommunityHighlightBeer {
@@ -45,7 +43,6 @@ export interface DivisiveBeer {
   standardDeviation: number;
   minScore: number;
   maxScore: number;
-  scoreRangeFormatted: string; // e.g. "4,0 → 9,5"
   totalRatings: number;
   userScore?: number;
 }
@@ -59,13 +56,10 @@ export interface TimingExtremeBeer {
 }
 
 export interface PunctualityStats {
-  medianDiffMs: number;
-  medianDiffHours: number;
   formattedDuration: string;
   classification: PunctualityClassification;
   fastest: TimingExtremeBeer | null;
   slowest: TimingExtremeBeer | null;
-  comparableBeersCount: number;
 }
 
 export type GenerosityClassification = 'generous' | 'critical' | 'balanced' | 'no_data';
@@ -88,25 +82,9 @@ export interface BeerAgeStats {
   traits: string[];
 }
 
-export type SoulColourTier =
-  | 'bleek'
-  | 'stro'
-  | 'lichtblond'
-  | 'blond'
-  | 'geel'
-  | 'goud'
-  | 'amber'
-  | 'koper'
-  | 'bruin'
-  | 'roodbruin'
-  | 'donkerbruin'
-  | 'zeer-donkerbruin'
-  | 'zwart';
-
 export interface SoulColourStats {
   ebc: number;
   hex: string;
-  tier: SoulColourTier;
   colourName: string;
   vibeLabel: string;
   description: string;
@@ -141,12 +119,10 @@ export interface DailyBeerCount {
 }
 
 export interface DailyPaceStats {
-  activeDays: number;
   averagePerActiveDay: number;
   maxBeersInOneDay: number;
   peakDays: DailyBeerCount[];
   multiBeerDays: DailyBeerCount[];
-  multiBeerDaysCount: number;
 }
 
 export interface SharedFavoriteBeer {
@@ -158,7 +134,6 @@ export interface SharedFavoriteBeer {
 export interface BeerBuddyStats {
   userId: string;
   userName: string;
-  userAvatar?: string;
   matchPercentage: number;
   averageScoreDiff: number;
   sharedBeersCount: number;

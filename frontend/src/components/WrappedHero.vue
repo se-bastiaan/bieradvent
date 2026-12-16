@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
-import { getWrappedYear } from '@/services/wrapped';
+import { getWrappedYear } from '@/services/dates';
 import { SparklesIcon } from '@heroicons/vue/24/outline';
 
 const beersStore = useBeersStore();

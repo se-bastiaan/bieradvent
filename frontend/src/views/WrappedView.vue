@@ -126,11 +126,6 @@ const activeSlideParam = computed(() => {
 });
 
 function handleSlideChange(slideId: string) {
-  if (slideId === 'summary') {
-    void prepareShareAsset().catch(() => {
-      // Ignore background pre-generation failure; shareImage() handles fallback on tap
-    });
-  }
   const nextSlide = slideId === 'intro' ? undefined : slideId;
   if (route.params.slide === (nextSlide ?? '') || (!route.params.slide && !nextSlide)) {
     return;
@@ -271,25 +266,12 @@ async function shareImage() {
   isSharingImage.value = true;
 
   try {
-    // Use pre-generated File synchronously when ready so iOS/Android preserve the tap gesture for navigator.share()
-    const ready = preparedShareAsset.value;
-    if (ready && canNativeShareFile(ready.file)) {
+    // Prefer pre-generated File when ready so iOS/Android preserve the tap gesture for navigator.share()
+    const asset = preparedShareAsset.value ?? (await prepareShareAsset());
+
+    if (canNativeShareFile(asset.file)) {
       try {
         // Share image file only so Instagram & WhatsApp stay visible in mobile share sheets
-        await navigator.share({ files: [ready.file] });
-        setTransientFeedback('Gedeeld! 🎉');
-        return;
-      } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return;
-        }
-      }
-    }
-
-    const asset = ready ?? (await prepareShareAsset());
-
-    if (!ready && canNativeShareFile(asset.file)) {
-      try {
         await navigator.share({ files: [asset.file] });
         setTransientFeedback('Gedeeld! 🎉');
         return;

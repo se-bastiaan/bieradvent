@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { formatScore } from '@/services/wrapped';
+import { prefersReducedMotion } from '@/services/motion';
 
 const props = withDefaults(
   defineProps<{
@@ -24,16 +25,11 @@ const displayValue = ref(props.value);
 let frameId: number | null = null;
 
 function shouldSkipAnimation(): boolean {
-  if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
-    return true;
-  }
-  if (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return true;
-  }
-  return false;
+  return (
+    typeof window === 'undefined' ||
+    typeof window.requestAnimationFrame !== 'function' ||
+    prefersReducedMotion()
+  );
 }
 
 function stopAnimation() {

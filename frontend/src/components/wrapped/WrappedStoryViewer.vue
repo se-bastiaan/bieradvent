@@ -128,6 +128,41 @@
               </div>
             </div>
 
+            <!-- CHAPTER OPENERS (Shared) -->
+            <div v-else-if="chapterOpener" class="text-center space-y-6 max-w-md mx-auto py-6">
+              <div class="relative inline-block mx-auto story-step-1">
+                <div
+                  class="absolute inset-0 -m-4 rounded-full blur-2xl pointer-events-none"
+                  :class="chapterOpener.glowClass"
+                ></div>
+                <HedgehogIcon
+                  v-if="chapterOpener.pose"
+                  :pose="chapterOpener.pose"
+                  class="relative w-24 h-24 sm:w-28 sm:h-28"
+                />
+                <BeerCheersIcon v-else class="relative" />
+              </div>
+
+              <div class="space-y-3 story-step-2">
+                <span
+                  class="text-xs font-black uppercase tracking-[0.2em] block"
+                  :class="chapterOpener.kickerClass"
+                >
+                  {{ chapterOpener.kicker }}
+                </span>
+                <h3
+                  class="font-black text-white leading-tight"
+                  :class="chapterOpener.headlineClass"
+                >
+                  {{ chapterOpener.headline }}
+                </h3>
+              </div>
+
+              <p class="text-sm sm:text-base story-step-3" :class="chapterOpener.subClass">
+                {{ chapterOpener.subText }}
+              </p>
+            </div>
+
             <!-- HOOFDSTUK 1: JOUW SMAAK -->
             <WrappedTasteChapter
               v-else-if="slideMeta.chapter === 'taste'"
@@ -223,6 +258,7 @@ import { buildWrappedStoryCopy } from '@/services/wrappedStory';
 import { brandConfig } from '@/services/brand';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BeerCheersIcon from './animations/BeerCheersIcon.vue';
 import BeerBubblesBackdrop from './animations/BeerBubblesBackdrop.vue';
 import BeerPourFill from './animations/BeerPourFill.vue';
 import GoldenRaysBackdrop from './animations/GoldenRaysBackdrop.vue';
@@ -402,6 +438,46 @@ const slideMeta = computed(() => SLIDE_META[activeSlide.value]);
 const activeChapter = computed(() =>
   slideMeta.value.chapter ? CHAPTER_META[slideMeta.value.chapter] : null,
 );
+
+const chapterOpener = computed(() => {
+  if (activeSlide.value === 'chapter-taste') {
+    return {
+      pose: 'tasting' as const,
+      glowClass: 'bg-amber-400/20',
+      kickerClass: 'text-amber-300',
+      headlineClass: 'text-2xl sm:text-4xl',
+      subClass: 'font-bold text-amber-300',
+      kicker: storyCopy.value.tasteChapter.kicker,
+      headline: storyCopy.value.tasteChapter.headline,
+      subText: storyCopy.value.tasteChapter.teaser,
+    };
+  }
+  if (activeSlide.value === 'chapter-journey') {
+    return {
+      pose: 'advent-box' as const,
+      glowClass: 'bg-emerald-400/20',
+      kickerClass: 'text-emerald-300',
+      headlineClass: 'text-2xl sm:text-4xl',
+      subClass: 'font-bold text-amber-300',
+      kicker: storyCopy.value.journeyOpener.kicker,
+      headline: storyCopy.value.journeyOpener.headline,
+      subText: storyCopy.value.journeyOpener.teaser,
+    };
+  }
+  if (activeSlide.value === 'chapter-group') {
+    return {
+      pose: null,
+      glowClass: 'bg-indigo-400/20',
+      kickerClass: 'text-indigo-300',
+      headlineClass: 'text-3xl sm:text-4xl',
+      subClass: 'text-base-content/80 leading-relaxed',
+      kicker: storyCopy.value.groupOpener.kicker,
+      headline: storyCopy.value.groupOpener.headline,
+      subText: storyCopy.value.groupOpener.body,
+    };
+  }
+  return null;
+});
 
 const ambientGlow = computed(() => {
   const glow = TONE_GLOW[slideMeta.value.tone ?? 'amber'];

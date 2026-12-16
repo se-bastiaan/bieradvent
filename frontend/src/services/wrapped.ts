@@ -18,7 +18,6 @@ import type {
   BeerAgeStats,
   BeerAgeVibe,
   SoulColourStats,
-  SoulColourTier,
   AdventDayTile,
   EarliestBeerStats,
   DailyBeerCount,
@@ -36,8 +35,6 @@ import {
 } from '@/services/dates';
 import { convertEbcToHex } from '@/services/ebcColor';
 import { brandConfig } from '@/services/brand';
-
-export { getWrappedYear };
 
 /**
  * Format numeric score with Dutch comma separator (e.g. 8.7 -> "8,7").
@@ -297,95 +294,94 @@ export function calculateSoulColour(
     Math.max(5, Math.min(95, Math.pow(clampedForScale / 120, 0.65) * 100)),
   );
 
-  let tier: SoulColourTier;
-  let colourName: string;
-  let vibeLabel: string;
-  let description: string;
+  const SOUL_COLOUR_TIERS: Array<[number, string, string, string]> = [
+    [
+      4,
+      'Parelend Bleek',
+      'Ultralicht & Fris',
+      'Een vederlichte bierziel: kraakhelder, subtiel en zo verfrissend als een eerste zomerse bries.',
+    ],
+    [
+      6,
+      'Helder Strogeel',
+      'Licht & Knisperend',
+      'Jouw bierziel is puur en knisperend — jij straalt het meest bij lichte bieren waar de zon doorheen schijnt.',
+    ],
+    [
+      8,
+      'Zomers Lichtblond',
+      'Zonnig & Speels',
+      'Een zonnige, lichtvoetige bierziel: speels, dorstlessend en altijd in voor een fris glas.',
+    ],
+    [
+      12,
+      'Zonnig Goudblond',
+      'Blond & Sprankelend',
+      'Jouw bierziel heeft een klassieke gouden glans: toegankelijke toppers en levendige hoppen laten je stralen.',
+    ],
+    [
+      20,
+      'Stralend Zonnegoud',
+      'Fris & Fruitig',
+      'Een levendige, aromatische bierziel: precies de sweet spot waar fris fruit en volle smaak samenkomen.',
+    ],
+    [
+      25,
+      'Warm Honinggoud',
+      'Vol & Fruitig',
+      'Jouw bierziel gloeit warm goud — altijd op zoek naar de perfecte balans tussen zacht fruit en rijke smaak.',
+    ],
+    [
+      30,
+      'Koperen Amber',
+      'Amber & Kruidig',
+      'Een warme bierziel vol karakter: karamel en gloed, precies op de grens tussen soepel en stevig.',
+    ],
+    [
+      35,
+      'Vurig Koperrood',
+      'Warm & Moutig',
+      'Jouw bierziel heeft pit en vuur: diepe kopertinten, kruidige warmte en bieren met een eigen wil.',
+    ],
+    [
+      40,
+      'Geroosterd Hazelnootbruin',
+      'Zacht & Karamel',
+      'Een aardse, warme bierziel: geroosterde mout, zachte karamel en een ronde body zijn helemaal jouw thuis.',
+    ],
+    [
+      50,
+      'Gloeiend Robijnrood',
+      'Rijk & Robijn',
+      'Jouw bierziel kleurt diep robijn — vol body, rijp donker fruit en een karakter waar je niet omheen kunt.',
+    ],
+    [
+      60,
+      'Diep Kastanjebruin',
+      'Vol & Verwarmend',
+      'Een rustige, doorgewinterde bierziel: toffee, gedroogd fruit en een lange afdronk waar je echt voor gaat zitten.',
+    ],
+    [
+      119,
+      'Gebrand Espresso',
+      'Donker & Geroosterd',
+      'Jouw bierziel neigt naar het donkere spectrum: cacao, espresso en fluweelzachte diepte maken jou het gelukkigst.',
+    ],
+    [
+      Infinity,
+      'Fluwelen Nachtzwart',
+      'Pikzwart & Intens',
+      'Een mysterieuze, intense bierziel — ondoorgrondelijk donker en helemaal thuis bij zware stouts en grote klassiekers.',
+    ],
+  ];
 
-  if (ebc <= 4) {
-    tier = 'bleek';
-    colourName = 'Parelend Bleek';
-    vibeLabel = 'Ultralicht & Fris';
-    description =
-      'Een vederlichte bierziel: kraakhelder, subtiel en zo verfrissend als een eerste zomerse bries.';
-  } else if (ebc <= 6) {
-    tier = 'stro';
-    colourName = 'Helder Strogeel';
-    vibeLabel = 'Licht & Knisperend';
-    description =
-      'Jouw bierziel is puur en knisperend — jij straalt het meest bij lichte bieren waar de zon doorheen schijnt.';
-  } else if (ebc <= 8) {
-    tier = 'lichtblond';
-    colourName = 'Zomers Lichtblond';
-    vibeLabel = 'Zonnig & Speels';
-    description =
-      'Een zonnige, lichtvoetige bierziel: speels, dorstlessend en altijd in voor een fris glas.';
-  } else if (ebc <= 12) {
-    tier = 'blond';
-    colourName = 'Zonnig Goudblond';
-    vibeLabel = 'Blond & Sprankelend';
-    description =
-      'Jouw bierziel heeft een klassieke gouden glans: toegankelijke toppers en levendige hoppen laten je stralen.';
-  } else if (ebc <= 20) {
-    tier = 'geel';
-    colourName = 'Stralend Zonnegoud';
-    vibeLabel = 'Fris & Fruitig';
-    description =
-      'Een levendige, aromatische bierziel: precies de sweet spot waar fris fruit en volle smaak samenkomen.';
-  } else if (ebc <= 25) {
-    tier = 'goud';
-    colourName = 'Warm Honinggoud';
-    vibeLabel = 'Vol & Fruitig';
-    description =
-      'Jouw bierziel gloeit warm goud — altijd op zoek naar de perfecte balans tussen zacht fruit en rijke smaak.';
-  } else if (ebc <= 30) {
-    tier = 'amber';
-    colourName = 'Koperen Amber';
-    vibeLabel = 'Amber & Kruidig';
-    description =
-      'Een warme bierziel vol karakter: karamel en gloed, precies op de grens tussen soepel en stevig.';
-  } else if (ebc <= 35) {
-    tier = 'koper';
-    colourName = 'Vurig Koperrood';
-    vibeLabel = 'Warm & Moutig';
-    description =
-      'Jouw bierziel heeft pit en vuur: diepe kopertinten, kruidige warmte en bieren met een eigen wil.';
-  } else if (ebc <= 40) {
-    tier = 'bruin';
-    colourName = 'Geroosterd Hazelnootbruin';
-    vibeLabel = 'Zacht & Karamel';
-    description =
-      'Een aardse, warme bierziel: geroosterde mout, zachte karamel en een ronde body zijn helemaal jouw thuis.';
-  } else if (ebc <= 50) {
-    tier = 'roodbruin';
-    colourName = 'Gloeiend Robijnrood';
-    vibeLabel = 'Rijk & Robijn';
-    description =
-      'Jouw bierziel kleurt diep robijn — vol body, rijp donker fruit en een karakter waar je niet omheen kunt.';
-  } else if (ebc <= 60) {
-    tier = 'donkerbruin';
-    colourName = 'Diep Kastanjebruin';
-    vibeLabel = 'Vol & Verwarmend';
-    description =
-      'Een rustige, doorgewinterde bierziel: toffee, gedroogd fruit en een lange afdronk waar je echt voor gaat zitten.';
-  } else if (ebc < 120) {
-    tier = 'zeer-donkerbruin';
-    colourName = 'Gebrand Espresso';
-    vibeLabel = 'Donker & Geroosterd';
-    description =
-      'Jouw bierziel neigt naar het donkere spectrum: cacao, espresso en fluweelzachte diepte maken jou het gelukkigst.';
-  } else {
-    tier = 'zwart';
-    colourName = 'Fluwelen Nachtzwart';
-    vibeLabel = 'Pikzwart & Intens';
-    description =
-      'Een mysterieuze, intense bierziel — ondoorgrondelijk donker en helemaal thuis bij zware stouts en grote klassiekers.';
-  }
+  const [, colourName, vibeLabel, description] =
+    SOUL_COLOUR_TIERS.find(([maxEbc]) => ebc <= maxEbc) ??
+    SOUL_COLOUR_TIERS[SOUL_COLOUR_TIERS.length - 1];
 
   return {
     ebc,
     hex,
-    tier,
     colourName,
     vibeLabel,
     description,
@@ -483,25 +479,30 @@ export function calculateBeerAge(
     traits.push(commentTrait);
   }
 
-  let personaTitle: string;
-  let personaDescription: string;
-  if (age <= 29) {
-    personaTitle = 'Moderne Craft-Ontdekker';
-    personaDescription =
-      'Fris, hoppig en vooruitstrevend: jouw smaak zit midden in de nieuwe generatie speciaalbier.';
-  } else if (age <= 44) {
-    personaTitle = 'Evenwichtige Bierliefhebber';
-    personaDescription =
-      'Je schakelt moeiteloos tussen moderne hopbommen en rijke, ambachtelijke klassiekers.';
-  } else if (age <= 60) {
-    personaTitle = 'Doorgewinterde Genieter';
-    personaDescription =
-      'Volle smaken, karakter en diepgang: jij waardeert bieren waar je echt even voor gaat zitten.';
-  } else {
-    personaTitle = 'Klassieke Kloosterkenner';
-    personaDescription =
-      'De ziel van een echte traditiebewaker: zware, complexe en rijke bieren zijn helemaal jouw ding.';
-  }
+  const AGE_PERSONAS: Array<[number, string, string]> = [
+    [
+      29,
+      'Moderne Craft-Ontdekker',
+      'Fris, hoppig en vooruitstrevend: jouw smaak zit midden in de nieuwe generatie speciaalbier.',
+    ],
+    [
+      44,
+      'Evenwichtige Bierliefhebber',
+      'Je schakelt moeiteloos tussen moderne hopbommen en rijke, ambachtelijke klassiekers.',
+    ],
+    [
+      60,
+      'Doorgewinterde Genieter',
+      'Volle smaken, karakter en diepgang: jij waardeert bieren waar je echt even voor gaat zitten.',
+    ],
+    [
+      Infinity,
+      'Klassieke Kloosterkenner',
+      'De ziel van een echte traditiebewaker: zware, complexe en rijke bieren zijn helemaal jouw ding.',
+    ],
+  ];
+  const [, personaTitle, personaDescription] =
+    AGE_PERSONAS.find(([maxAge]) => age <= maxAge) ?? AGE_PERSONAS[AGE_PERSONAS.length - 1];
 
   return {
     age,
@@ -551,27 +552,20 @@ export function calculateEarliestBeer(
   const formattedTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   const formattedDate = formatDate(earliest.review.created);
 
-  let label: string;
-  let subtitle: string;
-  if (hour < 6) {
-    label = 'Nachtbraker 🌙';
-    subtitle = 'Direct na middernacht al aan het bier — kon je niet wachten tot morgen?';
-  } else if (hour < 12) {
-    label = 'Ochtendbiertje ☀️';
-    subtitle = 'Het is ergens ter wereld al vijf uur!';
-  } else if (hour < 15) {
-    label = 'Lunchbiertje 🥪';
-    subtitle = 'Waarom wachten tot de borrel als het middag is?';
-  } else if (hour < 17) {
-    label = 'Vroege borrel 🕓';
-    subtitle = 'Heerlijke vrijdagmiddagborrel-vibes!';
-  } else if (hour < 20) {
-    label = 'Keurig op borreltijd 🍻';
-    subtitle = 'Precies op het juiste moment opengetrokken.';
-  } else {
-    label = 'Avondproever 🕯️';
-    subtitle = 'Jij bewaart je biertjes rustig voor de avond.';
-  }
+  const EARLIEST_SLOTS: Array<[number, string, string]> = [
+    [
+      6,
+      'Nachtbraker 🌙',
+      'Direct na middernacht al aan het bier — kon je niet wachten tot morgen?',
+    ],
+    [12, 'Ochtendbiertje ☀️', 'Het is ergens ter wereld al vijf uur!'],
+    [15, 'Lunchbiertje 🥪', 'Waarom wachten tot de borrel als het middag is?'],
+    [17, 'Vroege borrel 🕓', 'Heerlijke vrijdagmiddagborrel-vibes!'],
+    [20, 'Keurig op borreltijd 🍻', 'Precies op het juiste moment opengetrokken.'],
+    [Infinity, 'Avondproever 🕯️', 'Jij bewaart je biertjes rustig voor de avond.'],
+  ];
+  const [, label, subtitle] =
+    EARLIEST_SLOTS.find(([maxHour]) => hour < maxHour) ?? EARLIEST_SLOTS[EARLIEST_SLOTS.length - 1];
 
   return {
     beer: earliest.beer,
@@ -621,8 +615,7 @@ export function calculateDailyPace(
   });
 
   const totalCountedBeers = dailyCounts.reduce((sum, d) => sum + d.count, 0);
-  const activeDays = dailyCounts.length;
-  const averagePerActiveDay = totalCountedBeers / activeDays;
+  const averagePerActiveDay = totalCountedBeers / dailyCounts.length;
   const maxBeersInOneDay = Math.max(...dailyCounts.map((d) => d.count));
 
   const peakDays = dailyCounts
@@ -637,12 +630,10 @@ export function calculateDailyPace(
     });
 
   return {
-    activeDays,
     averagePerActiveDay,
     maxBeersInOneDay,
     peakDays,
     multiBeerDays,
-    multiBeerDaysCount: multiBeerDays.length,
   };
 }
 
@@ -672,7 +663,6 @@ export function calculateBeerBuddy(
   interface CandidateAccum {
     userId: string;
     userName: string;
-    userAvatar?: string;
     shared: Array<{
       beer: Beer;
       userScore: number;
@@ -704,16 +694,10 @@ export function calculateBeerBuddy(
         candidatesByUser[otherReview.user] = {
           userId: otherReview.user,
           userName: otherReview.userName || 'Proever',
-          userAvatar: otherReview.userAvatar,
           shared: [],
         };
-      } else {
-        if (!candidatesByUser[otherReview.user].userName && otherReview.userName) {
-          candidatesByUser[otherReview.user].userName = otherReview.userName;
-        }
-        if (!candidatesByUser[otherReview.user].userAvatar && otherReview.userAvatar) {
-          candidatesByUser[otherReview.user].userAvatar = otherReview.userAvatar;
-        }
+      } else if (!candidatesByUser[otherReview.user].userName && otherReview.userName) {
+        candidatesByUser[otherReview.user].userName = otherReview.userName;
       }
 
       candidatesByUser[otherReview.user].shared.push({
@@ -755,7 +739,6 @@ export function calculateBeerBuddy(
       return {
         userId: c.userId,
         userName: c.userName,
-        userAvatar: c.userAvatar,
         mae,
         matchPercentage,
         sharedBeersCount: c.shared.length,
@@ -781,7 +764,6 @@ export function calculateBeerBuddy(
   return {
     userId: best.userId,
     userName: best.userName,
-    userAvatar: best.userAvatar,
     matchPercentage: best.matchPercentage,
     averageScoreDiff: best.mae,
     sharedBeersCount: best.sharedBeersCount,
@@ -820,6 +802,16 @@ export function calculateWrappedStats(
       reviewedBeersCount
     : 0;
 
+  const communityStatsByBeer = new Map<string, ReturnType<typeof getBeerCommunityStats>>();
+  const getCachedCommunityStats = (beerId: string) => {
+    let cached = communityStatsByBeer.get(beerId);
+    if (!cached) {
+      cached = getBeerCommunityStats(allReviewsByBeer, beerId);
+      communityStatsByBeer.set(beerId, cached);
+    }
+    return cached;
+  };
+
   // 3. User Top 5
   // Deterministic tie-breaking:
   // 1. User score descending
@@ -831,8 +823,8 @@ export function calculateWrappedStats(
       const scoreDiff = Number(b.review.score) - Number(a.review.score);
       if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
 
-      const commA = getBeerCommunityStats(allReviewsByBeer, a.beer.id).average;
-      const commB = getBeerCommunityStats(allReviewsByBeer, b.beer.id).average;
+      const commA = getCachedCommunityStats(a.beer.id).average;
+      const commB = getCachedCommunityStats(b.beer.id).average;
       if (Math.abs(commB - commA) > 0.001) return commB - commA;
 
       const dateComp = (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
@@ -842,7 +834,7 @@ export function calculateWrappedStats(
     })
     .slice(0, 5)
     .map((item, index) => {
-      const commAvg = getBeerCommunityStats(allReviewsByBeer, item.beer.id).average;
+      const commAvg = getCachedCommunityStats(item.beer.id).average;
       const userScore = Number(item.review.score);
       return {
         rank: index + 1,
@@ -865,8 +857,8 @@ export function calculateWrappedStats(
       const scoreDiff = Number(a.review.score) - Number(b.review.score);
       if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
 
-      const commA = getBeerCommunityStats(allReviewsByBeer, a.beer.id).average;
-      const commB = getBeerCommunityStats(allReviewsByBeer, b.beer.id).average;
+      const commA = getCachedCommunityStats(a.beer.id).average;
+      const commB = getCachedCommunityStats(b.beer.id).average;
       if (Math.abs(commA - commB) > 0.001) return commA - commB;
 
       const dateComp = (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
@@ -876,7 +868,7 @@ export function calculateWrappedStats(
     });
 
     const lowestItem = sortedLowest[0];
-    const commAvg = getBeerCommunityStats(allReviewsByBeer, lowestItem.beer.id).average;
+    const commAvg = getCachedCommunityStats(lowestItem.beer.id).average;
     lowestRated = {
       beer: lowestItem.beer,
       userScore: Number(lowestItem.review.score),
@@ -887,35 +879,27 @@ export function calculateWrappedStats(
   // 5. Tasting Profile (from user's taste_aroma field)
   const tagCountsMap: Record<string, number> = {};
   const pairCountsMap: Record<string, { tags: [string, string]; count: number }> = {};
-  let totalTagsMentioned = 0;
   let userReviewsWithTagsCount = 0;
 
   userReviewedBeers.forEach(({ review }) => {
-    if (!review.taste_aroma) return;
-    const tags = review.taste_aroma
-      .split(',')
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0);
+    const uniqueTagsInReview = Array.from(parseTasteTags(review.taste_aroma));
+    if (uniqueTagsInReview.length === 0) return;
 
-    if (tags.length > 0) {
-      userReviewsWithTagsCount++;
-      const uniqueTagsInReview = Array.from(new Set(tags));
-      uniqueTagsInReview.forEach((tag) => {
-        tagCountsMap[tag] = (tagCountsMap[tag] || 0) + 1;
-        totalTagsMentioned++;
-      });
+    userReviewsWithTagsCount++;
+    uniqueTagsInReview.forEach((tag) => {
+      tagCountsMap[tag] = (tagCountsMap[tag] || 0) + 1;
+    });
 
-      // Track pair combinations
-      if (uniqueTagsInReview.length >= 2) {
-        for (let i = 0; i < uniqueTagsInReview.length; i++) {
-          for (let j = i + 1; j < uniqueTagsInReview.length; j++) {
-            const pair = [uniqueTagsInReview[i], uniqueTagsInReview[j]].sort() as [string, string];
-            const key = `${pair[0]}|||${pair[1]}`;
-            if (!pairCountsMap[key]) {
-              pairCountsMap[key] = { tags: pair, count: 0 };
-            }
-            pairCountsMap[key].count++;
+    // Track pair combinations
+    if (uniqueTagsInReview.length >= 2) {
+      for (let i = 0; i < uniqueTagsInReview.length; i++) {
+        for (let j = i + 1; j < uniqueTagsInReview.length; j++) {
+          const pair = [uniqueTagsInReview[i], uniqueTagsInReview[j]].sort() as [string, string];
+          const key = `${pair[0]}|||${pair[1]}`;
+          if (!pairCountsMap[key]) {
+            pairCountsMap[key] = { tags: pair, count: 0 };
           }
+          pairCountsMap[key].count++;
         }
       }
     }
@@ -949,8 +933,6 @@ export function calculateWrappedStats(
     mostUsedTag,
     topTags,
     topCombination,
-    totalTagsCount: totalTagsMentioned,
-    uniqueTagsCount: sortedTags.length,
   };
 
   // 6 & 7. Community Favorite & Least Favorite (require >= 3 ratings)
@@ -960,7 +942,7 @@ export function calculateWrappedStats(
   }> = [];
 
   beers.forEach((beer) => {
-    const stats = getBeerCommunityStats(allReviewsByBeer, beer.id);
+    const stats = getCachedCommunityStats(beer.id);
     if (stats.count >= 3) {
       beersWithMin3Ratings.push({ beer, stats });
     }
@@ -1020,7 +1002,6 @@ export function calculateWrappedStats(
         standardDeviation: stdDev,
         minScore,
         maxScore,
-        scoreRangeFormatted: `${formatScore(minScore)} → ${formatScore(maxScore)}`,
         totalRatings: item.stats.count,
         ...(divUserRev && typeof divUserRev.score === 'number' && !isNaN(divUserRev.score)
           ? { userScore: Number(divUserRev.score) }
@@ -1067,18 +1048,14 @@ export function calculateWrappedStats(
   let punctuality: PunctualityStats;
   if (punctualityDiffs.length === 0) {
     punctuality = {
-      medianDiffMs: 0,
-      medianDiffHours: 0,
       formattedDuration: 'Geen vergelijkbare data',
       classification: 'insufficient_data',
       fastest: null,
       slowest: null,
-      comparableBeersCount: 0,
     };
   } else {
     const diffValues = punctualityDiffs.map((p) => p.diffMs);
     const medianDiffMs = calculateMedian(diffValues);
-    const medianDiffHours = medianDiffMs / (1000 * 60 * 60);
 
     const classification: PunctualityClassification = medianDiffMs <= 0 ? 'early' : 'late';
 
@@ -1103,13 +1080,10 @@ export function calculateWrappedStats(
     };
 
     punctuality = {
-      medianDiffMs,
-      medianDiffHours,
       formattedDuration,
       classification,
       fastest: furthestAhead,
       slowest: furthestBehind,
-      comparableBeersCount: punctualityDiffs.length,
     };
   }
 

@@ -1,29 +1,6 @@
 <template>
-  <!-- HOOFDSTUK 2 OPENER: JOUW REIS -->
-  <div v-if="slide === 'chapter-journey'" class="text-center space-y-6 max-w-md mx-auto py-6">
-    <div class="relative inline-block mx-auto story-step-1">
-      <div
-        class="absolute inset-0 -m-4 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none"
-      ></div>
-      <HedgehogIcon pose="advent-box" class="relative w-24 h-24 sm:w-28 sm:h-28" />
-    </div>
-
-    <div class="space-y-3 story-step-2">
-      <span class="text-xs font-black uppercase tracking-[0.2em] text-emerald-300 block">
-        {{ storyCopy.journeyOpener.kicker }}
-      </span>
-      <h3 class="text-2xl sm:text-4xl font-black text-white leading-tight">
-        {{ storyCopy.journeyOpener.headline }}
-      </h3>
-    </div>
-
-    <p class="text-sm sm:text-base font-bold text-amber-300 story-step-3">
-      {{ storyCopy.journeyOpener.teaser }}
-    </p>
-  </div>
-
   <!-- HOOFDSTUK 2: ADVENT STREAK -->
-  <div v-else-if="slide === 'advent-streak'" class="text-center space-y-5 max-w-md mx-auto">
+  <div v-if="slide === 'advent-streak'" class="text-center space-y-5 max-w-md mx-auto">
     <div class="space-y-1 story-step-1">
       <AnimatedFlameIcon v-if="!stats.isWareAdventist" />
       <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">
