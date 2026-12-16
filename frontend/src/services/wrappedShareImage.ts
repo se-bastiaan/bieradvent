@@ -10,7 +10,10 @@ export interface WrappedShareImageOptions {
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
-const FONT_FAMILY = "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+const FONT_FAMILY =
+  "'Plus Jakarta Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+const HEADING_FONT_FAMILY =
+  "'Outfit Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif";
 
 function loadImage(src: string, timeoutMs = 4000): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -90,12 +93,13 @@ function layoutWrappedText(
   minSize: number,
   maxWidth: number,
   maxLines: number,
+  fontFamily = FONT_FAMILY,
 ): { fontSize: number; lines: string[] } {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return { fontSize: maxSize, lines: [''] };
 
   const buildLines = (size: number, strict: boolean): string[] | null => {
-    ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
     const lines: string[] = [];
     let current = '';
 
@@ -260,7 +264,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   ctx.fillText('OFFICIËLE TERUGBLIK', padX, 128);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `900 58px ${FONT_FAMILY}`;
+  ctx.font = `900 58px ${HEADING_FONT_FAMILY}`;
   ctx.fillText(`${brandConfig.shortName} Wrapped ${stats.year}`, padX, 194);
 
   ctx.fillStyle = '#d6d3d1';
@@ -442,9 +446,18 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
     ctx.fillText('JOUW #1 FAVORIETE BIER', textStartX, topCardY + 52);
 
     // #1 Beer name: adaptive 1-2 lines, never truncated
-    const titleLayout = layoutWrappedText(ctx, topBeer.beer.name, 900, 38, 24, availW, 2);
+    const titleLayout = layoutWrappedText(
+      ctx,
+      topBeer.beer.name,
+      900,
+      38,
+      24,
+      availW,
+      2,
+      HEADING_FONT_FAMILY,
+    );
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${titleLayout.fontSize}px ${FONT_FAMILY}`;
+    ctx.font = `900 ${titleLayout.fontSize}px ${HEADING_FONT_FAMILY}`;
     const titleLineH = Math.round(titleLayout.fontSize * 1.15);
     titleLayout.lines.forEach((line, idx) => {
       ctx.fillText(line, textStartX, topCardY + 94 + idx * titleLineH);
@@ -551,7 +564,16 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       const swatchReserve = item.swatchHex ? 46 : 0;
       const maxTextW = w - 56 - swatchReserve;
 
-      const titleLayout = layoutWrappedText(ctx, item.title, 900, 30, 20, maxTextW, 2);
+      const titleLayout = layoutWrappedText(
+        ctx,
+        item.title,
+        900,
+        30,
+        20,
+        maxTextW,
+        2,
+        HEADING_FONT_FAMILY,
+      );
       const titleLineH = Math.round(titleLayout.fontSize * 1.15);
       const subSize = fitSingleLineFont(ctx, item.sub, 600, 19, 14, maxTextW);
 
@@ -575,7 +597,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       ctx.fillText(item.kicker, textX, startY);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${titleLayout.fontSize}px ${FONT_FAMILY}`;
+      ctx.font = `900 ${titleLayout.fontSize}px ${HEADING_FONT_FAMILY}`;
       titleLayout.lines.forEach((line, lIdx) => {
         ctx.fillText(line, textX, startY + 34 + lIdx * titleLineH);
       });
