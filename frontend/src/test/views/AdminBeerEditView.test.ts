@@ -29,10 +29,6 @@ describe('AdminBeerEditView.vue', () => {
     return mount(AdminBeerEditView, {
       global: {
         stubs: {
-          'router-link': {
-            props: ['to'],
-            template: '<a :href="to"><slot /></a>',
-          },
           WysiwygEditor: {
             props: ['modelValue'],
             template: '<div class="wysiwyg-stub" />',
@@ -196,10 +192,6 @@ describe('AdminBeerEditView.vue', () => {
 
     const wrapper = mountView();
     await new Promise((r) => setTimeout(r, 0));
-
-    const dialog = wrapper.find('dialog').element as HTMLDialogElement;
-    dialog.showModal = vi.fn();
-    dialog.close = vi.fn();
 
     await wrapper.find('button.btn-outline.btn-error').trigger('click');
     await wrapper.find('dialog button.btn-error').trigger('click');

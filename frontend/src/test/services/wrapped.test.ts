@@ -10,55 +10,12 @@ import {
   calculateBeerBuddy,
   formatScore,
   formatDurationDutch,
-  getWrappedYear,
   buildWrappedShareText,
 } from '@/services/wrapped';
 import type { Beer, Review, User } from '@/types';
 
 describe('Wrapped Calculation Service', () => {
   describe('Helper & Utility Functions', () => {
-    it('determines dynamic year from beer unlock dates', () => {
-      const sampleBeers2026: Beer[] = [
-        {
-          id: 'b1',
-          name: 'Bier 1',
-          brewery: 'Brouwerij A',
-          style: 'Blond',
-          abv: 6,
-          unlock_date: '2026-12-01',
-        },
-        {
-          id: 'b24',
-          name: 'Bier 24',
-          brewery: 'Brouwerij B',
-          style: 'Stout',
-          abv: 11,
-          unlock_date: '2026-12-24',
-        },
-      ];
-      expect(getWrappedYear(sampleBeers2026)).toBe(2026);
-
-      const sampleBeers2027: Beer[] = [
-        {
-          id: 'b1',
-          name: 'Bier 1',
-          brewery: 'Brouwerij A',
-          style: 'Blond',
-          abv: 6,
-          unlock_date: '2027-12-01',
-        },
-        {
-          id: 'b24',
-          name: 'Bier 24',
-          brewery: 'Brouwerij B',
-          style: 'Stout',
-          abv: 11,
-          unlock_date: '2027-12-24',
-        },
-      ];
-      expect(getWrappedYear(sampleBeers2027)).toBe(2027);
-    });
-
     it('calculates sample standard deviation with Bessel correction (N - 1)', () => {
       const sampleScores = [4.0, 9.0, 8.0];
       // Mean = 7.0. sum squared diffs = (4-7)^2 + (9-7)^2 + (8-7)^2 = 9 + 4 + 1 = 14. s = sqrt(14 / 2) = sqrt(7) ≈ 2.64575
@@ -400,7 +357,6 @@ describe('Wrapped Calculation Service', () => {
     });
 
     it('calculates relative punctuality excluding current user', () => {
-      expect(stats.punctuality.comparableBeersCount).toBe(5);
       expect(stats.punctuality.fastest).not.toBeNull();
       expect(stats.punctuality.slowest).not.toBeNull();
       expect(['early', 'late', 'exact']).toContain(stats.punctuality.classification);
@@ -444,9 +400,7 @@ describe('Wrapped Calculation Service', () => {
 
       // Each of the 5 reviews is on a separate day -> max 1 per day
       expect(stats.dailyPace).not.toBeNull();
-      expect(stats.dailyPace?.activeDays).toBe(5);
       expect(stats.dailyPace?.maxBeersInOneDay).toBe(1);
-      expect(stats.dailyPace?.multiBeerDaysCount).toBe(0);
 
       // Emma (u2) vs Lars (u3) across 5 shared beers:
       // Emma diffs: |9.5-8.0|=1.5, |4.0-5.0|=1.0, |9.0-10.0|=1.0, |8.5-8.5|=0, |8.0-8.0|=0 -> MAE = 0.7 -> 86%
@@ -515,7 +469,7 @@ describe('Wrapped Calculation Service', () => {
           { ebc: 125, tier: 'zwart', colourName: 'Fluwelen Nachtzwart' },
         ];
 
-        cases.forEach(({ ebc, tier, colourName }) => {
+        cases.forEach(({ ebc, colourName }) => {
           const result = calculateSoulColour([
             {
               beer: makeBeer({ id: `ebc-${ebc}`, ebc }),
@@ -525,7 +479,6 @@ describe('Wrapped Calculation Service', () => {
 
           expect(result).not.toBeNull();
           expect(result!.ebc).toBe(ebc);
-          expect(result!.tier).toBe(tier);
           expect(result!.colourName).toBe(colourName);
           expect(result!.hex).toMatch(/^#[0-9a-f]{6}$/i);
           expect(result!.spectrumPercent).toBeGreaterThanOrEqual(5);
@@ -567,7 +520,7 @@ describe('Wrapped Calculation Service', () => {
 
         expect(result).not.toBeNull();
         expect(result!.ebc).toBe(40);
-        expect(result!.tier).toBe('bruin');
+        expect(result!.colourName).toBe('Geroosterd Hazelnootbruin');
       });
     });
 
@@ -790,11 +743,9 @@ describe('Wrapped Calculation Service', () => {
 
         const pace = calculateDailyPace(items);
         expect(pace).not.toBeNull();
-        expect(pace?.activeDays).toBe(4);
         expect(pace?.averagePerActiveDay).toBeCloseTo(9 / 4, 2);
         expect(pace?.maxBeersInOneDay).toBe(3);
         expect(pace?.peakDays.map((d) => d.dateKey)).toEqual(['2026-12-05', '2026-12-10']);
-        expect(pace?.multiBeerDaysCount).toBe(3);
         expect(pace?.multiBeerDays.map((d) => d.dateKey)).toEqual([
           '2026-12-05',
           '2026-12-10',

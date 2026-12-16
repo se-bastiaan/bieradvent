@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { generateWrappedShareImage, downloadBlob } from '@/services/wrappedShareImage';
-import { mockBeers } from '../mocks/testData';
-import type { WrappedStats } from '@/types';
+import { makeWrappedStats as makeStats } from '../mocks/testData';
 
 function makeMockCanvasContext() {
   const fillTexts: string[] = [];
@@ -33,74 +32,6 @@ function makeMockCanvasContext() {
     }),
   };
   return { ctx, fillTexts };
-}
-
-function makeStats(overrides: Partial<WrappedStats> = {}): WrappedStats {
-  return {
-    year: 2026,
-    reviewedBeers: 24,
-    totalBeers: 24,
-    averageScore: 8.2,
-    topFive: [
-      { rank: 1, beer: mockBeers[0], userScore: 9.5, communityScore: 8.4, scoreDiff: 1.1 },
-      { rank: 2, beer: mockBeers[1], userScore: 9.0, communityScore: 8.1, scoreDiff: 0.9 },
-      { rank: 3, beer: mockBeers[2], userScore: 8.5, communityScore: 7.9, scoreDiff: 0.6 },
-    ],
-    lowestRated: null,
-    tastingProfile: {
-      mostUsedTag: { tag: 'Citrus', count: 10, percentage: 50 },
-      topTags: [{ tag: 'Citrus', count: 10, percentage: 50 }],
-      topCombination: null,
-      totalTagsCount: 10,
-      uniqueTagsCount: 1,
-    },
-    soulColour: {
-      ebc: 28,
-      hex: '#c35900',
-      tier: 'amber',
-      colourName: 'Koperen Amber',
-      vibeLabel: 'Amber & Kruidig',
-      description: 'Karamel, warmte en karakter.',
-      spectrumPercent: 39,
-    },
-    beerAge: {
-      age: 42,
-      personaTitle: 'Evenwichtige Bierliefhebber',
-      personaDescription: 'Je schakelt moeiteloos.',
-      dominantVibe: 'balanced',
-      weightedAbv: 7.5,
-      traits: ['Stijl-alleseter'],
-    },
-    communityFavorite: null,
-    communityLeastFavorite: null,
-    mostDivisive: null,
-    punctuality: {
-      medianDiffMs: 0,
-      medianDiffHours: 0,
-      formattedDuration: '',
-      classification: 'insufficient_data',
-      fastest: null,
-      slowest: null,
-      comparableBeersCount: 0,
-    },
-    earliestBeer: null,
-    dailyPace: null,
-    sameDayCount: 20,
-    longestSameDayStreak: 12,
-    adventDays: [],
-    isWareAdventist: false,
-    generosity: { userAverage: 8.2, communityAverage: 7.5, diff: 0.7, classification: 'generous' },
-    beerBuddy: {
-      userId: 'u2',
-      userName: 'Emma',
-      matchPercentage: 91,
-      averageScoreDiff: 0.4,
-      sharedBeersCount: 20,
-      sharedFavoriteBeer: null,
-    },
-    hasReviews: true,
-    ...overrides,
-  };
 }
 
 describe('wrappedShareImage', () => {
@@ -164,8 +95,6 @@ describe('wrappedShareImage', () => {
           mostUsedTag: null,
           topTags: [],
           topCombination: null,
-          totalTagsCount: 0,
-          uniqueTagsCount: 0,
         },
         hasReviews: false,
       }),

@@ -14,16 +14,7 @@ describe('DateSimulatorBar.vue', () => {
   });
 
   function mountComponent() {
-    return mount(DateSimulatorBar, {
-      global: {
-        stubs: {
-          'router-link': {
-            props: ['to'],
-            template: '<a :href="to"><slot /></a>',
-          },
-        },
-      },
-    });
+    return mount(DateSimulatorBar);
   }
 
   it('renders presets, Live button, and date input', () => {

@@ -31,16 +31,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ replace: replaceMock, push: vi.fn() }),
 }));
 
-const mountOptions = {
-  global: {
-    stubs: {
-      RouterLink: {
-        props: ['to'],
-        template: '<a :href="to"><slot /></a>',
-      },
-    },
-  },
-};
+const mountOptions = {};
 
 function makeAllUserReviews(userId: string): Record<string, Review> {
   const map: Record<string, Review> = {};

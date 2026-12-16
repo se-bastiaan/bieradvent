@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 
@@ -14,22 +14,14 @@ describe('ConfirmDialog.vue', () => {
       },
     });
 
-    const dialog = wrapper.find('dialog').element as HTMLDialogElement;
-    dialog.showModal = vi.fn(() => {
-      Object.defineProperty(dialog, 'open', { value: true, configurable: true });
-    });
-    dialog.close = vi.fn(() => {
-      Object.defineProperty(dialog, 'open', { value: false, configurable: true });
-    });
-
     await wrapper.setProps({ open: true });
-    expect(dialog.showModal).toHaveBeenCalledTimes(1);
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
 
     await wrapper.find('button.btn-error').trigger('click');
     expect(wrapper.emitted('confirm')).toHaveLength(1);
 
     await wrapper.find('button.btn-ghost').trigger('click');
-    expect(dialog.close).toHaveBeenCalledTimes(1);
+    expect(HTMLDialogElement.prototype.close).toHaveBeenCalledTimes(1);
     expect(wrapper.emitted('cancel')).toHaveLength(1);
   });
 });

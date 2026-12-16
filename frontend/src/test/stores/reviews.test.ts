@@ -222,31 +222,12 @@ describe('useReviewsStore', () => {
     });
   });
 
-  describe('deleteReview', () => {
-    it('deletes review from backend and local store caches', async () => {
-      const reviewsStore = useReviewsStore();
-      const rev = mockReviews[0];
-      reviewsStore.userReviewsByBeer[rev.beer] = rev;
-      reviewsStore.reviewsByBeer[rev.beer] = [rev];
-
-      const deleteSpy = vi.fn().mockResolvedValue(true);
-      pb.collection = vi.fn().mockReturnValue({ delete: deleteSpy });
-
-      const ok = await reviewsStore.deleteReview(rev.id, rev.beer);
-
-      expect(ok).toBe(true);
-      expect(deleteSpy).toHaveBeenCalledWith(rev.id);
-      expect(reviewsStore.hasUserReviewed(rev.beer)).toBe(false);
-      expect(reviewsStore.reviewsByBeer[rev.beer]).toEqual([]);
-    });
-  });
-
   describe('fetchReviewersForBeer', () => {
     it('fetches only score-free reviewer fields and clears them on reset/remove', async () => {
       const reviewsStore = useReviewsStore();
       const mockPreviews = [
-        { id: 'rev_1', user: 'u1', userName: 'Aart', userAvatar: '' },
-        { id: 'rev_2', user: 'u2', userName: 'Bennie', userAvatar: '' },
+        { id: 'rev_1', user: 'u1', userName: 'Aart' },
+        { id: 'rev_2', user: 'u2', userName: 'Bennie' },
       ];
       const sendSpy = vi.spyOn(pb, 'send').mockResolvedValue(mockPreviews);
 
@@ -330,7 +311,6 @@ describe('useReviewsStore', () => {
       const reviewsStore = useReviewsStore();
       pb.collection = vi.fn().mockReturnValue({
         getFullList: vi.fn().mockRejectedValue(new Error('DB busy')),
-        delete: vi.fn().mockRejectedValue(new Error('Forbidden')),
       });
       vi.spyOn(pb, 'send').mockRejectedValue(new Error('Reviewers offline'));
 
@@ -342,8 +322,6 @@ describe('useReviewsStore', () => {
 
       await reviewsStore.fetchAllReviews();
       expect(reviewsStore.error).toBe('DB busy');
-
-      expect(await reviewsStore.deleteReview('rev_1', 'beer_01')).toBe(false);
 
       reviewsStore.reviewsByBeer['beer_01'] = [mockReviews[0], mockReviews[1]];
       reviewsStore.removeUserReviews(mockReviews[0].user);

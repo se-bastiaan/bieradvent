@@ -33,10 +33,6 @@ describe('BeerDetailView.vue', () => {
       props,
       global: {
         stubs: {
-          'router-link': {
-            props: ['to'],
-            template: '<a :href="to"><slot /></a>',
-          },
           BeerSpecsBadge: {
             props: ['beer'],
             template: '<div class="specs-stub" />',

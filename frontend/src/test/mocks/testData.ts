@@ -1,4 +1,4 @@
-import type { Beer, User, Review } from '@/types';
+import type { Beer, User, Review, WrappedStats } from '@/types';
 
 export const mockUsers: Record<string, User> = {
   admin: {
@@ -83,3 +83,102 @@ export const mockReviews: Review[] = [
     updated: '2026-12-02T19:30:00.000Z',
   },
 ];
+
+export function makeWrappedStats(overrides: Partial<WrappedStats> = {}): WrappedStats {
+  return {
+    year: 2026,
+    reviewedBeers: 24,
+    totalBeers: 24,
+    averageScore: 7.5,
+    topFive: [
+      { rank: 1, beer: mockBeers[0], userScore: 9.2, communityScore: 8.5, scoreDiff: 0.7 },
+      { rank: 2, beer: mockBeers[1], userScore: 8.6, communityScore: 8.0, scoreDiff: 0.6 },
+      { rank: 3, beer: mockBeers[2], userScore: 8.5, communityScore: 7.9, scoreDiff: 0.6 },
+    ],
+    lowestRated: { beer: mockBeers[2], userScore: 5.0, communityScore: 7.2 },
+    tastingProfile: {
+      mostUsedTag: { tag: 'Citrus', count: 10, percentage: 50 },
+      topTags: [{ tag: 'Citrus', count: 10, percentage: 50 }],
+      topCombination: { tags: ['Citrus', 'Hoppig'], count: 5 },
+    },
+    soulColour: {
+      ebc: 28,
+      hex: '#c35900',
+      colourName: 'Koperen Amber',
+      vibeLabel: 'Amber & Kruidig',
+      description: 'Karamel, warmte en karakter.',
+      spectrumPercent: 39,
+    },
+    beerAge: {
+      age: 42,
+      personaTitle: 'Evenwichtige Bierliefhebber',
+      personaDescription: 'Je schakelt moeiteloos.',
+      dominantVibe: 'balanced',
+      weightedAbv: 7.2,
+      traits: ['Stijl-alleseter'],
+    },
+    communityFavorite: { beer: mockBeers[0], averageScore: 8.8, totalRatings: 10, userScore: 9.2 },
+    communityLeastFavorite: {
+      beer: mockBeers[3],
+      averageScore: 5.2,
+      totalRatings: 10,
+      userScore: 7.0,
+    },
+    mostDivisive: {
+      beer: mockBeers[4],
+      standardDeviation: 2.1,
+      minScore: 3.0,
+      maxScore: 9.0,
+      totalRatings: 10,
+      userScore: 8.5,
+    },
+    punctuality: {
+      formattedDuration: '1 uur',
+      classification: 'early',
+      fastest: null,
+      slowest: null,
+    },
+    earliestBeer: {
+      beer: mockBeers[5],
+      formattedTime: '11:30',
+      formattedDate: '6 december 2026',
+      hour: 11,
+      minute: 30,
+      label: 'Ochtendbiertje ☀️',
+      subtitle: 'Het is ergens ter wereld al vijf uur!',
+    },
+    dailyPace: {
+      averagePerActiveDay: 1.2,
+      maxBeersInOneDay: 3,
+      peakDays: [
+        {
+          dateKey: '2026-12-14',
+          formattedDate: '14 december 2026',
+          count: 3,
+          beers: [mockBeers[0], mockBeers[1], mockBeers[2]],
+        },
+      ],
+      multiBeerDays: [],
+    },
+    sameDayCount: 18,
+    longestSameDayStreak: 8,
+    adventDays: [],
+    isWareAdventist: false,
+    generosity: {
+      userAverage: 7.8,
+      communityAverage: 7.2,
+      diff: 0.6,
+      classification: 'generous',
+    },
+    beerBuddy: {
+      userId: 'u2',
+      userName: 'Emma',
+      matchPercentage: 92,
+      averageScoreDiff: 0.4,
+      sharedBeersCount: 20,
+      sharedFavoriteBeer: { beer: mockBeers[0], userScore: 9.2, buddyScore: 9.0 },
+    },
+    hasReviews: true,
+    ...overrides,
+  };
+}

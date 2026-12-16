@@ -156,7 +156,12 @@ describe('dates service', () => {
   });
 
   describe('getWrappedYear', () => {
-    it('falls back to current Amsterdam year when beer list is empty or has invalid dates', () => {
+    it('determines dynamic year from beer unlock dates and falls back when empty/invalid', () => {
+      expect(getWrappedYear([{ unlock_date: '2026-12-01' }, { unlock_date: '2026-12-24' }])).toBe(
+        2026,
+      );
+      expect(getWrappedYear([{ unlock_date: '2027-12-01' }])).toBe(2027);
+
       const currentYear = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
       expect(getWrappedYear([])).toBe(currentYear);
       expect(getWrappedYear([{ unlock_date: '' }, { unlock_date: 'not-a-date' }])).toBe(
