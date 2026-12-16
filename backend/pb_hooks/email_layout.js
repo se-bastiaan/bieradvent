@@ -22,12 +22,14 @@ function renderEmailLayout(opts) {
   const theme = brand.theme || {};
   const brandName = escapeHtml(brand.name || "Bier Adventbox");
   const brandShort = escapeHtml(brand.shortName || "Bier");
+  const brandTagline = escapeHtml(brand.tagline || "Exclusieve bier-adventskalender");
   const brandBadge = "ADVENTBOX";
   const primary = theme.primary || "#f59e0b";
-  const secondary = theme.secondary || "#b45309";
+  const secondary = theme.secondary || "#d97706";
   const base100 = theme.base100 || "#1a1511";
   const base200 = theme.base200 || "#130f0c";
-  const base300 = theme.base300 || "#0d0a08";
+  const base300 = theme.base300 || "#0a0806";
+  const baseContent = theme.baseContent || "#fdfbf7";
 
   const subject = opts.subject || brandName;
   const preheader = opts.preheader || "";
@@ -51,12 +53,12 @@ function renderEmailLayout(opts) {
       margin: 0;
       padding: 0;
       background-color: ${base300} !important;
-      color: #e5e0d8 !important;
+      color: ${baseContent} !important;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
   </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: ${base300}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e5e0d8;">
+<body style="margin: 0; padding: 0; background-color: ${base300}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: ${baseContent};">
   <span style="display: none !important; visibility: hidden; mso-hide: all; font-size: 1px; line-height: 1px; max-height: 0; max-width: 0; opacity: 0; overflow: hidden;">
     ${preheader}
   </span>
@@ -96,7 +98,7 @@ function renderEmailLayout(opts) {
           </tr>
           <tr>
             <td style="background-color: ${base200}; padding: 20px 24px; text-align: center; border-top: 1px solid #281d14; font-size: 12px; color: #7c7267; line-height: 1.6;">
-              <p style="margin: 0 0 4px 0; font-weight: 700; color: #a89f91;">${brandName} &bull; Exclusieve bier-adventskalender</p>
+              <p style="margin: 0 0 4px 0; font-weight: 700; color: #a89f91;">${brandName} &bull; ${brandTagline}</p>
             </td>
           </tr>
         </table>

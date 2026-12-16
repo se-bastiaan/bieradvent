@@ -35,7 +35,6 @@ RUN apk add --no-cache ca-certificates tzdata \
 # -G = Add user to group
 RUN addgroup -S nonroot && adduser -S -D -h /home/nonroot -G nonroot nonroot
 
-RUN mkdir -p /pb
 WORKDIR /pb
 
 # Copy the built application from the build stage

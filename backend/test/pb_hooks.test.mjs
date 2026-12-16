@@ -230,23 +230,21 @@ test('reviews.pb.js exposes authenticated score-free beer-reviewers route and bl
 
   assert.equal(responseStatus, 200);
   assert.deepEqual(JSON.parse(JSON.stringify(responseBody)), [
-    { id: 'rev_1', user: 'u1', userName: 'Emma', userAvatar: 'emma.png' },
+    { id: 'rev_1', user: 'u1', userName: 'Emma' },
   ]);
 
-  // Verify non-admin cannot spoof userName/userAvatar on create or update
+  // Verify non-admin cannot spoof userName on create or update
   const reviewRecord = new sandbox.Record({
     userName: 'Spoofed Admin',
-    userAvatar: 'evil.png',
   });
   const regularAuth = {
     isSuperuser: () => false,
     email: () => 'tom@example.com',
-    getString: (k) => (k === 'role' ? 'user' : k === 'name' ? 'Tom' : 'tom.png'),
+    getString: (k) => (k === 'role' ? 'user' : k === 'name' ? 'Tom' : ''),
   };
 
   createHooks[0].handler({ auth: regularAuth, record: reviewRecord, next: () => null });
   assert.equal(reviewRecord.get('userName'), 'Tom');
-  assert.equal(reviewRecord.get('userAvatar'), 'tom.png');
 
   reviewRecord.set('userName', 'Spoofed Again');
   updateHooks[0].handler({ auth: regularAuth, record: reviewRecord, next: () => null });

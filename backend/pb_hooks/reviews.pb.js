@@ -15,7 +15,7 @@ routerAdd(
     try {
       e.app
         .recordQuery("reviews")
-        .select("id", "user", "userName", "userAvatar")
+        .select("id", "user", "userName")
         .andWhere($dbx.hashExp({ beer: beerId }))
         .orderBy("created DESC")
         .all(reviews);
@@ -31,7 +31,6 @@ routerAdd(
         id: r.id,
         user: r.getString("user"),
         userName: r.getString("userName"),
-        userAvatar: r.getString("userAvatar"),
       });
     }
 
@@ -40,7 +39,7 @@ routerAdd(
   $apis.requireAuth(),
 );
 
-// Ensure non-admin participants cannot spoof another user's display name or avatar on review creation/update
+// Ensure non-admin participants cannot spoof another user's display name on review creation/update
 function enforceReviewerIdentity(e) {
   if (
     e.auth &&
@@ -50,7 +49,6 @@ function enforceReviewerIdentity(e) {
   ) {
     const fallbackName = (e.auth.email() || "").split("@")[0] || "Proever";
     e.record.set("userName", e.auth.getString("name") || fallbackName);
-    e.record.set("userAvatar", e.auth.getString("avatar") || "");
   }
   return e.next();
 }
