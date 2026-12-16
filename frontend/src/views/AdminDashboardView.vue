@@ -336,41 +336,15 @@
       </div>
     </div>
 
-    <!-- DaisyUI Delete Confirmation Modal for Beers -->
-    <dialog ref="deleteBeerModalRef" class="modal">
-      <div class="modal-box bg-base-200 border border-error/30 text-base-content rounded-2xl">
-        <h3 class="font-black text-lg text-error flex items-center gap-2">
-          <TrashIcon class="w-5 h-5" />
-          Bier definitief verwijderen
-        </h3>
-        <p class="py-4 text-sm text-base-content/80">
-          Weet je zeker dat je het bier
-          <strong class="text-base-content">{{ beerToDelete?.name }}</strong> wilt verwijderen? Dit
-          verwijdert ook alle bijbehorende beoordelingen definitief.
-        </p>
-        <div class="modal-action">
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm rounded-xl"
-            @click="closeDeleteBeerModal"
-          >
-            Annuleren
-          </button>
-          <button
-            type="button"
-            :disabled="deletingBeer"
-            class="btn btn-error btn-sm rounded-xl font-black text-white"
-            @click="confirmDeleteBeer"
-          >
-            <span v-if="deletingBeer" class="loading loading-spinner loading-xs"></span>
-            Definitief verwijderen
-          </button>
-        </div>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button>Sluiten</button>
-      </form>
-    </dialog>
+    <ConfirmDialog
+      :open="!!beerToDelete"
+      title="Bier definitief verwijderen"
+      :message="`Weet je zeker dat je het bier '${beerToDelete?.name ?? ''}' wilt verwijderen? Dit verwijdert ook alle bijbehorende beoordelingen definitief.`"
+      confirm-label="Definitief verwijderen"
+      :loading="deletingBeer"
+      @confirm="confirmDeleteBeer"
+      @cancel="beerToDelete = null"
+    />
 
     <ConfirmDialog
       :open="!!userToDelete"
@@ -412,18 +386,11 @@ const userErrorMsg = ref<string | null>(null);
 
 const beerSuccessMsg = ref<string | null>(null);
 const beerErrorMsg = ref<string | null>(null);
-const deleteBeerModalRef = ref<HTMLDialogElement | null>(null);
 const beerToDelete = ref<{ id: string; name: string } | null>(null);
 const deletingBeer = ref<boolean>(false);
 
 function openDeleteBeerModal(beer: { id: string; name: string }) {
   beerToDelete.value = beer;
-  deleteBeerModalRef.value?.showModal();
-}
-
-function closeDeleteBeerModal() {
-  deleteBeerModalRef.value?.close();
-  beerToDelete.value = null;
 }
 
 async function confirmDeleteBeer() {
@@ -437,7 +404,6 @@ async function confirmDeleteBeer() {
   try {
     await beersStore.deleteBeer(id);
     beerSuccessMsg.value = `Bier "${name}" is succesvol verwijderd!`;
-    closeDeleteBeerModal();
     setTimeout(() => {
       beerSuccessMsg.value = null;
     }, 4000);
@@ -446,6 +412,7 @@ async function confirmDeleteBeer() {
       err instanceof Error ? err.message : 'Fout bij het verwijderen van het bier.';
   } finally {
     deletingBeer.value = false;
+    beerToDelete.value = null;
   }
 }
 

@@ -29,6 +29,24 @@
       <p class="text-sm sm:text-sm text-stone-300 mt-2 font-bold">Biergegevens inladen...</p>
     </div>
 
+    <!-- Not Found State -->
+    <div
+      v-else-if="notFound"
+      class="card bg-base-200 p-8 sm:p-12 rounded-3xl border border-amber-500/25 text-center space-y-4"
+      role="alert"
+    >
+      <h1 class="text-2xl font-black text-white">Bier niet gevonden</h1>
+      <p class="text-sm text-stone-300">Dit bier bestaat niet meer of het ID is ongeldig.</p>
+      <div class="pt-2">
+        <router-link
+          to="/admin"
+          class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950"
+        >
+          Terug naar Admin Overzicht
+        </router-link>
+      </div>
+    </div>
+
     <!-- Edit Form -->
     <form
       v-else
@@ -182,7 +200,7 @@
             </label>
             <input
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp,image/gif"
               class="file-input file-input-sm input-bordered bg-base-100 font-mono text-xs text-stone-100 rounded-xl"
               @change="handleFileSelect"
             />
@@ -245,7 +263,7 @@
 
         <button
           type="submit"
-          :disabled="saving"
+          :disabled="saving || redirecting"
           class="btn btn-primary rounded-2xl px-8 font-black text-neutral-950 shadow-lg shadow-warning/25"
         >
           <span v-if="saving" class="loading loading-spinner loading-xs"></span>
@@ -256,37 +274,15 @@
       </div>
     </form>
 
-    <!-- DaisyUI Delete Confirmation Modal -->
-    <dialog ref="deleteModalRef" class="modal">
-      <div class="modal-box bg-base-200 border border-error/30 text-base-content rounded-2xl">
-        <h3 class="font-black text-lg text-error flex items-center gap-2">
-          <TrashIcon class="w-5 h-5" />
-          Bier definitief verwijderen
-        </h3>
-        <p class="py-4 text-sm text-base-content/80">
-          Weet je zeker dat je het bier
-          <strong class="text-base-content">{{ formData.name }}</strong> wilt verwijderen? Dit
-          verwijdert ook alle bijbehorende beoordelingen definitief.
-        </p>
-        <div class="modal-action">
-          <button type="button" class="btn btn-ghost btn-sm rounded-xl" @click="closeDeleteDialog">
-            Annuleren
-          </button>
-          <button
-            type="button"
-            :disabled="deleting"
-            class="btn btn-error btn-sm rounded-xl font-black"
-            @click="confirmDelete"
-          >
-            <span v-if="deleting" class="loading loading-spinner loading-xs"></span>
-            Definitief verwijderen
-          </button>
-        </div>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button>Sluiten</button>
-      </form>
-    </dialog>
+    <ConfirmDialog
+      :open="showDeleteDialog"
+      title="Bier definitief verwijderen"
+      :message="`Weet je zeker dat je het bier '${formData.name}' wilt verwijderen? Dit verwijdert ook alle bijbehorende beoordelingen definitief.`"
+      confirm-label="Definitief verwijderen"
+      :loading="deleting"
+      @confirm="confirmDelete"
+      @cancel="showDeleteDialog = false"
+    />
   </div>
 </template>
 
@@ -303,6 +299,7 @@ import {
 import { useRoute, useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import ImageFocusPicker from '@/components/ImageFocusPicker.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 
 const WysiwygEditor = defineAsyncComponent(() => import('@/components/WysiwygEditor.vue'));
 import { detectImageFocus } from '@/services/imageFocus';
@@ -345,11 +342,16 @@ const imagePreview = computed(() => {
 });
 
 const loading = ref<boolean>(true);
+const notFound = ref<boolean>(false);
 const saving = ref<boolean>(false);
+const redirecting = ref<boolean>(false);
 const deleting = ref<boolean>(false);
-const deleteModalRef = ref<HTMLDialogElement | null>(null);
+const showDeleteDialog = ref<boolean>(false);
 const successMessage = ref<string | null>(null);
 const errorMessage = ref<string | null>(null);
+
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const formData = reactive({
   id: '',
@@ -363,7 +365,6 @@ const formData = reactive({
   serving_temp: '6 - 8 °C',
   tasting_notes: '',
   image: null as File | null,
-  image_url: null as string | null,
   image_focus: null as BeerImageFocus | null,
   description: '',
 });
@@ -385,6 +386,8 @@ function getNextAvailableUnlockDate(): string {
 
 async function loadBeerForm() {
   loading.value = true;
+  notFound.value = false;
+  redirecting.value = false;
   successMessage.value = null;
   errorMessage.value = null;
   if (selectedImagePreview.value) {
@@ -409,7 +412,6 @@ async function loadBeerForm() {
       formData.tasting_notes = '';
       formData.description = '';
       formData.image = null;
-      formData.image_url = null;
       formData.image_focus = null;
     } else {
       const b = await beersStore.getBeerById(beerId.value);
@@ -426,10 +428,11 @@ async function loadBeerForm() {
           serving_temp: b.serving_temp || '',
           tasting_notes: b.tasting_notes || '',
           image: null,
-          image_url: b.image || null,
           image_focus: b.image_focus ?? null,
           description: b.description || '',
         });
+      } else {
+        notFound.value = true;
       }
     }
   } finally {
@@ -449,10 +452,22 @@ async function handleFileSelect(e: Event) {
   const input = e.target as HTMLInputElement;
   const filesAsArray = Array.from(input?.files || []);
   if (filesAsArray.length > 0) {
+    const file = filesAsArray[0];
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      errorMessage.value = 'Alleen PNG, JPEG, WebP en GIF afbeeldingen zijn toegestaan.';
+      input.value = '';
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      errorMessage.value = 'Afbeelding is te groot (maximaal 5 MB).';
+      input.value = '';
+      return;
+    }
+    errorMessage.value = null;
+
     if (selectedImagePreview.value) {
       URL.revokeObjectURL(selectedImagePreview.value);
     }
-    const file = filesAsArray[0];
     formData.image = file;
     selectedImagePreview.value = URL.createObjectURL(file);
 
@@ -481,11 +496,7 @@ onBeforeUnmount(() => {
 });
 
 function openDeleteDialog() {
-  deleteModalRef.value?.showModal();
-}
-
-function closeDeleteDialog() {
-  deleteModalRef.value?.close();
+  showDeleteDialog.value = true;
 }
 
 async function confirmDelete() {
@@ -493,9 +504,10 @@ async function confirmDelete() {
   deleting.value = true;
   try {
     await beersStore.deleteBeer(beerId.value);
-    closeDeleteDialog();
+    showDeleteDialog.value = false;
     router.push('/admin');
   } catch (err: unknown) {
+    showDeleteDialog.value = false;
     errorMessage.value =
       err instanceof Error ? err.message : 'Fout bij het verwijderen van het bier.';
   } finally {
@@ -514,6 +526,7 @@ function clampEbc() {
 }
 
 async function handleSave() {
+  if (saving.value || redirecting.value) return;
   saving.value = true;
   successMessage.value = null;
   errorMessage.value = null;
@@ -542,6 +555,7 @@ async function handleSave() {
 
     if (isCreate.value) {
       await beersStore.createBeer(payload);
+      redirecting.value = true;
       successMessage.value = `Bier ("${formData.name}") is succesvol toegevoegd!`;
       feedbackTimer = setTimeout(() => {
         router.push('/admin');
