@@ -12,18 +12,21 @@ describe('RatingSelector.vue', () => {
     expect(slider.attributes('aria-valuetext')).toBe(
       '1.0 van 10 — Niet te drinken, is net Heineken',
     );
+    expect((slider.element as HTMLInputElement).style.getPropertyValue('--range-pct')).toBe('0');
 
     await wrapper.setProps({ modelValue: 5.5 });
     expect(wrapper.text()).toContain('Aardig, maar blijft niet hangen');
+    expect((slider.element as HTMLInputElement).style.getPropertyValue('--range-pct')).toBe('0.5');
 
     await wrapper.setProps({ modelValue: 5.0 });
     expect(wrapper.text()).toContain('Gemiddeld, niet heel bijzonder');
 
-    await wrapper.setProps({ modelValue: 9.5 });
+    await wrapper.setProps({ modelValue: 10.0 });
     expect(wrapper.text()).toContain('Legendarisch, hier wil ik een krat van');
     expect(slider.attributes('aria-valuetext')).toBe(
-      '9.5 van 10 — Legendarisch, hier wil ik een krat van',
+      '10.0 van 10 — Legendarisch, hier wil ik een krat van',
     );
+    expect((slider.element as HTMLInputElement).style.getPropertyValue('--range-pct')).toBe('1');
   });
 });
 

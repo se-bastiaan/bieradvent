@@ -43,6 +43,7 @@
         max="10"
         step="0.5"
         :value="modelValue"
+        :style="{ '--range-pct': scoreProgress }"
         aria-label="Jouw cijfer van 1 tot 10"
         :aria-valuetext="`${Number(modelValue).toFixed(1)} van 10 — ${scoreTier.label}`"
         class="range range-warning range-md w-full"
@@ -115,6 +116,8 @@ const FALLBACK_TIER = { emoji: '🤮', label: 'Niet te drinken, is net Heineken'
 const scoreTier = computed(
   () => SCORE_TIERS.find((tier) => props.modelValue >= tier.min) ?? FALLBACK_TIER,
 );
+
+const scoreProgress = computed(() => Math.min(1, Math.max(0, (props.modelValue - 1) / 9)));
 
 function handleInput(event: Event) {
   const val = Number((event.target as HTMLInputElement).value);

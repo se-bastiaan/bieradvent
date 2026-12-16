@@ -267,6 +267,57 @@
   }
 }
 
+/* Fix daisyUI 5 range: replace cqw box-shadow fill (clips square & detaches near min/max) with a pill track gradient */
+.range {
+  --range-pct: 0;
+  --range-fill: 0;
+  overflow: visible;
+  container-type: normal;
+  border-radius: 9999px;
+}
+
+.range::-webkit-slider-runnable-track {
+  border-radius: 9999px;
+  height: calc(var(--range-thumb-size) * 0.45);
+  background: linear-gradient(
+    to right,
+    var(--range-progress) 0%,
+    var(--range-progress)
+      calc(var(--range-thumb-size) / 2 + (100% - var(--range-thumb-size)) * var(--range-pct)),
+    var(--range-bg)
+      calc(var(--range-thumb-size) / 2 + (100% - var(--range-thumb-size)) * var(--range-pct)),
+    var(--range-bg) 100%
+  );
+}
+
+.range::-webkit-slider-thumb {
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.range::-moz-range-track {
+  border-radius: 9999px;
+  height: calc(var(--range-thumb-size) * 0.45);
+  background: linear-gradient(
+    to right,
+    var(--range-progress) 0%,
+    var(--range-progress)
+      calc(var(--range-thumb-size) / 2 + (100% - var(--range-thumb-size)) * var(--range-pct)),
+    var(--range-bg)
+      calc(var(--range-thumb-size) / 2 + (100% - var(--range-thumb-size)) * var(--range-pct)),
+    var(--range-bg) 100%
+  );
+}
+
+.range::-moz-range-progress {
+  background-color: transparent;
+}
+
+.range::-moz-range-thumb {
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

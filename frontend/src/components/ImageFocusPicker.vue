@@ -87,6 +87,7 @@
             :max="MAX_IMAGE_ZOOM"
             step="0.05"
             :value="activeFocus.zoom"
+            :style="{ '--range-pct': zoomProgress }"
             class="range range-primary range-xs w-full"
             @input="handleZoomInput"
           />
@@ -188,6 +189,13 @@ const isBusy = computed(() => Boolean(props.detecting || localDetecting.value));
 const activeFocus = computed<BeerImageFocus>(() => {
   return normalizeImageFocus(props.modelValue) ?? DEFAULT_IMAGE_FOCUS;
 });
+
+const zoomProgress = computed(() =>
+  Math.min(
+    1,
+    Math.max(0, (activeFocus.value.zoom - MIN_IMAGE_ZOOM) / (MAX_IMAGE_ZOOM - MIN_IMAGE_ZOOM)),
+  ),
+);
 
 const previewStyle = computed(() => getBeerImageStyle(props.modelValue));
 
