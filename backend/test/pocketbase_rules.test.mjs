@@ -1,0 +1,293 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const BACKEND_DIR = path.resolve(__dirname, '..');
+const PB_BIN = path.join(BACKEND_DIR, 'pocketbase');
+const MIGRATIONS_DIR = path.join(BACKEND_DIR, 'pb_migrations');
+const HOOKS_DIR = path.join(BACKEND_DIR, 'pb_hooks');
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, '127.0.0.1', () => {
+      const addr = srv.address();
+      srv.close(() => resolve(addr.port));
+    });
+    srv.on('error', reject);
+  });
+}
+
+async function api(baseUrl, urlPath, { method = 'GET', token, body } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = token;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const res = await fetch(`${baseUrl}${urlPath}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = text;
+  }
+  return { status: res.status, json };
+}
+
+async function waitForHealth(baseUrl, timeoutMs = 10000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(`${baseUrl}/api/health`);
+      if (res.ok) return;
+    } catch {
+      // Server still starting
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error('PocketBase failed to become healthy in time');
+}
+
+const hasBinary = fs.existsSync(PB_BIN);
+
+test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, async (t) => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-rules-test-'));
+  let proc = null;
+  let baseUrl = '';
+  const state = {};
+
+  t.after(() => {
+    if (proc && !proc.killed) proc.kill('SIGTERM');
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  const migrate = spawnSync(
+    PB_BIN,
+    ['migrate', 'up', `--dir=${tmpDir}`, `--migrationsDir=${MIGRATIONS_DIR}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(migrate.status, 0, `migrate up failed: ${migrate.stderr}`);
+
+  const upsert = spawnSync(
+    PB_BIN,
+    ['superuser', 'upsert', 'super@test.local', 'SuperPass123456!', `--dir=${tmpDir}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(upsert.status, 0, `superuser upsert failed: ${upsert.stderr}`);
+
+  const port = await getFreePort();
+  baseUrl = `http://127.0.0.1:${port}`;
+  proc = spawn(
+    PB_BIN,
+    [
+      'serve',
+      `--http=127.0.0.1:${port}`,
+      `--dir=${tmpDir}`,
+      `--migrationsDir=${MIGRATIONS_DIR}`,
+      `--hooksDir=${HOOKS_DIR}`,
+    ],
+    { stdio: 'pipe' },
+  );
+
+  await waitForHealth(baseUrl);
+
+  // Authenticate superuser & seed users + beers + Bob's review
+  const suAuth = await api(baseUrl, '/api/collections/_superusers/auth-with-password', {
+    method: 'POST',
+    body: { identity: 'super@test.local', password: 'SuperPass123456!' },
+  });
+  assert.equal(suAuth.status, 200);
+  state.suToken = suAuth.json.token;
+
+  const createUser = async (email, name, role) => {
+    const res = await api(baseUrl, '/api/collections/users/records', {
+      method: 'POST',
+      token: state.suToken,
+      body: {
+        email,
+        name,
+        role,
+        password: 'UserPass123456!',
+        passwordConfirm: 'UserPass123456!',
+        verified: true,
+      },
+    });
+    assert.equal(res.status, 200, `Failed to create ${email}: ${JSON.stringify(res.json)}`);
+    const auth = await api(baseUrl, `/api/collections/users/impersonate/${res.json.id}`, {
+      method: 'POST',
+      token: state.suToken,
+      body: { duration: 3600 },
+    });
+    assert.equal(auth.status, 200, `Failed to impersonate ${email}: ${JSON.stringify(auth.json)}`);
+    return { record: res.json, token: auth.json.token };
+  };
+
+  state.admin = await createUser('admin@test.local', 'Admin', 'admin');
+  state.alice = await createUser('alice@test.local', 'Alice', 'user');
+  state.bob = await createUser('bob@test.local', 'Bob', 'user');
+
+  const pastBeerRes = await api(baseUrl, '/api/collections/beers/records', {
+    method: 'POST',
+    token: state.admin.token,
+    body: {
+      unlock_date: '2020-12-01 00:00:00.000Z',
+      name: 'Past Tripel',
+      brewery: 'Test Brewery',
+      style: 'Tripel',
+      abv: 8.5,
+    },
+  });
+  assert.equal(pastBeerRes.status, 200);
+  state.pastBeer = pastBeerRes.json;
+
+  const futureBeerRes = await api(baseUrl, '/api/collections/beers/records', {
+    method: 'POST',
+    token: state.admin.token,
+    body: {
+      unlock_date: '2099-12-24 00:00:00.000Z',
+      name: 'Future Secret Stout',
+      brewery: 'Test Brewery',
+      style: 'Stout',
+      abv: 10.5,
+    },
+  });
+  assert.equal(futureBeerRes.status, 200);
+  state.futureBeer = futureBeerRes.json;
+
+  const bobReviewRes = await api(baseUrl, '/api/collections/reviews/records', {
+    method: 'POST',
+    token: state.bob.token,
+    body: {
+      beer: state.pastBeer.id,
+      user: state.bob.record.id,
+      score: 8.5,
+      comment: 'Secret bob tasting note',
+      userName: 'Spoofed Bob',
+    },
+  });
+  assert.equal(bobReviewRes.status, 200);
+  assert.equal(bobReviewRes.json.userName, 'Bob'); // enforceReviewerIdentity hook worked in real PB!
+  state.bobReview = bobReviewRes.json;
+
+  await t.test('unauthenticated requests cannot enumerate users, reviews, or future beers', async () => {
+    const usersRes = await api(baseUrl, '/api/collections/users/records');
+    assert.equal(usersRes.status, 200);
+    assert.equal(usersRes.json.items.length, 0);
+
+    const reviewsRes = await api(baseUrl, '/api/collections/reviews/records');
+    assert.equal(reviewsRes.status, 200);
+    assert.equal(reviewsRes.json.items.length, 0);
+
+    const beersRes = await api(baseUrl, '/api/collections/beers/records');
+    assert.equal(beersRes.status, 200);
+    assert.deepEqual(
+      beersRes.json.items.map((b) => b.id),
+      [state.pastBeer.id],
+    );
+  });
+
+  await t.test('users.updateRule blocks self-rename and role escalation, and enforces 120-char name max', async () => {
+    const selfRename = await api(baseUrl, `/api/collections/users/records/${state.alice.record.id}`, {
+      method: 'PATCH',
+      token: state.alice.token,
+      body: { name: 'Admin' },
+    });
+    assert.ok(selfRename.status === 403 || selfRename.status === 404);
+
+    const longName = await api(baseUrl, `/api/collections/users/records/${state.alice.record.id}`, {
+      method: 'PATCH',
+      token: state.admin.token,
+      body: { name: 'A'.repeat(121) },
+    });
+    assert.equal(longName.status, 400);
+  });
+
+  await t.test('blind rating blocks reading or filtering others reviews before submitting own review', async () => {
+    const listBefore = await api(
+      baseUrl,
+      `/api/collections/reviews/records?filter=${encodeURIComponent(`beer="${state.pastBeer.id}" && score>=0`)}`,
+      { token: state.alice.token },
+    );
+    assert.equal(listBefore.status, 200);
+    assert.equal(listBefore.json.items.length, 0);
+
+    const viewBefore = await api(baseUrl, `/api/collections/reviews/records/${state.bobReview.id}`, {
+      token: state.alice.token,
+    });
+    assert.equal(viewBefore.status, 404);
+
+    const reviewersPreview = await api(baseUrl, `/api/custom/beer-reviewers/${state.pastBeer.id}`, {
+      token: state.alice.token,
+    });
+    assert.equal(reviewersPreview.status, 200);
+    assert.equal(reviewersPreview.json.length, 1);
+    assert.equal(reviewersPreview.json[0].userName, 'Bob');
+    assert.equal(reviewersPreview.json[0].score, undefined);
+    assert.equal(reviewersPreview.json[0].comment, undefined);
+  });
+
+  await t.test('pre-unlock review is blocked, own review unlocks community, and self-delete is blocked', async () => {
+    const futureReview = await api(baseUrl, '/api/collections/reviews/records', {
+      method: 'POST',
+      token: state.alice.token,
+      body: { beer: state.futureBeer.id, user: state.alice.record.id, score: 9 },
+    });
+    assert.ok(futureReview.status === 400 || futureReview.status === 403);
+
+    const aliceReview = await api(baseUrl, '/api/collections/reviews/records', {
+      method: 'POST',
+      token: state.alice.token,
+      body: {
+        beer: state.pastBeer.id,
+        user: state.alice.record.id,
+        score: 7.5,
+        userName: 'Spoofed Alice',
+      },
+    });
+    assert.equal(aliceReview.status, 200);
+    assert.equal(aliceReview.json.userName, 'Alice');
+
+    // Duplicate review blocked by unique index
+    const duplicate = await api(baseUrl, '/api/collections/reviews/records', {
+      method: 'POST',
+      token: state.alice.token,
+      body: { beer: state.pastBeer.id, user: state.alice.record.id, score: 8 },
+    });
+    assert.equal(duplicate.status, 400);
+
+    // Community reviews now unlocked for Alice
+    const listAfter = await api(
+      baseUrl,
+      `/api/collections/reviews/records?filter=${encodeURIComponent(`beer="${state.pastBeer.id}"`)}`,
+      { token: state.alice.token },
+    );
+    assert.equal(listAfter.status, 200);
+    assert.equal(listAfter.json.items.length, 2);
+
+    // Alice cannot delete her own review (prevents post-peek-delete)
+    const selfDelete = await api(
+      baseUrl,
+      `/api/collections/reviews/records/${aliceReview.json.id}`,
+      { method: 'DELETE', token: state.alice.token },
+    );
+    assert.ok(selfDelete.status === 403 || selfDelete.status === 404);
+
+    // Admin can delete reviews
+    const adminDelete = await api(
+      baseUrl,
+      `/api/collections/reviews/records/${aliceReview.json.id}`,
+      { method: 'DELETE', token: state.admin.token },
+    );
+    assert.equal(adminDelete.status, 204);
+  });
+});

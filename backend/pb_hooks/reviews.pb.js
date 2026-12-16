@@ -41,7 +41,7 @@ routerAdd(
 );
 
 // Ensure non-admin participants cannot spoof another user's display name or avatar on review creation/update
-onRecordCreateRequest((e) => {
+function enforceReviewerIdentity(e) {
   if (
     e.auth &&
     !e.auth.isSuperuser() &&
@@ -53,18 +53,7 @@ onRecordCreateRequest((e) => {
     e.record.set("userAvatar", e.auth.getString("avatar") || "");
   }
   return e.next();
-}, "reviews");
+}
 
-onRecordUpdateRequest((e) => {
-  if (
-    e.auth &&
-    !e.auth.isSuperuser() &&
-    String(e.auth.getString("role") || "").toLowerCase() !== "admin" &&
-    e.record
-  ) {
-    const fallbackName = (e.auth.email() || "").split("@")[0] || "Proever";
-    e.record.set("userName", e.auth.getString("name") || fallbackName);
-    e.record.set("userAvatar", e.auth.getString("avatar") || "");
-  }
-  return e.next();
-}, "reviews");
+onRecordCreateRequest(enforceReviewerIdentity, "reviews");
+onRecordUpdateRequest(enforceReviewerIdentity, "reviews");

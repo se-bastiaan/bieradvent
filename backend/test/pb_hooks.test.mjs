@@ -280,6 +280,14 @@ test('beers.pb.js deduplicates multi-beer December dates and hides non-December 
                   id: 'b_dec5_b',
                   unlock_date: '2026-12-05 12:00:00.000Z', // Dec 5 duplicate -> hidden
                 }),
+                new sandbox.Record({
+                  id: 'b_invalid',
+                  unlock_date: 'not-a-valid-date', // invalid -> skipped
+                }),
+                new sandbox.Record({
+                  id: 'b_empty',
+                  unlock_date: '', // empty -> skipped
+                }),
               );
             },
           }),
