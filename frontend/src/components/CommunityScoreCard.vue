@@ -82,10 +82,11 @@ defineProps<{
 
 function getSummaryVerdict(score: number, total: number): string {
   if (total === 0) return 'Nog geen beoordelingen';
-  if (score >= 9.0) return '👑 Uitzonderlijk gewaardeerd!';
-  if (score >= 8.0) return '⭐ Zeer hoog aangeschreven';
-  if (score >= 7.0) return '👍 Populair onder deelnemers';
-  if (score >= 6.0) return '🍺 Gewaardeerd doordrinkbier';
-  return '😐 Wisselende meningen';
+  if (score >= 9.0) return '👑 Topfavoriet van de groep';
+  if (score >= 8.0) return '⭐ Hoog gewaardeerd door de groep';
+  if (score >= 7.0) return '👍 Goed in de smaak gevallen';
+  if (score >= 6.0) return '🍺 Prima ontvangen door de groep';
+  if (score >= 4.5) return '😐 Niet ieders favoriet';
+  return '👎 Valt tegen bij de groep';
 }
 </script>

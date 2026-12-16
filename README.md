@@ -17,7 +17,7 @@ Gebouwd rondom één compacte Docker-container (PocketBase + Vue 3 SPA): elke da
    - Dagen 1 t/m 24 met gesloten/geopende deurtjes, aftelklok en statusbadges.
    - Ongeopende toekomstige bieren worden server-side afgeschermd via PocketBase API-regels en `/api/custom/secret-beers`.
 3. **Eerlijk Blind-Review Systeem (Fair-Play Rating)**:
-   - Score van **0 tot 10**, smaaktags en proefnotities.
+   - Score van **1 tot 10**, smaaktags en proefnotities.
    - **Server-side afgedwongen**: scores en notities van anderen worden pas vrijgegeven nadat de proever zelf een beoordeling heeft ingevuld.
 4. **Persoonlijke Wrapped (`/wrapped`)**:
    - 4-delige jaaroverzicht-story met o.a. favoriete bieren, community-vergelijking, **bierzielkleur** op basis van de EBC-schaal (0–120+), bierleeftijd en een deelbare PNG-samenvatting (incl. native mobile share).

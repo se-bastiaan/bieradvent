@@ -12,7 +12,7 @@
             <span class="text-xs font-normal text-base-content/50">/ 10</span>
           </div>
           <div class="stat-desc font-bold text-xs text-base-content/80 mt-0.5">
-            {{ getScoreDescription(modelValue) }}
+            <span aria-hidden="true">{{ scoreTier.emoji }}</span> {{ scoreTier.label }}
           </div>
         </div>
 
@@ -34,7 +34,7 @@
       </div>
     </div>
 
-    <!-- DaisyUI Range Slider (0 to 10 in steps of 0.5) -->
+    <!-- DaisyUI Range Slider (1 to 10 in steps of 0.5) -->
     <div class="px-1">
       <input
         id="beer-score-slider"
@@ -44,17 +44,16 @@
         step="0.5"
         :value="modelValue"
         aria-label="Jouw cijfer van 1 tot 10"
-        :aria-valuetext="`${Number(modelValue).toFixed(1)} van 10 — ${getScoreDescription(modelValue)}`"
+        :aria-valuetext="`${Number(modelValue).toFixed(1)} van 10 — ${scoreTier.label}`"
         class="range range-warning range-md w-full"
         @input="handleInput"
       />
       <div
         class="w-full hidden sm:flex justify-between text-[10px] px-1 text-base-content/50 mt-1 tabular-nums font-bold"
       >
-        <span>1 (Spoelwater)</span>
-        <span>3 (Niet mijn smaak)</span>
-        <span>5 (Gemiddeld)</span>
-        <span>7 (Lekker bier)</span>
+        <span>1 (Heineken)</span>
+        <span>4 (Matig)</span>
+        <span>7 (Fijn bier)</span>
         <span>10 (Legendarisch)</span>
       </div>
     </div>
@@ -84,7 +83,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue';
+
+const props = defineProps<{
   modelValue: number;
 }>();
 
@@ -94,24 +95,29 @@ const emit = defineEmits<{
 
 const quickScores = [6.0, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0];
 
+const SCORE_TIERS = [
+  { min: 9.5, emoji: '👑', label: 'Legendarisch, hier wil ik een krat van' },
+  { min: 9.0, emoji: '🏆', label: 'Wereldklasse, echt genieten' },
+  { min: 8.5, emoji: '⭐', label: 'Uitstekend, smaakt naar meer' },
+  { min: 8.0, emoji: '🔥', label: 'Erg goed, dikke aanrader' },
+  { min: 7.5, emoji: '👍', label: 'Lekker, steekt erbovenuit' },
+  { min: 7.0, emoji: '👌', label: 'Fijn bier, mooi in balans' },
+  { min: 6.5, emoji: '🍺', label: 'Prima, lekker om te proeven' },
+  { min: 6.0, emoji: '🙂', label: 'Voldoende, niks mis mee' },
+  { min: 5.5, emoji: '🤔', label: 'Aardig, maar blijft niet hangen' },
+  { min: 5.0, emoji: '😐', label: 'Gemiddeld, niet heel bijzonder' },
+  { min: 4.0, emoji: '🌾', label: 'Matig, mist wat balans' },
+  { min: 3.0, emoji: '👎', label: 'Tegenvaller, niet mijn smaak' },
+] as const;
+
+const FALLBACK_TIER = { emoji: '🤮', label: 'Niet te drinken, is net Heineken' } as const;
+
+const scoreTier = computed(
+  () => SCORE_TIERS.find((tier) => props.modelValue >= tier.min) ?? FALLBACK_TIER,
+);
+
 function handleInput(event: Event) {
   const val = Number((event.target as HTMLInputElement).value);
   emit('update:modelValue', val);
-}
-
-function getScoreDescription(score: number): string {
-  if (score >= 9.5) return '👑 Legendarisch meesterwerk!';
-  if (score >= 9.0) return '🏆 Wereldklasse / Absoluut topniveau';
-  if (score >= 8.5) return '⭐ Uitstekend & complex speciaalbier';
-  if (score >= 8.0) return '🔥 Erg goed, een echte aanrader!';
-  if (score >= 7.5) return '👍 Zeer smakelijk / Boven gemiddeld';
-  if (score >= 7.0) return '👌 Lekker bier, fijne balans';
-  if (score >= 6.5) return '🍺 Prima bier, lekker doordrinkbaar';
-  if (score >= 6.0) return '🙂 Voldoende, niks mis mee';
-  if (score >= 5.5) return '🤔 Matig / Kan ermee door';
-  if (score >= 5.0) return '😐 Gemiddeld / Niet heel bijzonder';
-  if (score >= 4.0) return '🌾 Smaakloos of uit balans';
-  if (score >= 3.0) return '👎 Niet mijn smaak / Tegenvaller';
-  return '🤮 Niet te drinken / Is net Heineken';
 }
 </script>
