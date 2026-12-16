@@ -49,7 +49,7 @@
         @input="handleInput"
       />
       <div
-        class="w-full hidden sm:flex justify-between text-[10px] px-1 text-base-content/50 mt-1 font-mono font-bold"
+        class="w-full hidden sm:flex justify-between text-[10px] px-1 text-base-content/50 mt-1 tabular-nums font-bold"
       >
         <span>1 (Spoelwater)</span>
         <span>3 (Niet mijn smaak)</span>

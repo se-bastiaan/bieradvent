@@ -50,9 +50,7 @@
         <!-- 1. Score Selector (DaisyUI component) -->
         <div class="form-control">
           <label for="beer-score-slider" class="label">
-            <span
-              class="label-text font-heading font-black text-xs uppercase tracking-wider text-primary mb-4"
-            >
+            <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
               1. Kies jouw score (1 - 10) *
             </span>
           </label>
@@ -62,9 +60,7 @@
         <!-- 2. Tasting Aroma Tags (DaisyUI badges / buttons) -->
         <div class="form-control">
           <label class="label">
-            <span
-              class="label-text font-heading font-black text-xs uppercase tracking-wider text-primary mb-4"
-            >
+            <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
               2. Smaakkarakter & aroma's (optioneel)
             </span>
           </label>
@@ -90,9 +86,7 @@
         <!-- 3. Review Comment / Proefnotities -->
         <div class="form-control">
           <label for="review-comment" class="label">
-            <span
-              class="label-text font-heading font-black text-xs uppercase tracking-wider text-primary mb-4"
-            >
+            <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
               3. Jouw proefnotities & toelichting (optioneel)
             </span>
           </label>

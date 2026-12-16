@@ -14,7 +14,7 @@
 
     <div class="space-y-2 max-w-lg mx-auto">
       <span
-        class="badge badge-warning badge-outline font-heading font-black uppercase tracking-wider text-xs px-3 py-1"
+        class="badge badge-warning badge-outline font-black uppercase tracking-wider text-xs px-3 py-1"
       >
         Binnenkort beschikbaar
       </span>

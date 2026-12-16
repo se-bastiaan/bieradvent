@@ -10,10 +10,19 @@ export interface WrappedShareImageOptions {
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
-const FONT_FAMILY =
-  "'Plus Jakarta Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-const HEADING_FONT_FAMILY =
-  "'Outfit Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif";
+const FALLBACK_SANS = "'Outfit Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+const FALLBACK_DISPLAY = "'Fraunces Variable', Georgia, 'Times New Roman', serif";
+
+function resolveThemeFonts(): { sans: string; display: string } {
+  if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') {
+    return { sans: FALLBACK_SANS, display: FALLBACK_DISPLAY };
+  }
+  const styles = getComputedStyle(document.documentElement);
+  return {
+    sans: styles.getPropertyValue('--font-sans').trim() || FALLBACK_SANS,
+    display: styles.getPropertyValue('--font-display').trim() || FALLBACK_DISPLAY,
+  };
+}
 
 function loadImage(src: string, timeoutMs = 4000): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -68,7 +77,7 @@ function fitSingleLineFont(
   maxSize: number,
   minSize: number,
   maxWidth: number,
-  fontFamily = FONT_FAMILY,
+  fontFamily: string,
 ): number {
   let size = maxSize;
   while (size > minSize) {
@@ -94,7 +103,7 @@ function layoutWrappedText(
   minSize: number,
   maxWidth: number,
   maxLines: number,
-  fontFamily = FONT_FAMILY,
+  fontFamily: string,
 ): { fontSize: number; lines: string[] } {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return { fontSize: maxSize, lines: [''] };
@@ -187,9 +196,11 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
   const topBeer = stats.topFive[0];
   const topBeerSrc = topBeer?.beer.image ? getBeerImageUrl(topBeer.beer, '600x0') : '';
+  const fonts = resolveThemeFonts();
   const [mascotImg, topBeerImg] = await Promise.all([
     loadImage('/mascot/toast.svg'),
     topBeerSrc ? loadImage(topBeerSrc) : Promise.resolve(null),
+    document.fonts?.ready.catch(() => undefined) ?? Promise.resolve(),
   ]);
 
   // 1. Roasted-Malt Background & Ambient Glows
@@ -261,15 +272,15 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   const gap = 20;
 
   ctx.fillStyle = '#fbbf24';
-  ctx.font = `800 22px ${HEADING_FONT_FAMILY}`;
+  ctx.font = `800 22px ${fonts.sans}`;
   ctx.fillText('OFFICIËLE TERUGBLIK', padX, 128);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `900 58px ${HEADING_FONT_FAMILY}`;
+  ctx.font = `900 58px ${fonts.display}`;
   ctx.fillText(`${brandConfig.shortName} Wrapped ${stats.year}`, padX, 194);
 
   ctx.fillStyle = '#d6d3d1';
-  ctx.font = `600 24px ${FONT_FAMILY}`;
+  ctx.font = `600 24px ${fonts.sans}`;
   ctx.fillText('Jouw persoonlijke bieravontuur in beeld', padX, 234);
 
   // Framed Mascot Medallion (top-right)
@@ -326,11 +337,11 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
     ctx.textAlign = 'center';
     ctx.fillStyle = kpi.color;
-    fitSingleLineFont(ctx, kpi.value, 900, 42, 28, tileW - 20, HEADING_FONT_FAMILY);
+    fitSingleLineFont(ctx, kpi.value, 900, 42, 28, tileW - 20, fonts.sans);
     ctx.fillText(kpi.value, tx + tileW / 2, kpiY + 72);
 
     ctx.fillStyle = '#a8a29e';
-    ctx.font = `800 16px ${HEADING_FONT_FAMILY}`;
+    ctx.font = `800 16px ${fonts.sans}`;
     ctx.fillText(kpi.label, tx + tileW / 2, kpiY + 108);
   });
   ctx.textAlign = 'left';
@@ -443,7 +454,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
     const availW = WIDTH - padX - textStartX - 30;
 
     ctx.fillStyle = '#fbbf24';
-    ctx.font = `800 19px ${HEADING_FONT_FAMILY}`;
+    ctx.font = `800 19px ${fonts.sans}`;
     ctx.fillText('JOUW #1 FAVORIETE BIER', textStartX, topCardY + 52);
 
     // #1 Beer name: adaptive 1-2 lines, never truncated
@@ -455,10 +466,10 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       24,
       availW,
       2,
-      HEADING_FONT_FAMILY,
+      fonts.display,
     );
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${titleLayout.fontSize}px ${HEADING_FONT_FAMILY}`;
+    ctx.font = `900 ${titleLayout.fontSize}px ${fonts.display}`;
     const titleLineH = Math.round(titleLayout.fontSize * 1.15);
     titleLayout.lines.forEach((line, idx) => {
       ctx.fillText(line, textStartX, topCardY + 94 + idx * titleLineH);
@@ -469,12 +480,12 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
     // Brewery & style: adaptive single line
     const meta = `${topBeer.beer.brewery} · ${topBeer.beer.style}`;
     ctx.fillStyle = '#d6d3d1';
-    fitSingleLineFont(ctx, meta, 600, 22, 15, availW);
+    fitSingleLineFont(ctx, meta, 600, 22, 15, availW, fonts.sans);
     ctx.fillText(meta, textStartX, afterTitleY + 32);
 
     // Score pill
     const scoreLabel = `★ ${formatScore(topBeer.userScore)} / 10`;
-    ctx.font = `900 22px ${HEADING_FONT_FAMILY}`;
+    ctx.font = `900 22px ${fonts.sans}`;
     const pillW = ctx.measureText(scoreLabel).width + 34;
     const pillY = Math.min(topCardY + 168, afterTitleY + 46);
     drawRoundedRect(ctx, textStartX, pillY, pillW, 40, 20);
@@ -511,19 +522,19 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
         ctx.fill();
         ctx.textAlign = 'center';
         ctx.fillStyle = item.rank === 2 ? '#0f172a' : '#ffffff';
-        ctx.font = `900 16px ${HEADING_FONT_FAMILY}`;
+        ctx.font = `900 16px ${fonts.sans}`;
         ctx.fillText(String(item.rank), sx + 26, sy + runnerRowH / 2 + 6);
 
         // Full beer name + brewery (auto-sized, no ellipsis)
         ctx.textAlign = 'left';
         ctx.fillStyle = '#f5f5f4';
         const runnerLabel = `${item.beer.name} — ${item.beer.brewery}`;
-        fitSingleLineFont(ctx, runnerLabel, 700, 20, 14, rowW - 135);
+        fitSingleLineFont(ctx, runnerLabel, 700, 20, 14, rowW - 135, fonts.sans);
         ctx.fillText(runnerLabel, sx + 52, sy + runnerRowH / 2 + 7);
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fbbf24';
-        ctx.font = `900 20px ${HEADING_FONT_FAMILY}`;
+        ctx.font = `900 20px ${fonts.sans}`;
         ctx.fillText(formatScore(item.userScore), sx + rowW - 18, sy + runnerRowH / 2 + 7);
         ctx.textAlign = 'left';
       });
@@ -573,10 +584,10 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
         20,
         maxTextW,
         2,
-        HEADING_FONT_FAMILY,
+        fonts.display,
       );
       const titleLineH = Math.round(titleLayout.fontSize * 1.15);
-      const subSize = fitSingleLineFont(ctx, item.sub, 600, 19, 14, maxTextW);
+      const subSize = fitSingleLineFont(ctx, item.sub, 600, 19, 14, maxTextW, fonts.sans);
 
       const blockH = 22 + titleLayout.lines.length * titleLineH + 24;
       const startY = hy + Math.max(26, Math.floor((rowH - blockH) / 2) + 14);
@@ -594,17 +605,17 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       }
 
       ctx.fillStyle = item.accent;
-      ctx.font = `800 17px ${HEADING_FONT_FAMILY}`;
+      ctx.font = `800 17px ${fonts.sans}`;
       ctx.fillText(item.kicker, textX, startY);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${titleLayout.fontSize}px ${HEADING_FONT_FAMILY}`;
+      ctx.font = `900 ${titleLayout.fontSize}px ${fonts.display}`;
       titleLayout.lines.forEach((line, lIdx) => {
         ctx.fillText(line, textX, startY + 34 + lIdx * titleLineH);
       });
 
       ctx.fillStyle = '#a8a29e';
-      ctx.font = `600 ${subSize}px ${FONT_FAMILY}`;
+      ctx.font = `600 ${subSize}px ${fonts.sans}`;
       ctx.fillText(item.sub, textX, startY + 34 + (titleLayout.lines.length - 1) * titleLineH + 28);
     });
   }
@@ -617,10 +628,19 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  const verdictLayout = layoutWrappedText(ctx, verdictText, 800, 25, 18, innerW - 56, 2);
+  const verdictLayout = layoutWrappedText(
+    ctx,
+    verdictText,
+    800,
+    25,
+    18,
+    innerW - 56,
+    2,
+    fonts.sans,
+  );
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fde68a';
-  ctx.font = `800 ${verdictLayout.fontSize}px ${FONT_FAMILY}`;
+  ctx.font = `800 ${verdictLayout.fontSize}px ${fonts.sans}`;
   const vLineH = Math.round(verdictLayout.fontSize * 1.25);
   const vStartY =
     verdictY +
@@ -633,7 +653,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
   // 7. Footer
   ctx.fillStyle = 'rgba(214, 211, 209, 0.58)';
-  ctx.font = `700 20px ${FONT_FAMILY}`;
+  ctx.font = `700 20px ${fonts.sans}`;
   ctx.fillText(`${brandConfig.name} ${stats.year}`, WIDTH / 2, footerY);
   ctx.textAlign = 'left';
 

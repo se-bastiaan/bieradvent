@@ -45,9 +45,7 @@
         <div
           class="md:col-span-7 space-y-3 bg-base-100 p-5 rounded-2xl border border-base-content/10"
         >
-          <span
-            class="text-xs font-heading font-bold uppercase tracking-wider text-base-content/70 block mb-4"
-          >
+          <span class="text-xs font-bold uppercase tracking-wider text-base-content/70 block mb-4">
             Score verdeling
           </span>
           <div
@@ -55,7 +53,7 @@
             :key="range"
             class="flex items-center gap-3 text-xs"
           >
-            <span class="w-16 font-mono font-bold text-base-content/80">
+            <span class="w-16 tabular-nums font-bold text-base-content/80">
               {{ range }}
             </span>
             <!-- DaisyUI Progress Bar -->

@@ -68,7 +68,7 @@
       <!-- Section 1: Basis Informatie -->
       <div class="space-y-4">
         <h2
-          class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
+          class="font-sans text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
         >
           <SparklesIcon class="w-4 h-4 text-warning" />
           1. Kalender & Basisgegevens
@@ -130,7 +130,7 @@
       <!-- Section 2: Specificaties -->
       <div class="space-y-4 pt-4 border-t border-amber-500/15">
         <h2
-          class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
+          class="font-sans text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
         >
           <AdjustmentsHorizontalIcon class="w-4 h-4 text-warning" />
           2. Bierspecificaties & Smaakprofiel
@@ -218,7 +218,7 @@
       <div class="space-y-3 pt-4 border-t border-amber-500/15">
         <div class="flex items-center justify-between">
           <h2
-            class="text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
+            class="font-sans text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
           >
             <PencilSquareIcon class="w-4 h-4 text-warning" />
             3. Bierverhaal

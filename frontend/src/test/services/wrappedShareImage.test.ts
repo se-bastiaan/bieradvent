@@ -4,12 +4,20 @@ import { makeWrappedStats as makeStats } from '../mocks/testData';
 
 function makeMockCanvasContext() {
   const fillTexts: string[] = [];
+  const fontsUsed: string[] = [];
   const gradient = { addColorStop: vi.fn() };
+  let currentFont = '';
   const ctx = {
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 1,
-    font: '',
+    get font() {
+      return currentFont;
+    },
+    set font(value: string) {
+      currentFont = value;
+      fontsUsed.push(value);
+    },
     textAlign: 'left',
     createLinearGradient: vi.fn(() => gradient),
     createRadialGradient: vi.fn(() => gradient),
@@ -31,7 +39,7 @@ function makeMockCanvasContext() {
       fillTexts.push(text);
     }),
   };
-  return { ctx, fillTexts };
+  return { ctx, fillTexts, fontsUsed };
 }
 
 describe('wrappedShareImage', () => {
@@ -145,6 +153,58 @@ describe('wrappedShareImage', () => {
     await expect(
       generateWrappedShareImage({ stats: makeStats(), verdictText: 'Test' }),
     ).rejects.toThrow();
+  });
+
+  it('awaits document.fonts.ready before drawing and reads theme font variables', async () => {
+    const { ctx, fontsUsed } = makeMockCanvasContext();
+    const fakeBlob = new Blob(['png'], { type: 'image/png' });
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'canvas') {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ctx,
+          toBlob: (cb: (b: Blob | null) => void) => cb(fakeBlob),
+        } as unknown as HTMLCanvasElement;
+      }
+      return origCreate(tag);
+    });
+
+    let resolveFonts!: () => void;
+    const fontsReady = new Promise<void>((resolve) => {
+      resolveFonts = resolve;
+    });
+    const origFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { ready: fontsReady },
+    });
+    document.documentElement.style.setProperty('--font-sans', "'Outfit Variable', sans-serif");
+    document.documentElement.style.setProperty('--font-display', "'Fraunces Variable', serif");
+
+    try {
+      const pending = generateWrappedShareImage({
+        stats: makeStats(),
+        verdictText: 'Proost!',
+      });
+      await Promise.resolve();
+      expect(ctx.fillText).not.toHaveBeenCalled();
+
+      resolveFonts();
+      await pending;
+
+      expect(fontsUsed.some((f) => f.includes('Fraunces Variable'))).toBe(true);
+      expect(fontsUsed.some((f) => f.includes('Outfit Variable'))).toBe(true);
+    } finally {
+      document.documentElement.style.removeProperty('--font-sans');
+      document.documentElement.style.removeProperty('--font-display');
+      if (origFonts) {
+        Object.defineProperty(document, 'fonts', origFonts);
+      } else {
+        delete (document as unknown as Record<string, unknown>).fonts;
+      }
+    }
   });
 
   it('downloadBlob creates an object URL, clicks anchor, and revokes it', () => {

@@ -2,7 +2,7 @@
   <!-- HOOFDSTUK 1: CRITICAL TASTE VERDICT -->
   <div v-if="slide === 'act-taste'" class="text-center space-y-6 max-w-md mx-auto py-4">
     <div class="space-y-2 story-step-1">
-      <span class="badge badge-warning badge-sm font-heading font-black uppercase text-neutral-950">
+      <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
         {{ storyCopy.tasteOpener.badge }}
       </span>
       <p class="text-xs sm:text-sm text-base-content/70 font-semibold">
@@ -12,7 +12,7 @@
 
     <div class="story-step-2 py-1">
       <span
-        class="text-7xl sm:text-8xl font-heading font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
+        class="text-7xl sm:text-8xl font-display font-black tabular-nums text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
       >
         <AnimatedNumber :value="stats.averageScore" :decimals="1" />
       </span>
@@ -20,7 +20,7 @@
     </div>
 
     <div class="space-y-2.5 story-step-3">
-      <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
         {{ storyCopy.tasteOpener.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed">
@@ -35,7 +35,7 @@
   <!-- HOOFDSTUK 1: TOP FIVE (#1 Spotlight + #2-#5 Podium) -->
   <div v-else-if="slide === 'top-five'" class="space-y-4">
     <div class="text-center space-y-1 story-step-1">
-      <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
         {{ storyCopy.topFive.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
@@ -58,7 +58,7 @@
               class="ring-2 ring-amber-400/70"
             />
             <span
-              class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-amber-400 text-neutral-950 font-heading font-black text-xs flex items-center justify-center shadow"
+              class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-amber-400 text-neutral-950 font-black text-xs flex items-center justify-center shadow"
             >
               1
             </span>
@@ -66,7 +66,7 @@
 
           <div class="min-w-0 flex-1">
             <span
-              class="inline-flex items-center gap-1.5 text-[10px] font-heading font-black uppercase tracking-wider text-amber-300"
+              class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-300"
             >
               <AnimatedCrownIcon />
               Jouw absolute nummer 1
@@ -101,7 +101,7 @@
       >
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <span
-            class="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center font-heading font-black text-xs shrink-0"
+            class="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center font-black text-xs shrink-0"
             :class="
               item.rank === 2
                 ? 'bg-slate-300 text-neutral-950'
@@ -131,7 +131,7 @@
       </router-link>
     </div>
 
-    <p class="text-center text-xs font-bold text-base-content/60 italic story-step-3">
+    <p class="text-center text-xs font-bold text-base-content/60 story-step-3">
       {{ storyCopy.topFive.bridge }}
     </p>
   </div>
@@ -142,7 +142,7 @@
     class="text-center space-y-5 max-w-md mx-auto py-2"
   >
     <div class="space-y-1 story-step-1">
-      <h3 class="text-2xl sm:text-3xl font-black text-white">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">
         {{ storyCopy.lowestRated.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
@@ -167,7 +167,7 @@
 
       <div class="space-y-1">
         <h4
-          class="text-2xl sm:text-3xl font-black text-white group-hover:text-amber-300 transition-colors"
+          class="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-amber-300 transition-colors"
         >
           {{ stats.lowestRated.beer.name }}
         </h4>
@@ -191,7 +191,7 @@
       </div>
     </router-link>
 
-    <p class="text-xs sm:text-sm text-base-content/75 italic story-step-3">
+    <p class="text-xs sm:text-sm text-base-content/75 story-step-3">
       {{ storyCopy.lowestRated.reaction }}
     </p>
   </div>
@@ -199,7 +199,7 @@
   <!-- HOOFDSTUK 1: TASTING PROFILE (Gradient Bars + Signature Aroma) -->
   <div v-else-if="slide === 'tasting-profile'" class="space-y-5 max-w-md mx-auto">
     <div class="text-center space-y-1 story-step-1">
-      <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
         {{ storyCopy.tastingProfile.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
@@ -212,7 +212,7 @@
       <div
         v-for="(item, idx) in stats.tastingProfile.topTags"
         :key="item.tag"
-        class="story-pin-pop inline-flex items-center gap-1.5 rounded-full border font-heading font-black shadow-lg"
+        class="story-pin-pop inline-flex items-center gap-1.5 rounded-full border font-black shadow-lg"
         :class="
           idx === 0
             ? 'px-5 py-2.5 text-base sm:text-lg bg-gradient-to-r from-amber-500/30 to-yellow-400/20 border-amber-400/70 text-white shadow-amber-500/20'
@@ -224,7 +224,7 @@
       >
         <span>{{ item.tag }}</span>
         <span
-          class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-full"
+          class="tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded-full"
           :class="idx === 0 ? 'bg-warning text-neutral-950' : 'bg-base-300/90 text-amber-300'"
         >
           {{ item.percentage }}%
@@ -240,7 +240,7 @@
       >
         <div class="flex justify-between items-baseline text-[11px] font-bold">
           <span class="text-base-content/80">{{ item.tag }}</span>
-          <span class="text-amber-300 font-mono"> {{ item.count }} bieren </span>
+          <span class="text-amber-300 tabular-nums"> {{ item.count }} bieren </span>
         </div>
         <div class="h-2 w-full rounded-full bg-base-300 overflow-hidden">
           <div
@@ -256,17 +256,15 @@
         v-if="stats.tastingProfile.topCombination"
         class="bg-base-200/70 rounded-2xl px-4 py-3 border border-amber-500/20 flex items-center justify-between gap-2"
       >
-        <span
-          class="text-[10px] uppercase font-heading font-black tracking-wider text-base-content/60"
-        >
+        <span class="text-[10px] uppercase font-black tracking-wider text-base-content/60">
           Gouden combi
         </span>
-        <span class="text-xs sm:text-sm font-heading font-black text-amber-300">
+        <span class="text-xs sm:text-sm font-black text-amber-300">
           {{ stats.tastingProfile.topCombination.tags[0] }} +
           {{ stats.tastingProfile.topCombination.tags[1] }}
         </span>
       </div>
-      <p class="text-center text-xs font-bold text-base-content/60 italic">
+      <p class="text-center text-xs font-bold text-base-content/60">
         {{ storyCopy.tastingProfile.bridge }}
       </p>
     </div>
@@ -278,7 +276,7 @@
     class="text-center space-y-5 max-w-md mx-auto py-1"
   >
     <div class="space-y-1.5 story-step-1">
-      <span class="badge badge-warning badge-sm font-heading font-black uppercase text-neutral-950">
+      <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
         {{ storyCopy.soulColour.kicker }}
       </span>
       <p class="text-xs sm:text-sm text-base-content/75 font-semibold max-w-sm mx-auto">
@@ -296,7 +294,9 @@
       </div>
 
       <div class="space-y-2 px-2">
-        <h3 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+        <h3
+          class="font-display text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight"
+        >
           {{ stats.soulColour.colourName }}
         </h3>
         <div class="flex items-center justify-center">
@@ -360,19 +360,17 @@
 
     <div class="py-1 story-step-2">
       <span
-        class="text-7xl sm:text-8xl font-heading font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
+        class="text-7xl sm:text-8xl font-display font-black tabular-nums text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 leading-none tracking-tight block"
       >
         <AnimatedNumber :value="stats.beerAge.age" />
       </span>
-      <span
-        class="text-xs font-heading font-black uppercase tracking-[0.25em] text-warning/90 block mt-1"
-      >
+      <span class="text-xs font-black uppercase tracking-[0.25em] text-warning/90 block mt-1">
         bierjaar
       </span>
     </div>
 
     <div class="space-y-2 px-2 story-step-2">
-      <h3 class="text-xl sm:text-2xl font-black text-white">
+      <h3 class="font-display text-xl sm:text-2xl font-black text-white">
         {{ stats.beerAge.personaTitle }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed">

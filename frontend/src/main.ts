@@ -1,6 +1,5 @@
 import 'temporal-polyfill/global';
 import '@fontsource-variable/outfit';
-import '@fontsource-variable/plus-jakarta-sans';
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import router from './router';

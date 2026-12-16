@@ -128,15 +128,13 @@
             <tbody class="text-xs">
               <tr v-for="beer in beersStore.beers" :key="beer.id" class="hover">
                 <!-- Date -->
-                <td class="font-mono text-base-content/80 font-bold">
+                <td class="tabular-nums text-base-content/80 font-bold">
                   {{ formatDate(beer.unlock_date) }}
                 </td>
 
                 <!-- Name & Brewery -->
                 <td>
-                  <div class="font-heading font-black text-base-content text-sm">
-                    {{ beer.name }}
-                  </div>
+                  <div class="font-black text-base-content text-sm">{{ beer.name }}</div>
                   <div class="text-[11px] text-base-content/60 font-semibold">
                     {{ beer.brewery }}
                   </div>
@@ -145,7 +143,7 @@
                 <!-- Style -->
                 <td>
                   <span
-                    class="badge badge-sm badge-neutral border-base-content/20 text-primary font-heading font-bold"
+                    class="badge badge-sm badge-neutral border-base-content/20 text-primary font-bold"
                   >
                     {{ beer.style }}
                   </span>
@@ -214,7 +212,7 @@
       <div class="card bg-base-200 shadow-xl border border-base-content/10">
         <div class="card-body space-y-4">
           <div class="card-title flex items-center gap-2">
-            <h2>Nieuwe deelnemer uitnodigen</h2>
+            <h2 class="text-lg font-black text-base-content">Nieuwe deelnemer uitnodigen</h2>
           </div>
           <p class="text-base-content/70">
             Omdat {{ brandConfig.name }} exclusief op uitnodiging is, maak je hier als beheerder

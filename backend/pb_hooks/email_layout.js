@@ -54,7 +54,7 @@ function renderEmailLayout(opts) {
       padding: 0;
       background-color: ${base300} !important;
       color: ${baseContent} !important;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
   </style>
 </head>

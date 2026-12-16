@@ -76,7 +76,7 @@
         <div class="w-full max-w-xs space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <label for="beer-image-zoom" class="font-bold text-stone-200">Inzoomen</label>
-            <span class="badge badge-neutral badge-xs font-mono text-amber-300">
+            <span class="badge badge-neutral badge-xs tabular-nums text-amber-300">
               {{ activeFocus.zoom.toFixed(2) }}×
             </span>
           </div>

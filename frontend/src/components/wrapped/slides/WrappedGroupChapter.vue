@@ -6,7 +6,7 @@
         {{ storyCopy.generosity.leadIn }}
       </p>
       <AnimatedScaleIcon :mode="stats.generosity.classification" />
-      <h3 class="text-2xl sm:text-3xl font-black text-white">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">
         {{ storyCopy.generosity.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/75">
@@ -21,7 +21,7 @@
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
           <span class="text-warning">Jouw gemiddelde</span>
-          <span class="text-base font-heading font-black text-warning flex items-center gap-1">
+          <span class="text-base font-black tabular-nums text-warning flex items-center gap-1">
             <StarIcon class="w-4 h-4" />
             {{ formatScore(stats.generosity.userAverage) }}
           </span>
@@ -39,7 +39,7 @@
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
           <span class="text-stone-300">De rest van de groep</span>
-          <span class="text-base font-heading font-black text-white flex items-center gap-1">
+          <span class="text-base font-black tabular-nums text-white flex items-center gap-1">
             <StarIcon class="w-4 h-4 text-stone-400" />
             {{ formatScore(stats.generosity.communityAverage) }}
           </span>
@@ -66,7 +66,7 @@
       <p class="text-xs sm:text-sm font-semibold text-base-content/75">
         {{ storyCopy.beerBuddy.leadIn }}
       </p>
-      <h3 class="text-2xl sm:text-3xl font-black text-white">Jouw Bierbuddy</h3>
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">Jouw Bierbuddy</h3>
     </div>
 
     <div class="flex flex-col items-center gap-3 py-1 story-step-2">
@@ -77,7 +77,7 @@
           {{ firstName.charAt(0).toUpperCase() }}
         </div>
         <span
-          class="-mx-2 z-10 inline-flex items-center justify-center rounded-full bg-neutral-950 text-amber-300 border-2 border-amber-400 ring-4 ring-base-100/90 font-heading font-black text-sm tabular-nums px-3.5 py-1.5 shadow-xl"
+          class="-mx-2 z-10 inline-flex items-center justify-center rounded-full bg-neutral-950 text-amber-300 border-2 border-amber-400 ring-4 ring-base-100/90 font-black text-sm tabular-nums px-3.5 py-1.5 shadow-xl"
         >
           <AnimatedNumber :value="stats.beerBuddy.matchPercentage" suffix="%" />
         </span>
@@ -89,7 +89,7 @@
       </div>
 
       <div>
-        <h4 class="text-2xl font-black text-white">
+        <h4 class="font-display text-2xl font-black text-white">
           {{ stats.beerBuddy.userName }}
         </h4>
         <p class="text-xs text-base-content/70 mt-0.5">
@@ -108,12 +108,10 @@
     >
       <WrappedBeerThumb :beer="stats.beerBuddy.sharedFavoriteBeer.beer" size="sm" />
       <div class="min-w-0 flex-1 space-y-0.5">
-        <span
-          class="text-[10px] font-heading font-black uppercase tracking-wider text-warning block"
-        >
+        <span class="text-[10px] font-black uppercase tracking-wider text-warning block">
           🍻 Jullie gezamenlijke favoriet
         </span>
-        <p class="text-sm font-heading font-extrabold text-white truncate">
+        <p class="text-sm font-extrabold text-white truncate">
           {{ stats.beerBuddy.sharedFavoriteBeer.beer.name }}
         </p>
         <p class="text-[11px] text-base-content/70">
@@ -140,7 +138,7 @@
       <p class="text-xs sm:text-sm font-semibold text-base-content/75">
         {{ storyCopy.mostDivisive.leadIn }}
       </p>
-      <h3 class="text-2xl sm:text-3xl font-black text-white">Meest verdeelde bier</h3>
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">Meest verdeelde bier</h3>
     </div>
 
     <router-link
@@ -154,7 +152,7 @@
       />
       <div class="space-y-0.5">
         <h4
-          class="text-xl sm:text-2xl font-black text-white group-hover:text-amber-300 transition-colors"
+          class="font-display text-xl sm:text-2xl font-black text-white group-hover:text-amber-300 transition-colors"
         >
           {{ stats.mostDivisive.beer.name }}
         </h4>
@@ -170,7 +168,7 @@
       <div class="grid grid-cols-3 items-center gap-2 text-center">
         <div class="bg-base-300/80 rounded-xl p-2.5 border border-error/25">
           <span class="text-[10px] font-bold uppercase text-error/90 block">Laagste</span>
-          <span class="text-xl font-heading font-black text-white">
+          <span class="text-xl font-black tabular-nums text-white">
             {{ formatScore(stats.mostDivisive.minScore) }}
           </span>
         </div>
@@ -184,7 +182,7 @@
 
         <div class="bg-base-300/80 rounded-xl p-2.5 border border-emerald-500/25">
           <span class="text-[10px] font-bold uppercase text-emerald-400 block">Hoogste</span>
-          <span class="text-xl font-heading font-black text-white">
+          <span class="text-xl font-black tabular-nums text-white">
             {{ formatScore(stats.mostDivisive.maxScore) }}
           </span>
         </div>
@@ -217,11 +215,13 @@
           ></div>
         </div>
 
-        <div class="flex items-center justify-between text-[10px] text-base-content/50 font-mono">
+        <div
+          class="flex items-center justify-between text-[10px] text-base-content/50 tabular-nums"
+        >
           <span>0</span>
           <span
             v-if="storyCopy.mostDivisive.userPositionText"
-            class="text-amber-300 font-sans font-bold text-xs"
+            class="text-amber-300 font-bold text-xs"
           >
             ● {{ storyCopy.mostDivisive.userPositionText }}
           </span>
@@ -241,7 +241,7 @@
       <p class="text-xs sm:text-sm font-semibold text-base-content/75">
         {{ storyCopy.communityLeast.leadIn }}
       </p>
-      <h3 class="text-2xl sm:text-3xl font-black text-white">Minst populaire bier</h3>
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">Minst populaire bier</h3>
     </div>
 
     <router-link
@@ -256,7 +256,7 @@
 
       <div class="space-y-1">
         <h4
-          class="text-xl sm:text-2xl font-black text-white group-hover:text-amber-300 transition-colors"
+          class="font-display text-xl sm:text-2xl font-black text-white group-hover:text-amber-300 transition-colors"
         >
           {{ stats.communityLeastFavorite.beer.name }}
         </h4>
@@ -267,7 +267,7 @@
 
       <div class="flex flex-wrap items-center justify-center gap-2">
         <span
-          class="inline-flex items-center gap-1.5 bg-base-200 px-4 py-2 rounded-2xl border border-base-content/15 text-lg font-heading font-black text-stone-200"
+          class="inline-flex items-center gap-1.5 bg-base-200 px-4 py-2 rounded-2xl border border-base-content/15 text-lg font-black tabular-nums text-stone-200"
         >
           <StarIcon class="w-5 h-5 text-stone-400" />
           {{ formatScore(stats.communityLeastFavorite.averageScore) }}
@@ -284,7 +284,7 @@
       </div>
     </router-link>
 
-    <p class="text-xs sm:text-sm text-base-content/75 italic story-step-3">
+    <p class="text-xs sm:text-sm text-base-content/75 story-step-3">
       {{ storyCopy.communityLeast.reaction }}
     </p>
   </div>
@@ -299,7 +299,7 @@
       <p class="text-xs sm:text-sm font-semibold text-amber-200/90">
         {{ storyCopy.communityFavorite.leadIn }}
       </p>
-      <span class="badge badge-warning badge-sm font-heading font-black uppercase text-neutral-950">
+      <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
         De #1 Publieksfavoriet
       </span>
     </div>
@@ -326,7 +326,7 @@
 
       <div class="space-y-1 pt-1">
         <h3
-          class="text-2xl sm:text-3xl font-black text-white group-hover:text-amber-300 transition-colors"
+          class="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-amber-300 transition-colors"
         >
           {{ stats.communityFavorite.beer.name }}
         </h3>
@@ -338,7 +338,7 @@
 
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
         <span
-          class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500/25 to-yellow-400/20 px-4 py-2 rounded-2xl border border-warning/50 text-2xl font-heading font-black text-warning shadow-lg"
+          class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500/25 to-yellow-400/20 px-4 py-2 rounded-2xl border border-warning/50 text-2xl font-black tabular-nums text-warning shadow-lg"
         >
           <StarIcon class="w-5 h-5" />
           <AnimatedNumber :value="stats.communityFavorite.averageScore" :decimals="1" />

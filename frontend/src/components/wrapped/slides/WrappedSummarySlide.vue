@@ -1,7 +1,7 @@
 <template>
   <div class="text-center space-y-5">
     <div class="space-y-1 story-step-1">
-      <h3 class="text-2xl sm:text-3xl font-black text-white">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">
         {{ brandConfig.shortName }} Wrapped {{ stats.year }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
@@ -15,10 +15,10 @@
     >
       <div class="flex items-center justify-between border-b border-amber-500/20 pb-3.5">
         <div>
-          <span class="text-[10px] font-heading font-black uppercase tracking-wider text-warning">
+          <span class="text-[10px] font-black uppercase tracking-wider text-warning">
             Officiële terugblik
           </span>
-          <h4 class="text-lg sm:text-xl font-black text-white">
+          <h4 class="font-display text-lg sm:text-xl font-black text-white">
             {{ firstName }}
           </h4>
         </div>
@@ -39,7 +39,7 @@
       <div class="grid grid-cols-4 gap-2 text-center">
         <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
           <span
-            class="text-sm sm:text-base font-heading font-black text-warning block leading-tight"
+            class="text-sm sm:text-base font-black tabular-nums text-warning block leading-tight"
           >
             {{ stats.reviewedBeers }}/{{ stats.totalBeers }}
           </span>
@@ -47,7 +47,7 @@
         </div>
         <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
           <span
-            class="text-sm sm:text-base font-heading font-black text-amber-400 block leading-tight"
+            class="text-sm sm:text-base font-black tabular-nums text-amber-400 block leading-tight"
           >
             {{ stats.hasReviews ? formatScore(stats.averageScore) : '—' }}
           </span>
@@ -55,7 +55,7 @@
         </div>
         <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
           <span
-            class="text-sm sm:text-base font-heading font-black text-emerald-400 block leading-tight"
+            class="text-sm sm:text-base font-black tabular-nums text-emerald-400 block leading-tight"
           >
             {{ stats.sameDayCount }}
           </span>
@@ -63,7 +63,7 @@
         </div>
         <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
           <span
-            class="text-sm sm:text-base font-heading font-black text-orange-400 block leading-tight"
+            class="text-sm sm:text-base font-black tabular-nums text-orange-400 block leading-tight"
           >
             {{ stats.longestSameDayStreak }} dg
           </span>
@@ -80,12 +80,12 @@
           <WrappedBeerThumb :beer="stats.topFive[0].beer" size="sm" />
           <div class="min-w-0 flex-1">
             <span
-              class="inline-flex items-center gap-1 text-[10px] uppercase text-warning font-heading font-black"
+              class="inline-flex items-center gap-1 text-[10px] uppercase text-warning font-black"
             >
               <AnimatedCrownIcon />
               Jouw #1 Bier
             </span>
-            <span class="text-sm font-heading font-black text-white truncate block">
+            <span class="text-sm font-black text-white truncate block">
               {{ stats.topFive[0].beer.name }}
             </span>
           </div>
@@ -104,9 +104,7 @@
             class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
           >
             <span class="text-[10px] uppercase text-base-content/60 block">Zielkleur</span>
-            <span
-              class="font-heading font-black text-white inline-flex items-center gap-1.5 max-w-full"
-            >
+            <span class="font-black text-white inline-flex items-center gap-1.5 max-w-full">
               <span
                 class="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"
                 :style="{ backgroundColor: stats.soulColour.hex }"
@@ -120,9 +118,7 @@
             class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
           >
             <span class="text-[10px] uppercase text-base-content/60 block">Bierleeftijd</span>
-            <span class="font-heading font-black text-white">
-              {{ stats.beerAge.age }} bierjaar
-            </span>
+            <span class="font-black text-white"> {{ stats.beerAge.age }} bierjaar </span>
           </div>
 
           <div
@@ -131,7 +127,7 @@
             :class="stats.soulColour && stats.beerAge ? 'col-span-2' : ''"
           >
             <span class="text-[10px] uppercase text-base-content/60 block">Bierbuddy</span>
-            <span class="font-heading font-black text-warning truncate block">
+            <span class="font-black text-warning truncate block">
               {{ stats.beerBuddy.userName.split(' ')[0] }} ({{ stats.beerBuddy.matchPercentage }}%)
             </span>
           </div>

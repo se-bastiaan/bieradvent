@@ -27,16 +27,24 @@ function brandWhiteLabelPlugin(brand: BrandConfig): Plugin {
       }
       return null;
     },
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
       const name = escapeHtmlAttr(brand.name);
       const tagline = escapeHtmlAttr(brand.tagline);
+      const preloadTags = Object.keys(ctx.bundle ?? {})
+        .filter((file) => /(?:outfit|fraunces)-latin-wght-normal.*\.woff2$/.test(file))
+        .map(
+          (file) =>
+            `    <link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`,
+        )
+        .join('\n');
       return html
         .replace(/<title>.*?<\/title>/, `<title>${name} | ${tagline}</title>`)
         .replace(
           /<meta name="theme-color" content="[^"]*" \/>/,
           `<meta name="theme-color" content="${brand.theme.base200}" />`,
         )
-        .replace(/Bier Adventbox/g, name);
+        .replace(/Bier Adventbox/g, name)
+        .replace('</head>', preloadTags ? `${preloadTags}\n  </head>` : '</head>');
     },
   };
 }

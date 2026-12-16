@@ -8,7 +8,7 @@
       class="py-3 px-3.5 sm:px-4 text-center sm:text-left border-b border-r sm:border-b-0 border-base-content/10"
     >
       <div class="text-[11px] font-bold uppercase tracking-wider text-base-content/60">Alcohol</div>
-      <div class="text-warning text-lg sm:text-xl font-heading font-black leading-tight mt-0.5">
+      <div class="text-warning text-lg sm:text-xl font-black leading-tight mt-0.5 tabular-nums">
         {{ abv }}%
       </div>
       <div class="font-semibold text-[10px] text-base-content/50 mt-0.5">ABV</div>
@@ -22,7 +22,7 @@
         Bitterheid
       </div>
       <div
-        class="text-base-content text-lg sm:text-xl font-heading font-black leading-tight mt-0.5"
+        class="text-base-content text-lg sm:text-xl font-black leading-tight mt-0.5 tabular-nums"
       >
         {{ ibu || '—' }}
       </div>
@@ -33,7 +33,7 @@
     <div class="py-3 px-3.5 sm:px-4 text-center sm:text-left border-r border-base-content/10">
       <div class="text-[11px] font-bold uppercase tracking-wider text-base-content/60">Kleur</div>
       <div
-        class="text-base-content text-lg sm:text-xl font-heading font-black leading-tight mt-0.5 flex items-center justify-center sm:justify-start gap-1.5"
+        class="text-base-content text-lg sm:text-xl font-black leading-tight mt-0.5 tabular-nums flex items-center justify-center sm:justify-start gap-1.5"
       >
         <span>{{ ebc || '—' }}</span>
         <span
@@ -50,9 +50,7 @@
       <div class="text-[11px] font-bold uppercase tracking-wider text-base-content/60">
         Schenktemp.
       </div>
-      <div
-        class="text-warning text-sm sm:text-base font-heading font-bold leading-tight mt-1 truncate"
-      >
+      <div class="text-warning text-sm sm:text-base font-bold leading-tight mt-1 truncate">
         {{ servingTemp || '—' }}
       </div>
       <div class="font-semibold text-[10px] text-base-content/50 mt-0.5">Optimaal</div>

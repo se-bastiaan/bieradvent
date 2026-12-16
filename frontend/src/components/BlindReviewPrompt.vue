@@ -18,7 +18,7 @@
         <LockClosedIcon class="w-8 h-8" />
       </div>
 
-      <h3 class="card-title text-xl font-black text-white text-center mb-2">
+      <h3 class="card-title font-display text-xl font-black text-white text-center mb-2">
         Groepsscore is vergrendeld
       </h3>
 

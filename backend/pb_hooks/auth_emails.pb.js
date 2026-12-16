@@ -26,7 +26,7 @@ onMailerRecordOTPSend((e) => {
       Gebruik onderstaande verificatiecode om in te loggen op je account:
     </p>
     <div style="text-align: center; margin: 28px 0;">
-      <span style="display: inline-block; font-family: 'Courier New', Courier, monospace, monospace; font-size: 34px; font-weight: 800; letter-spacing: 8px; padding: 14px 28px; background-color: #251c14; border: 2px dashed ${primary}; border-radius: 12px; color: ${primary};">
+      <span style="display: inline-block; font-family: 'Courier New', Courier, monospace; font-size: 34px; font-weight: 800; letter-spacing: 8px; padding: 14px 28px; background-color: #251c14; border: 2px dashed ${primary}; border-radius: 12px; color: ${primary};">
         ${otpCode}
       </span>
     </div>

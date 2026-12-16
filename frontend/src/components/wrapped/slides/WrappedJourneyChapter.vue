@@ -3,7 +3,7 @@
   <div v-if="slide === 'advent-streak'" class="text-center space-y-5 max-w-md mx-auto">
     <div class="space-y-1 story-step-1">
       <AnimatedFlameIcon v-if="!stats.isWareAdventist" />
-      <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
         {{ storyCopy.streak.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
@@ -16,7 +16,7 @@
       class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 text-neutral-950 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-3 story-step-2"
     >
       <HedgehogIcon pose="thumbs-up" class="w-16 h-16 mx-auto" />
-      <h4 class="text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
+      <h4 class="font-display text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
       <p class="text-sm font-bold leading-relaxed">
         {{ storyCopy.streak.reaction }}
       </p>
@@ -42,7 +42,7 @@
         class="story-step-2"
       />
 
-      <p class="text-xs sm:text-sm text-base-content/75 italic story-step-3">
+      <p class="text-xs sm:text-sm text-base-content/75 story-step-3">
         {{ storyCopy.streak.reaction }}
       </p>
     </div>
@@ -53,11 +53,11 @@
     <div class="text-center space-y-2 py-1">
       <BeerCapPopIcon class="story-step-1" />
       <span
-        class="text-6xl sm:text-7xl font-heading font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-300 to-amber-500 leading-none block story-step-1"
+        class="text-6xl sm:text-7xl font-display font-black tabular-nums text-transparent bg-clip-text bg-gradient-to-b from-amber-300 to-amber-500 leading-none block story-step-1"
       >
         <AnimatedNumber :value="stats.dailyPace.maxBeersInOneDay" />
       </span>
-      <h3 class="text-xl sm:text-2xl font-black text-white leading-tight story-step-2">
+      <h3 class="font-display text-xl sm:text-2xl font-black text-white leading-tight story-step-2">
         {{ storyCopy.dailyPace.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/75 story-step-2">
@@ -94,7 +94,7 @@
         class="bg-base-200/75 rounded-xl p-3 border border-base-content/10 space-y-1"
       >
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-heading font-black text-white">
+          <span class="text-xs sm:text-sm font-black text-white">
             {{ day.formattedDate }}
           </span>
           <span class="badge badge-warning badge-sm font-black text-neutral-950">
@@ -127,7 +127,7 @@
           {{ stats.earliestBeer.label }}
         </span>
         <span
-          class="text-5xl sm:text-6xl font-black font-mono text-amber-300 tracking-tighter block leading-none drop-shadow-[0_0_18px_rgba(245,158,11,0.35)]"
+          class="text-5xl sm:text-6xl font-display font-black tabular-nums text-amber-300 tracking-tight block leading-none drop-shadow-[0_0_18px_rgba(245,158,11,0.35)]"
         >
           {{ stats.earliestBeer.formattedTime }}
         </span>
@@ -154,7 +154,7 @@
         <ChevronRightIcon class="w-4 h-4 text-amber-400 shrink-0" />
       </router-link>
 
-      <p class="text-xs sm:text-sm text-base-content/75 italic">
+      <p class="text-xs sm:text-sm text-base-content/75">
         {{ stats.earliestBeer.subtitle }}
       </p>
     </div>
@@ -167,7 +167,7 @@
       <p class="text-xs sm:text-sm font-semibold text-base-content/70">
         {{ storyCopy.punctuality.leadIn }}
       </p>
-      <h3 class="text-2xl sm:text-3xl font-black text-white">
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">
         {{ storyCopy.punctuality.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/75">
@@ -210,7 +210,7 @@
         :to="`/bier/${stats.punctuality.fastest.beer.id}`"
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
-        <span class="text-[10px] font-heading font-black uppercase text-emerald-400 block">
+        <span class="text-[10px] font-black uppercase text-emerald-400 block">
           🚀 Je beste timing
         </span>
         <h5 class="font-bold text-white truncate mt-1">
@@ -227,7 +227,7 @@
         :to="`/bier/${stats.punctuality.slowest.beer.id}`"
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
-        <span class="text-[10px] font-heading font-black uppercase text-amber-400 block">
+        <span class="text-[10px] font-black uppercase text-amber-400 block">
           ⏳ Je grootste vertraging
         </span>
         <h5 class="font-bold text-white truncate mt-1">

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-base-300 text-base-content font-sans">
+  <div class="min-h-screen flex flex-col bg-base-300 text-base-content">
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:btn focus:btn-primary focus:btn-sm focus:font-bold"
