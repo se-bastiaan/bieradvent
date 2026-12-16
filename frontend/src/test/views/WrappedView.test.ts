@@ -310,4 +310,41 @@ describe('WrappedView.vue', () => {
     expect(downloadBlobMock).not.toHaveBeenCalled();
     expect(wrapper.text()).toContain('Gedeeld!');
   });
+
+  it('animates the story card height between slides and clears inline height on transitionend', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+    const userRevs = makeAllUserReviews(mockUsers.user1.id);
+    reviewsStore.userReviewsByBeer = userRevs;
+
+    const wrapper = mount(WrappedView, {
+      global: { stubs: { transition: false } },
+    });
+    await flushPromises();
+
+    const cardEl = wrapper.find('.story-card').element as HTMLElement;
+    const heights = [560, 560, 720];
+    vi.spyOn(cardEl, 'getBoundingClientRect').mockImplementation(
+      () => ({ height: heights.shift() ?? 720 }) as DOMRect,
+    );
+
+    await wrapper.find('button[aria-label="Volgende kaart"]').trigger('click');
+    expect(cardEl.style.height).toBe('560px');
+
+    await vi.waitFor(() => {
+      expect(cardEl.style.height).toBe('720px');
+    });
+
+    const endEvent = new Event('transitionend');
+    Object.defineProperty(endEvent, 'propertyName', { value: 'height' });
+    cardEl.dispatchEvent(endEvent);
+    expect(cardEl.style.height).toBe('');
+  });
 });

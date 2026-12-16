@@ -21,9 +21,11 @@
 
     <!-- Story Card -->
     <div
-      class="relative rounded-3xl overflow-hidden glass-panel border border-amber-500/30 shadow-2xl min-h-[480px] sm:min-h-[560px] flex flex-col justify-between p-5 sm:p-8 touch-pan-y"
+      ref="storyCardRef"
+      class="story-card relative rounded-3xl overflow-hidden glass-panel border border-amber-500/30 shadow-2xl min-h-[480px] sm:min-h-[560px] flex flex-col justify-between p-5 sm:p-8 touch-pan-y"
       @touchstart.passive="handleTouchStart"
       @touchend.passive="handleTouchEnd"
+      @transitionend="handleCardTransitionEnd"
     >
       <!-- Ambient Mood Glow -->
       <div
@@ -83,7 +85,13 @@
 
       <!-- Slide Body -->
       <div class="relative z-10 flex-1 flex flex-col justify-center my-auto">
-        <transition :name="slideDirection === 'next' ? 'slide-next' : 'slide-prev'" mode="out-in">
+        <transition
+          :name="slideDirection === 'next' ? 'slide-next' : 'slide-prev'"
+          mode="out-in"
+          @before-leave="handleBeforeLeave"
+          @leave-cancelled="clearCardHeight"
+          @enter="handleEnter"
+        >
           <div :key="activeSlide" class="w-full">
             <!-- PROLOOG: INTRO (Spoiler-free) -->
             <div v-if="activeSlide === 'intro'" class="text-center space-y-6 py-4">
@@ -258,6 +266,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import type { WrappedStats } from '@/types';
 import { buildWrappedStoryCopy } from '@/services/wrappedStory';
 import { brandConfig } from '@/services/brand';
+import { prefersReducedMotion } from '@/services/motion';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import HedgehogIcon from '@/components/HedgehogIcon.vue';
 import BeerCheersIcon from './animations/BeerCheersIcon.vue';
@@ -367,8 +376,55 @@ const emit = defineEmits<{
   'slide-change': [slideId: SlideId];
 }>();
 
+const storyCardRef = ref<HTMLElement | null>(null);
 const currentSlide = ref(0);
 const slideDirection = ref<'next' | 'prev'>('next');
+
+function clearCardHeight() {
+  const card = storyCardRef.value;
+  if (!card) return;
+  card.style.transition = '';
+  card.style.height = '';
+}
+
+function handleBeforeLeave() {
+  if (prefersReducedMotion()) return;
+  const card = storyCardRef.value;
+  if (!card) return;
+  const height = card.getBoundingClientRect().height;
+  if (height <= 0) return;
+  card.style.transition = 'none';
+  card.style.height = `${height}px`;
+}
+
+function handleEnter() {
+  if (prefersReducedMotion()) {
+    clearCardHeight();
+    return;
+  }
+  const card = storyCardRef.value;
+  if (!card) return;
+  const prevHeight = card.getBoundingClientRect().height;
+  card.style.transition = 'none';
+  card.style.height = 'auto';
+  const nextHeight = card.getBoundingClientRect().height;
+
+  if (prevHeight <= 0 || Math.abs(nextHeight - prevHeight) < 1) {
+    clearCardHeight();
+    return;
+  }
+
+  card.style.height = `${prevHeight}px`;
+  void card.offsetHeight;
+  card.style.transition = '';
+  card.style.height = `${nextHeight}px`;
+}
+
+function handleCardTransitionEnd(event: TransitionEvent) {
+  if (event.target === storyCardRef.value && event.propertyName === 'height') {
+    clearCardHeight();
+  }
+}
 
 const firstName = computed(() => props.userName?.split(' ')[0] || 'Proever');
 const storyCopy = computed(() => buildWrappedStoryCopy(props.stats, firstName.value));
@@ -596,6 +652,10 @@ defineExpose({ goToSlide, nextSlide, prevSlide, visibleSlides, currentSlide });
 </script>
 
 <style scoped>
+.story-card {
+  transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .slide-next-enter-active,
 .slide-next-leave-active,
 .slide-prev-enter-active,
@@ -724,6 +784,7 @@ defineExpose({ goToSlide, nextSlide, prevSlide, visibleSlides, currentSlide });
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .story-card,
   .slide-next-enter-active,
   .slide-next-leave-active,
   .slide-prev-enter-active,
