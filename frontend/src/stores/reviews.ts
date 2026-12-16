@@ -24,10 +24,6 @@ export const useReviewsStore = defineStore('reviews', () => {
   let inFlightUserReviews: Promise<void> | null = null;
   let inFlightAllReviews: Promise<void> | null = null;
 
-  function buildFilter(expr: string, params: Record<string, unknown>, fallback: string): string {
-    return typeof pb.filter === 'function' ? pb.filter(expr, params) : fallback;
-  }
-
   // Checks if current user has already submitted a review for this beer
   function hasUserReviewed(beerId: string | undefined): boolean {
     if (!beerId) return false;
@@ -167,7 +163,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     beerReviewsError.value = null;
     try {
       const records = await pb.collection('reviews').getFullList<Review>({
-        filter: buildFilter('beer = {:beerId}', { beerId }, `beer="${beerId}"`),
+        filter: pb.filter('beer = {:beerId}', { beerId }),
         sort: '-created',
         requestKey: `reviews-beer-${beerId}`,
       });
@@ -202,7 +198,7 @@ export const useReviewsStore = defineStore('reviews', () => {
       try {
         const records = await pb.collection('reviews').getFullList<Review>({
           sort: '-created',
-          filter: buildFilter('user = {:userId}', { userId }, `user="${userId}"`),
+          filter: pb.filter('user = {:userId}', { userId }),
           requestKey: 'reviews-user',
         });
         const mapping: Record<string, Review> = {};
@@ -283,7 +279,6 @@ export const useReviewsStore = defineStore('reviews', () => {
         beer: payload.beerId,
         user: authStore.user.id,
         userName: authStore.user.name || authStore.user.email.split('@')[0],
-        userAvatar: authStore.user.avatar || '',
         score: Math.min(10, Math.max(0, Number(payload.score))),
         comment: payload.comment || '',
         taste_aroma: payload.taste_aroma || '',
@@ -303,11 +298,10 @@ export const useReviewsStore = defineStore('reviews', () => {
           const existingRemote = await pb
             .collection('reviews')
             .getFirstListItem<Review>(
-              buildFilter(
-                'beer = {:beerId} && user = {:userId}',
-                { beerId: payload.beerId, userId: authStore.user.id },
-                `beer="${payload.beerId}" && user="${authStore.user.id}"`,
-              ),
+              pb.filter('beer = {:beerId} && user = {:userId}', {
+                beerId: payload.beerId,
+                userId: authStore.user.id,
+              }),
               { requestKey: null },
             )
             .catch(() => null);
@@ -346,25 +340,6 @@ export const useReviewsStore = defineStore('reviews', () => {
     }
   }
 
-  // Delete a review
-  async function deleteReview(reviewId: string, beerId: string): Promise<boolean> {
-    try {
-      await pb.collection('reviews').delete(reviewId);
-      if (userReviewsByBeer.value[beerId]?.id === reviewId) {
-        const next = { ...userReviewsByBeer.value };
-        delete next[beerId];
-        userReviewsByBeer.value = next;
-      }
-      if (reviewsByBeer.value[beerId]) {
-        reviewsByBeer.value[beerId] = reviewsByBeer.value[beerId].filter((r) => r.id !== reviewId);
-      }
-      return true;
-    } catch (err) {
-      console.error('Error deleting review:', err);
-      return false;
-    }
-  }
-
   return {
     reviewsByBeer,
     reviewersByBeer,
@@ -382,7 +357,6 @@ export const useReviewsStore = defineStore('reviews', () => {
     fetchUserReviews,
     fetchAllReviews,
     submitReview,
-    deleteReview,
     reset,
     removeBeerReviews,
     removeUserReviews,

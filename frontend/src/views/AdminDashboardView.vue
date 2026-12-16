@@ -112,13 +112,6 @@
           </router-link>
         </div>
 
-        <div v-if="beerSuccessMsg" class="alert alert-success rounded-xl py-2 m-4">
-          <span>{{ beerSuccessMsg }}</span>
-        </div>
-        <div v-if="beerErrorMsg" class="alert alert-error rounded-xl py-2 m-4">
-          <span>{{ beerErrorMsg }}</span>
-        </div>
-
         <!-- DaisyUI Table Component -->
         <div class="overflow-x-auto">
           <table class="table table-zebra table-sm w-full">
@@ -164,9 +157,16 @@
                 <!-- Rating Stats -->
                 <td>
                   <div class="flex items-center gap-1.5 font-black text-primary">
-                    <span>⭐ {{ getAvgScoreForBeer(beer.id) }}</span>
+                    <span>
+                      ⭐
+                      {{
+                        reviewsStore.getBeerStats(beer.id).totalReviews > 0
+                          ? reviewsStore.getBeerStats(beer.id).averageScore.toFixed(1)
+                          : '—'
+                      }}
+                    </span>
                     <span class="text-[10px] text-base-content/50 font-normal">
-                      ({{ getReviewCountForBeer(beer.id) }} rev.)
+                      ({{ reviewsStore.getBeerStats(beer.id).totalReviews }} rev.)
                     </span>
                   </div>
                 </td>
@@ -260,13 +260,6 @@
               </button>
             </div>
           </form>
-
-          <div v-if="userSuccessMsg" class="alert alert-success rounded-xl py-2 mt-2">
-            <span>{{ userSuccessMsg }}</span>
-          </div>
-          <div v-if="userErrorMsg" class="alert alert-error rounded-xl py-2 mt-2">
-            <span>{{ userErrorMsg }}</span>
-          </div>
         </div>
       </div>
 
@@ -381,11 +374,7 @@ const authStore = useAuthStore();
 
 const activeTab = ref<'beers' | 'users'>('beers');
 const creatingUser = ref<boolean>(false);
-const userSuccessMsg = ref<string | null>(null);
-const userErrorMsg = ref<string | null>(null);
 
-const beerSuccessMsg = ref<string | null>(null);
-const beerErrorMsg = ref<string | null>(null);
 const beerToDelete = ref<{ id: string; name: string } | null>(null);
 const deletingBeer = ref<boolean>(false);
 
@@ -396,20 +385,17 @@ function openDeleteBeerModal(beer: { id: string; name: string }) {
 async function confirmDeleteBeer() {
   if (!beerToDelete.value) return;
   deletingBeer.value = true;
-  beerSuccessMsg.value = null;
-  beerErrorMsg.value = null;
   const name = beerToDelete.value.name;
   const id = beerToDelete.value.id;
 
   try {
     await beersStore.deleteBeer(id);
-    beerSuccessMsg.value = `Bier "${name}" is succesvol verwijderd!`;
-    setTimeout(() => {
-      beerSuccessMsg.value = null;
-    }, 4000);
+    showToast(`Bier "${name}" is succesvol verwijderd!`, 'success');
   } catch (err: unknown) {
-    beerErrorMsg.value =
-      err instanceof Error ? err.message : 'Fout bij het verwijderen van het bier.';
+    showToast(
+      err instanceof Error ? err.message : 'Fout bij het verwijderen van het bier.',
+      'error',
+    );
   } finally {
     deletingBeer.value = false;
     beerToDelete.value = null;
@@ -449,17 +435,6 @@ const overallAverageScore = computed(() => {
   return totalCount > 0 ? (totalSum / totalCount).toFixed(1) : '—';
 });
 
-function getAvgScoreForBeer(beerId: string): string {
-  const list = reviewsStore.reviewsByBeer[beerId] || [];
-  if (list.length === 0) return '—';
-  const sum = list.reduce((acc, r) => acc + (Number(r.score) || 0), 0);
-  return (sum / list.length).toFixed(1);
-}
-
-function getReviewCountForBeer(beerId: string): number {
-  return (reviewsStore.reviewsByBeer[beerId] || []).length;
-}
-
 const userReviewCounts = computed(() => {
   const counts = new Map<string, number>();
   for (const list of Object.values(reviewsStore.reviewsByBeer)) {
@@ -480,8 +455,6 @@ const deletingUser = ref(false);
 
 async function handleCreateUser() {
   creatingUser.value = true;
-  userSuccessMsg.value = null;
-  userErrorMsg.value = null;
 
   try {
     await authStore.createParticipant({
@@ -489,15 +462,11 @@ async function handleCreateUser() {
       email: newUser.email.trim().toLowerCase(),
       role: 'user',
     });
-    userSuccessMsg.value = `Deelnemer "${newUser.name}" (${newUser.email}) succesvol aangemaakt!`;
     showToast(`Deelnemer "${newUser.name}" uitgenodigd!`, 'success');
     newUser.name = '';
     newUser.email = '';
-    setTimeout(() => {
-      userSuccessMsg.value = null;
-    }, 4000);
   } catch (err: unknown) {
-    userErrorMsg.value = err instanceof Error ? err.message : 'Fout bij aanmaken van deelnemer.';
+    showToast(err instanceof Error ? err.message : 'Fout bij aanmaken van deelnemer.', 'error');
   } finally {
     creatingUser.value = false;
   }

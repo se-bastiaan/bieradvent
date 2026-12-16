@@ -13,7 +13,6 @@ export function mapUser(rec: Record<string, unknown>): User {
     id: (rec['id'] as string) || '',
     email,
     name: (rec['name'] as string) || (email ? email.split('@')[0] : 'Gebruiker'),
-    avatar: rec['avatar'] as string | undefined,
     role: rec['role'] === 'admin' ? 'admin' : 'user',
     created: rec['created'] as string | undefined,
     updated: rec['updated'] as string | undefined,

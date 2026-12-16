@@ -1,29 +1,39 @@
-const STORAGE_KEY = 'egelbier_opened_doors';
+import { ref } from 'vue';
 
-function readOpenedSet(): Set<string> {
-  if (typeof window === 'undefined' || !window.localStorage) return new Set();
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set(parsed.filter((v) => typeof v === 'string')) : new Set();
-  } catch {
+const STORAGE_KEY = 'egelbier_opened_doors';
+const openedCache = ref<Set<string> | null>(null);
+
+function getOpenedSet(): Set<string> {
+  if (openedCache.value) return openedCache.value;
+  if (typeof window === 'undefined' || !window.localStorage) {
     return new Set();
   }
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    openedCache.value = Array.isArray(parsed)
+      ? new Set(parsed.filter((v): v is string => typeof v === 'string'))
+      : new Set();
+  } catch {
+    openedCache.value = new Set();
+  }
+  return openedCache.value;
 }
 
 export function isDoorOpened(beerId: string): boolean {
   if (!beerId) return true;
-  return readOpenedSet().has(beerId);
+  return getOpenedSet().has(beerId);
 }
 
 export function markDoorOpened(beerId: string): void {
   if (!beerId || typeof window === 'undefined' || !window.localStorage) return;
   try {
-    const set = readOpenedSet();
+    const set = getOpenedSet();
     if (set.has(beerId)) return;
-    set.add(beerId);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+    const next = new Set(set);
+    next.add(beerId);
+    openedCache.value = next;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
   } catch {
     // Ignore storage quota / privacy mode errors
   }

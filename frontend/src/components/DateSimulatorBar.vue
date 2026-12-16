@@ -137,7 +137,7 @@ const formattedEffectiveDate = computed(() => {
 });
 
 const unlockedCount = computed(
-  () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,
+  () => beersStore.beers.filter((b) => beersStore.isBeerRevealed(b)).length,
 );
 
 function setPreset(dateStr: string) {

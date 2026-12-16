@@ -66,6 +66,11 @@ export const useBeersStore = defineStore('beers', () => {
     return Temporal.PlainDate.compare(currPlainDate, targetPlainDate) >= 0;
   }
 
+  // Unlocked and hydrated with full beer details (not a locked secret-beers stub)
+  function isBeerRevealed(beer: Beer): boolean {
+    return isBeerUnlocked(beer) && Boolean(beer.name);
+  }
+
   // Fetch all 24 beers from PocketBase
   async function fetchBeers(): Promise<void> {
     if (inFlightFetchBeers) {
@@ -80,7 +85,7 @@ export const useBeersStore = defineStore('beers', () => {
           pb.collection('beers').getFullList<Beer>({
             sort: 'unlock_date',
           }),
-          pb.send<Beer[] | { beers: Beer[] }>('/api/custom/secret-beers', {}),
+          pb.send<Beer[]>('/api/custom/secret-beers', {}),
         ]);
 
         if (beersResult.status === 'rejected') {
@@ -90,8 +95,7 @@ export const useBeersStore = defineStore('beers', () => {
 
         let secretRecords: Beer[] = [];
         if (secretResult.status === 'fulfilled') {
-          const res = secretResult.value;
-          secretRecords = Array.isArray(res) ? res : res && 'beers' in res ? res.beers : [];
+          secretRecords = Array.isArray(secretResult.value) ? secretResult.value : [];
         } else {
           // Preserve cached locked stubs if available; otherwise avoid committing an unlocked-only list
           const cachedStubs = beers.value.filter((b) => !b.name);
@@ -105,33 +109,22 @@ export const useBeersStore = defineStore('beers', () => {
           secretRecords = cachedStubs;
         }
 
-        const combined = (() => {
-          // Unlocked beers (or all beers for admin)
-          const existingDates = new Set<string>();
-          for (const r of records) {
-            const key = getBeerDateKey(r.unlock_date);
-            if (key) {
-              existingDates.add(key);
-            }
+        const existingIds = new Set(records.map((r) => r.id));
+        const existingDates = new Set(
+          records.map((r) => getBeerDateKey(r.unlock_date)).filter(Boolean),
+        );
+        const filteredSecretRecords: Beer[] = [];
+        for (const secret of secretRecords) {
+          if (existingIds.has(secret.id)) continue;
+          const dateKey = getBeerDateKey(secret.unlock_date);
+          // Only add at most one locked stub per future calendar day to hide secret extra beers before unlock
+          if (dateKey && !existingDates.has(dateKey)) {
+            existingDates.add(dateKey);
+            filteredSecretRecords.push(secret);
           }
+        }
 
-          const filteredSecretRecords: Beer[] = [];
-          for (const secret of secretRecords) {
-            if (records.some((r) => r.id === secret.id)) continue;
-            const dateKey = getBeerDateKey(secret.unlock_date);
-            // Only add at most one locked stub per future calendar day to hide secret extra beers before unlock
-            if (dateKey && !existingDates.has(dateKey)) {
-              existingDates.add(dateKey);
-              filteredSecretRecords.push(secret);
-            } else if (!dateKey) {
-              filteredSecretRecords.push(secret);
-            }
-          }
-
-          return [...records, ...filteredSecretRecords].sort(compareBeerUnlockDates);
-        })();
-
-        beers.value = combined;
+        beers.value = [...records, ...filteredSecretRecords].sort(compareBeerUnlockDates);
       } catch (err: unknown) {
         console.error('Error fetching beers:', err);
         error.value = err instanceof Error ? err.message : 'Kon bieren niet laden van de server.';
@@ -230,6 +223,7 @@ export const useBeersStore = defineStore('beers', () => {
     forceWrapped,
     effectiveDate,
     isBeerUnlocked,
+    isBeerRevealed,
     fetchBeers,
     getBeerByDay,
     getBeersByDay,

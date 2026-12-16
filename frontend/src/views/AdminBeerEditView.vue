@@ -568,17 +568,7 @@ async function handleSave() {
       }, 4000);
     }
   } catch (err: unknown) {
-    const rawMsg = err instanceof Error ? err.message : 'Fout bij opslaan van de gegevens.';
-    if (
-      rawMsg.toLowerCase().includes('unlock_date') ||
-      rawMsg.includes('idx_vznfczh3et') ||
-      rawMsg.toLowerCase().includes('unique')
-    ) {
-      errorMessage.value =
-        'Er bestaat al een bier voor deze ontgrendeldatum. Kies een andere datum.';
-    } else {
-      errorMessage.value = rawMsg;
-    }
+    errorMessage.value = err instanceof Error ? err.message : 'Fout bij opslaan van de gegevens.';
   } finally {
     saving.value = false;
   }

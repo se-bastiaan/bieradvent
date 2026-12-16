@@ -2,7 +2,6 @@ export interface ReviewerPreview {
   id: string;
   user: string;
   userName: string;
-  userAvatar?: string;
 }
 
 export interface Review extends ReviewerPreview {

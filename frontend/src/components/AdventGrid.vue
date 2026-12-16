@@ -82,7 +82,7 @@ const { isMobile } = useIsMobile();
 const totalBeersCount = computed(() => Math.max(24, beersStore.beers.length));
 
 const unlockedBeersCount = computed(() => {
-  return beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length;
+  return beersStore.beers.filter((b) => beersStore.isBeerRevealed(b)).length;
 });
 
 const reviewedCount = computed(() => {
@@ -102,7 +102,7 @@ const allDoors = computed<DoorItem[]>(() => {
     key: beer.id,
     day: getBeerDay(beer, index),
     beer,
-    unlocked: beersStore.isBeerUnlocked(beer) && Boolean(beer.name),
+    unlocked: beersStore.isBeerRevealed(beer),
   }));
 });
 

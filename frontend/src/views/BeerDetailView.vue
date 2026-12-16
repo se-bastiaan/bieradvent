@@ -514,19 +514,14 @@ async function retryBeerReviews() {
 }
 
 async function handleReviewSubmitted(payload?: { isFirstReview?: boolean }) {
-  if (beer.value) {
-    await Promise.all([
-      reviewsStore.fetchReviewsForBeer(beer.value.id),
-      reviewsStore.fetchUserReviews(),
-    ]);
-    if (payload?.isFirstReview) {
-      await nextTick();
-      const anchor = document.getElementById('community-score-anchor');
-      anchor?.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'start',
-      });
-    }
+  if (beer.value && payload?.isFirstReview) {
+    await reviewsStore.fetchReviewsForBeer(beer.value.id);
+    await nextTick();
+    const anchor = document.getElementById('community-score-anchor');
+    anchor?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
   }
 }
 </script>

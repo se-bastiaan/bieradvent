@@ -156,7 +156,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -180,9 +180,7 @@ const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
 
-const isUnlocked = computed(() =>
-  props.beer ? beersStore.isBeerUnlocked(props.beer) && Boolean(props.beer.name) : false,
-);
+const isUnlocked = computed(() => (props.beer ? beersStore.isBeerRevealed(props.beer) : false));
 
 const isToday = computed(() => {
   if (!props.beer || !props.beer.unlock_date) {
@@ -198,20 +196,13 @@ const userReview = computed(() =>
   props.beer ? reviewsStore.getUserReview(props.beer.id) : undefined,
 );
 
-const openedLocally = ref(false);
 const isFreshUnopened = computed(
-  () =>
-    isUnlocked.value &&
-    !!props.beer?.id &&
-    !userReview.value &&
-    !openedLocally.value &&
-    !isDoorOpened(props.beer.id),
+  () => isUnlocked.value && !!props.beer?.id && !userReview.value && !isDoorOpened(props.beer.id),
 );
 
 function handleClick() {
   if (props.beer?.id && isUnlocked.value) {
     markDoorOpened(props.beer.id);
-    openedLocally.value = true;
   }
   router.push(`/bier/${props.beer?.id || props.day}`);
 }

@@ -51,8 +51,8 @@
           />
         </div>
 
-        <div v-if="localError || authStore.error" class="alert alert-error text-xs rounded-xl py-2">
-          <span>{{ localError || authStore.error }}</span>
+        <div v-if="authStore.error" class="alert alert-error text-xs rounded-xl py-2">
+          <span>{{ authStore.error }}</span>
         </div>
 
         <button
@@ -94,8 +94,8 @@
           />
         </div>
 
-        <div v-if="localError || authStore.error" class="alert alert-error text-xs rounded-xl py-2">
-          <span>{{ localError || authStore.error }}</span>
+        <div v-if="authStore.error" class="alert alert-error text-xs rounded-xl py-2">
+          <span>{{ authStore.error }}</span>
         </div>
 
         <button
@@ -151,7 +151,6 @@ const step = ref<Step>('email');
 const email = ref('');
 const code = ref('');
 const otpId = ref('');
-const localError = ref<string | null>(null);
 const resendCooldown = ref(0);
 let resendTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -182,11 +181,10 @@ function startResendCooldown() {
 }
 
 async function handleSendOTP() {
-  localError.value = null;
   authStore.error = null;
 
   if (!isValidEmail(email.value)) {
-    localError.value = 'Vul een geldig e-mailadres in.';
+    authStore.error = 'Vul een geldig e-mailadres in.';
     return;
   }
 
@@ -198,22 +196,20 @@ async function handleSendOTP() {
     await nextTick();
     codeInputRef.value?.focus();
   } catch {
-    // Error is set in authStore
-    localError.value =
-      authStore.error || 'Er is een fout opgetreden bij het aanvragen van de code.';
+    authStore.error ||= 'Er is een fout opgetreden bij het aanvragen van de code.';
   }
 }
 
 async function handleResendOTP() {
   if (resendCooldown.value > 0 || authStore.loading) return;
   await handleSendOTP();
-  if (!localError.value) {
+  if (!authStore.error) {
     showToast('Nieuwe verificatiecode verstuurd!', 'info');
   }
 }
 
 function handleCodeInput() {
-  localError.value = null;
+  authStore.error = null;
   // Strip whitespace/non-digits so pasted codes like "1234 5678" work seamlessly
   const digitsOnly = code.value.replace(/\D/g, '').slice(0, 8);
   if (digitsOnly !== code.value) {
@@ -225,12 +221,11 @@ function handleCodeInput() {
 }
 
 async function handleVerifyOTP() {
-  localError.value = null;
   authStore.error = null;
 
   const trimmedCode = code.value.replace(/\D/g, '').trim();
   if (!trimmedCode) {
-    localError.value = 'Vul de verificatiecode in.';
+    authStore.error = 'Vul de verificatiecode in.';
     return;
   }
 
@@ -238,7 +233,7 @@ async function handleVerifyOTP() {
   if (ok) {
     router.push(getSafeRedirect(route.query.redirect));
   } else {
-    localError.value = authStore.error || 'Ongeldige code. Probeer het opnieuw.';
+    authStore.error ||= 'Ongeldige code. Probeer het opnieuw.';
     await nextTick();
     codeInputRef.value?.focus();
     codeInputRef.value?.select();
@@ -249,7 +244,6 @@ function resetToEmail() {
   step.value = 'email';
   code.value = '';
   otpId.value = '';
-  localError.value = null;
   authStore.error = null;
   resendCooldown.value = 0;
   if (resendTimer) {
@@ -263,6 +257,7 @@ function resetToEmail() {
 
 onBeforeUnmount(() => {
   if (resendTimer) clearInterval(resendTimer);
+  authStore.error = null;
 });
 
 onMounted(() => {

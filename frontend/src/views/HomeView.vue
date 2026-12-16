@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -67,7 +67,7 @@ const reviewsStore = useReviewsStore();
 const wrappedYear = computed(() => getWrappedYear(beersStore.beers));
 
 const unlockedCount = computed(
-  () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,
+  () => beersStore.beers.filter((b) => beersStore.isBeerRevealed(b)).length,
 );
 
 const hasAdventStarted = computed(() => {
@@ -75,7 +75,7 @@ const hasAdventStarted = computed(() => {
 });
 
 const isAdventFinished = computed(() => {
-  return beersStore.beers.length > 0 && beersStore.beers.every((b) => beersStore.isBeerUnlocked(b));
+  return beersStore.beers.length > 0 && beersStore.beers.every((b) => beersStore.isBeerRevealed(b));
 });
 
 const hasFinalDayPassed = computed(() => {
@@ -102,13 +102,4 @@ async function retryLoad() {
     await reviewsStore.fetchUserReviews();
   }
 }
-
-onMounted(async () => {
-  if (beersStore.beers.length === 0) {
-    await beersStore.fetchBeers();
-  }
-  if (authStore.isAuthenticated && Object.keys(reviewsStore.userReviewsByBeer).length === 0) {
-    await reviewsStore.fetchUserReviews();
-  }
-});
 </script>

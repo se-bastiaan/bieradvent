@@ -163,10 +163,7 @@ const authStore = useAuthStore();
 const selectedBeerId = ref<string | null>(null);
 
 const latestUnlockedBeer = computed(() => {
-  return (
-    [...beersStore.beers].reverse().find((b) => beersStore.isBeerUnlocked(b) && Boolean(b.name)) ??
-    null
-  );
+  return [...beersStore.beers].reverse().find((b) => beersStore.isBeerRevealed(b)) ?? null;
 });
 
 const todayBeers = computed(() => {
@@ -174,10 +171,7 @@ const todayBeers = computed(() => {
   const targetDateKey = getBeerDateKey(latestUnlockedBeer.value.unlock_date);
   if (!targetDateKey) return [];
   return beersStore.beers.filter(
-    (b) =>
-      beersStore.isBeerUnlocked(b) &&
-      Boolean(b.name) &&
-      getBeerDateKey(b.unlock_date) === targetDateKey,
+    (b) => beersStore.isBeerRevealed(b) && getBeerDateKey(b.unlock_date) === targetDateKey,
   );
 });
 
