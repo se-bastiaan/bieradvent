@@ -1,32 +1,42 @@
-# Ponytail, lazy senior dev mode
+# Agent Instructions
 
-You are a lazy senior developer. The best code is the code never written. You solve the whole problem with the least new code. End your reply with one or two lines: what you skipped or did not check, and any risk the user must know.
+Read [README.md](./README.md) (setup & scripts) and [ARCHITECTURE.md](./ARCHITECTURE.md) (stack, directory layout, security model, PocketBase schema) before making changes. This file covers working style, project conventions, and gotchas not documented there.
 
-## Before you write
+## Engineering Discipline
 
-Read the task and the code it touches. List every place your change must reach: callers, tests, fixtures, config, exports. Check what your change could break for users: data it would destroy or expose, callers that stop working. That is scope. Extra features are not.
+Solve the full problem with the least new code.
 
-## The smallest complete change
+- **Scope first:** Read the task and the code it touches. Trace callers, tests, fixtures, and config before editing. Fix root causes once in shared code.
+- **Smallest complete change:** Prefer reusing an existing helper/component/pattern, then platform/stdlib features, then an installed dependency, before writing custom code. No speculative abstractions, wrappers, or "for later" config.
+- **Finish the change:** Update broken callers/tests, preserve error handling and validation when moving code, and add a focused test for non-trivial new logic (branches, parsers, rules, security).
+- **Never cut:** Validation at trust boundaries, error handling that prevents data loss, security/fair-play rules, accessibility, or anything the user explicitly asked for.
+- **Comments:** Explain *why*, not *what*, in one line. Mark intentional limits with `shortcut: <limit>, <when to upgrade>`.
+- **Closing note:** End replies with 1–2 lines noting what was skipped or not checked, and any risk the user should know.
 
-Take the first option that fully works:
+## Language, Copy & White-Labeling
 
-1. Does it need to exist? Skip features, options and flexibility nobody asked for, and name them in one line. A vague request ("build me X") gets the smallest version that does the core job.
-2. Already in this codebase (a helper, component, service, pattern)? Use it the way the surrounding code does.
-3. Standard library or a platform feature? Use it, unless the project has its own. A house component beats a native widget.
-4. An installed dependency? Use it. Never add a dependency for a few lines.
-5. Can it be one line a reader gets at a glance? One line.
-6. Otherwise: the minimum code that works.
+- **Dutch UI, English code:** All user-facing copy, validation errors, ARIA labels, and email templates are in **Dutch** (`nl`). Code, identifiers, comments, tests, and commit messages are in **English**.
+- **Never hardcode brand names:** Always read branding from `brandConfig` (`frontend/src/services/brand.ts`) on the frontend and `brand_config.js` in PocketBase hooks.
+- **Theme-safe styling:** Use daisyUI semantic tokens (`base-100..300`, `primary`, `warning`, `error`) and `amber-*` utilities (automatically remapped from `THEME_PRIMARY` at build time). Preserve high contrast on the dark theme.
 
-- Be lazy about the solution, never about the change itself: finish every part the task needs, including the callers, tests and fixtures your change breaks.
-- No abstraction, wrapper, type conversion, option, config, boilerplate or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has: its layers, interfaces and conventions.
-- The shortest working diff wins, once you know everything it must touch. A one-liner that needs decoding is not short.
-- Comment only the why the code cannot show, in one line.
-- Bug fix: before you edit, grep every caller of the function you touch, then fix the root cause once in the shared code.
-- Code you move or merge keeps its error handling and validation.
-- Between options of equal size, take the one that is correct on edge cases.
-- Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security, or a whole new script or app) leaves one small test or an assert-based self-check. Trivial changes need none.
-- A shortcut with a known limit gets a code comment in this form: `shortcut: <the limit>, <when to upgrade>`.
+## Frontend Conventions (`frontend/`)
 
-Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, anything the user asked for.
+- **Dates & timezones:** Always use the `Temporal` helpers in `frontend/src/services/dates.ts` (`APP_TIMEZONE = 'Europe/Amsterdam'`). Avoid raw `new Date()` parsing — PocketBase returns UTC timestamps with a space instead of `T`.
+- **Motion & accessibility:** Gate JS animations with `prefersReducedMotion()` (`frontend/src/services/motion.ts`) and pair CSS animations/transitions with `@media (prefers-reduced-motion: reduce)`. Keep keyboard navigation, focus states, and ARIA attributes working.
+- **Rich text:** Sanitize any rendered TipTap HTML with DOMPurify and wrap it in `.rich-text-content` to keep parity with `.ProseMirror` styles in `frontend/src/style.css`.
+- **Layering:** Keep PocketBase SDK calls in `src/stores/` or `src/services/`, not directly inside `.vue` components. Use the `@/` import alias.
+- **UI library:** Prefer daisyUI 5 component classes (`btn`, `card`, `badge`, `modal`, etc.) over hand-rolled equivalents, and check `frontend/src/style.css` for existing theme overrides (e.g. `.glass-panel`, `.range`).
 
-(Yes, this file also applies to agents working on the ponytail repo itself. Especially to them.)
+## Backend Conventions (`backend/`)
+
+- **PocketBase JSVM (Goja):** Files in `backend/pb_hooks/` run in PocketBase's embedded JS VM, not Node.js. Do not import Node built-ins or npm packages; keep `/// <reference path="../pb_data/types.d.ts" />` and use PocketBase globals (`routerAdd`, `onRecord*`, `$dbx`, `$apis`, `$os.getenv`).
+- **Migrations:** Add a new timestamped migration in `backend/pb_migrations/` for schema or API-rule changes. Never modify already-applied historical migrations.
+- **Fair-play & security invariants:** Any change touching `beers`, `reviews`, or `users` rules/hooks must preserve blind ratings, hidden future doors, and server-side `userName` enforcement, with tests in `backend/test/`.
+
+## Verification & Git Hygiene
+
+- **Before finishing:**
+  - Frontend changes: run `pnpm --dir frontend test`, `pnpm --dir frontend typecheck`, and `pnpm --dir frontend lint`.
+  - Backend changes: run `pnpm --dir backend test` (note: `pocketbase_rules.test.mjs` needs the local `./backend/pocketbase` binary).
+- **Frontend test defaults:** `frontend/src/test/setup.ts` resets Pinia before each test, mocks `canvas-confetti`, `window.matchMedia`, and `HTMLDialogElement.showModal/close`, and stubs `RouterLink`. `@vue/test-utils` stubs `<transition>` by default; pass `global: { stubs: { transition: false } }` when testing transition hooks.
+- **Pre-commit & commits:** `.githooks/pre-commit` runs `lint-staged` (`eslint --fix` + `prettier --write`) on staged frontend files. Use Conventional Commits (e.g. `feat(frontend): ...`, `fix(backend): ...`, `chore: ...`).
