@@ -54,6 +54,23 @@
       </div>
     </div>
 
+    <!-- Error State with Retry -->
+    <div
+      v-else-if="!beer && beersStore.error"
+      class="glass-panel rounded-3xl p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4"
+      role="alert"
+    >
+      <p class="text-lg font-black text-white">Kon het bier niet laden</p>
+      <p class="text-sm text-base-content/75">{{ beersStore.error }}</p>
+      <button
+        type="button"
+        class="btn btn-primary rounded-xl font-black text-neutral-950"
+        @click="loadBeerData"
+      >
+        Opnieuw proberen
+      </button>
+    </div>
+
     <!-- Locked State Screen -->
     <div
       v-else-if="!beer"
@@ -261,6 +278,18 @@
             <StarIconSolid class="w-6 h-6 text-warning" />
             <h2 class="text-xl font-black text-white">Proeven & Beoordelen</h2>
           </div>
+        </div>
+
+        <!-- Review fetch error alert -->
+        <div
+          v-if="reviewsStore.beerReviewsError && authStore.isAuthenticated"
+          class="alert alert-error rounded-2xl flex flex-wrap items-center justify-between gap-3"
+          role="alert"
+        >
+          <span class="text-sm font-bold">{{ reviewsStore.beerReviewsError }}</span>
+          <button type="button" class="btn btn-sm btn-ghost font-bold" @click="retryBeerReviews">
+            Opnieuw proberen
+          </button>
         </div>
 
         <!-- 1. Community Score & Reviews (Unlocked) -->
@@ -474,6 +503,15 @@ watch(
     loadBeerData();
   },
 );
+
+async function retryBeerReviews() {
+  if (!beer.value || !authStore.isAuthenticated) return;
+  if (reviewsStore.isScoreUnlocked(beer.value.id)) {
+    await reviewsStore.fetchReviewsForBeer(beer.value.id);
+  } else {
+    await reviewsStore.fetchReviewersForBeer(beer.value.id);
+  }
+}
 
 async function handleReviewSubmitted(payload?: { isFirstReview?: boolean }) {
   if (beer.value) {

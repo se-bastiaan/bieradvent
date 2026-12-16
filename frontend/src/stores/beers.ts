@@ -11,6 +11,7 @@ import {
 } from '@/services/dates';
 
 let inFlightFetchBeers: Promise<void> | null = null;
+let midnightTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const useBeersStore = defineStore('beers', () => {
   const beers = ref<Beer[]>([]);
@@ -22,11 +23,35 @@ export const useBeersStore = defineStore('beers', () => {
   const simulatedDate = ref<string>(`${defaultYear}-12-05`);
   const isSimulationActive = ref<boolean>(import.meta.env.DEV);
   const forceWrapped = ref<boolean>(false);
+  const nowTick = ref<number>(0);
+
+  function scheduleMidnightRollover() {
+    if (midnightTimer) {
+      clearTimeout(midnightTimer);
+      midnightTimer = null;
+    }
+    const now = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
+    const nextMidnight = now.toPlainDate().add({ days: 1 }).toZonedDateTime('Europe/Amsterdam');
+    const msUntilMidnight = Math.max(
+      1000,
+      nextMidnight.epochMilliseconds - now.epochMilliseconds + 250,
+    );
+    midnightTimer = setTimeout(() => {
+      nowTick.value += 1;
+      if (!isSimulationActive.value) {
+        void fetchBeers();
+      }
+      scheduleMidnightRollover();
+    }, msUntilMidnight);
+  }
+
+  scheduleMidnightRollover();
 
   const effectiveDate = computed(() => {
     if (isSimulationActive.value && simulatedDate.value) {
       return Temporal.ZonedDateTime.from(simulatedDate.value + 'T00:00:00[Europe/Amsterdam]');
     }
+    void nowTick.value;
     return Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
   });
 
@@ -67,6 +92,17 @@ export const useBeersStore = defineStore('beers', () => {
         if (secretResult.status === 'fulfilled') {
           const res = secretResult.value;
           secretRecords = Array.isArray(res) ? res : res && 'beers' in res ? res.beers : [];
+        } else {
+          // Preserve cached locked stubs if available; otherwise avoid committing an unlocked-only list
+          const cachedStubs = beers.value.filter((b) => !b.name);
+          error.value =
+            secretResult.reason instanceof Error
+              ? secretResult.reason.message
+              : 'Kon vergrendelde deurtjes niet laden.';
+          if (cachedStubs.length === 0) {
+            return;
+          }
+          secretRecords = cachedStubs;
         }
 
         const combined = (() => {

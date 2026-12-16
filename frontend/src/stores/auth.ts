@@ -28,9 +28,17 @@ export const useAuthStore = defineStore('auth', () => {
     unsubscribeAuthChange = null;
   }
 
+  let lastAuthKey = user.value ? `${user.value.id}:${user.value.role}` : '';
+
   unsubscribeAuthChange = pb.authStore.onChange(async () => {
-    user.value = authService.getCurrentUser();
+    const nextUser = authService.getCurrentUser();
+    const nextKey = nextUser ? `${nextUser.id}:${nextUser.role}` : '';
+    user.value = nextUser;
+    if (nextKey === lastAuthKey) return;
+    lastAuthKey = nextKey;
+
     const reviewsStore = useReviewsStore();
+    const beersStore = useBeersStore();
     if (user.value) {
       try {
         await reviewsStore.fetchUserReviews();
@@ -39,11 +47,11 @@ export const useAuthStore = defineStore('auth', () => {
       }
     } else {
       reviewsStore.reset();
+      beersStore.resetSimulation();
       participants.value = [];
     }
 
     try {
-      const beersStore = useBeersStore();
       await beersStore.fetchBeers();
     } catch {
       // Ignore in offline or partially mocked test environments
@@ -132,6 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
     const ok = await authService.deleteParticipant(id);
     if (ok) {
       participants.value = participants.value.filter((p) => p.id !== id);
+      useReviewsStore().removeUserReviews(id);
     }
     return ok;
   }

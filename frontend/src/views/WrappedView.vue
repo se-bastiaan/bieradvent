@@ -313,11 +313,19 @@ async function loadWrappedData() {
   isLoading.value = true;
   loadError.value = null;
   try {
-    const tasks: Promise<unknown>[] = [reviewsStore.fetchAllReviews()];
+    const tasks: Promise<unknown>[] = [];
     if (beersStore.beers.length === 0) {
       tasks.push(beersStore.fetchBeers());
     }
-    await Promise.all(tasks);
+    if (authStore.isAuthenticated) {
+      tasks.push(reviewsStore.fetchUserReviews());
+    }
+    if (tasks.length > 0) {
+      await Promise.all(tasks);
+    }
+    if (!isLocked.value) {
+      await reviewsStore.fetchAllReviews();
+    }
     if (beersStore.error || reviewsStore.error) {
       loadError.value = beersStore.error || reviewsStore.error;
     }
@@ -327,6 +335,12 @@ async function loadWrappedData() {
     isLoading.value = false;
   }
 }
+
+watch(isLocked, (locked) => {
+  if (!locked && !isLoading.value && Object.keys(reviewsStore.reviewsByBeer).length === 0) {
+    void reviewsStore.fetchAllReviews();
+  }
+});
 
 onMounted(() => {
   void loadWrappedData();

@@ -31,7 +31,7 @@ function loadImage(src: string, timeoutMs = 4000): Promise<HTMLImageElement | nu
     };
 
     const timer = setTimeout(() => finish(null), timeoutMs);
-    img.onload = () => finish(img);
+    img.onload = () => finish(img.naturalWidth > 0 && img.naturalHeight > 0 ? img : null);
     img.onerror = () => finish(null);
     img.src = src;
   });
@@ -150,6 +150,8 @@ function drawImageCover(
   h: number,
   radius: number,
 ) {
+  if (img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
+
   ctx.save();
   drawRoundedRect(ctx, x, y, w, h, radius);
   ctx.clip();

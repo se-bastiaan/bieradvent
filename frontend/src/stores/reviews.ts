@@ -19,6 +19,7 @@ export const useReviewsStore = defineStore('reviews', () => {
   const loading = ref<boolean>(false);
   const submitting = ref<boolean>(false);
   const error = ref<string | null>(null);
+  const beerReviewsError = ref<string | null>(null);
 
   let inFlightUserReviews: Promise<void> | null = null;
   let inFlightAllReviews: Promise<void> | null = null;
@@ -53,6 +54,30 @@ export const useReviewsStore = defineStore('reviews', () => {
     reviewsByBeer.value = {};
     reviewersByBeer.value = {};
     error.value = null;
+    beerReviewsError.value = null;
+  }
+
+  // Removes cached reviews authored by a deleted participant
+  function removeUserReviews(userId: string): void {
+    const nextReviews: Record<string, Review[]> = {};
+    for (const [beerId, list] of Object.entries(reviewsByBeer.value)) {
+      nextReviews[beerId] = list.filter((r) => r.user !== userId);
+    }
+    reviewsByBeer.value = nextReviews;
+
+    const nextReviewers: Record<string, ReviewerPreview[]> = {};
+    for (const [beerId, list] of Object.entries(reviewersByBeer.value)) {
+      nextReviewers[beerId] = list.filter((r) => r.user !== userId);
+    }
+    reviewersByBeer.value = nextReviewers;
+
+    const nextUserReviews: Record<string, Review> = {};
+    for (const [beerId, review] of Object.entries(userReviewsByBeer.value)) {
+      if (review.user !== userId) {
+        nextUserReviews[beerId] = review;
+      }
+    }
+    userReviewsByBeer.value = nextUserReviews;
   }
 
   // Removes cached reviews for a specific beer (e.g. when beer is deleted)
@@ -121,6 +146,7 @@ export const useReviewsStore = defineStore('reviews', () => {
   // Fetch score-free reviewer previews for a specific beer (used while blind review is locked)
   async function fetchReviewersForBeer(beerId: string) {
     if (!beerId) return;
+    beerReviewsError.value = null;
     try {
       const records = await pb.send<ReviewerPreview[]>(
         `/api/custom/beer-reviewers/${encodeURIComponent(beerId)}`,
@@ -129,6 +155,8 @@ export const useReviewsStore = defineStore('reviews', () => {
       reviewersByBeer.value[beerId] = Array.isArray(records) ? records : [];
     } catch (err: unknown) {
       console.error(`Error fetching reviewers for beer ${beerId}:`, err);
+      beerReviewsError.value =
+        err instanceof Error ? err.message : 'Kon de proevers voor dit bier niet ophalen.';
     }
   }
 
@@ -136,10 +164,12 @@ export const useReviewsStore = defineStore('reviews', () => {
   async function fetchReviewsForBeer(beerId: string) {
     if (!beerId) return;
     loading.value = true;
+    beerReviewsError.value = null;
     try {
       const records = await pb.collection('reviews').getFullList<Review>({
         filter: buildFilter('beer = {:beerId}', { beerId }, `beer="${beerId}"`),
         sort: '-created',
+        requestKey: `reviews-beer-${beerId}`,
       });
       reviewsByBeer.value[beerId] = records;
 
@@ -152,6 +182,8 @@ export const useReviewsStore = defineStore('reviews', () => {
       }
     } catch (err: unknown) {
       console.error(`Error fetching reviews for beer ${beerId}:`, err);
+      beerReviewsError.value =
+        err instanceof Error ? err.message : 'Kon de beoordelingen voor dit bier niet ophalen.';
     } finally {
       loading.value = false;
     }
@@ -171,6 +203,7 @@ export const useReviewsStore = defineStore('reviews', () => {
         const records = await pb.collection('reviews').getFullList<Review>({
           sort: '-created',
           filter: buildFilter('user = {:userId}', { userId }, `user="${userId}"`),
+          requestKey: 'reviews-user',
         });
         const mapping: Record<string, Review> = {};
         records.forEach((r) => {
@@ -199,6 +232,7 @@ export const useReviewsStore = defineStore('reviews', () => {
       try {
         const records = await pb.collection('reviews').getFullList<Review>({
           sort: '-created',
+          requestKey: 'reviews-all',
         });
         const grouped: Record<string, Review[]> = {};
         const userGrouped: Record<string, Review> = {};
@@ -259,8 +293,30 @@ export const useReviewsStore = defineStore('reviews', () => {
         // Update existing review
         savedReview = await pb.collection('reviews').update<Review>(existing.id, reviewData);
       } else {
-        // Create new review
-        savedReview = await pb.collection('reviews').create<Review>(reviewData);
+        // Create new review; if local cache missed an existing review (400 unique constraint), retry as update
+        try {
+          savedReview = await pb.collection('reviews').create<Review>(reviewData);
+        } catch (createErr: unknown) {
+          const status = (createErr as { status?: number })?.status;
+          if (status !== 400) throw createErr;
+
+          const existingRemote = await pb
+            .collection('reviews')
+            .getFirstListItem<Review>(
+              buildFilter(
+                'beer = {:beerId} && user = {:userId}',
+                { beerId: payload.beerId, userId: authStore.user.id },
+                `beer="${payload.beerId}" && user="${authStore.user.id}"`,
+              ),
+              { requestKey: null },
+            )
+            .catch(() => null);
+
+          if (!existingRemote) throw createErr;
+          savedReview = await pb
+            .collection('reviews')
+            .update<Review>(existingRemote.id, reviewData);
+        }
       }
 
       // Update local state immediately
@@ -316,6 +372,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     loading,
     submitting,
     error,
+    beerReviewsError,
     hasUserReviewed,
     isScoreUnlocked,
     getUserReview,
@@ -328,5 +385,6 @@ export const useReviewsStore = defineStore('reviews', () => {
     deleteReview,
     reset,
     removeBeerReviews,
+    removeUserReviews,
   };
 });

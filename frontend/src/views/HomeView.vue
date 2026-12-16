@@ -40,7 +40,7 @@
       <TitleBanner v-if="hasAdventStarted" :year="wrappedYear" />
       <WrappedHero v-if="isWrappedReady" />
       <TodayBeerHero
-        v-if="(!isAdventFinished && hasAdventStarted) || beersStore.isSimulationActive"
+        v-if="(!hasFinalDayPassed && hasAdventStarted) || beersStore.isSimulationActive"
       />
       <AdventGrid v-if="hasAdventStarted" />
       <AdventCountdown v-else />
@@ -53,7 +53,7 @@ import { computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
-import { getWrappedYear } from '@/services/dates';
+import { getWrappedYear, parseToPlainDate } from '@/services/dates';
 import TodayBeerHero from '@/components/TodayBeerHero.vue';
 import AdventGrid from '@/components/AdventGrid.vue';
 import WrappedHero from '@/components/WrappedHero.vue';
@@ -76,6 +76,15 @@ const hasAdventStarted = computed(() => {
 
 const isAdventFinished = computed(() => {
   return beersStore.beers.length > 0 && beersStore.beers.every((b) => beersStore.isBeerUnlocked(b));
+});
+
+const hasFinalDayPassed = computed(() => {
+  if (beersStore.beers.length === 0) return false;
+  const currPlainDate = beersStore.effectiveDate.toPlainDate();
+  return beersStore.beers.every((b) => {
+    const target = parseToPlainDate(b.unlock_date);
+    return target !== null && Temporal.PlainDate.compare(currPlainDate, target) > 0;
+  });
 });
 
 const isWrappedReady = computed(() => {

@@ -51,15 +51,6 @@ export function formatScore(score: number, decimals: number = 1): string {
 }
 
 /**
- * Format score difference with sign and Dutch comma (e.g. +1.2 -> "+1,2", -0.5 -> "-0,5", 0 -> "0,0").
- */
-export function formatScoreDiff(diff: number, decimals: number = 1): string {
-  if (isNaN(diff) || !isFinite(diff)) return '0,0';
-  const prefix = diff > 0.001 ? '+' : '';
-  return prefix + formatScore(diff, decimals);
-}
-
-/**
  * Format millisecond duration into natural Dutch phrasing:
  * e.g. "1 dag en 3 uur", "8 uur", "45 minuten", "1 minuut".
  */
