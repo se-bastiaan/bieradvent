@@ -134,7 +134,9 @@
 
                 <!-- Name & Brewery -->
                 <td>
-                  <div class="font-black text-base-content text-sm">{{ beer.name }}</div>
+                  <div class="font-heading font-black text-base-content text-sm">
+                    {{ beer.name }}
+                  </div>
                   <div class="text-[11px] text-base-content/60 font-semibold">
                     {{ beer.brewery }}
                   </div>
@@ -143,7 +145,7 @@
                 <!-- Style -->
                 <td>
                   <span
-                    class="badge badge-sm badge-neutral border-base-content/20 text-primary font-bold"
+                    class="badge badge-sm badge-neutral border-base-content/20 text-primary font-heading font-bold"
                   >
                     {{ beer.style }}
                   </span>

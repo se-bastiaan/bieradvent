@@ -45,7 +45,9 @@
         <div
           class="md:col-span-7 space-y-3 bg-base-100 p-5 rounded-2xl border border-base-content/10"
         >
-          <span class="text-xs font-bold uppercase tracking-wider text-base-content/70 block mb-4">
+          <span
+            class="text-xs font-heading font-bold uppercase tracking-wider text-base-content/70 block mb-4"
+          >
             Score verdeling
           </span>
           <div

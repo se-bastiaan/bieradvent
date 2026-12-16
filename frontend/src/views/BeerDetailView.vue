@@ -22,7 +22,9 @@
           <ChevronLeftIcon class="w-4 h-4" />
         </router-link>
 
-        <span class="badge badge-warning badge-lg font-black text-neutral-950 px-4 py-3 shadow">
+        <span
+          class="badge badge-warning badge-lg font-heading font-black text-neutral-950 px-4 py-3 shadow"
+        >
           {{ currentDayNumber }} / 24
         </span>
 
@@ -60,7 +62,7 @@
       class="glass-panel rounded-3xl p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4"
       role="alert"
     >
-      <p class="text-lg font-black text-white">Kon het bier niet laden</p>
+      <p class="text-lg font-heading font-black text-white">Kon het bier niet laden</p>
       <p class="text-sm text-base-content/75">{{ beersStore.error }}</p>
       <button
         type="button"
@@ -89,7 +91,7 @@
 
         <div>
           <span
-            class="badge badge-warning badge-outline text-xs font-black uppercase tracking-wider mb-2"
+            class="badge badge-warning badge-outline text-xs font-heading font-black uppercase tracking-wider mb-2"
           >
             Nog Even Geduld
           </span>
@@ -175,12 +177,12 @@
 
           <!-- Day badge overlay -->
           <div
-            class="absolute top-4 left-4 badge badge-warning badge-lg font-black text-neutral-950 text-sm shadow-lg"
+            class="absolute top-4 left-4 badge badge-warning badge-lg font-heading font-black text-neutral-950 text-sm shadow-lg"
           >
             Dag {{ currentDayNumber }}
           </div>
           <div
-            class="absolute bottom-4 left-4 badge badge-neutral bg-neutral/90 text-amber-300 border border-amber-500/30 text-xs font-black"
+            class="absolute bottom-4 left-4 badge badge-neutral bg-neutral/90 text-amber-300 border border-amber-500/30 text-xs font-heading font-black"
           >
             {{ beer.style }}
           </div>
@@ -195,7 +197,9 @@
             <div>
               <!-- Brewery & Title -->
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-black text-amber-400 tracking-wider uppercase">
+                <span
+                  class="text-xs font-heading font-black text-amber-400 tracking-wider uppercase"
+                >
                   {{ beer.brewery }}
                 </span>
                 <span class="text-xs text-right font-semibold text-stone-400">

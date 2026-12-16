@@ -21,7 +21,7 @@
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
           <span class="text-warning">Jouw gemiddelde</span>
-          <span class="text-base font-black text-warning flex items-center gap-1">
+          <span class="text-base font-heading font-black text-warning flex items-center gap-1">
             <StarIcon class="w-4 h-4" />
             {{ formatScore(stats.generosity.userAverage) }}
           </span>
@@ -39,7 +39,7 @@
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
           <span class="text-stone-300">De rest van de groep</span>
-          <span class="text-base font-black text-white flex items-center gap-1">
+          <span class="text-base font-heading font-black text-white flex items-center gap-1">
             <StarIcon class="w-4 h-4 text-stone-400" />
             {{ formatScore(stats.generosity.communityAverage) }}
           </span>
@@ -77,7 +77,7 @@
           {{ firstName.charAt(0).toUpperCase() }}
         </div>
         <span
-          class="-mx-2 z-10 inline-flex items-center justify-center rounded-full bg-neutral-950 text-amber-300 border-2 border-amber-400 ring-4 ring-base-100/90 font-black text-sm tabular-nums px-3.5 py-1.5 shadow-xl"
+          class="-mx-2 z-10 inline-flex items-center justify-center rounded-full bg-neutral-950 text-amber-300 border-2 border-amber-400 ring-4 ring-base-100/90 font-heading font-black text-sm tabular-nums px-3.5 py-1.5 shadow-xl"
         >
           <AnimatedNumber :value="stats.beerBuddy.matchPercentage" suffix="%" />
         </span>
@@ -108,10 +108,12 @@
     >
       <WrappedBeerThumb :beer="stats.beerBuddy.sharedFavoriteBeer.beer" size="sm" />
       <div class="min-w-0 flex-1 space-y-0.5">
-        <span class="text-[10px] font-black uppercase tracking-wider text-warning block">
+        <span
+          class="text-[10px] font-heading font-black uppercase tracking-wider text-warning block"
+        >
           🍻 Jullie gezamenlijke favoriet
         </span>
-        <p class="text-sm font-extrabold text-white truncate">
+        <p class="text-sm font-heading font-extrabold text-white truncate">
           {{ stats.beerBuddy.sharedFavoriteBeer.beer.name }}
         </p>
         <p class="text-[11px] text-base-content/70">
@@ -168,7 +170,7 @@
       <div class="grid grid-cols-3 items-center gap-2 text-center">
         <div class="bg-base-300/80 rounded-xl p-2.5 border border-error/25">
           <span class="text-[10px] font-bold uppercase text-error/90 block">Laagste</span>
-          <span class="text-xl font-black text-white">
+          <span class="text-xl font-heading font-black text-white">
             {{ formatScore(stats.mostDivisive.minScore) }}
           </span>
         </div>
@@ -182,7 +184,7 @@
 
         <div class="bg-base-300/80 rounded-xl p-2.5 border border-emerald-500/25">
           <span class="text-[10px] font-bold uppercase text-emerald-400 block">Hoogste</span>
-          <span class="text-xl font-black text-white">
+          <span class="text-xl font-heading font-black text-white">
             {{ formatScore(stats.mostDivisive.maxScore) }}
           </span>
         </div>
@@ -265,7 +267,7 @@
 
       <div class="flex flex-wrap items-center justify-center gap-2">
         <span
-          class="inline-flex items-center gap-1.5 bg-base-200 px-4 py-2 rounded-2xl border border-base-content/15 text-lg font-black text-stone-200"
+          class="inline-flex items-center gap-1.5 bg-base-200 px-4 py-2 rounded-2xl border border-base-content/15 text-lg font-heading font-black text-stone-200"
         >
           <StarIcon class="w-5 h-5 text-stone-400" />
           {{ formatScore(stats.communityLeastFavorite.averageScore) }}
@@ -297,7 +299,7 @@
       <p class="text-xs sm:text-sm font-semibold text-amber-200/90">
         {{ storyCopy.communityFavorite.leadIn }}
       </p>
-      <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
+      <span class="badge badge-warning badge-sm font-heading font-black uppercase text-neutral-950">
         De #1 Publieksfavoriet
       </span>
     </div>
@@ -336,7 +338,7 @@
 
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
         <span
-          class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500/25 to-yellow-400/20 px-4 py-2 rounded-2xl border border-warning/50 text-2xl font-black text-warning shadow-lg"
+          class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500/25 to-yellow-400/20 px-4 py-2 rounded-2xl border border-warning/50 text-2xl font-heading font-black text-warning shadow-lg"
         >
           <StarIcon class="w-5 h-5" />
           <AnimatedNumber :value="stats.communityFavorite.averageScore" :decimals="1" />

@@ -53,7 +53,7 @@
     <div class="text-center space-y-2 py-1">
       <BeerCapPopIcon class="story-step-1" />
       <span
-        class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-300 to-amber-500 leading-none block story-step-1"
+        class="text-6xl sm:text-7xl font-heading font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-300 to-amber-500 leading-none block story-step-1"
       >
         <AnimatedNumber :value="stats.dailyPace.maxBeersInOneDay" />
       </span>
@@ -94,7 +94,7 @@
         class="bg-base-200/75 rounded-xl p-3 border border-base-content/10 space-y-1"
       >
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-black text-white">
+          <span class="text-xs sm:text-sm font-heading font-black text-white">
             {{ day.formattedDate }}
           </span>
           <span class="badge badge-warning badge-sm font-black text-neutral-950">
@@ -210,7 +210,7 @@
         :to="`/bier/${stats.punctuality.fastest.beer.id}`"
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
-        <span class="text-[10px] font-black uppercase text-emerald-400 block">
+        <span class="text-[10px] font-heading font-black uppercase text-emerald-400 block">
           🚀 Je beste timing
         </span>
         <h5 class="font-bold text-white truncate mt-1">
@@ -227,7 +227,7 @@
         :to="`/bier/${stats.punctuality.slowest.beer.id}`"
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
-        <span class="text-[10px] font-black uppercase text-amber-400 block">
+        <span class="text-[10px] font-heading font-black uppercase text-amber-400 block">
           ⏳ Je grootste vertraging
         </span>
         <h5 class="font-bold text-white truncate mt-1">

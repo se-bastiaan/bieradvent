@@ -31,7 +31,7 @@
       <div class="relative z-10 flex flex-col items-center text-center gap-6">
         <!-- Badge -->
         <div
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-black uppercase tracking-widest"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-heading font-black uppercase tracking-widest"
         >
           <CalendarIcon class="w-4 h-4" />
           Advent {{ adventYear }} start {{ formattedStartDate }}
@@ -85,13 +85,13 @@
               <transition name="flip" mode="out-in">
                 <span
                   :key="unit.value"
-                  class="text-3xl sm:text-4xl font-black tabular-nums text-white"
+                  class="text-3xl sm:text-4xl font-heading font-black tabular-nums text-white"
                   >{{ unit.value }}</span
                 >
               </transition>
             </div>
             <span
-              class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-amber-400"
+              class="text-[10px] sm:text-xs font-heading font-black uppercase tracking-widest text-amber-400"
               >{{ unit.label }}</span
             >
           </div>
@@ -132,7 +132,7 @@
             class="door-shimmer-track absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-amber-400/18 to-transparent"
             :style="{ '--dur': door.duration, '--delay': door.delay }"
           ></div>
-          <span class="text-base font-black text-amber-500/50">{{ door.n }}</span>
+          <span class="text-base font-heading font-black text-amber-500/50">{{ door.n }}</span>
           <LockClosedIcon class="w-3 h-3 text-amber-500/30" />
         </div>
       </div>

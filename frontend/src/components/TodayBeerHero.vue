@@ -14,7 +14,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span
-              class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"
+              class="text-xs sm:text-sm font-heading font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"
             >
               <SparklesIcon class="w-4 h-4 text-amber-400" />
               {{
@@ -76,7 +76,7 @@
             class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"
           ></div>
           <div
-            class="absolute top-2.5 left-2.5 badge badge-warning badge-md font-black text-neutral-950 text-xs shadow-md"
+            class="absolute top-2.5 left-2.5 badge badge-warning badge-md font-heading font-black text-neutral-950 text-xs shadow-md"
           >
             Dag {{ day }}
           </div>
@@ -85,7 +85,9 @@
         <!-- Details & CTA -->
         <div class="sm:col-span-7 md:col-span-8 flex flex-col justify-between space-y-4">
           <div>
-            <span class="text-xs font-black text-amber-400 uppercase tracking-wider block">
+            <span
+              class="text-xs font-heading font-black text-amber-400 uppercase tracking-wider block"
+            >
               {{ todayBeer.brewery }}
             </span>
             <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight mt-0.5 mb-2">
@@ -93,7 +95,7 @@
             </h2>
             <div class="flex flex-wrap items-center gap-2 mb-3">
               <span
-                class="badge badge-neutral bg-neutral/80 border border-amber-500/40 text-amber-300 text-xs font-bold py-1"
+                class="badge badge-neutral bg-neutral/80 border border-amber-500/40 text-amber-300 text-xs font-heading font-bold py-1"
               >
                 {{ todayBeer.style }}
               </span>

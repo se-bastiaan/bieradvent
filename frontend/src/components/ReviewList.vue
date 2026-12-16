@@ -7,7 +7,9 @@
       >
         <div class="flex items-center gap-2">
           <ChatBubbleLeftRightIcon class="w-5 h-5 text-primary" />
-          <span class="text-base-content font-black"> Proefnotities ({{ reviews.length }}) </span>
+          <span class="text-base-content font-heading font-black">
+            Proefnotities ({{ reviews.length }})
+          </span>
         </div>
       </div>
 

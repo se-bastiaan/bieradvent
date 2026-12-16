@@ -68,7 +68,7 @@
       >
         <span
           v-if="activeChapter"
-          class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-base-200/80 border border-base-content/10 text-[11px] font-black tracking-wide text-stone-200"
+          class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-base-200/80 border border-base-content/10 text-[11px] font-heading font-black tracking-wide text-stone-200"
         >
           <span class="w-2 h-2 rounded-full" :class="activeChapter.dotClass"></span>
           {{ activeChapter.label }}
@@ -108,7 +108,7 @@
               </div>
 
               <div class="max-w-sm mx-auto space-y-1.5 story-step-2">
-                <p class="text-base sm:text-lg font-extrabold text-white">
+                <p class="text-base sm:text-lg font-heading font-extrabold text-white">
                   {{ storyCopy.intro.greeting }}
                 </p>
                 <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed">
@@ -145,7 +145,7 @@
 
               <div class="space-y-3 story-step-2">
                 <span
-                  class="text-xs font-black uppercase tracking-[0.2em] block"
+                  class="text-xs font-heading font-black uppercase tracking-[0.2em] block"
                   :class="chapterOpener.kickerClass"
                 >
                   {{ chapterOpener.kicker }}

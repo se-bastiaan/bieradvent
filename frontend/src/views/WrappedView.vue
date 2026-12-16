@@ -22,7 +22,7 @@
       v-else-if="loadError"
       class="card glass-panel border border-error/30 shadow-2xl p-8 text-center space-y-4"
     >
-      <p class="text-base font-black text-white">Kon Wrapped niet laden</p>
+      <p class="text-base font-heading font-black text-white">Kon Wrapped niet laden</p>
       <p class="text-sm text-base-content/70">{{ loadError }}</p>
       <div>
         <button

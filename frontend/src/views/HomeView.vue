@@ -24,7 +24,7 @@
       class="glass-panel rounded-3xl p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4"
       role="alert"
     >
-      <p class="text-lg font-black text-white">Kon de Adventbox niet laden</p>
+      <p class="text-lg font-heading font-black text-white">Kon de Adventbox niet laden</p>
       <p class="text-sm text-base-content/75">{{ beersStore.error }}</p>
       <button
         type="button"

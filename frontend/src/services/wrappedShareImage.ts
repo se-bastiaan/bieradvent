@@ -68,16 +68,17 @@ function fitSingleLineFont(
   maxSize: number,
   minSize: number,
   maxWidth: number,
+  fontFamily = FONT_FAMILY,
 ): number {
   let size = maxSize;
   while (size > minSize) {
-    ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
     if (ctx.measureText(text).width <= maxWidth) {
       return size;
     }
     size -= 1;
   }
-  ctx.font = `${weight} ${minSize}px ${FONT_FAMILY}`;
+  ctx.font = `${weight} ${minSize}px ${fontFamily}`;
   return minSize;
 }
 
@@ -260,7 +261,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   const gap = 20;
 
   ctx.fillStyle = '#fbbf24';
-  ctx.font = `800 22px ${FONT_FAMILY}`;
+  ctx.font = `800 22px ${HEADING_FONT_FAMILY}`;
   ctx.fillText('OFFICIËLE TERUGBLIK', padX, 128);
 
   ctx.fillStyle = '#ffffff';
@@ -325,11 +326,11 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
     ctx.textAlign = 'center';
     ctx.fillStyle = kpi.color;
-    fitSingleLineFont(ctx, kpi.value, 900, 42, 28, tileW - 20);
+    fitSingleLineFont(ctx, kpi.value, 900, 42, 28, tileW - 20, HEADING_FONT_FAMILY);
     ctx.fillText(kpi.value, tx + tileW / 2, kpiY + 72);
 
     ctx.fillStyle = '#a8a29e';
-    ctx.font = `800 16px ${FONT_FAMILY}`;
+    ctx.font = `800 16px ${HEADING_FONT_FAMILY}`;
     ctx.fillText(kpi.label, tx + tileW / 2, kpiY + 108);
   });
   ctx.textAlign = 'left';
@@ -442,7 +443,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
     const availW = WIDTH - padX - textStartX - 30;
 
     ctx.fillStyle = '#fbbf24';
-    ctx.font = `800 19px ${FONT_FAMILY}`;
+    ctx.font = `800 19px ${HEADING_FONT_FAMILY}`;
     ctx.fillText('JOUW #1 FAVORIETE BIER', textStartX, topCardY + 52);
 
     // #1 Beer name: adaptive 1-2 lines, never truncated
@@ -473,7 +474,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
     // Score pill
     const scoreLabel = `★ ${formatScore(topBeer.userScore)} / 10`;
-    ctx.font = `900 22px ${FONT_FAMILY}`;
+    ctx.font = `900 22px ${HEADING_FONT_FAMILY}`;
     const pillW = ctx.measureText(scoreLabel).width + 34;
     const pillY = Math.min(topCardY + 168, afterTitleY + 46);
     drawRoundedRect(ctx, textStartX, pillY, pillW, 40, 20);
@@ -510,7 +511,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
         ctx.fill();
         ctx.textAlign = 'center';
         ctx.fillStyle = item.rank === 2 ? '#0f172a' : '#ffffff';
-        ctx.font = `900 16px ${FONT_FAMILY}`;
+        ctx.font = `900 16px ${HEADING_FONT_FAMILY}`;
         ctx.fillText(String(item.rank), sx + 26, sy + runnerRowH / 2 + 6);
 
         // Full beer name + brewery (auto-sized, no ellipsis)
@@ -522,7 +523,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fbbf24';
-        ctx.font = `900 20px ${FONT_FAMILY}`;
+        ctx.font = `900 20px ${HEADING_FONT_FAMILY}`;
         ctx.fillText(formatScore(item.userScore), sx + rowW - 18, sy + runnerRowH / 2 + 7);
         ctx.textAlign = 'left';
       });
@@ -593,7 +594,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       }
 
       ctx.fillStyle = item.accent;
-      ctx.font = `800 17px ${FONT_FAMILY}`;
+      ctx.font = `800 17px ${HEADING_FONT_FAMILY}`;
       ctx.fillText(item.kicker, textX, startY);
 
       ctx.fillStyle = '#ffffff';

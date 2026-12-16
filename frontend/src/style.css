@@ -58,8 +58,7 @@
   h3,
   h4,
   h5,
-  h6,
-  .font-heading {
+  h6 {
     font-family: var(--font-heading);
     color: #ffffff;
     font-weight: 800;
@@ -119,6 +118,10 @@
 
 /* Shared Rich-Text & TipTap Editor Styling (WYSIWYG Parity) */
 @layer components {
+  .stat-value {
+    font-family: var(--font-heading);
+  }
+
   .ProseMirror {
     outline: none;
     min-height: 140px;

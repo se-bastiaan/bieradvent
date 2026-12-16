@@ -21,7 +21,7 @@
       :class="isUnlocked && beer ? 'max-w-[7rem] sm:max-w-none' : ''"
     >
       <div
-        class="badge badge-lg font-black text-sm shadow-md transition-transform"
+        class="badge badge-lg font-heading font-black text-sm shadow-md transition-transform"
         :class="
           isUnlocked
             ? isToday
@@ -104,7 +104,7 @@
 
         <div class="min-w-0 my-auto sm:my-0 space-y-0.5">
           <p
-            class="text-[11px] leading-snug text-amber-400 font-extrabold uppercase tracking-wider line-clamp-2 sm:truncate"
+            class="text-[11px] leading-snug text-amber-400 font-heading font-extrabold uppercase tracking-wider line-clamp-2 sm:truncate"
           >
             {{ beer.brewery }}
           </p>
@@ -119,7 +119,7 @@
           class="card-actions min-w-0 w-full justify-between items-center gap-2 pt-2 sm:pt-3 border-t border-amber-500/15 text-xs flex-nowrap"
         >
           <span
-            class="badge badge-neutral badge-sm sm:badge-md bg-neutral/60 text-stone-200 border border-amber-500/20 text-[11px] sm:text-xs font-semibold shrink min-w-0 overflow-hidden justify-start"
+            class="badge badge-neutral badge-sm sm:badge-md bg-neutral/60 text-stone-200 border border-amber-500/20 text-[11px] sm:text-xs font-heading font-semibold shrink min-w-0 overflow-hidden justify-start"
           >
             <span class="truncate">{{ beer.style }}</span>
           </span>

@@ -47,13 +47,13 @@
         <div>
           <div class="flex items-center gap-1.5">
             <span
-              class="font-black text-lg hidden sm:inline tracking-tight text-warning group-hover:text-amber-300 transition-colors"
+              class="font-heading font-black text-lg hidden sm:inline tracking-tight text-warning group-hover:text-amber-300 transition-colors"
             >
               {{ brandConfig.shortName }}
             </span>
             <!-- DaisyUI Badge -->
             <span
-              class="badge badge-warning hidden sm:flex badge-outline badge-sm font-extrabold uppercase tracking-wider text-[9px]"
+              class="badge badge-warning hidden sm:flex badge-outline badge-sm font-heading font-extrabold uppercase tracking-wider text-[9px]"
             >
               ADVENTBOX
             </span>
