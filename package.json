@@ -2,6 +2,7 @@
   "name": "egel-bier-adventbox",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "description": "Egel Bier Adventbox - 24 Dagen Bier Adventskalender",
   "scripts": {
     "dev:frontend": "cd frontend && pnpm dev",

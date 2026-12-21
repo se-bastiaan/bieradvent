@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "license": "AGPL-3.0-or-later",
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "type": "module",
   "scripts": {
     "start": "./pocketbase serve --http=127.0.0.1:8090",
