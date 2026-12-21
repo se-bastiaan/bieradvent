@@ -1,0 +1,47 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Amsterdam",
+  "semanticCommits": "enabled",
+  "prConcurrentLimit": 5,
+  "ignorePaths": ["**/pnpm-workspace.yaml", "compose.yaml"],
+  "packageRules": [
+    {
+      "description": "Group and automerge non-major npm updates after a short stability delay",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "npm non-major dependencies",
+      "groupSlug": "npm-minor-patch",
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "Group and automerge non-major CI action updates",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "CI actions (non-major)",
+      "groupSlug": "ci-actions-minor-patch",
+      "automerge": true
+    },
+    {
+      "description": "Group major CI action updates for manual review",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "CI actions (major)",
+      "groupSlug": "ci-actions-major",
+      "automerge": false
+    },
+    {
+      "description": "Automerge non-major Docker base image updates",
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Keep major npm and Docker updates separate for manual review",
+      "matchManagers": ["npm", "dockerfile"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    }
+  ]
+}

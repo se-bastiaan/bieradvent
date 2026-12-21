@@ -21,6 +21,7 @@ backend/pocketbase.zip
 skills
 *.md
 compose*.yaml
+renovate.json
 .DS_Store
 npm-debug.log*
 pnpm-debug.log*
