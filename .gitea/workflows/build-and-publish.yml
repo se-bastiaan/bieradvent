@@ -16,20 +16,24 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    name: Test & Lint
+  frontend:
+    name: Frontend Checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "26"
-
-      - name: Install pnpm
-        run: npm install -g pnpm@12
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install frontend dependencies
         run: pnpm --dir frontend install --frozen-lockfile
@@ -43,10 +47,37 @@ jobs:
       - name: Test frontend
         run: pnpm --dir frontend test
 
+  backend:
+    name: Backend Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: pnpm
+          cache-dependency-path: backend/pnpm-lock.yaml
+
       - name: Install backend dependencies
         run: pnpm --dir backend install --frozen-lockfile
 
+      - name: Cache PocketBase binary
+        id: pb-cache
+        uses: actions/cache@v4
+        with:
+          path: backend/pocketbase
+          key: pocketbase-${{ runner.os }}-${{ hashFiles('backend/package.json') }}
+
       - name: Download PocketBase binary
+        if: steps.pb-cache.outputs.cache-hit != 'true'
         run: pnpm --dir backend download
 
       - name: Test backend
@@ -54,7 +85,7 @@ jobs:
 
   build-and-push:
     name: Build & Push Image
-    needs: test
+    needs: [frontend, backend]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -100,6 +131,8 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=registry,ref=${{ steps.registry.outputs.image }}:buildcache
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=registry,ref={0}:buildcache,mode=max,image-manifest=true,oci-mediatypes=true', steps.registry.outputs.image) || '' }}
           build-args: |
             BRAND_NAME=${{ vars.BRAND_NAME }}
             BRAND_TAGLINE=${{ vars.BRAND_TAGLINE }}
