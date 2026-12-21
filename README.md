@@ -64,7 +64,7 @@ Log in op `http://<server>:7090/_/` om SMTP in te stellen (voor OTP- en welkomst
 
 ### Gitea Actions & Prebuilt Image
 
-De workflow [.gitea/workflows/build-and-publish.yml](./.gitea/workflows/build-and-publish.yml) draait bij elke push/PR de tests en lintchecks, bouwt de `linux/amd64` Docker-image en pusht deze naar de Gitea Container Registry (`:latest` op `main`, `:sha-<commit>` en semver-tags bij `v*`).
+De workflow [.gitea/workflows/build-and-publish.yml](./.gitea/workflows/build-and-publish.yml) draait bij elke push/PR de tests en lintchecks, bouwt de `linux/amd64` Docker-image en pusht deze naar de Gitea Container Registry (`:latest` op `main`, `:<commit-sha>` en semver-tags bij `v*`).
 
 - **Docker Compose deploy**: gebruik `compose.yaml` (`pull_policy: always` trekt bij elke deploy automatisch de nieuwste image). Schakel auto-deploy op git push uit wanneer je de deploy-webhook gebruikt, zodat er pas wordt uitgerold nadat de nieuwe image is gepusht. Is het Gitea-package privé, log dan éénmalig in op de host met `docker login <registry>`.
 - **Gitea Actions Secrets (optioneel)**:
