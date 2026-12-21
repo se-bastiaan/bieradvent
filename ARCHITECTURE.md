@@ -54,7 +54,7 @@ De configuratie gebruikt dezelfde environment variables voor frontend en backend
   - `resolveBrandConfig()` leest `BRAND_NAME` (default `Bier` → volledige naam `Bier Adventbox`), `BRAND_TAGLINE` en `THEME_*` (gevalideerd als `#RRGGBB`).
   - Een Vite-plugin injecteert de `:root` CSS-variabelen rechtstreeks in `src/style.css` (inclusief afgeleide Tailwind v4 `--color-amber-200..950` schaal via `color-mix(in oklch, ...)` wanneer `THEME_PRIMARY` afwijkt van standaard amber), past `index.html` aan (`<title>`, `theme-color`, OG-tags) en definieert `__BRAND_CONFIG__` statisch.
 - **Backend (`backend/pb_hooks/brand_config.js` + `email_layout.js`)**:
-  - Leest dezelfde `BRAND_*` en `THEME_*` variabelen via `$os.getenv(...)` voor OTP- en welkomstmails.
+  - Leest dezelfde `BRAND_*` en `THEME_*` variabelen via `$os.getenv(...)` voor OTP- en welkomstmails; de [Dockerfile](./Dockerfile) bakt deze build-args direct als `ENV` in de eindimage zodat runtime-configuratie niet nodig is.
 
 ---
 

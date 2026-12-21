@@ -73,7 +73,7 @@ De workflow [.gitea/workflows/build-and-publish.yml](./.gitea/workflows/build-an
 
 ### White-Label & Kleuren
 
-Zet deze optionele variabelen in **Gitea Actions Repository Variables** (voor de frontend-build in de prebuilt image) én als **runtime environment variables** op je server (voor PocketBase e-mails), of in `.env` bij `compose.local.yaml` (zie [.env.example](./.env.example)):
+Zet deze optionele variabelen in **Gitea Actions Repository Variables** (worden tijdens de Docker-build ingebakken in zowel de frontend als de PocketBase-image voor e-mails), of in `.env` bij `compose.local.yaml` (zie [.env.example](./.env.example)):
 
 - **Branding**: `BRAND_NAME` (bijv. `Mijn Bier` → volledige titel `Mijn Bier Adventbox`), `BRAND_TAGLINE`
 - **Kleuren (`#RRGGBB`)**: `THEME_PRIMARY`, `THEME_SECONDARY`, `THEME_ACCENT`, `THEME_BASE_100`, `THEME_BASE_200`, `THEME_BASE_300`, `THEME_BASE_CONTENT`
