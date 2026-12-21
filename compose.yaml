@@ -1,8 +1,9 @@
 services:
   adventbox:
-    image: git.wolkk.nl/sebastiaan/bieradvent:latest
+    image: ${IMAGE_NAME:-git.wolkk.nl/sebastiaan/bieradvent}:${IMAGE_TAG:-latest}
+    pull_policy: always
     ports:
-      - "7090:8090"
+      - "${PORT:-7090}:8090"
     environment:
       BRAND_NAME: ${BRAND_NAME:-}
       BRAND_TAGLINE: ${BRAND_TAGLINE:-}

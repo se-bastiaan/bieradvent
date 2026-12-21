@@ -44,12 +44,12 @@ Gebouwd rondom één compacte Docker-container (PocketBase + Vue 3 SPA): elke da
 De Docker-image draait één proces: PocketBase serveert zowel de REST API als de gebouwde Vue-app op dezelfde origin (geen losse frontend-server of CORS nodig).
 
 ```bash
-# Eigen white-label build (aanbevolen voor eigen branding/kleuren en Coolify)
+# Met de voorgebouwde image (aanbevolen voor productie)
+docker compose up -d
+
+# Of eigen lokale white-label build
 cp .env.example .env
 docker compose -f compose.local.yaml up -d --build
-
-# Of met de voorgebouwde standaard-image
-docker compose up -d
 ```
 
 Open daarna `http://<server>:7090` (intern luistert PocketBase op poort `8090`). De volume `pocketbase_data` bewaart database, uploads en SMTP-instellingen tussen deploys.
@@ -57,14 +57,23 @@ Open daarna `http://<server>:7090` (intern luistert PocketBase op poort `8090`).
 Maak als eerste een PocketBase superuser aan:
 
 ```bash
-docker compose -f compose.local.yaml exec adventbox ./pocketbase superuser upsert admin@example.com 'kies-een-sterk-uniek-wachtwoord'
+docker compose exec adventbox ./pocketbase superuser upsert admin@example.com 'kies-een-sterk-uniek-wachtwoord'
 ```
 
 Log in op `http://<server>:7090/_/` om SMTP in te stellen (voor OTP- en welkomstmails), bieren toe te voegen en deelnemers uit te nodigen. Gebruik HTTPS via een reverse proxy (Caddy, Traefik, Coolify of nginx) en maak periodiek back-ups van `pocketbase_data`.
 
+### Gitea Actions & Prebuilt Image
+
+De workflow [.gitea/workflows/build-and-publish.yml](./.gitea/workflows/build-and-publish.yml) draait bij elke push/PR de tests en lintchecks, bouwt de `linux/amd64` Docker-image en pusht deze naar de Gitea Container Registry (`:latest` op `main`, `:sha-<commit>` en semver-tags bij `v*`).
+
+- **Docker Compose deploy**: gebruik `compose.yaml` (`pull_policy: always` trekt bij elke deploy automatisch de nieuwste image). Schakel auto-deploy op git push uit wanneer je de deploy-webhook gebruikt, zodat er pas wordt uitgerold nadat de nieuwe image is gepusht. Is het Gitea-package privé, log dan éénmalig in op de host met `docker login <registry>`.
+- **Gitea Actions Secrets (optioneel)**:
+  - `REGISTRY_TOKEN` (en eventueel Repository Variable `REGISTRY_USER`): alleen nodig als het standaard `GITHUB_TOKEN` geen `write:package`-rechten heeft.
+  - `DEPLOY_WEBHOOK_URL` en `DEPLOY_TOKEN`: triggert automatisch een deploy-webhook zodra een nieuwe image is gepusht.
+
 ### White-Label & Kleuren
 
-Zet deze optionele variabelen in `.env` of in Coolify (**Build + Runtime** aangevinkt) om naam, teksten, e-mails en Tailwind/daisyUI-kleuren aan te passen (zie [.env.example](./.env.example)):
+Zet deze optionele variabelen in **Gitea Actions Repository Variables** (voor de frontend-build in de prebuilt image) én als **runtime environment variables** op je server (voor PocketBase e-mails), of in `.env` bij `compose.local.yaml` (zie [.env.example](./.env.example)):
 
 - **Branding**: `BRAND_NAME` (bijv. `Mijn Bier` → volledige titel `Mijn Bier Adventbox`), `BRAND_TAGLINE`
 - **Kleuren (`#RRGGBB`)**: `THEME_PRIMARY`, `THEME_SECONDARY`, `THEME_ACCENT`, `THEME_BASE_100`, `THEME_BASE_200`, `THEME_BASE_300`, `THEME_BASE_CONTENT`

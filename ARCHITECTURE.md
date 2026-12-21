@@ -62,9 +62,11 @@ De configuratie gebruikt dezelfde environment variables voor frontend en backend
 
 ```text
 bieradvent/
+├── .gitea/workflows/
+│   └── build-and-publish.yml       # Gitea Actions CI, Docker build/push & deploy webhook
 ├── Dockerfile                      # Multi-stage build (Vite + PocketBase)
 ├── compose.yaml                    # Productie met prebuilt image
-├── compose.local.yaml              # Lokale / Coolify build met white-label build args
+├── compose.local.yaml              # Lokale build met white-label build args
 ├── .env.example                    # Voorbeeldconfiguratie voor BRAND_* en THEME_*
 ├── LICENSE                         # GNU AGPL-3.0-or-later
 ├── README.md
