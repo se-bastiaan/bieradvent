@@ -1,0 +1,30 @@
+Brand Assets License Notice (All Rights Reserved)
+=================================================
+
+The source code of this repository is licensed under the GNU Affero General
+Public License v3.0 or later (see the root LICENSE file).
+
+Excluded Brand Assets
+---------------------
+
+The following logo, icon, and mascot files in this directory are EXCLUDED from
+the GNU AGPL-3.0-or-later license and are **All Rights Reserved**:
+
+- hedgehog-logo.png
+- hedgehog-logo.svg
+- favicon.svg
+- apple-touch-icon.png
+- icon-192.png
+- icon-512.png
+- mascot/* (all files in the mascot/ directory)
+
+You may not use, copy, modify, redistribute, or display these brand assets in
+derivative works, forks, or third-party deployments without prior written
+permission from the copyright holder. When self-hosting or forking this project
+for your own brand, replace these files with your own artwork.
+
+Third-Party Trademarks
+----------------------
+
+- untappd-app-icon.svg is a trademark/icon of Untappd, Inc. and is not licensed
+  under AGPL-3.0-or-later. Use is subject to Untappd's brand guidelines.
