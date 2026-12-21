@@ -19,7 +19,7 @@
       "description": "Group and automerge non-major CI action updates",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
-      "groupName": "CI actions (non-major)",
+      "groupName": "CI actions",
       "groupSlug": "ci-actions-minor-patch",
       "automerge": true
     },
@@ -27,7 +27,7 @@
       "description": "Group major CI action updates for manual review",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["major"],
-      "groupName": "CI actions (major)",
+      "groupName": "CI actions",
       "groupSlug": "ci-actions-major",
       "automerge": false
     },
