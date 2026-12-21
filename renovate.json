@@ -4,7 +4,8 @@
   "timezone": "Europe/Amsterdam",
   "semanticCommits": "enabled",
   "prConcurrentLimit": 5,
-  "ignorePaths": ["**/pnpm-workspace.yaml", "compose.yaml"],
+  "automergeType": "pr",
+  "ignorePaths": ["compose.yaml"],
   "packageRules": [
     {
       "description": "Group and automerge non-major npm updates after a short stability delay",
