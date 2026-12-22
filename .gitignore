@@ -8,6 +8,10 @@ frontend/.vite/
 frontend/.vitest/
 .vitest/
 
+# Local white-label brand asset overrides
+brand-assets/*
+!brand-assets/.gitkeep
+
 # PocketBase data & binary (don't commit the binary or DB)
 backend/pb_data/
 backend/pocketbase
