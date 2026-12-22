@@ -7,14 +7,17 @@ import { fileURLToPath } from 'node:url';
 import {
   buildBrandThemeCss,
   resolveBrandConfig,
+  resolveBrandId,
   type BrandAssetsConfig,
   type BrandConfig,
+  type BrandJsonConfig,
 } from './src/services/brand.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
+const BRAND_ASSETS_ROOT = path.resolve(REPO_ROOT, 'brand-assets');
 
-const OVERLAY_SKIP_FILES = new Set(['.gitkeep', 'LICENSE']);
+const OVERLAY_SKIP_FILES = new Set(['.gitkeep', 'LICENSE', 'brand.json']);
 
 const MIME_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -35,58 +38,92 @@ function escapeHtmlAttr(val: string): string {
     .replace(/>/g, '&gt;');
 }
 
-function resolveBrandAssetsOverlay(
-  repoRoot: string,
-  env: Record<string, string | undefined>,
-): { overlayDir: string | null; assets: BrandAssetsConfig } {
-  const configured = env.BRAND_ASSETS_DIR?.trim();
-  const candidate = configured
-    ? path.resolve(repoRoot, configured)
-    : path.resolve(repoRoot, 'brand-assets');
+function readBrandJson(dir: string): BrandJsonConfig {
+  const filePath = path.join(dir, 'brand.json');
+  if (!fs.existsSync(filePath)) return {};
+  return JSON.parse(fs.readFileSync(filePath, 'utf8')) as BrandJsonConfig;
+}
 
-  if (!fs.existsSync(candidate) || !fs.statSync(candidate).isDirectory()) {
-    return { overlayDir: null, assets: { customMascotPoses: [] } };
-  }
+function resolveBrandBundle(brandId: string): {
+  defaultDir: string;
+  customDir: string | null;
+  brand: BrandConfig;
+} {
+  const defaultDir = path.join(BRAND_ASSETS_ROOT, 'default');
+  const candidate = brandId !== 'default' ? path.join(BRAND_ASSETS_ROOT, brandId) : null;
+  const customDir =
+    candidate && fs.existsSync(candidate) && fs.statSync(candidate).isDirectory()
+      ? candidate
+      : null;
 
-  const entries = fs.readdirSync(candidate).filter((name) => !OVERLAY_SKIP_FILES.has(name));
-  if (entries.length === 0) {
-    return { overlayDir: null, assets: { customMascotPoses: [] } };
-  }
+  const defaultJson = readBrandJson(defaultDir);
+  const customJson = customDir ? readBrandJson(customDir) : {};
+  const mergedJson: BrandJsonConfig = {
+    ...defaultJson,
+    ...customJson,
+    theme: {
+      ...(defaultJson.theme ?? {}),
+      ...(customJson.theme ?? {}),
+    },
+  };
 
-  const mascotDir = path.join(candidate, 'mascot');
-  const customMascotPoses =
-    fs.existsSync(mascotDir) && fs.statSync(mascotDir).isDirectory()
-      ? fs
-          .readdirSync(mascotDir)
-          .filter((file) => file.endsWith('.svg'))
-          .map((file) => file.slice(0, -4))
-      : [];
+  let assets: BrandAssetsConfig = { customMascotPoses: [] };
+  if (customDir) {
+    const mascotDir = path.join(customDir, 'mascot');
+    const customMascotPoses =
+      fs.existsSync(mascotDir) && fs.statSync(mascotDir).isDirectory()
+        ? fs
+            .readdirSync(mascotDir)
+            .filter((file) => file.endsWith('.svg'))
+            .map((file) => file.slice(0, -4))
+        : [];
 
-  let fallbackLogoUrl: string | undefined;
-  if (fs.existsSync(path.join(candidate, 'logo.svg'))) {
-    fallbackLogoUrl = '/logo.svg';
-  } else if (fs.existsSync(path.join(candidate, 'logo.png'))) {
-    fallbackLogoUrl = '/logo.png';
+    let fallbackLogoUrl: string | undefined;
+    if (fs.existsSync(path.join(customDir, 'logo.svg'))) {
+      fallbackLogoUrl = '/logo.svg';
+    } else if (fs.existsSync(path.join(customDir, 'logo.png'))) {
+      fallbackLogoUrl = '/logo.png';
+    }
+
+    assets = { fallbackLogoUrl, customMascotPoses };
   }
 
   return {
-    overlayDir: candidate,
-    assets: { fallbackLogoUrl, customMascotPoses },
+    defaultDir,
+    customDir,
+    brand: resolveBrandConfig(mergedJson, assets),
   };
 }
 
-function copyOverlayDir(srcDir: string, destDir: string): void {
+function copyAssetDir(srcDir: string, destDir: string): void {
+  if (!fs.existsSync(srcDir)) return;
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
     if (OVERLAY_SKIP_FILES.has(entry.name)) continue;
     const srcPath = path.join(srcDir, entry.name);
     const destPath = path.join(destDir, entry.name);
     if (entry.isDirectory()) {
       fs.mkdirSync(destPath, { recursive: true });
-      copyOverlayDir(srcPath, destPath);
+      copyAssetDir(srcPath, destPath);
     } else if (entry.isFile()) {
       fs.copyFileSync(srcPath, destPath);
     }
   }
+}
+
+function findFileInDirs(dirs: string[], relPath: string): string | null {
+  for (const dir of dirs) {
+    const candidate = path.resolve(dir, relPath);
+    const inDir = candidate.startsWith(dir + path.sep);
+    if (
+      inDir &&
+      !OVERLAY_SKIP_FILES.has(path.basename(candidate)) &&
+      fs.existsSync(candidate) &&
+      fs.statSync(candidate).isFile()
+    ) {
+      return candidate;
+    }
+  }
+  return null;
 }
 
 function buildWebManifest(brand: BrandConfig): string {
@@ -106,8 +143,13 @@ function buildWebManifest(brand: BrandConfig): string {
   );
 }
 
-function brandWhiteLabelPlugin(brand: BrandConfig, overlayDir: string | null): Plugin {
+function brandWhiteLabelPlugin(
+  brand: BrandConfig,
+  defaultDir: string,
+  customDir: string | null,
+): Plugin {
   const themeCss = buildBrandThemeCss(brand.theme);
+  const serveDirs = customDir ? [customDir, defaultDir] : [defaultDir];
   let outDir = path.resolve(__dirname, 'dist');
 
   return {
@@ -124,21 +166,14 @@ function brandWhiteLabelPlugin(brand: BrandConfig, overlayDir: string | null): P
           res.end(buildWebManifest(brand));
           return;
         }
-        if (overlayDir && pathname.startsWith('/') && pathname.length > 1) {
-          const relPath = pathname.slice(1);
-          const candidate = path.resolve(overlayDir, relPath);
-          const inOverlay = candidate.startsWith(overlayDir + path.sep);
-          if (
-            inOverlay &&
-            !OVERLAY_SKIP_FILES.has(path.basename(candidate)) &&
-            fs.existsSync(candidate) &&
-            fs.statSync(candidate).isFile()
-          ) {
-            const ext = path.extname(candidate).toLowerCase();
+        if (pathname.startsWith('/') && pathname.length > 1) {
+          const hit = findFileInDirs(serveDirs, pathname.slice(1));
+          if (hit) {
+            const ext = path.extname(hit).toLowerCase();
             if (MIME_TYPES[ext]) {
               res.setHeader('Content-Type', MIME_TYPES[ext]);
             }
-            fs.createReadStream(candidate).pipe(res);
+            fs.createReadStream(hit).pipe(res);
             return;
           }
         }
@@ -172,8 +207,9 @@ function brandWhiteLabelPlugin(brand: BrandConfig, overlayDir: string | null): P
     },
     closeBundle() {
       if (!fs.existsSync(outDir)) return;
-      if (overlayDir) {
-        copyOverlayDir(overlayDir, outDir);
+      copyAssetDir(defaultDir, outDir);
+      if (customDir) {
+        copyAssetDir(customDir, outDir);
       }
       fs.writeFileSync(path.join(outDir, 'site.webmanifest'), buildWebManifest(brand), 'utf8');
     },
@@ -183,12 +219,11 @@ function brandWhiteLabelPlugin(brand: BrandConfig, overlayDir: string | null): P
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const rootEnv = loadEnv(mode, REPO_ROOT, '');
-  const mergedEnv = { ...rootEnv, ...process.env };
-  const { overlayDir, assets } = resolveBrandAssetsOverlay(REPO_ROOT, mergedEnv);
-  const brand = resolveBrandConfig(mergedEnv, assets);
+  const brandId = resolveBrandId(process.env.BRAND ?? rootEnv.BRAND);
+  const { defaultDir, customDir, brand } = resolveBrandBundle(brandId);
 
   return {
-    plugins: [brandWhiteLabelPlugin(brand, overlayDir), vue(), tailwindcss()],
+    plugins: [brandWhiteLabelPlugin(brand, defaultDir, customDir), vue(), tailwindcss()],
     define: {
       __BRAND_CONFIG__: JSON.stringify(brand),
     },

@@ -160,14 +160,15 @@ Brand identity and color tokens are configured once (`BRAND_*` and `THEME_*`) an
 
 ```mermaid
 flowchart TD
-    Env[".env / Build Args\nBRAND_NAME, BRAND_TAGLINE,\nTHEME_PRIMARY .. THEME_BASE_CONTENT"]
+    Env["BRAND=default | egelbier | custom\nbrand-assets/<BRAND>/brand.json + artwork"]
 
-    Env -->|"Stage 1: Vite build"| Vite["frontend/vite.config.ts\nresolveBrandConfig()"]
+    Env -->|"Stage 1: Vite build"| Vite["frontend/vite.config.ts\nMerges brand.json + overlays assets"]
     Vite --> CSS["style.css\n:root variables + derived amber-* scale"]
-    Vite --> HTML["index.html\n<title>, theme-color, OG tags"]
+    Vite --> HTML["index.html & site.webmanifest\ntitle, theme-color, OG tags"]
     Vite --> JS["JS bundle\n__BRAND_CONFIG__"]
+    Vite --> Assets["dist/ public assets\ndefault/ + <BRAND>/ overlay"]
 
-    Env -->|"Stage 2: Dockerfile ENV"| PBEnv["Container Environment Variables"]
+    Env -->|"Stage 2: Dockerfile ENV + brand.json"| PBEnv["Container BRAND env + /pb/brand-assets/"]
     PBEnv --> Hook["backend/pb_hooks/brand_config.js"]
     Hook --> Emails["email_layout.js\nBranded OTP & welcome emails"]
 ```

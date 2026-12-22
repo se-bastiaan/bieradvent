@@ -50,13 +50,13 @@ Bier Adventbox is a single-container web application:
 
 ## Build-Time White-Labeling & Theming
 
-Configuration uses the same environment variables across frontend and backend (see [.env.example](./.env.example)):
+A single `BRAND` environment variable (default: `default`) selects a folder under `brand-assets/<BRAND>/` containing `brand.json` and logo/icon/mascot artwork (see [.env.example](./.env.example)):
 
 - **Frontend (`frontend/vite.config.ts` + `frontend/src/services/brand.ts`)**:
-  - `resolveBrandConfig()` reads `BRAND_NAME` (default `Bier` → full name `Bier Adventbox`), `BRAND_TAGLINE`, and `THEME_*` (validated as `#RRGGBB`).
-  - A Vite plugin injects `:root` CSS variables directly into `src/style.css` (including a derived Tailwind v4 `--color-amber-200..950` scale via `color-mix(in oklch, ...)` when `THEME_PRIMARY` differs from default amber), updates `index.html` (`<title>`, `theme-color`, OG tags), and statically defines `__BRAND_CONFIG__`.
+  - Merges `brand-assets/default/brand.json` with `brand-assets/<BRAND>/brand.json` (`name` defaults to `Speciaalbier` → `Speciaalbier Adventbox`, `tagline`, and `theme.*` hex colors validated as `#RRGGBB`).
+  - A Vite plugin injects `:root` CSS variables directly into `src/style.css` (including a derived Tailwind v4 `--color-amber-200..950` scale via `color-mix(in oklch, ...)` when `theme.primary` differs from default amber), updates `index.html` (`<title>`, `theme-color`, OG tags) and `site.webmanifest`, overlays `brand-assets/<BRAND>/` assets onto `brand-assets/default/` (with single-logo fallback), and statically defines `__BRAND_CONFIG__`.
 - **Backend (`backend/pb_hooks/brand_config.js` + `email_layout.js`)**:
-  - Reads the same `BRAND_*` and `THEME_*` variables via `$os.getenv(...)` for OTP and welcome emails; the [Dockerfile](./Dockerfile) bakes these build args directly as `ENV` in the final image so no runtime configuration is required.
+  - Reads the same `BRAND` env var and `brand-assets/<BRAND>/brand.json` (falling back to `brand-assets/default/brand.json`) for OTP and welcome emails; the [Dockerfile](./Dockerfile) copies the resolved `brand.json` files into `/pb/brand-assets/` and bakes `ENV BRAND=${BRAND}`.
 
 ---
 
@@ -73,9 +73,9 @@ bieradvent/
 ├── LICENSE                         # GNU AGPL-3.0-or-later
 ├── README.md
 ├── ARCHITECTURE.md
-├── brand-assets/                   # Gitignored third-party logo/mascot overlay
-├── brand-presets/
-│   └── egelbier/                   # Egel Bier preset assets (All Rights Reserved)
+├── brand-assets/
+│   ├── default/                    # Default open-source brand (brand.json + generic beer icons)
+│   └── egelbier/                   # Egel Bier brand (brand.json + hedgehog assets, All Rights Reserved)
 ├── docs/
 │   ├── getting-started.md          # Local development, seeding & dev commands
 │   ├── deployment.md               # Docker Compose, white-labeling, SMTP & backups

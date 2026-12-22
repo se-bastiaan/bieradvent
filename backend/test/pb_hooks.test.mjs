@@ -9,6 +9,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS_DIR = path.resolve(__dirname, '../pb_hooks');
 
 function loadCjsModule(modPath, env = {}) {
+  if (modPath.endsWith('.json')) {
+    return JSON.parse(fs.readFileSync(modPath, 'utf8'));
+  }
   const mod = { exports: {} };
   const code = fs.readFileSync(modPath, 'utf8');
   vm.runInNewContext(
@@ -305,20 +308,18 @@ test('beers.pb.js deduplicates multi-beer December dates and hides non-December 
   ]);
 });
 
-test('brand_config.js returns white-label defaults and respects valid BRAND_*/THEME_* env overrides', () => {
+test('brand_config.js loads brand.json for default and BRAND=egelbier', () => {
   const defaultMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'));
   const parsedDefault = JSON.parse(JSON.stringify(defaultMod.getBrandConfig()));
-  assert.equal(parsedDefault.name, 'Bier Adventbox');
+  assert.equal(parsedDefault.name, 'Speciaalbier Adventbox');
+  assert.equal(parsedDefault.shortName, 'Speciaalbier');
   assert.equal(parsedDefault.theme.primary, '#f59e0b');
 
   const customMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'), {
-    BRAND_NAME: 'Egel Bier',
-    THEME_PRIMARY: '#22c55e',
-    THEME_SECONDARY: 'not-a-color',
+    BRAND: 'egelbier',
   });
   const parsedCustom = JSON.parse(JSON.stringify(customMod.getBrandConfig()));
   assert.equal(parsedCustom.name, 'Egel Bier Adventbox');
   assert.equal(parsedCustom.shortName, 'Egel Bier');
-  assert.equal(parsedCustom.theme.primary, '#22c55e');
-  assert.equal(parsedCustom.theme.secondary, '#d97706');
+  assert.equal(parsedCustom.theme.primary, '#f59e0b');
 });

@@ -31,7 +31,7 @@ Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new d
    - 100% passwordless login via one-time 6-digit email OTP codes.
    - Beer management with TipTap WYSIWYG editor, image focal point picker, and specs (ABV, IBU, EBC, serving temp, food pairing).
 6. **Build-Time White-Labeling & Theming**:
-   - Brand name, tagline, and Tailwind/daisyUI theme colors are baked into CSS/HTML/JS at build time via environment variables (and reused by PocketBase for branded emails).
+   - Select a brand folder with `BRAND=<name>` (`brand-assets/<name>/brand.json` + logos/mascots); brand name, tagline, theme colors, and artwork are baked in at build time and reused by PocketBase for branded emails.
 
 ---
 
@@ -88,4 +88,4 @@ pnpm --dir frontend dev
 
 The source code of this project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)** — see [LICENSE](./LICENSE) for the full license text.
 
-**Excluded brand assets:** The Egel Bier hedgehog logo, icon, and mascot artwork files in [`brand-presets/egelbier/`](./brand-presets/egelbier/LICENSE) are **excluded from AGPL-3.0-or-later** and are **All Rights Reserved**. The default build uses the generic open-source beer mug/glass assets in `frontend/public/`, and you can supply your own logos via `brand-assets/` or `BRAND_ASSETS_DIR`.
+**Excluded brand assets:** The Egel Bier hedgehog logo, icon, and mascot artwork files in [`brand-assets/egelbier/`](./brand-assets/egelbier/LICENSE) are **excluded from AGPL-3.0-or-later** and are **All Rights Reserved**. The default build (`BRAND=default`) uses the generic open-source beer mug/glass assets in `brand-assets/default/`, and you can create your own brand folder under `brand-assets/<your-brand>/`.

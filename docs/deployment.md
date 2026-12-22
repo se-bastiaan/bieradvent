@@ -66,33 +66,35 @@ docker compose pull && docker compose up -d
 
 Want to host the app with your own brand name, tagline, and color palette? Because branding and theming are baked in at **build time** (into the compiled CSS, HTML, JavaScript, and the PocketBase container `ENV` for emails), build your own image using [`compose.local.yaml`](../compose.local.yaml).
 
-### 1. Create your configuration
+### 1. Create your brand folder & configuration
 
-Copy the example file and customize the values:
+Create a new folder under `brand-assets/<your-brand>/` containing a `brand.json` and your custom artwork, then set `BRAND=<your-brand>` in `.env`:
 
 ```bash
 cp .env.example .env
+# Set BRAND=my-brand in .env
 ```
 
-### White-Label Variables
+### `brand.json` Reference
 
-| Variable | Default | Description |
+Every field in `brand-assets/<your-brand>/brand.json` is optional — omitted fields inherit from [`brand-assets/default/brand.json`](../brand-assets/default/brand.json):
+
+| Field | Default (`default/brand.json`) | Description |
 | :--- | :--- | :--- |
-| `BRAND_NAME` | `Bier` | Short brand name (rendered as `<BRAND_NAME> Adventbox` unless `advent` is already included) |
-| `BRAND_TAGLINE` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in header, `<title>`, `site.webmanifest`, and email footer |
-| `BRAND_ASSETS_DIR` | *(empty → `brand-assets/`)* | Optional logo/icon/mascot overlay directory relative to repo root (e.g. `brand-presets/egelbier`) |
-| `THEME_PRIMARY` | `#f59e0b` | Primary accent color (`#RRGGBB`); automatically derives the full `amber-*` utility scale |
-| `THEME_SECONDARY` | `#d97706` | Secondary accent color (`#RRGGBB`) |
-| `THEME_ACCENT` | `#10b981` | Accent color for status badges (`#RRGGBB`) |
-| `THEME_BASE_100` | `#1a1511` | Card and surface background color (`#RRGGBB`) |
-| `THEME_BASE_200` | `#130f0c` | Main page background and browser `theme-color` (`#RRGGBB`) |
-| `THEME_BASE_300` | `#0a0806` | Darkest background color (`#RRGGBB`) |
-| `THEME_BASE_CONTENT` | `#fdfbf7` | Base text color for high contrast (`#RRGGBB`) |
+| `name` | `Speciaalbier` | Short brand name (rendered as `<name> Adventbox` unless `advent` is already included) |
+| `tagline` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in header, `<title>`, `site.webmanifest`, and email footer |
+| `theme.primary` | `#f59e0b` | Primary accent color (`#RRGGBB`); automatically derives the full `amber-*` utility scale |
+| `theme.secondary` | `#d97706` | Secondary accent color (`#RRGGBB`) |
+| `theme.accent` | `#10b981` | Accent color for status badges (`#RRGGBB`) |
+| `theme.base100` | `#1a1511` | Card and surface background color (`#RRGGBB`) |
+| `theme.base200` | `#130f0c` | Main page background and browser `theme-color` (`#RRGGBB`) |
+| `theme.base300` | `#0a0806` | Darkest background color (`#RRGGBB`) |
+| `theme.baseContent` | `#fdfbf7` | Base text color for high contrast (`#RRGGBB`) |
 
-> **Custom logos, icons & mascot artwork (no tracked file edits needed):**
-> - **Default build:** Ships with generic open-source beer mug & glass artwork in `frontend/public/` (AGPL-3.0-or-later).
-> - **Your own brand:** Drop replacement files into the gitignored `brand-assets/` directory (e.g. `logo.svg`, `logo.png` for emails, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and optionally `mascot/{standing,toast,tasting,chilling,thumbs-up,advent-box}.svg`). If you only provide a single `brand-assets/logo.svg` (or `logo.png`), it automatically replaces all mascot slots without needing 6 separate illustrations!
-> - **Egel Bier preset:** Set `BRAND_ASSETS_DIR=brand-presets/egelbier` (note: those hedgehog assets are **All Rights Reserved** — see [`brand-presets/egelbier/LICENSE`](../brand-presets/egelbier/LICENSE)).
+> **Custom logos, icons & mascot artwork:**
+> - **Default (`BRAND=default`):** Uses the generic open-source beer mug & glass artwork in `brand-assets/default/` (AGPL-3.0-or-later).
+> - **Your own brand (`BRAND=<your-brand>`):** Place replacement files in `brand-assets/<your-brand>/` (e.g. `logo.svg`, `logo.png` for emails, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and optionally `mascot/{standing,toast,tasting,chilling,thumbs-up,advent-box}.svg`). If you only provide a single `logo.svg` (or `logo.png`), it automatically replaces all mascot slots without needing 6 separate illustrations!
+> - **Egel Bier (`BRAND=egelbier`):** Uses `brand-assets/egelbier/` (note: those hedgehog assets are **All Rights Reserved** — see [`brand-assets/egelbier/LICENSE`](../brand-assets/egelbier/LICENSE)).
 
 ### 2. Build and start
 

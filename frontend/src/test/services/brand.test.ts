@@ -4,17 +4,20 @@ import {
   buildBrandThemeCss,
   getBrandSlug,
   resolveBrandConfig,
+  resolveBrandId,
   resolveMascotAssetUrl,
 } from '@/services/brand';
 
 describe('brand config (build-time)', () => {
-  it('derives full Adventbox name from BRAND_NAME and falls back on invalid hex colors', () => {
+  it('derives full Adventbox name from brand.json and falls back on invalid hex colors', () => {
     const resolved = resolveBrandConfig({
-      BRAND_NAME: 'Egel Bier',
-      BRAND_TAGLINE: '24 Dagen Egelbier',
-      THEME_PRIMARY: '#16a34a',
-      THEME_SECONDARY: 'javascript:alert(1)',
-      THEME_ACCENT: '#38bdf8',
+      name: 'Egel Bier',
+      tagline: '24 Dagen Egelbier',
+      theme: {
+        primary: '#16a34a',
+        secondary: 'javascript:alert(1)',
+        accent: '#38bdf8',
+      },
     });
 
     expect(resolved.name).toBe('Egel Bier Adventbox');
@@ -23,6 +26,14 @@ describe('brand config (build-time)', () => {
     expect(resolved.theme.secondary).toBe(DEFAULT_BRAND_CONFIG.theme.secondary);
     expect(resolved.theme.accent).toBe('#38bdf8');
     expect(getBrandSlug(resolved.shortName)).toBe('egel-bier');
+  });
+
+  it('validates BRAND id and falls back to default on unsafe values', () => {
+    expect(resolveBrandId('egelbier')).toBe('egelbier');
+    expect(resolveBrandId('my-brand_2')).toBe('my-brand_2');
+    expect(resolveBrandId('../etc')).toBe('default');
+    expect(resolveBrandId('')).toBe('default');
+    expect(resolveBrandId(undefined)).toBe('default');
   });
 
   it('emits CSS custom properties and derives Tailwind amber shades when primary changes', () => {

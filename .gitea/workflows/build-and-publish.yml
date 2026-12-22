@@ -130,16 +130,7 @@ jobs:
           cache-from: type=registry,ref=${{ steps.registry.outputs.image }}:buildcache
           cache-to: ${{ github.event_name != 'pull_request' && format('type=registry,ref={0}:buildcache,mode=max,image-manifest=true,oci-mediatypes=true', steps.registry.outputs.image) || '' }}
           build-args: |
-            BRAND_NAME=${{ vars.BRAND_NAME }}
-            BRAND_TAGLINE=${{ vars.BRAND_TAGLINE }}
-            BRAND_ASSETS_DIR=${{ vars.BRAND_ASSETS_DIR }}
-            THEME_PRIMARY=${{ vars.THEME_PRIMARY }}
-            THEME_SECONDARY=${{ vars.THEME_SECONDARY }}
-            THEME_ACCENT=${{ vars.THEME_ACCENT }}
-            THEME_BASE_100=${{ vars.THEME_BASE_100 }}
-            THEME_BASE_200=${{ vars.THEME_BASE_200 }}
-            THEME_BASE_300=${{ vars.THEME_BASE_300 }}
-            THEME_BASE_CONTENT=${{ vars.THEME_BASE_CONTENT }}
+            BRAND=${{ vars.BRAND || 'default' }}
 
       - name: Trigger deployment webhook
         if: github.event_name != 'pull_request'

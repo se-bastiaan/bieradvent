@@ -9,24 +9,22 @@ COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 COPY frontend/ ./
-COPY brand-presets/ /app/brand-presets/
 COPY brand-assets/ /app/brand-assets/
-ARG BRAND_NAME
-ARG BRAND_TAGLINE
-ARG BRAND_ASSETS_DIR
-ARG THEME_PRIMARY
-ARG THEME_SECONDARY
-ARG THEME_ACCENT
-ARG THEME_BASE_100
-ARG THEME_BASE_200
-ARG THEME_BASE_300
-ARG THEME_BASE_CONTENT
-RUN pnpm run build
+ARG BRAND=default
+RUN pnpm run build \
+  && mkdir -p /app/brand-meta/default \
+  && cp /app/brand-assets/default/brand.json /app/brand-meta/default/brand.json \
+  && if [ "$BRAND" != "default" ] && [ -f "/app/brand-assets/${BRAND}/brand.json" ]; then \
+       mkdir -p "/app/brand-meta/${BRAND}" \
+       && cp "/app/brand-assets/${BRAND}/brand.json" "/app/brand-meta/${BRAND}/brand.json"; \
+     fi
 
 FROM alpine:3.25
 ARG PB_VERSION=0.43.1
 ARG TARGETARCH
-ENV TZ=Europe/Amsterdam
+ARG BRAND=default
+ENV TZ=Europe/Amsterdam \
+  BRAND=${BRAND}
 
 RUN apk add --no-cache ca-certificates tzdata \
   && mkdir -p /home/nonroot /pb/pb_data
@@ -44,6 +42,7 @@ WORKDIR /pb
 COPY backend/pb_migrations /pb/pb_migrations
 COPY backend/pb_hooks /pb/pb_hooks
 COPY --from=frontend-build /app/frontend/dist /pb/pb_public
+COPY --from=frontend-build /app/brand-meta /pb/brand-assets
 
 RUN wget -qO /tmp/pb.zip "https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" \
   && unzip -o -p /tmp/pb.zip pocketbase > /pb/pocketbase \
@@ -51,25 +50,6 @@ RUN wget -qO /tmp/pb.zip "https://ganigeorgiev.com/meta/pocketbase/pocketbase/do
   && rm -f /tmp/pb.zip
 
 RUN chown -R nonroot:nonroot /pb /home/nonroot
-
-ARG BRAND_NAME
-ARG BRAND_TAGLINE
-ARG THEME_PRIMARY
-ARG THEME_SECONDARY
-ARG THEME_ACCENT
-ARG THEME_BASE_100
-ARG THEME_BASE_200
-ARG THEME_BASE_300
-ARG THEME_BASE_CONTENT
-ENV BRAND_NAME=${BRAND_NAME} \
-  BRAND_TAGLINE=${BRAND_TAGLINE} \
-  THEME_PRIMARY=${THEME_PRIMARY} \
-  THEME_SECONDARY=${THEME_SECONDARY} \
-  THEME_ACCENT=${THEME_ACCENT} \
-  THEME_BASE_100=${THEME_BASE_100} \
-  THEME_BASE_200=${THEME_BASE_200} \
-  THEME_BASE_300=${THEME_BASE_300} \
-  THEME_BASE_CONTENT=${THEME_BASE_CONTENT}
 
 USER nonroot
 

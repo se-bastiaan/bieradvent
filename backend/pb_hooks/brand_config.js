@@ -1,38 +1,69 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
 
-function readEnv(key, fallback) {
+function readBrandId() {
   try {
-    const val = typeof $os !== "undefined" && $os.getenv ? String($os.getenv(key) || "").trim() : "";
-    return val || fallback;
+    const raw =
+      typeof $os !== "undefined" && $os.getenv ? String($os.getenv("BRAND") || "").trim() : "";
+    return BRAND_ID_RE.test(raw) ? raw : "default";
   } catch (_) {
-    return fallback;
+    return "default";
   }
 }
 
-function readHexColor(key, fallback) {
-  const val = readEnv(key, "");
-  return HEX_COLOR_RE.test(val) ? val : fallback;
+function loadBrandJson(brandId) {
+  const candidates = [
+    `${__hooks}/../brand-assets/${brandId}/brand.json`,
+    `${__hooks}/../../brand-assets/${brandId}/brand.json`,
+  ];
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      const data = require(candidates[i]);
+      if (data && typeof data === "object") {
+        return data;
+      }
+    } catch (_) {
+      // Try next candidate path
+    }
+  }
+  return {};
+}
+
+function pickString(val, fallback) {
+  return typeof val === "string" && val.trim().length > 0 ? val.trim() : fallback;
+}
+
+function pickHexColor(val, fallback) {
+  return typeof val === "string" && HEX_COLOR_RE.test(val.trim()) ? val.trim() : fallback;
 }
 
 function getBrandConfig() {
-  const shortName = readEnv("BRAND_NAME", "Bier");
+  const brandId = readBrandId();
+  const defaultJson = loadBrandJson("default");
+  const customJson = brandId !== "default" ? loadBrandJson(brandId) : {};
+  const mergedTheme = Object.assign({}, defaultJson.theme || {}, customJson.theme || {});
+
+  const shortName = pickString(customJson.name || defaultJson.name, "Speciaalbier");
   const name = shortName.toLowerCase().includes("advent") ? shortName : `${shortName} Adventbox`;
-  const tagline = readEnv("BRAND_TAGLINE", "24 Dagen Handgekozen Biergenot");
+  const tagline = pickString(
+    customJson.tagline || defaultJson.tagline,
+    "24 Dagen Handgekozen Biergenot",
+  );
 
   return {
     name,
     shortName,
     tagline,
     theme: {
-      primary: readHexColor("THEME_PRIMARY", "#f59e0b"),
-      secondary: readHexColor("THEME_SECONDARY", "#d97706"),
-      accent: readHexColor("THEME_ACCENT", "#10b981"),
-      base100: readHexColor("THEME_BASE_100", "#1a1511"),
-      base200: readHexColor("THEME_BASE_200", "#130f0c"),
-      base300: readHexColor("THEME_BASE_300", "#0a0806"),
-      baseContent: readHexColor("THEME_BASE_CONTENT", "#fdfbf7"),
+      primary: pickHexColor(mergedTheme.primary, "#f59e0b"),
+      secondary: pickHexColor(mergedTheme.secondary, "#d97706"),
+      accent: pickHexColor(mergedTheme.accent, "#10b981"),
+      base100: pickHexColor(mergedTheme.base100, "#1a1511"),
+      base200: pickHexColor(mergedTheme.base200, "#130f0c"),
+      base300: pickHexColor(mergedTheme.base300, "#0a0806"),
+      baseContent: pickHexColor(mergedTheme.baseContent, "#fdfbf7"),
     },
   };
 }
