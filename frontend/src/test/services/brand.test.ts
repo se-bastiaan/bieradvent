@@ -1,12 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_BRAND_CONFIG,
+  DEFAULT_TAGLINE_BY_LOCALE,
   buildBrandThemeCss,
   getBrandSlug,
   resolveBrandConfig,
   resolveBrandId,
   resolveMascotAssetUrl,
+  transformBrandIndexHtml,
 } from '@/services/brand';
+import nlMessages from '@/locales/nl.json';
+import enMessages from '@/locales/en.json';
 
 describe('brand config (build-time)', () => {
   it('derives full Adventbox name from brand.json and falls back on invalid hex colors', () => {
@@ -36,11 +40,13 @@ describe('brand config (build-time)', () => {
     expect(resolveBrandId(undefined)).toBe('default');
   });
 
-  it('resolves locale from brand.json and falls back to nl on unsupported locales', () => {
+  it('resolves locale from brand.json, uses locale-matched default tagline, and falls back to nl on unsupported locales', () => {
     expect(resolveBrandConfig({ locale: 'en' }).locale).toBe('en');
+    expect(resolveBrandConfig({ locale: 'en' }).tagline).toBe(DEFAULT_TAGLINE_BY_LOCALE.en);
     expect(resolveBrandConfig({ locale: 'en-US' }).locale).toBe('en');
     expect(resolveBrandConfig({ locale: 'de' }).locale).toBe('nl');
     expect(resolveBrandConfig({}).locale).toBe('nl');
+    expect(resolveBrandConfig({}).tagline).toBe(DEFAULT_TAGLINE_BY_LOCALE.nl);
   });
 
   it('emits CSS custom properties and derives Tailwind amber shades when primary changes', () => {
@@ -82,5 +88,69 @@ describe('brand config (build-time)', () => {
     );
     expect(resolveBrandConfig({ bannerSubtitle: '   ' }).bannerSubtitle).toBeUndefined();
     expect(resolveBrandConfig({}).bannerSubtitle).toBeUndefined();
+  });
+
+  it('transforms HTML title, meta description, and OG tags using branding and locale', () => {
+    const baseHtml = `<!doctype html>
+<html lang="nl" data-theme="egelbier">
+  <head>
+    <meta name="theme-color" content="#130f0c" />
+    <title>Bier Adventbox | 24 Dagen Handgekozen Biergenot</title>
+    <meta
+      name="description"
+      content="Ontdek unieke handgekozen speciaalbieren tot aan Kerstmis met de Bier Adventbox"
+    />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:title" content="Bier Adventbox" />
+    <meta
+      property="og:description"
+      content="Ontdek unieke handgekozen speciaalbieren tot aan Kerstmis met de Bier Adventbox"
+    />
+  </head>
+</html>`;
+
+    const nlBrand = resolveBrandConfig({});
+    const nlHtml = transformBrandIndexHtml(baseHtml, nlBrand, nlMessages.meta.description);
+    expect(nlHtml).toContain('<html lang="nl"');
+    expect(nlHtml).toContain('<meta property="og:locale" content="nl_NL" />');
+    expect(nlHtml).toContain(
+      '<title>Speciaalbier Adventbox | 24 Dagen Handgekozen Biergenot</title>',
+    );
+    expect(nlHtml).toContain(
+      '<meta property="og:title" content="Speciaalbier Adventbox | 24 Dagen Handgekozen Biergenot" />',
+    );
+    expect(nlHtml).toContain(
+      'content="Ontdek unieke handgekozen speciaalbieren tot aan Kerstmis met de Speciaalbier Adventbox"',
+    );
+
+    const egelBrand = resolveBrandConfig({
+      name: 'Egel Bier',
+      tagline: '24 Dagen Handgekozen Biergenot',
+      bannerSubtitle: '24 dagen aftellen naar Kerstmis met handgekozen speciaalbieren',
+      locale: 'nl',
+    });
+    const egelHtml = transformBrandIndexHtml(baseHtml, egelBrand, nlMessages.meta.description);
+    expect(egelHtml).toContain(
+      '<meta name="description" content="Egel Bier Adventbox — 24 dagen aftellen naar Kerstmis met handgekozen speciaalbieren" />',
+    );
+    expect(egelHtml).toContain(
+      '<meta property="og:description" content="Egel Bier Adventbox — 24 dagen aftellen naar Kerstmis met handgekozen speciaalbieren" />',
+    );
+
+    const enBrand = resolveBrandConfig({ name: 'Hop Club', locale: 'en' });
+    const enHtml = transformBrandIndexHtml(baseHtml, enBrand, enMessages.meta.description);
+    expect(enHtml).toContain('<html lang="en"');
+    expect(enHtml).toContain('<meta property="og:locale" content="en_US" />');
+    expect(enHtml).toContain(
+      '<title>Hop Club Adventbox | Exclusive craft beer advent calendar</title>',
+    );
+    expect(enHtml).toContain(
+      '<meta property="og:title" content="Hop Club Adventbox | Exclusive craft beer advent calendar" />',
+    );
+    expect(enHtml).toContain(
+      'content="Discover unique handpicked craft beers counting down to Christmas with Hop Club Adventbox"',
+    );
+    expect(enHtml).not.toContain('Ontdek');
+    expect(enHtml).not.toContain('24 Dagen');
   });
 });

@@ -41,7 +41,7 @@ migrate((app) => {
     }
     if (monthNum !== 12 || isNaN(dayNum) || dayNum < 1 || dayNum > 24) {
       b.set("secret", true)
-      app.save(b)
+      app.saveNoValidate(b)
     }
   }
 }, (app) => {

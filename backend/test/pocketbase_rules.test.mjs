@@ -164,6 +164,21 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
   assert.equal(futureBeerRes.status, 200);
   state.futureBeer = futureBeerRes.json;
 
+  const secretFutureBeerRes = await api(baseUrl, '/api/collections/beers/records', {
+    method: 'POST',
+    token: state.admin.token,
+    body: {
+      unlock_date: '2099-12-25 00:00:00.000Z',
+      name: 'Hidden Bonus Barleywine',
+      brewery: 'Test Brewery',
+      style: 'Barleywine',
+      abv: 11.2,
+      secret: true,
+    },
+  });
+  assert.equal(secretFutureBeerRes.status, 200);
+  state.secretFutureBeer = secretFutureBeerRes.json;
+
   const bobReviewRes = await api(baseUrl, '/api/collections/reviews/records', {
     method: 'POST',
     token: state.bob.token,
@@ -193,6 +208,19 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     assert.deepEqual(
       beersRes.json.items.map((b) => b.id),
       [state.pastBeer.id],
+    );
+  });
+
+  await t.test('secret-beers endpoint returns non-secret stubs and omits secret beers', async () => {
+    const res = await api(baseUrl, '/api/custom/secret-beers');
+    assert.equal(res.status, 200);
+    assert.deepEqual(
+      res.json.map((b) => b.id),
+      [state.pastBeer.id, state.futureBeer.id],
+    );
+    assert.equal(
+      res.json.some((b) => b.id === state.secretFutureBeer.id),
+      false,
     );
   });
 
@@ -290,4 +318,126 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     );
     assert.equal(adminDelete.status, 204);
   });
+});
+
+test('1790704000_add_beer_secret_flag backfills beers outside Dec 1-24', { skip: !hasBinary }, async (t) => {
+  const SECRET_MIGRATION = '1790704000_add_beer_secret_flag.js';
+  const tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-backfill-data-'));
+  const tmpMigDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-backfill-mig-'));
+  let proc = null;
+
+  const stopProc = () => {
+    if (proc && !proc.killed) {
+      proc.kill('SIGTERM');
+      proc = null;
+    }
+  };
+
+  t.after(() => {
+    stopProc();
+    fs.rmSync(tmpDataDir, { recursive: true, force: true });
+    fs.rmSync(tmpMigDir, { recursive: true, force: true });
+  });
+
+  // Apply all migrations prior to 1790704000_add_beer_secret_flag.js
+  for (const file of fs.readdirSync(MIGRATIONS_DIR)) {
+    if (file !== SECRET_MIGRATION) {
+      fs.copyFileSync(path.join(MIGRATIONS_DIR, file), path.join(tmpMigDir, file));
+    }
+  }
+
+  const preMigrate = spawnSync(
+    PB_BIN,
+    ['migrate', 'up', `--dir=${tmpDataDir}`, `--migrationsDir=${tmpMigDir}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(preMigrate.status, 0, `pre migrate up failed: ${preMigrate.stderr}`);
+
+  const upsert = spawnSync(
+    PB_BIN,
+    ['superuser', 'upsert', 'super@test.local', 'SuperPass123456!', `--dir=${tmpDataDir}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(upsert.status, 0, `superuser upsert failed: ${upsert.stderr}`);
+
+  const startServer = async (withHooks) => {
+    const port = await getFreePort();
+    const args = [
+      'serve',
+      `--http=127.0.0.1:${port}`,
+      `--dir=${tmpDataDir}`,
+      `--migrationsDir=${tmpMigDir}`,
+    ];
+    if (withHooks) args.push(`--hooksDir=${HOOKS_DIR}`);
+    const child = spawn(PB_BIN, args, { stdio: 'pipe' });
+    proc = child;
+    const url = `http://127.0.0.1:${port}`;
+    await waitForHealth(url);
+    return { child, url };
+  };
+
+  const waitForExit = (child) =>
+    new Promise((resolve) => {
+      if (child.exitCode !== null) return resolve();
+      child.once('exit', () => resolve());
+      child.kill('SIGTERM');
+    });
+
+  // Seed beers before secret field exists
+  const first = await startServer(false);
+  const suAuth = await api(first.url, '/api/collections/_superusers/auth-with-password', {
+    method: 'POST',
+    body: { identity: 'super@test.local', password: 'SuperPass123456!' },
+  });
+  assert.equal(suAuth.status, 200);
+  const suToken = suAuth.json.token;
+
+  const seedBeer = async (name, unlock_date) => {
+    const res = await api(first.url, '/api/collections/beers/records', {
+      method: 'POST',
+      token: suToken,
+      body: { name, unlock_date, brewery: 'Test Brewery', style: 'IPA', abv: 6.5 },
+    });
+    assert.equal(res.status, 200, `Failed to seed ${name}: ${JSON.stringify(res.json)}`);
+    return res.json;
+  };
+
+  const novBeer = await seedBeer('Nov Beer', '2026-11-30 12:00:00.000Z');
+  const dec24Beer = await seedBeer('Dec 24 Beer', '2026-12-24 00:00:00.000Z');
+  const dec25Beer = await seedBeer('Dec 25 Beer', '2026-12-25 00:00:00.000Z');
+
+  await waitForExit(first.child);
+  proc = null;
+
+  // Apply the secret flag migration and backfill existing rows
+  fs.copyFileSync(path.join(MIGRATIONS_DIR, SECRET_MIGRATION), path.join(tmpMigDir, SECRET_MIGRATION));
+  const backfillMigrate = spawnSync(
+    PB_BIN,
+    ['migrate', 'up', `--dir=${tmpDataDir}`, `--migrationsDir=${tmpMigDir}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(backfillMigrate.status, 0, `backfill migrate up failed: ${backfillMigrate.stderr}`);
+
+  const second = await startServer(true);
+  const suAuth2 = await api(second.url, '/api/collections/_superusers/auth-with-password', {
+    method: 'POST',
+    body: { identity: 'super@test.local', password: 'SuperPass123456!' },
+  });
+  assert.equal(suAuth2.status, 200);
+
+  const allBeers = await api(second.url, '/api/collections/beers/records', {
+    token: suAuth2.json.token,
+  });
+  assert.equal(allBeers.status, 200);
+  const byId = Object.fromEntries(allBeers.json.items.map((b) => [b.id, b]));
+  assert.equal(byId[novBeer.id].secret, true);
+  assert.equal(byId[dec24Beer.id].secret, false);
+  assert.equal(byId[dec25Beer.id].secret, true);
+
+  const secretBeersRes = await api(second.url, '/api/custom/secret-beers');
+  assert.equal(secretBeersRes.status, 200);
+  assert.deepEqual(
+    secretBeersRes.json.map((b) => b.id),
+    [dec24Beer.id],
+  );
 });

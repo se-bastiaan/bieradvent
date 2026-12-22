@@ -37,8 +37,19 @@ describe('AdventCountdown.vue', () => {
 
     const wrapper = mount(AdventCountdown);
     expect(wrapper.text()).toContain('Handgekozen speciaalbieren wachten op jou.');
+    expect(wrapper.text()).toContain('Het eerste deurtje opent op 1 december.');
     expect(wrapper.text()).not.toMatch(/\b24\b/);
     expect(wrapper.text()).not.toContain('deurtjes — nog op slot');
     expect(wrapper.findAll('.door-locked')).toHaveLength(0);
+  });
+
+  it('uses the first beer start date in the subtitle for non-December-1 calendars', () => {
+    const beersStore = useBeersStore();
+    beersStore.beers = mockBeers.slice(12, 24);
+
+    const wrapper = mount(AdventCountdown);
+    expect(wrapper.text()).toContain('13 december');
+    expect(wrapper.text()).toContain('Het eerste deurtje opent op 13 december.');
+    expect(wrapper.text()).not.toContain('opent op 1 december.');
   });
 });

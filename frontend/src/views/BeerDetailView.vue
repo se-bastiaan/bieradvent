@@ -400,29 +400,15 @@ const availableDays = computed(() => {
 
 const currentDayIndex = computed(() => availableDays.value.indexOf(currentDayNumber.value));
 
-const prevDay = computed<number | null>(() => {
-  const days = availableDays.value;
-  if (days.length === 0) return null;
-  if (currentDayIndex.value >= 0) {
-    return currentDayIndex.value > 0 ? days[currentDayIndex.value - 1] : null;
-  }
-  for (let i = days.length - 1; i >= 0; i--) {
-    if (days[i] < currentDayNumber.value) return days[i];
-  }
-  return null;
-});
+const prevDay = computed<number | null>(() =>
+  currentDayIndex.value > 0 ? availableDays.value[currentDayIndex.value - 1] : null,
+);
 
-const nextDay = computed<number | null>(() => {
-  const days = availableDays.value;
-  if (days.length === 0) return null;
-  if (currentDayIndex.value >= 0) {
-    return currentDayIndex.value < days.length - 1 ? days[currentDayIndex.value + 1] : null;
-  }
-  for (const d of days) {
-    if (d > currentDayNumber.value) return d;
-  }
-  return null;
-});
+const nextDay = computed<number | null>(() =>
+  currentDayIndex.value >= 0 && currentDayIndex.value < availableDays.value.length - 1
+    ? availableDays.value[currentDayIndex.value + 1]
+    : null,
+);
 
 const daySwitcherLabel = computed(() => {
   if (currentDayIndex.value >= 0) {

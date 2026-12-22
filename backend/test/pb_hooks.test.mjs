@@ -314,6 +314,21 @@ test('beers.pb.js excludes secret beers, deduplicates multi-beer dates, and allo
                   secret: false,
                 }),
                 new sandbox.Record({
+                  id: 'b_jun30',
+                  unlock_date: '2026-06-30 10:00:00.000Z', // June 30 CEST -> kept
+                  secret: false,
+                }),
+                new sandbox.Record({
+                  id: 'b_jul1_a',
+                  unlock_date: '2026-06-30 22:00:00.000Z', // 00:00 CEST July 1 -> kept (distinct from June 30)
+                  secret: false,
+                }),
+                new sandbox.Record({
+                  id: 'b_jul1_b',
+                  unlock_date: '2026-07-01 10:00:00.000Z', // 12:00 CEST July 1 -> deduplicated with b_jul1_a
+                  secret: false,
+                }),
+                new sandbox.Record({
                   id: 'b_invalid',
                   unlock_date: 'not-a-valid-date', // invalid -> skipped
                 }),
@@ -339,6 +354,8 @@ test('beers.pb.js excludes secret beers, deduplicates multi-beer dates, and allo
     { id: 'b_nov_public', unlock_date: '2026-11-30 22:00:00.000Z' },
     { id: 'b_dec5_a', unlock_date: '2026-12-04 23:00:00.000Z' },
     { id: 'b_dec25_public', unlock_date: '2026-12-25 00:00:00.000Z' },
+    { id: 'b_jun30', unlock_date: '2026-06-30 10:00:00.000Z' },
+    { id: 'b_jul1_a', unlock_date: '2026-06-30 22:00:00.000Z' },
   ]);
 });
 
@@ -411,6 +428,8 @@ test('welcome and OTP emails render in English when brand.json sets locale to en
   assert.match(sentMessages[0].subject, /^Welcome to Speciaalbier Adventbox/);
   assert.match(sentMessages[0].html, /<html lang="en">/);
   assert.match(sentMessages[0].html, /Hi Alex,/);
+  assert.match(sentMessages[0].html, /Exclusive craft beer advent calendar/);
+  assert.doesNotMatch(sentMessages[0].html, /24 Dagen Handgekozen Biergenot/);
   assert.match(sentMessages[0].html, /https:\/\/advent\.example\.com\/logo\.png/);
 
   const { otpHooks } = loadHook('auth_emails.pb.js', env, overrides);

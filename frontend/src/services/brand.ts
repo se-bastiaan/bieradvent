@@ -44,10 +44,15 @@ export interface BrandConfig {
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
 
+export const DEFAULT_TAGLINE_BY_LOCALE: Record<BrandLocale, string> = {
+  nl: '24 Dagen Handgekozen Biergenot',
+  en: 'Exclusive craft beer advent calendar',
+};
+
 export const DEFAULT_BRAND_CONFIG: BrandConfig = {
   name: 'Speciaalbier Adventbox',
   shortName: 'Speciaalbier',
-  tagline: '24 Dagen Handgekozen Biergenot',
+  tagline: DEFAULT_TAGLINE_BY_LOCALE.nl,
   locale: 'nl',
   theme: {
     primary: '#f59e0b',
@@ -95,13 +100,14 @@ export function resolveBrandConfig(
 ): BrandConfig {
   const shortName = pickString(brandJson.name, DEFAULT_BRAND_CONFIG.shortName);
   const name = shortName.toLowerCase().includes('advent') ? shortName : `${shortName} Adventbox`;
+  const locale = resolveBrandLocale(brandJson.locale);
   const themeJson = brandJson.theme ?? {};
   return {
     name,
     shortName,
-    tagline: pickString(brandJson.tagline, DEFAULT_BRAND_CONFIG.tagline),
+    tagline: pickString(brandJson.tagline, DEFAULT_TAGLINE_BY_LOCALE[locale]),
     bannerSubtitle: pickOptionalString(brandJson.bannerSubtitle),
-    locale: resolveBrandLocale(brandJson.locale),
+    locale,
     theme: {
       primary: pickHex(themeJson.primary, DEFAULT_BRAND_CONFIG.theme.primary),
       secondary: pickHex(themeJson.secondary, DEFAULT_BRAND_CONFIG.theme.secondary),
@@ -164,6 +170,57 @@ export function buildBrandThemeCss(theme: BrandTheme): string {
   }
 
   return `[data-theme='egelbier'],\n:root {\n${vars.join('\n')}\n}`;
+}
+
+export function escapeHtmlAttr(val: string): string {
+  return val
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export function transformBrandIndexHtml(
+  html: string,
+  brand: BrandConfig,
+  localizedDescriptionTemplate: string,
+  preloadTags = '',
+): string {
+  const name = escapeHtmlAttr(brand.name);
+  const tagline = escapeHtmlAttr(brand.tagline);
+  const title = `${name} | ${tagline}`;
+  const ogLocale = brand.locale === 'en' ? 'en_US' : 'nl_NL';
+  const rawMetaDesc = brand.bannerSubtitle
+    ? brand.bannerSubtitle.toLowerCase().includes(brand.shortName.toLowerCase())
+      ? brand.bannerSubtitle
+      : `${brand.name} — ${brand.bannerSubtitle}`
+    : localizedDescriptionTemplate.replace(/\{brand\}/g, brand.name);
+  const metaDesc = escapeHtmlAttr(rawMetaDesc);
+
+  return html
+    .replace(/<html lang="[^"]*"/, () => `<html lang="${brand.locale}"`)
+    .replace(
+      /<meta property="og:locale" content="[^"]*" \/>/,
+      () => `<meta property="og:locale" content="${ogLocale}" />`,
+    )
+    .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
+    .replace(
+      /<meta name="theme-color" content="[^"]*" \/>/,
+      () => `<meta name="theme-color" content="${brand.theme.base200}" />`,
+    )
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+      () => `<meta name="description" content="${metaDesc}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+      () => `<meta property="og:title" content="${title}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+      () => `<meta property="og:description" content="${metaDesc}" />`,
+    )
+    .replace('</head>', () => (preloadTags ? `${preloadTags}\n  </head>` : '</head>'));
 }
 
 declare const __BRAND_CONFIG__: BrandConfig | undefined;

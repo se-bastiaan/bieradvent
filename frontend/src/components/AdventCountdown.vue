@@ -59,7 +59,9 @@
             >
           </h2>
           <p class="text-sm sm:text-base text-neutral-content/70 max-w-md mx-auto leading-relaxed">
-            {{ subtitleLine1 }}<br />{{ t('countdown.subtitleLine2') }}
+            {{ subtitleLine1 }}<br />{{
+              t('countdown.subtitleLine2', { date: formattedStartDate })
+            }}
           </p>
         </div>
 

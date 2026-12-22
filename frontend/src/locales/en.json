@@ -1,4 +1,7 @@
 {
+  "meta": {
+    "description": "Discover unique handpicked craft beers counting down to Christmas with {brand}"
+  },
   "common": {
     "recently": "Recently",
     "mascotAlt": "Adventbox Mascot",
@@ -87,7 +90,7 @@
     "subtitleLine1": "Handpicked craft beers are waiting for you.",
     "subtitleLine1One": "1 handpicked craft beer is waiting for you.",
     "subtitleLine1Many": "{count} handpicked craft beers are waiting for you.",
-    "subtitleLine2": "The first door opens on December 1.",
+    "subtitleLine2": "The first door opens on {date}.",
     "timerAria": "Countdown to Advent",
     "pillBeers": "Handpicked craft beers",
     "pillBeersOne": "1 craft beer",

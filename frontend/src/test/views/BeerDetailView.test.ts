@@ -285,5 +285,16 @@ describe('BeerDetailView.vue', () => {
     expect(lateWrapper.text()).toContain('1 / 12');
     expect(lateWrapper.find('a[aria-label="Vorige dag"]').exists()).toBe(false);
     expect(lateWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/14');
+
+    // Cross-month calendar (Nov 30 + Dec 1–12): unmatched day 15 shows Dag 15 and hides both arrows
+    const crossMonthBeers = [
+      { ...mockBeers[0], id: 'beer_nov30', unlock_date: '2026-11-30' },
+      ...mockBeers.slice(0, 12),
+    ];
+    const unmatchedWrapper = mountView({ day: '15' }, crossMonthBeers);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(unmatchedWrapper.text()).toContain('Dag 15');
+    expect(unmatchedWrapper.find('a[aria-label="Vorige dag"]').exists()).toBe(false);
+    expect(unmatchedWrapper.find('a[aria-label="Volgende dag"]').exists()).toBe(false);
   });
 });

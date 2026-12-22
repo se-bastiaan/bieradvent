@@ -47,6 +47,7 @@ function pickLocale(val) {
 }
 
 function getBrandConfig() {
+  const { getEmailMessages } = require(`${__hooks}/email_i18n.js`);
   const brandId = readBrandId();
   const defaultJson = loadBrandJson("default");
   const customJson = brandId !== "default" ? loadBrandJson(brandId) : {};
@@ -54,11 +55,13 @@ function getBrandConfig() {
 
   const shortName = pickString(customJson.name || defaultJson.name, "Speciaalbier");
   const name = shortName.toLowerCase().includes("advent") ? shortName : `${shortName} Adventbox`;
-  const tagline = pickString(
-    customJson.tagline || defaultJson.tagline,
-    "24 Dagen Handgekozen Biergenot",
-  );
   const locale = pickLocale(customJson.locale || defaultJson.locale);
+  const defaultLocale = pickLocale(defaultJson.locale);
+  const fallbackTagline = getEmailMessages(locale).defaultTagline;
+  const tagline = pickString(
+    customJson.tagline || (locale === defaultLocale ? defaultJson.tagline : ""),
+    fallbackTagline,
+  );
 
   return {
     name,

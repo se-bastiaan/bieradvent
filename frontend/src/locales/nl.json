@@ -1,4 +1,7 @@
 {
+  "meta": {
+    "description": "Ontdek unieke handgekozen speciaalbieren tot aan Kerstmis met de {brand}"
+  },
   "common": {
     "recently": "Onlangs",
     "mascotAlt": "Adventbox Mascotte",
@@ -87,7 +90,7 @@
     "subtitleLine1": "Handgekozen speciaalbieren wachten op jou.",
     "subtitleLine1One": "1 handgekozen speciaalbier wacht op jou.",
     "subtitleLine1Many": "{count} handgekozen speciaalbieren wachten op jou.",
-    "subtitleLine2": "Het eerste deurtje opent op 1 december.",
+    "subtitleLine2": "Het eerste deurtje opent op {date}.",
     "timerAria": "Aftellen tot de advent",
     "pillBeers": "Handgekozen speciaalbieren",
     "pillBeersOne": "1 speciaalbier",

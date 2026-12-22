@@ -8,6 +8,8 @@ import {
   buildBrandThemeCss,
   resolveBrandConfig,
   resolveBrandId,
+  resolveBrandLocale,
+  transformBrandIndexHtml,
   type BrandAssetsConfig,
   type BrandConfig,
   type BrandJsonConfig,
@@ -30,14 +32,6 @@ const MIME_TYPES: Record<string, string> = {
   '.json': 'application/json',
 };
 
-function escapeHtmlAttr(val: string): string {
-  return val
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
 function readBrandJson(dir: string): BrandJsonConfig {
   const filePath = path.join(dir, 'brand.json');
   if (!fs.existsSync(filePath)) return {};
@@ -58,9 +52,13 @@ function resolveBrandBundle(brandId: string): {
 
   const defaultJson = readBrandJson(defaultDir);
   const customJson = customDir ? readBrandJson(customDir) : {};
+  const defaultLocale = resolveBrandLocale(defaultJson.locale);
+  const resolvedLocale = resolveBrandLocale(customJson.locale ?? defaultJson.locale);
   const mergedJson: BrandJsonConfig = {
     ...defaultJson,
     ...customJson,
+    tagline:
+      customJson.tagline ?? (resolvedLocale === defaultLocale ? defaultJson.tagline : undefined),
     theme: {
       ...(defaultJson.theme ?? {}),
       ...(customJson.theme ?? {}),
@@ -187,15 +185,11 @@ function brandWhiteLabelPlugin(
       return null;
     },
     transformIndexHtml(html, ctx) {
-      const name = escapeHtmlAttr(brand.name);
-      const tagline = escapeHtmlAttr(brand.tagline);
-      const metaDesc = escapeHtmlAttr(
-        brand.bannerSubtitle ||
-          (brand.locale === 'en'
-            ? `Discover unique handpicked craft beers with ${brand.name}`
-            : `Ontdek unieke handgekozen speciaalbieren tot aan Kerstmis met ${brand.name}`),
-      );
-      const ogLocale = brand.locale === 'en' ? 'en_US' : 'nl_NL';
+      const localeFile = path.resolve(__dirname, 'src/locales', `${brand.locale}.json`);
+      const messages = JSON.parse(fs.readFileSync(localeFile, 'utf8')) as {
+        meta?: { description?: string };
+      };
+      const metaDescriptionTemplate = messages.meta?.description ?? '';
       const preloadTags = Object.keys(ctx.bundle ?? {})
         .filter((file) => /(?:outfit|fraunces)-latin-wght-normal.*\.woff2$/.test(file))
         .map(
@@ -203,27 +197,7 @@ function brandWhiteLabelPlugin(
             `    <link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`,
         )
         .join('\n');
-      return html
-        .replace(/<html lang="[^"]*"/, `<html lang="${brand.locale}"`)
-        .replace(
-          /<meta property="og:locale" content="[^"]*" \/>/,
-          `<meta property="og:locale" content="${ogLocale}" />`,
-        )
-        .replace(/<title>.*?<\/title>/, `<title>${name} | ${tagline}</title>`)
-        .replace(
-          /<meta name="theme-color" content="[^"]*" \/>/,
-          `<meta name="theme-color" content="${brand.theme.base200}" />`,
-        )
-        .replace(
-          /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-          `<meta name="description" content="${metaDesc}" />`,
-        )
-        .replace(
-          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-          `<meta property="og:description" content="${metaDesc}" />`,
-        )
-        .replace(/Bier Adventbox/g, name)
-        .replace('</head>', preloadTags ? `${preloadTags}\n  </head>` : '</head>');
+      return transformBrandIndexHtml(html, brand, metaDescriptionTemplate, preloadTags);
     },
     closeBundle() {
       if (!fs.existsSync(outDir)) return;
