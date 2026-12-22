@@ -4,6 +4,7 @@ import { pb } from '@/services/pocketbase';
 import { authService } from '@/services/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { t } from '@/i18n';
 import type { User } from '@/types/user';
 
 let unsubscribeAuthChange: (() => void) | null = null;
@@ -66,8 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
       return await authService.requestOTP(email);
     } catch (err: unknown) {
       console.error('Request OTP error:', err);
-      error.value =
-        err instanceof Error ? err.message : 'Kon inlogcode niet verzenden. Probeer het opnieuw.';
+      error.value = err instanceof Error ? err.message : t('auth.errors.sendOtpFallback');
       throw err;
     } finally {
       loading.value = false;
@@ -83,10 +83,7 @@ export const useAuthStore = defineStore('auth', () => {
       return true;
     } catch (err: unknown) {
       console.error('Verify OTP error:', err);
-      error.value =
-        err instanceof Error
-          ? err.message
-          : 'Ongeldige of verlopen inlogcode. Vraag een nieuwe code aan.';
+      error.value = err instanceof Error ? err.message : t('auth.errors.verifyOtpFallback');
       return false;
     } finally {
       loading.value = false;
@@ -110,7 +107,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Admin function: Create participant account (invite-only)
   async function createParticipant(data: { email: string; name: string; role?: 'admin' | 'user' }) {
-    if (!isAdmin.value) throw new Error('Alleen beheerders kunnen deelnemers toevoegen.');
+    if (!isAdmin.value) throw new Error(t('auth.errors.adminOnlyAddParticipants'));
     try {
       const created = await authService.createParticipant(data);
       participants.value.push(created);

@@ -4,7 +4,7 @@
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:btn focus:btn-primary focus:btn-sm focus:font-bold"
     >
-      Direct naar inhoud
+      {{ t('common.skipToContent') }}
     </a>
 
     <DateSimulatorBar v-if="showDateSimulator" />
@@ -31,12 +31,14 @@
 
 <script setup lang="ts">
 import { defineAsyncComponent, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import Navbar from '@/components/Navbar.vue';
 import ToastContainer from '@/components/ToastContainer.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();

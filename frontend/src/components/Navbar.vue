@@ -11,7 +11,7 @@
         <button
           type="button"
           class="btn btn-ghost btn-circle btn-sm"
-          aria-label="Menu openen"
+          :aria-label="t('nav.openMenu')"
           aria-haspopup="menu"
         >
           <Bars3Icon class="w-5 h-5" />
@@ -23,13 +23,13 @@
           <li>
             <router-link to="/" active-class="active font-bold">
               <CalendarIcon class="w-4 h-4" />
-              Adventskalender
+              {{ t('nav.adventCalendar') }}
             </router-link>
           </li>
           <li v-if="authStore.isAdmin">
             <router-link to="/admin" active-class="active font-bold">
               <ShieldCheckIcon class="w-4 h-4" />
-              Beheerpaneel (Admin)
+              {{ t('nav.adminPanel') }}
             </router-link>
           </li>
         </ul>
@@ -58,7 +58,7 @@
               ADVENTBOX
             </span>
           </div>
-          <p class="text-[10px] text-base-content/60 hidden sm:block">24 Handgekozen Bieren</p>
+          <p class="text-[10px] text-base-content/60 hidden sm:block">{{ t('nav.subtitle') }}</p>
         </div>
       </router-link>
     </div>
@@ -95,7 +95,7 @@
             type="button"
             class="btn btn-ghost btn-md gap-2 normal-case border border-base-content/20 rounded-xl"
             aria-haspopup="menu"
-            :aria-label="`Accountmenu voor ${authStore.user.name}`"
+            :aria-label="t('nav.accountMenuFor', { name: authStore.user.name })"
           >
             <!-- DaisyUI Avatar Placeholder -->
             <div class="avatar placeholder">
@@ -122,13 +122,13 @@
             class="dropdown-content z-50 menu p-2 shadow-2xl bg-base-100 rounded-box w-56 border border-base-content/15 mt-2 text-xs sm:text-sm"
           >
             <li class="menu-title px-3 py-1 text-xs text-base-content/60">
-              Ingelogd als {{ authStore.user.email }}
+              {{ t('nav.loggedInAs', { email: authStore.user.email }) }}
             </li>
             <div class="divider my-1"></div>
             <li>
               <button class="text-error hover:bg-error/10 font-bold" @click="handleLogout">
                 <ArrowLeftOnRectangleIcon class="w-4 h-4" />
-                Uitloggen
+                {{ t('nav.logout') }}
               </button>
             </li>
           </ul>
@@ -142,7 +142,7 @@
           class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 shadow-md"
         >
           <UserCircleIcon class="w-4 h-4" />
-          Inloggen
+          {{ t('nav.login') }}
         </router-link>
       </template>
     </div>
@@ -150,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { brandConfig } from '@/services/brand';
@@ -162,6 +163,7 @@ import {
 } from '@heroicons/vue/24/outline';
 import BrandMascot from '@/components/BrandMascot.vue';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const router = useRouter();
 

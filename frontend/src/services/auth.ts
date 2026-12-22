@@ -1,5 +1,6 @@
 import { pb } from '@/services/pocketbase';
 import { getTokenPayload } from 'pocketbase';
+import { t } from '@/i18n';
 import type { User } from '@/types/user';
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -12,7 +13,7 @@ export function mapUser(rec: Record<string, unknown>): User {
   return {
     id: (rec['id'] as string) || '',
     email,
-    name: (rec['name'] as string) || (email ? email.split('@')[0] : 'Gebruiker'),
+    name: (rec['name'] as string) || (email ? email.split('@')[0] : t('common.user')),
     role: rec['role'] === 'admin' ? 'admin' : 'user',
     created: rec['created'] as string | undefined,
     updated: rec['updated'] as string | undefined,

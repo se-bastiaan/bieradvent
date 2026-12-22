@@ -7,7 +7,7 @@
       </p>
       <div class="modal-action">
         <button type="button" class="btn btn-ghost" :disabled="loading" @click="close">
-          {{ cancelLabel }}
+          {{ cancelLabel || t('common.cancel') }}
         </button>
         <button
           type="button"
@@ -17,18 +17,21 @@
           @click="$emit('confirm')"
         >
           <span v-if="loading" class="loading loading-spinner loading-xs"></span>
-          {{ confirmLabel }}
+          {{ confirmLabel || t('common.confirm') }}
         </button>
       </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-      <button type="submit">Sluiten</button>
+      <button type="submit">{{ t('common.close') }}</button>
     </form>
   </dialog>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -41,8 +44,8 @@ const props = withDefaults(
     loading?: boolean;
   }>(),
   {
-    confirmLabel: 'Bevestigen',
-    cancelLabel: 'Annuleren',
+    confirmLabel: '',
+    cancelLabel: '',
     confirmClass: 'btn-error',
     loading: false,
   },

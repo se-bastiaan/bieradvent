@@ -7,13 +7,15 @@
         <div>
           <div class="flex items-center gap-2 mb-1">
             <SparklesIcon class="w-5 h-5 text-warning" />
-            <h2 class="text-lg sm:text-xl font-black text-white">Jouw Advent Ontdekkingsreis</h2>
+            <h2 class="text-lg sm:text-xl font-black text-white">
+              {{ t('calendar.journeyTitle') }}
+            </h2>
           </div>
           <p class="text-xs sm:text-sm text-stone-300 font-medium">
-            <span class="text-warning font-bold">{{ unlockedBeersCount }}</span> van
-            {{ totalBeersCount }} bieren ontgrendeld •
-            <span class="text-warning font-bold">{{ reviewedCount }}</span> bieren door jou
-            beoordeeld
+            <span class="text-warning font-bold">{{ unlockedBeersCount }}</span>
+            {{ ' ' + t('calendar.unlockedPart', { total: totalBeersCount }) }} •
+            <span class="text-warning font-bold">{{ reviewedCount }}</span>
+            {{ ' ' + t('calendar.reviewedPart') }}
           </p>
         </div>
       </div>
@@ -60,6 +62,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useIsMobile } from '@/composables/useIsMobile';
@@ -75,6 +78,7 @@ interface DoorItem {
   unlocked: boolean;
 }
 
+const { t } = useI18n();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const { isMobile } = useIsMobile();
@@ -114,8 +118,8 @@ const lockedDoors = computed(() => allDoors.value.filter((item) => !item.unlocke
 
 const lockedDoorsLabel = computed(() =>
   lockedDoors.value.length === 1
-    ? 'Nog 1 gesloten deurtje'
-    : `Nog ${lockedDoors.value.length} gesloten deurtjes`,
+    ? t('calendar.lockedDoorsOne')
+    : t('calendar.lockedDoorsMany', { count: lockedDoors.value.length }),
 );
 
 function getBeerDay(beer: Beer, index: number): number {

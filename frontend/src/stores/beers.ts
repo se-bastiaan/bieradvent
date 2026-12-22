@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { pb } from '@/services/pocketbase';
 import { useReviewsStore } from '@/stores/reviews';
+import { t } from '@/i18n';
 import type { Beer } from '@/types';
 import {
   parseToPlainDate,
@@ -102,7 +103,7 @@ export const useBeersStore = defineStore('beers', () => {
           error.value =
             secretResult.reason instanceof Error
               ? secretResult.reason.message
-              : 'Kon vergrendelde deurtjes niet laden.';
+              : t('home.errors.lockedDoorsFailed');
           if (cachedStubs.length === 0) {
             return;
           }
@@ -127,7 +128,7 @@ export const useBeersStore = defineStore('beers', () => {
         beers.value = [...records, ...filteredSecretRecords].sort(compareBeerUnlockDates);
       } catch (err: unknown) {
         console.error('Error fetching beers:', err);
-        error.value = err instanceof Error ? err.message : 'Kon bieren niet laden van de server.';
+        error.value = err instanceof Error ? err.message : t('home.errors.fetchBeersFailed');
       } finally {
         loading.value = false;
         inFlightFetchBeers = null;

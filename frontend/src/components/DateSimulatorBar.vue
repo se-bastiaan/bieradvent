@@ -13,20 +13,20 @@
         class="font-black text-warning uppercase tracking-wider flex items-center gap-1.5 text-xs"
       >
         <AdjustmentsHorizontalIcon class="w-4 h-4" />
-        Advent Test Simulator:
+        {{ t('simulator.label') }}
       </span>
       <span class="badge badge-warning badge-sm font-black text-neutral-950">
         {{ formattedEffectiveDate }}
       </span>
       <span class="text-base-content/70 hidden sm:inline text-[11px]">
-        ({{ unlockedCount }}/24 deuren ontgrendeld)
+        {{ t('simulator.doorsUnlocked', { count: unlockedCount }) }}
       </span>
     </div>
 
     <div class="flex items-center flex-wrap gap-1.5">
-      <span class="text-base-content/60 text-[11px] mr-1 hidden md:inline font-semibold"
-        >Presets:</span
-      >
+      <span class="text-base-content/60 text-[11px] mr-1 hidden md:inline font-semibold">{{
+        t('simulator.presets')
+      }}</span>
       <div class="join">
         <button
           type="button"
@@ -36,10 +36,10 @@
               ? 'btn-success text-neutral-950 shadow-sm'
               : 'btn-ghost border border-base-content/15'
           "
-          title="Schakel simulator uit en gebruik huidige datum/tijd"
+          :title="t('simulator.liveTitle')"
           @click="beersStore.resetSimulation()"
         >
-          Live
+          {{ t('simulator.live') }}
         </button>
         <button
           v-for="preset in presets"
@@ -77,16 +77,16 @@
                 ? 'btn-warning text-neutral-950 shadow-sm'
                 : 'btn-ghost border border-base-content/15 text-base-content/80'
             "
-            title="Forceer Wrapped direct tonen en ontgrendelen"
+            :title="t('simulator.forceWrappedTitle')"
             @click="beersStore.toggleForceWrapped()"
           >
             <SparklesIcon class="w-3.5 h-3.5" />
-            <span>Forceer Wrapped:</span>
+            <span>{{ t('simulator.forceWrappedLabel') }}</span>
             <span
               class="badge badge-xs font-black"
               :class="beersStore.forceWrapped ? 'badge-neutral text-amber-400' : 'badge-ghost'"
             >
-              {{ beersStore.forceWrapped ? 'AAN' : 'UIT' }}
+              {{ beersStore.forceWrapped ? t('common.on') : t('common.off') }}
             </span>
           </button>
 
@@ -95,7 +95,7 @@
             to="/wrapped"
             class="btn btn-xs btn-outline btn-warning font-bold hidden sm:inline-flex gap-1"
           >
-            Bekijk &rarr;
+            {{ t('simulator.view') }} &rarr;
           </router-link>
         </div>
       </template>
@@ -105,11 +105,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { getWrappedYear } from '@/services/dates';
+import { getIntlLocale } from '@/i18n';
 import { AdjustmentsHorizontalIcon, SparklesIcon } from '@heroicons/vue/24/outline';
 
+const { t } = useI18n();
 const route = useRoute();
 const beersStore = useBeersStore();
 const isDev = import.meta.env.DEV;
@@ -129,11 +132,11 @@ const presets = computed(() => {
 });
 
 const formattedEffectiveDate = computed(() => {
-  const dateStr = beersStore.effectiveDate.toLocaleString('nl-NL', {
+  const dateStr = beersStore.effectiveDate.toLocaleString(getIntlLocale(), {
     day: 'numeric',
     month: 'long',
   });
-  return beersStore.isSimulationActive ? dateStr : `${dateStr} (Live)`;
+  return beersStore.isSimulationActive ? dateStr : t('simulator.liveDate', { date: dateStr });
 });
 
 const unlockedCount = computed(

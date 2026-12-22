@@ -5,7 +5,7 @@
       v-if="beersStore.loading && beersStore.beers.length === 0"
       class="space-y-8 animate-pulse"
       aria-busy="true"
-      aria-label="Adventbox wordt geladen"
+      :aria-label="t('home.loadingAria')"
     >
       <div class="h-44 sm:h-52 rounded-3xl bg-base-200 border border-amber-500/15"></div>
       <div class="h-64 sm:h-72 rounded-3xl bg-base-200 border border-amber-500/15"></div>
@@ -24,14 +24,14 @@
       class="glass-panel rounded-3xl p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4"
       role="alert"
     >
-      <h2 class="text-lg font-black text-white">Kon de Adventbox niet laden</h2>
+      <h2 class="text-lg font-black text-white">{{ t('home.loadErrorTitle') }}</h2>
       <p class="text-sm text-base-content/75">{{ beersStore.error }}</p>
       <button
         type="button"
         class="btn btn-primary rounded-xl font-black text-neutral-950"
         @click="retryLoad"
       >
-        Opnieuw proberen
+        {{ t('common.retry') }}
       </button>
     </div>
 
@@ -50,6 +50,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -60,6 +61,7 @@ import WrappedHero from '@/components/WrappedHero.vue';
 import AdventCountdown from '@/components/AdventCountdown.vue';
 import TitleBanner from '@/components/TitleBanner.vue';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();

@@ -16,7 +16,7 @@
         <button
           type="button"
           class="btn btn-ghost btn-xs btn-circle"
-          aria-label="Melding sluiten"
+          :aria-label="t('common.dismissNotification')"
           @click="dismissToast(item.id)"
         >
           ✕
@@ -27,8 +27,10 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { useToast, type ToastType } from '@/composables/useToast';
 
+const { t } = useI18n();
 const { toasts, dismissToast } = useToast();
 
 function alertClass(type: ToastType): string {

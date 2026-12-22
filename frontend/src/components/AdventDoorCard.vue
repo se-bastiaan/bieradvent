@@ -4,8 +4,8 @@
     tabindex="0"
     :aria-label="
       isUnlocked && beer
-        ? `Dag ${day}: ${beer.name} van ${beer.brewery}`
-        : `Dag ${day} (vergrendeld)`
+        ? t('calendar.doorUnlockedAria', { day, name: beer.name, brewery: beer.brewery })
+        : t('calendar.doorLockedAria', { day })
     "
     class="card bg-base-100 shadow-xl border border-amber-500/25 hover:border-primary transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer select-none overflow-hidden group door-locked opacity-95 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
     :class="[
@@ -36,13 +36,13 @@
         v-if="isToday"
         class="badge badge-primary badge-sm font-black text-[10px] text-neutral-950 animate-pulse uppercase tracking-wider shadow"
       >
-        Vandaag!
+        {{ t('calendar.todayBadge') }}
       </span>
       <span
         v-else-if="isFreshUnopened"
         class="badge badge-warning badge-xs font-black text-[9px] text-neutral-950 uppercase tracking-wider shadow"
       >
-        Nieuw
+        {{ t('calendar.newBadge') }}
       </span>
     </div>
 
@@ -58,7 +58,7 @@
           v-else
           class="badge badge-neutral badge-md bg-neutral border border-amber-500/40 text-amber-300 font-bold shadow"
         >
-          Proef nu
+          {{ t('calendar.tasteNow') }}
         </span>
       </template>
     </div>
@@ -98,7 +98,7 @@
             v-else
             class="badge badge-neutral badge-sm bg-neutral border border-amber-500/40 text-amber-300 font-bold shadow"
           >
-            Proef nu
+            {{ t('calendar.tasteNow') }}
           </span>
         </div>
 
@@ -126,7 +126,7 @@
           <span
             class="text-xs font-bold text-amber-400 flex items-center gap-0.5 shrink-0 group-hover:translate-x-1 transition-transform"
           >
-            <span class="sr-only sm:not-sr-only">Openen</span>
+            <span class="sr-only sm:not-sr-only">{{ t('calendar.open') }}</span>
             <ChevronRightIcon class="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </span>
         </div>
@@ -147,7 +147,7 @@
             v-if="authStore.isAdmin"
             class="badge badge-warning badge-xs font-bold opacity-50 mt-1"
           >
-            Voorvertonen als admin
+            {{ t('calendar.previewAsAdmin') }}
           </span>
         </div>
       </div>
@@ -157,6 +157,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
@@ -175,6 +176,7 @@ const props = defineProps<{
   beer?: Beer | undefined;
 }>();
 
+const { t } = useI18n();
 const router = useRouter();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();

@@ -8,13 +8,9 @@
         >
           <BrandMascot pose="tasting" class="h-9 w-9" />
         </div>
-        <h1 class="text-2xl font-black text-amber-200">Inloggen</h1>
+        <h1 class="text-2xl font-black text-amber-200">{{ t('auth.title') }}</h1>
         <p class="text-xs text-neutral-content/70 mt-1">
-          {{
-            step === 'email'
-              ? 'Log in met een eenmalige verificatiecode'
-              : 'Voer je verificatiecode in'
-          }}
+          {{ step === 'email' ? t('auth.subtitleEmail') : t('auth.subtitleCode') }}
         </p>
       </div>
 
@@ -24,8 +20,8 @@
       >
         <InformationCircleIcon class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
         <div>
-          <span class="font-bold text-amber-300 block mb-1">Exclusieve deelname</span>
-          De adventbox is uitsluitend toegankelijk voor deelnemers met een account.
+          <span class="font-bold text-amber-300 block mb-1">{{ t('auth.exclusiveTitle') }}</span>
+          {{ t('auth.exclusiveBody') }}
         </div>
       </div>
 
@@ -36,7 +32,7 @@
             for="login-email"
             class="block text-xs font-bold text-neutral-content/70 uppercase tracking-wider mb-1.5"
           >
-            E-mailadres
+            {{ t('auth.emailLabel') }}
           </label>
           <input
             id="login-email"
@@ -45,7 +41,7 @@
             type="email"
             required
             autocomplete="email"
-            placeholder="jouw@email.nl"
+            :placeholder="t('auth.emailPlaceholder')"
             :disabled="authStore.loading"
             class="input input-sm sm:input-md w-full bg-neutral/60 border-amber-500/20 focus:border-amber-400 rounded-xl text-xs sm:text-sm"
           />
@@ -61,14 +57,14 @@
           class="btn btn-primary w-full rounded-xl font-bold text-black shadow-lg disabled:shadow-none shadow-amber-500/20 mt-2"
         >
           <span v-if="authStore.loading" class="loading loading-spinner loading-xs"></span>
-          <span v-else>Inlogcode sturen</span>
+          <span v-else>{{ t('auth.sendCode') }}</span>
         </button>
       </form>
 
       <!-- Step 2: Verify OTP Code -->
       <form v-else class="space-y-4" @submit.prevent="handleVerifyOTP">
         <div class="text-center text-xs text-neutral-content/80">
-          We hebben een verificatiecode gestuurd naar
+          {{ t('auth.codeSentPrefix') }}
           <span class="font-bold text-amber-300">{{ email }}</span>.
         </div>
 
@@ -77,7 +73,7 @@
             for="login-otp"
             class="block text-xs font-bold text-neutral-content/70 uppercase tracking-wider mb-1.5 text-center"
           >
-            Verificatiecode
+            {{ t('auth.codeLabel') }}
           </label>
           <input
             id="login-otp"
@@ -104,7 +100,7 @@
           class="btn btn-primary w-full rounded-xl font-bold text-black shadow-lg shadow-amber-500/20 disabled:shadow-none mt-2"
         >
           <span v-if="authStore.loading" class="loading loading-spinner loading-xs"></span>
-          <span v-else>Inloggen</span>
+          <span v-else>{{ t('auth.submitLogin') }}</span>
         </button>
 
         <div class="flex items-center justify-between pt-2 text-xs">
@@ -116,8 +112,8 @@
           >
             {{
               resendCooldown > 0
-                ? `Opnieuw versturen (${resendCooldown}s)`
-                : 'Code opnieuw versturen'
+                ? t('auth.resendCooldown', { seconds: resendCooldown })
+                : t('auth.resendCode')
             }}
           </button>
           <button
@@ -125,7 +121,7 @@
             class="link link-hover text-neutral-content/60 hover:text-neutral-content/90"
             @click="resetToEmail"
           >
-            Ander e-mailadres
+            {{ t('auth.otherEmail') }}
           </button>
         </div>
       </form>
@@ -135,12 +131,14 @@
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter, useRoute } from 'vue-router';
 import { InformationCircleIcon } from '@heroicons/vue/24/outline';
 import BrandMascot from '@/components/BrandMascot.vue';
 import { useToast } from '@/composables/useToast';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
@@ -184,7 +182,7 @@ async function handleSendOTP() {
   authStore.error = null;
 
   if (!isValidEmail(email.value)) {
-    authStore.error = 'Vul een geldig e-mailadres in.';
+    authStore.error = t('auth.errors.invalidEmail');
     return;
   }
 
@@ -196,7 +194,7 @@ async function handleSendOTP() {
     await nextTick();
     codeInputRef.value?.focus();
   } catch {
-    authStore.error ||= 'Er is een fout opgetreden bij het aanvragen van de code.';
+    authStore.error ||= t('auth.errors.requestFailed');
   }
 }
 
@@ -204,7 +202,7 @@ async function handleResendOTP() {
   if (resendCooldown.value > 0 || authStore.loading) return;
   await handleSendOTP();
   if (!authStore.error) {
-    showToast('Nieuwe verificatiecode verstuurd!', 'info');
+    showToast(t('auth.codeResentToast'), 'info');
   }
 }
 
@@ -225,7 +223,7 @@ async function handleVerifyOTP() {
 
   const trimmedCode = code.value.replace(/\D/g, '').trim();
   if (!trimmedCode) {
-    authStore.error = 'Vul de verificatiecode in.';
+    authStore.error = t('auth.errors.emptyCode');
     return;
   }
 
@@ -233,7 +231,7 @@ async function handleVerifyOTP() {
   if (ok) {
     router.push(getSafeRedirect(route.query.redirect));
   } else {
-    authStore.error ||= 'Ongeldige code. Probeer het opnieuw.';
+    authStore.error ||= t('auth.errors.invalidCode');
     await nextTick();
     codeInputRef.value?.focus();
     codeInputRef.value?.select();

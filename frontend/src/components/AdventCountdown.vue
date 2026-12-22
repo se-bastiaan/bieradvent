@@ -34,7 +34,7 @@
           class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-black uppercase tracking-widest"
         >
           <CalendarIcon class="w-4 h-4" />
-          Advent {{ adventYear }} start {{ formattedStartDate }}
+          {{ t('countdown.startsOn', { year: adventYear, date: formattedStartDate }) }}
         </div>
 
         <div class="relative mt-3">
@@ -52,15 +52,14 @@
         <!-- Title -->
         <div class="space-y-2">
           <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-            De doos wordt
+            {{ t('countdown.titleLead') }}
             <span
               class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500"
-              >gevuld&hellip;</span
+              >{{ t('countdown.titleHighlight') }}</span
             >
           </h2>
           <p class="text-sm sm:text-base text-neutral-content/70 max-w-md mx-auto leading-relaxed">
-            24 handgekozen speciaalbieren wachten op jou.<br />Het eerste deurtje opent op 1
-            december.
+            {{ t('countdown.subtitleLine1') }}<br />{{ t('countdown.subtitleLine2') }}
           </p>
         </div>
 
@@ -68,7 +67,7 @@
         <div
           class="grid grid-cols-4 gap-3 sm:gap-5 w-full max-w-sm sm:max-w-md"
           role="timer"
-          aria-label="Aftellen tot de advent"
+          :aria-label="t('countdown.timerAria')"
         >
           <div
             v-for="unit in countdownUnits"
@@ -101,12 +100,12 @@
           <span
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-200/80 border border-primary/20 text-xs font-bold text-primary"
           >
-            🍺 24 speciaalbieren
+            🍺 {{ t('countdown.pillBeers') }}
           </span>
           <span
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-200/80 border border-primary/20 text-xs font-bold text-primary"
           >
-            🎁 Elke dag een verrassing
+            🎁 {{ t('countdown.pillSurprise') }}
           </span>
         </div>
       </div>
@@ -117,7 +116,7 @@
       <div class="flex items-center gap-2 mb-4 px-1">
         <LockClosedIcon class="w-4 h-4 text-amber-500/60" />
         <h3 class="text-sm font-black uppercase tracking-wider text-amber-500/60">
-          24 deurtjes — nog op slot
+          {{ t('countdown.lockedHeader') }}
         </h3>
       </div>
 
@@ -142,11 +141,14 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useBeersStore } from '@/stores/beers';
 import { CalendarIcon, LockClosedIcon } from '@heroicons/vue/24/outline';
 import BrandMascot from '@/components/BrandMascot.vue';
 import { parseToZonedDateTime } from '@/services/dates';
+import { getIntlLocale } from '@/i18n';
 
+const { t } = useI18n();
 const beersStore = useBeersStore();
 
 // ─── Countdown logic ─────────────────────────────────────────────────────────
@@ -175,7 +177,7 @@ const adventTarget = computed<Temporal.ZonedDateTime>(() => {
 const adventYear = computed(() => adventTarget.value.year);
 
 const formattedStartDate = computed(() =>
-  adventTarget.value.toLocaleString('nl-NL', { day: 'numeric', month: 'long' }),
+  adventTarget.value.toLocaleString(getIntlLocale(), { day: 'numeric', month: 'long' }),
 );
 
 function getRemainingDuration(): Temporal.Duration | null {
@@ -197,17 +199,17 @@ const countdownUnits = computed(() => {
   const d = remaining.value;
   if (!d) {
     return [
-      { label: 'Dagen', value: '00' },
-      { label: 'Uren', value: '00' },
-      { label: 'Min', value: '00' },
-      { label: 'Sec', value: '00' },
+      { label: t('countdown.days'), value: '00' },
+      { label: t('countdown.hours'), value: '00' },
+      { label: t('countdown.minutes'), value: '00' },
+      { label: t('countdown.seconds'), value: '00' },
     ];
   }
   return [
-    { label: 'Dagen', value: pad(d.days) },
-    { label: 'Uren', value: pad(d.hours) },
-    { label: 'Min', value: pad(d.minutes) },
-    { label: 'Sec', value: pad(d.seconds) },
+    { label: t('countdown.days'), value: pad(d.days) },
+    { label: t('countdown.hours'), value: pad(d.hours) },
+    { label: t('countdown.minutes'), value: pad(d.minutes) },
+    { label: t('countdown.seconds'), value: pad(d.seconds) },
   ];
 });
 

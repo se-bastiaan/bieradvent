@@ -19,8 +19,8 @@
               <SparklesIcon class="w-4 h-4 text-amber-400" />
               {{
                 todayBeers.length > 1
-                  ? `Bieren van vandaag • Dag ${day}`
-                  : `Bier van vandaag • Dag ${day}`
+                  ? t('todayHero.beersOfToday', { day })
+                  : t('todayHero.beerOfToday', { day })
               }}
             </span>
           </div>
@@ -78,7 +78,7 @@
           <div
             class="absolute top-2.5 left-2.5 badge badge-warning badge-md font-black text-neutral-950 text-xs shadow-md"
           >
-            Dag {{ day }}
+            {{ t('todayHero.dayBadge', { day }) }}
           </div>
         </div>
 
@@ -118,14 +118,14 @@
                 class="badge badge-success badge-md font-black text-neutral-950 gap-1 text-xs shadow"
               >
                 <StarIconSolid class="w-4 h-4" />
-                Beoordeeld: {{ Number(userReview.score).toFixed(1) }}/10
+                {{ t('todayHero.rated', { score: Number(userReview.score).toFixed(1) }) }}
               </span>
               <span
                 v-else-if="authStore.isAuthenticated"
                 class="badge badge-warning badge-outline badge-md text-amber-300 border-amber-400 gap-1 text-xs p-4 font-bold bg-neutral/60"
               >
                 <SparklesIcon class="w-4 h-4 text-amber-400" />
-                Nog niet geproefd!
+                {{ t('todayHero.notTastedYet') }}
               </span>
             </div>
 
@@ -134,7 +134,7 @@
               :to="`/bier/${todayBeer.id}`"
               class="btn btn-primary btn-md sm:btn-lg rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             >
-              Bekijk bier van vandaag
+              {{ t('todayHero.viewTodayBeer') }}
               <ArrowRightIcon class="w-5 h-5" />
             </router-link>
           </div>
@@ -146,6 +146,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
@@ -156,6 +157,7 @@ import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import BeerSpecsBadge from '@/components/BeerSpecsBadge.vue';
 import { formatDate, getBeerDateKey, getBeerDayNumber } from '@/services/dates';
 
+const { t } = useI18n();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
