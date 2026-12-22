@@ -313,7 +313,7 @@ test('brand_config.js loads brand.json for default and BRAND=egelbier', () => {
   const parsedDefault = JSON.parse(JSON.stringify(defaultMod.getBrandConfig()));
   assert.equal(parsedDefault.name, 'Speciaalbier Adventbox');
   assert.equal(parsedDefault.shortName, 'Speciaalbier');
-  assert.equal(parsedDefault.theme.primary, '#f59e0b');
+  assert.equal(parsedDefault.theme.primary, '#eab308');
 
   const customMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'), {
     BRAND: 'egelbier',
