@@ -70,7 +70,7 @@
         <li>
           <router-link to="/" active-class="active bg-warning text-neutral-950" class="rounded-xl">
             <CalendarIcon class="w-4 h-4" />
-            Adventskalender
+            {{ t('nav.adventCalendar') }}
           </router-link>
         </li>
         <li>
@@ -80,7 +80,7 @@
             class="rounded-xl"
           >
             <ShieldCheckIcon class="w-4 h-4" />
-            Beheerpaneel (Admin)
+            {{ t('nav.adminPanel') }}
           </router-link>
         </li>
       </ul>
