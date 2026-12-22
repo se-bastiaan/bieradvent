@@ -1,6 +1,30 @@
 import { getIntlLocale, t } from '@/i18n';
+import { brandConfig } from '@/services/brand';
 
-export const APP_TIMEZONE = 'Europe/Amsterdam';
+export const APP_TIMEZONE = brandConfig.timezone;
+
+/**
+ * Returns the current instant as a Temporal.ZonedDateTime in the application timezone.
+ */
+export function nowZonedDateTime(timeZone = APP_TIMEZONE): Temporal.ZonedDateTime {
+  return Temporal.Now.zonedDateTimeISO(timeZone);
+}
+
+/**
+ * Returns today's calendar date in the application timezone.
+ */
+export function nowPlainDate(timeZone = APP_TIMEZONE): Temporal.PlainDate {
+  return Temporal.Now.plainDateISO(timeZone);
+}
+
+/**
+ * Converts a calendar date "YYYY-MM-DD" to a midnight ISO8601 string with offset in the application timezone.
+ */
+export function plainDateToUnlockIso(dateStr: string, timeZone = APP_TIMEZONE): string {
+  return Temporal.PlainDate.from(dateStr)
+    .toZonedDateTime({ plainTime: '00:00', timeZone })
+    .toString({ timeZoneName: 'never' });
+}
 
 /**
  * Parses any date string (ISO8601 with offset, PocketBase UTC string with space or T,
@@ -95,7 +119,7 @@ export function compareBeerUnlockDates(
 }
 
 /**
- * Formats date into a localized long date representation (e.g. "1 december 2026") in Europe/Amsterdam.
+ * Formats date into a localized long date representation (e.g. "1 december 2026") in the application timezone.
  */
 export function formatDate(dateStr?: string | null, timeZone = APP_TIMEZONE): string {
   if (!dateStr) return t('common.recently');
@@ -109,15 +133,15 @@ export function formatDate(dateStr?: string | null, timeZone = APP_TIMEZONE): st
 }
 
 /**
- * Derives the Advent calendar year from the first beer's unlock_date (or current Amsterdam year).
+ * Derives the Advent calendar year from the first beer's unlock_date (or current year in the application timezone).
  */
 export function getWrappedYear(
   beers: Array<{ unlock_date?: string | null }>,
   timeZone = APP_TIMEZONE,
 ): number {
   if (!beers || beers.length === 0 || !beers[0].unlock_date) {
-    return Temporal.Now.zonedDateTimeISO(timeZone).year;
+    return nowZonedDateTime(timeZone).year;
   }
   const pd = parseToPlainDate(beers[0].unlock_date, timeZone);
-  return pd ? pd.year : Temporal.Now.zonedDateTimeISO(timeZone).year;
+  return pd ? pd.year : nowZonedDateTime(timeZone).year;
 }

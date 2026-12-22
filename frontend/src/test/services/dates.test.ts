@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  nowZonedDateTime,
+  nowPlainDate,
+  plainDateToUnlockIso,
   parseToZonedDateTime,
   parseToPlainDate,
   getBeerDayNumber,
@@ -167,6 +170,32 @@ describe('dates service', () => {
       expect(getWrappedYear([{ unlock_date: '' }, { unlock_date: 'not-a-date' }])).toBe(
         currentYear,
       );
+    });
+  });
+
+  describe('non-Amsterdam timezone overrides', () => {
+    it('supports nowZonedDateTime, nowPlainDate, and plainDateToUnlockIso across timezones', () => {
+      expect(nowZonedDateTime('America/New_York').timeZoneId).toBe('America/New_York');
+      expect(nowPlainDate('Asia/Tokyo').toString()).toBe(
+        Temporal.Now.plainDateISO('Asia/Tokyo').toString(),
+      );
+
+      expect(plainDateToUnlockIso('2026-12-01', 'Europe/Amsterdam')).toBe(
+        '2026-12-01T00:00:00+01:00',
+      );
+      expect(plainDateToUnlockIso('2026-12-01', 'America/New_York')).toBe(
+        '2026-12-01T00:00:00-05:00',
+      );
+      expect(plainDateToUnlockIso('2026-12-01', 'Asia/Tokyo')).toBe('2026-12-01T00:00:00+09:00');
+    });
+
+    it('resolves UTC timestamps to the requested timezone calendar date', () => {
+      expect(parseToPlainDate('2026-12-01 04:30:00.000Z', 'America/New_York')?.toString()).toBe(
+        '2026-11-30',
+      );
+      expect(getBeerDayNumber('2026-12-01 04:30:00.000Z', 1, 'America/New_York')).toBe(30);
+      expect(getBeerDateKey('2026-12-01 04:30:00.000Z', 'Europe/Amsterdam')).toBe('2026-12-01');
+      expect(getBeerDateKey('2026-11-30 15:00:00.000Z', 'Asia/Tokyo')).toBe('2026-12-01');
     });
   });
 });

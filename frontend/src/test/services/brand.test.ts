@@ -6,6 +6,7 @@ import {
   getBrandSlug,
   resolveBrandConfig,
   resolveBrandId,
+  resolveBrandTimezone,
   resolveMascotAssetUrl,
   transformBrandIndexHtml,
 } from '@/services/brand';
@@ -47,6 +48,19 @@ describe('brand config (build-time)', () => {
     expect(resolveBrandConfig({ locale: 'de' }).locale).toBe('nl');
     expect(resolveBrandConfig({}).locale).toBe('nl');
     expect(resolveBrandConfig({}).tagline).toBe(DEFAULT_TAGLINE_BY_LOCALE.nl);
+  });
+
+  it('resolves and validates timezone from brand.json with Europe/Amsterdam fallback', () => {
+    expect(resolveBrandTimezone('America/New_York')).toBe('America/New_York');
+    expect(resolveBrandTimezone('Asia/Tokyo')).toBe('Asia/Tokyo');
+    expect(resolveBrandTimezone('UTC')).toBe('UTC');
+    expect(resolveBrandTimezone('america/new_york')).toBe('America/New_York');
+    expect(resolveBrandConfig({ timezone: 'Asia/Tokyo' }).timezone).toBe('Asia/Tokyo');
+
+    for (const invalid of ['Invalid/Zone', 'Local', '+02:00', '', undefined]) {
+      expect(resolveBrandTimezone(invalid)).toBe('Europe/Amsterdam');
+    }
+    expect(resolveBrandConfig({}).timezone).toBe('Europe/Amsterdam');
   });
 
   it('emits CSS custom properties and derives Tailwind amber shades when primary changes', () => {

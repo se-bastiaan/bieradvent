@@ -3,6 +3,8 @@
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
 const SUPPORTED_LOCALES = ["nl", "en"];
+const DEFAULT_TIMEZONE = "Europe/Amsterdam";
+const IANA_TIMEZONE_RE = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
 
 function readBrandId() {
   try {
@@ -46,6 +48,26 @@ function pickLocale(val) {
   return SUPPORTED_LOCALES.indexOf(normalized) !== -1 ? normalized : "nl";
 }
 
+function pickTimezone(val) {
+  if (typeof val !== "string") return DEFAULT_TIMEZONE;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.toLowerCase() === "local" || !IANA_TIMEZONE_RE.test(trimmed)) {
+    return DEFAULT_TIMEZONE;
+  }
+  if (typeof Timezone === "function") {
+    try {
+      // PocketBase's Timezone silently falls back to UTC on invalid names instead of throwing
+      const zone = new Timezone(trimmed);
+      if (!zone || typeof zone.string !== "function" || zone.string() !== trimmed) {
+        return DEFAULT_TIMEZONE;
+      }
+    } catch (_) {
+      return DEFAULT_TIMEZONE;
+    }
+  }
+  return trimmed;
+}
+
 function getBrandConfig() {
   const { getEmailMessages } = require(`${__hooks}/email_i18n.js`);
   const brandId = readBrandId();
@@ -62,12 +84,14 @@ function getBrandConfig() {
     customJson.tagline || (locale === defaultLocale ? defaultJson.tagline : ""),
     fallbackTagline,
   );
+  const timezone = pickTimezone(customJson.timezone || defaultJson.timezone);
 
   return {
     name,
     shortName,
     tagline,
     locale,
+    timezone,
     theme: {
       primary: pickHexColor(mergedTheme.primary, "#f59e0b"),
       secondary: pickHexColor(mergedTheme.secondary, "#d97706"),

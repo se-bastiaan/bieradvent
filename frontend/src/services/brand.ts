@@ -21,6 +21,7 @@ export interface BrandJsonConfig {
   tagline?: string;
   bannerSubtitle?: string;
   locale?: string;
+  timezone?: string;
   theme?: Partial<BrandTheme>;
 }
 
@@ -37,12 +38,14 @@ export interface BrandConfig {
   tagline: string;
   bannerSubtitle?: string;
   locale: BrandLocale;
+  timezone: string;
   theme: BrandTheme;
   assets: BrandAssetsConfig;
 }
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
+const IANA_TIMEZONE_RE = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
 
 export const DEFAULT_TAGLINE_BY_LOCALE: Record<BrandLocale, string> = {
   nl: '24 Dagen Handgekozen Biergenot',
@@ -54,6 +57,7 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
   shortName: 'Speciaalbier',
   tagline: DEFAULT_TAGLINE_BY_LOCALE.nl,
   locale: 'nl',
+  timezone: 'Europe/Amsterdam',
   theme: {
     primary: '#f59e0b',
     secondary: '#d97706',
@@ -94,6 +98,19 @@ export function resolveBrandLocale(val: unknown): BrandLocale {
     : DEFAULT_BRAND_CONFIG.locale;
 }
 
+export function resolveBrandTimezone(val: unknown): string {
+  if (typeof val !== 'string') return DEFAULT_BRAND_CONFIG.timezone;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'local' || !IANA_TIMEZONE_RE.test(trimmed)) {
+    return DEFAULT_BRAND_CONFIG.timezone;
+  }
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: trimmed }).resolvedOptions().timeZone;
+  } catch {
+    return DEFAULT_BRAND_CONFIG.timezone;
+  }
+}
+
 export function resolveBrandConfig(
   brandJson: BrandJsonConfig = {},
   assets: BrandAssetsConfig = DEFAULT_BRAND_CONFIG.assets,
@@ -108,6 +125,7 @@ export function resolveBrandConfig(
     tagline: pickString(brandJson.tagline, DEFAULT_TAGLINE_BY_LOCALE[locale]),
     bannerSubtitle: pickOptionalString(brandJson.bannerSubtitle),
     locale,
+    timezone: resolveBrandTimezone(brandJson.timezone),
     theme: {
       primary: pickHex(themeJson.primary, DEFAULT_BRAND_CONFIG.theme.primary),
       secondary: pickHex(themeJson.secondary, DEFAULT_BRAND_CONFIG.theme.secondary),

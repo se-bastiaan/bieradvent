@@ -2,6 +2,7 @@
   "name": "Speciaalbier",
   "tagline": "24 Dagen Handgekozen Biergenot",
   "locale": "nl",
+  "timezone": "Europe/Amsterdam",
   "theme": {
     "primary": "#eab308",
     "secondary": "#ca8a04",

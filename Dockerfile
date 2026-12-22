@@ -23,8 +23,7 @@ FROM alpine:3.25
 ARG PB_VERSION=0.43.1
 ARG TARGETARCH
 ARG BRAND=default
-ENV TZ=Europe/Amsterdam \
-  BRAND=${BRAND}
+ENV BRAND=${BRAND}
 
 RUN apk add --no-cache ca-certificates tzdata \
   && mkdir -p /home/nonroot /pb/pb_data

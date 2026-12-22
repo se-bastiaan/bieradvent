@@ -318,6 +318,36 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     );
     assert.equal(adminDelete.status, 204);
   });
+
+  await t.test('secret-beers deduplicates dates using PocketBase Timezone and DateTime', async () => {
+    const createBeer = async (unlock_date, name) => {
+      const res = await api(baseUrl, '/api/collections/beers/records', {
+        method: 'POST',
+        token: state.admin.token,
+        body: { unlock_date, name, brewery: 'Test Brewery', style: 'IPA', abv: 6.0 },
+      });
+      assert.equal(res.status, 200, `Failed to create ${name}: ${JSON.stringify(res.json)}`);
+      return res.json;
+    };
+
+    const novBeer = await createBeer('2026-11-30 22:00:00.000Z', 'Nov 30 Amsterdam');
+    const dec5A = await createBeer('2026-12-04 23:00:00.000Z', 'Dec 5 First');
+    const dec5B = await createBeer('2026-12-05 12:00:00.000Z', 'Dec 5 Duplicate');
+
+    try {
+      const secretRes = await api(baseUrl, '/api/custom/secret-beers');
+      assert.equal(secretRes.status, 200);
+      const ids = secretRes.json.map((b) => b.id);
+      assert.deepEqual(ids, [state.pastBeer.id, novBeer.id, dec5A.id, state.futureBeer.id]);
+    } finally {
+      for (const beer of [novBeer, dec5A, dec5B]) {
+        await api(baseUrl, `/api/collections/beers/records/${beer.id}`, {
+          method: 'DELETE',
+          token: state.admin.token,
+        });
+      }
+    }
+  });
 });
 
 test('1790704000_add_beer_secret_flag backfills beers outside Dec 1-24', { skip: !hasBinary }, async (t) => {

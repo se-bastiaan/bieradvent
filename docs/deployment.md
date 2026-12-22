@@ -14,14 +14,14 @@ The application runs as **a single compact Docker container** with no separate w
 ```mermaid
 flowchart LR
     User["Browser / Mobile"] -->|"HTTPS (443)"| Proxy["Reverse Proxy\n(Caddy / Traefik / Nginx / Coolify)"]
-    Proxy -->|"HTTP (7090 -> 8090)"| PB["Docker Container: adventbox\nPocketBase v0.43.1 (nonroot)\nTZ=Europe/Amsterdam"]
+    Proxy -->|"HTTP (7090 -> 8090)"| PB["Docker Container: adventbox\nPocketBase v0.43.1 (nonroot)"]
     PB -->|"Serves SPA"| Public["/pb/pb_public\n(Built Vue 3 app)"]
     PB -->|"SQLite & Uploads"| Vol[("Docker Volume\npocketbase_data\n/pb/pb_data")]
     PB -->|"OTP & Welcome Emails"| SMTP["SMTP Server"]
 ```
 
 - **Same-origin**: PocketBase serves both the REST API (`/api/*`) and the built Vue 3 SPA (`/pb/pb_public`) from the same origin — no CORS configuration is needed.
-- **Secure defaults**: the container runs as a `nonroot` user, uses timezone `Europe/Amsterdam`, and includes a built-in healthcheck against `/api/health`.
+- **Secure defaults**: the container runs as a `nonroot` user, defaults to timezone `Europe/Amsterdam` (configurable in `brand.json`), and includes a built-in healthcheck against `/api/health`.
 - **Persistent storage**: all state (SQLite database, uploaded beer photos, SMTP settings, and backups) lives in the `pocketbase_data` Docker volume (`/pb/pb_data`).
 
 ---
@@ -85,6 +85,7 @@ Every field in `brand-assets/<your-brand>/brand.json` is optional — omitted fi
 | `tagline` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in navbar, `<title>`, `site.webmanifest`, and email footer |
 | `bannerSubtitle` | *(optional)* | Override copy for the home banner and HTML meta/OG descriptions (falls back to localized `banner.subtitle`) |
 | `locale` | `nl` | Build-time UI (`vue-i18n`) and email language (`nl` or `en`) |
+| `timezone` | `Europe/Amsterdam` | Build-time IANA timezone used for door unlock dates, countdowns, Wrapped stats, and emails (e.g. `America/New_York`, `Asia/Tokyo`) |
 | `theme.primary` | `#f59e0b` | Primary accent color (`#RRGGBB`); automatically derives the full `amber-*` utility scale |
 | `theme.secondary` | `#d97706` | Secondary accent color (`#RRGGBB`) |
 | `theme.accent` | `#10b981` | Accent color for status badges (`#RRGGBB`) |

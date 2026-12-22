@@ -147,7 +147,12 @@ import { useI18n } from 'vue-i18n';
 import { useBeersStore } from '@/stores/beers';
 import { CalendarIcon, LockClosedIcon } from '@heroicons/vue/24/outline';
 import BrandMascot from '@/components/BrandMascot.vue';
-import { getBeerDayNumber, parseToZonedDateTime } from '@/services/dates';
+import {
+  APP_TIMEZONE,
+  getBeerDayNumber,
+  nowZonedDateTime,
+  parseToZonedDateTime,
+} from '@/services/dates';
 import { getIntlLocale } from '@/i18n';
 
 const { t } = useI18n();
@@ -171,9 +176,12 @@ const adventTarget = computed<Temporal.ZonedDateTime>(() => {
     }
   }
   // Fallback: next December 1st
-  const now = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
+  const now = nowZonedDateTime();
   const year = now.month >= 12 ? now.year + 1 : now.year;
-  return Temporal.ZonedDateTime.from(`${year}-12-01T00:00:00[Europe/Amsterdam]`);
+  return Temporal.PlainDate.from({ year, month: 12, day: 1 }).toZonedDateTime({
+    plainTime: '00:00',
+    timeZone: APP_TIMEZONE,
+  });
 });
 
 const adventYear = computed(() => adventTarget.value.year);
@@ -183,7 +191,7 @@ const formattedStartDate = computed(() =>
 );
 
 function getRemainingDuration(): Temporal.Duration | null {
-  const now = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
+  const now = nowZonedDateTime();
   const target = adventTarget.value;
   if (Temporal.ZonedDateTime.compare(now, target) >= 0) {
     return null;

@@ -8,6 +8,82 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS_DIR = path.resolve(__dirname, '../pb_hooks');
 
+class MockTimezone {
+  constructor(name) {
+    this._name = 'UTC';
+    if (typeof name === 'string' && name.trim()) {
+      if (name === 'UTC' || name === 'Etc/UTC') {
+        this._name = name;
+      } else {
+        try {
+          const resolved = new Intl.DateTimeFormat('en-US', {
+            timeZone: name,
+          }).resolvedOptions().timeZone;
+          if (resolved === name) {
+            this._name = name;
+          }
+        } catch {
+          this._name = 'UTC';
+        }
+      }
+    }
+  }
+  string() {
+    return this._name;
+  }
+}
+
+class MockDateTime {
+  constructor(val) {
+    if (val === undefined || val === null || val === '') {
+      this._date = new Date();
+      this._zero = false;
+      return;
+    }
+    let iso = String(val).trim().replace(' ', 'T');
+    if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(iso)) {
+      iso += 'Z';
+    }
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) {
+      this._date = null;
+      this._zero = true;
+    } else {
+      this._date = d;
+      this._zero = false;
+    }
+  }
+  isZero() {
+    return this._zero;
+  }
+  time() {
+    const d = this._date || new Date(Date.UTC(0, 11, 31));
+    return {
+      in(zone) {
+        const tz = zone && typeof zone.string === 'function' ? zone.string() : 'UTC';
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).formatToParts(d);
+        const part = (type) => parts.find((p) => p.type === type)?.value || '';
+        return {
+          format(layout) {
+            if (layout === '2006-01-02') {
+              return `${part('year')}-${part('month')}-${part('day')}`;
+            }
+            throw new Error(`Unsupported mock format: ${layout}`);
+          },
+          year() {
+            return Number(part('year'));
+          },
+        };
+      },
+    };
+  }
+}
+
 function loadCjsModule(modPath, env = {}, jsonOverrides = {}) {
   if (modPath.endsWith('.json')) {
     const normalized = path.normalize(modPath);
@@ -32,6 +108,8 @@ function loadCjsModule(modPath, env = {}, jsonOverrides = {}) {
       Number,
       Math,
       Date,
+      Timezone: MockTimezone,
+      DateTime: MockDateTime,
     },
     { filename: modPath },
   );
@@ -51,6 +129,8 @@ function loadHook(filename, env = {}, jsonOverrides = {}) {
     $os: { getenv: (key) => env[key] || '' },
     console,
     Date,
+    Timezone: MockTimezone,
+    DateTime: MockDateTime,
     String,
     Number,
     Math,
@@ -359,12 +439,69 @@ test('beers.pb.js excludes secret beers, deduplicates multi-beer dates, and allo
   ]);
 });
 
-test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom locale/theme', () => {
+test('beers.pb.js uses configured brand timezone for date deduplication', () => {
+  const runSecretBeers = (brandJson, records) => {
+    const { routes, sandbox } = loadHook(
+      'beers.pb.js',
+      { BRAND: 'tz-brand' },
+      { 'brand-assets/tz-brand/brand.json': brandJson },
+    );
+    let status = 0;
+    let body = null;
+    routes[0].handler({
+      app: {
+        recordQuery: () => ({
+          select: () => ({
+            orderBy: () => ({
+              all: (arr) => {
+                for (const rec of records) {
+                  arr.push(new sandbox.Record(rec));
+                }
+              },
+            }),
+          }),
+        }),
+        logger: () => ({ error: () => {} }),
+      },
+      json: (s, b) => {
+        status = s;
+        body = b;
+      },
+    });
+    assert.equal(status, 200);
+    return JSON.parse(JSON.stringify(body));
+  };
+
+  // America/New_York (EST = UTC-5 in December)
+  const nyResult = runSecretBeers({ timezone: 'America/New_York' }, [
+    { id: 'ny_nov30', unlock_date: '2026-12-01 04:30:00.000Z', secret: false }, // Nov 30 23:30 EST -> kept (distinct from Dec 1)
+    { id: 'ny_dec1_a', unlock_date: '2026-12-01 05:00:00.000Z', secret: false }, // Dec 1 00:00 EST -> kept
+    { id: 'ny_dec1_b', unlock_date: '2026-12-01 18:00:00.000Z', secret: false }, // Dec 1 duplicate -> hidden
+  ]);
+  assert.deepEqual(nyResult, [
+    { id: 'ny_nov30', unlock_date: '2026-12-01 04:30:00.000Z' },
+    { id: 'ny_dec1_a', unlock_date: '2026-12-01 05:00:00.000Z' },
+  ]);
+
+  // Asia/Tokyo (JST = UTC+9)
+  const tokyoResult = runSecretBeers({ timezone: 'Asia/Tokyo' }, [
+    { id: 'tyo_nov30', unlock_date: '2026-11-30 14:30:00.000Z', secret: false }, // Nov 30 23:30 JST -> kept (distinct from Dec 1)
+    { id: 'tyo_dec1_a', unlock_date: '2026-11-30 15:00:00.000Z', secret: false }, // Dec 1 00:00 JST -> kept
+    { id: 'tyo_dec1_b', unlock_date: '2026-12-01 06:00:00.000Z', secret: false }, // Dec 1 duplicate -> hidden
+  ]);
+  assert.deepEqual(tokyoResult, [
+    { id: 'tyo_nov30', unlock_date: '2026-11-30 14:30:00.000Z' },
+    { id: 'tyo_dec1_a', unlock_date: '2026-11-30 15:00:00.000Z' },
+  ]);
+});
+
+test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom locale/theme/timezone', () => {
   const defaultMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'));
   const parsedDefault = JSON.parse(JSON.stringify(defaultMod.getBrandConfig()));
   assert.equal(parsedDefault.name, 'Speciaalbier Adventbox');
   assert.equal(parsedDefault.shortName, 'Speciaalbier');
   assert.equal(parsedDefault.locale, 'nl');
+  assert.equal(parsedDefault.timezone, 'Europe/Amsterdam');
   assert.equal(parsedDefault.theme.primary, '#eab308');
 
   const egelMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'), {
@@ -374,6 +511,7 @@ test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom l
   assert.equal(parsedEgel.name, 'Egel Bier Adventbox');
   assert.equal(parsedEgel.shortName, 'Egel Bier');
   assert.equal(parsedEgel.locale, 'nl');
+  assert.equal(parsedEgel.timezone, 'Europe/Amsterdam');
   assert.equal(parsedEgel.theme.primary, '#f59e0b');
 
   const customMod = loadCjsModule(
@@ -383,6 +521,7 @@ test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom l
       'brand-assets/hopclub/brand.json': {
         name: 'Hop Club',
         locale: 'EN-US',
+        timezone: 'America/New_York',
         theme: {
           primary: '#22c55e',
           secondary: 'not-a-color',
@@ -393,8 +532,27 @@ test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom l
   const parsedCustom = JSON.parse(JSON.stringify(customMod.getBrandConfig()));
   assert.equal(parsedCustom.name, 'Hop Club Adventbox');
   assert.equal(parsedCustom.locale, 'en');
+  assert.equal(parsedCustom.timezone, 'America/New_York');
   assert.equal(parsedCustom.theme.primary, '#22c55e');
   assert.equal(parsedCustom.theme.secondary, '#d97706');
+
+  for (const validTz of ['UTC', 'Etc/UTC']) {
+    const mod = loadCjsModule(
+      path.join(HOOKS_DIR, 'brand_config.js'),
+      { BRAND: 'tz-valid' },
+      { 'brand-assets/tz-valid/brand.json': { timezone: validTz } },
+    );
+    assert.equal(mod.getBrandConfig().timezone, validTz);
+  }
+
+  for (const invalidTz of ['Invalid/Zone', 'Local', '+02:00', 'america/new_york']) {
+    const mod = loadCjsModule(
+      path.join(HOOKS_DIR, 'brand_config.js'),
+      { BRAND: 'tz-invalid' },
+      { 'brand-assets/tz-invalid/brand.json': { timezone: invalidTz } },
+    );
+    assert.equal(mod.getBrandConfig().timezone, 'Europe/Amsterdam');
+  }
 });
 
 test('welcome and OTP emails render in English when brand.json sets locale to en', () => {

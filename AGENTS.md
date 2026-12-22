@@ -21,7 +21,7 @@ Solve the full problem with the least new code.
 
 ## Frontend Conventions (`frontend/`)
 
-- **Dates & timezones:** Always use the `Temporal` helpers in `frontend/src/services/dates.ts` (`APP_TIMEZONE = 'Europe/Amsterdam'`). Avoid raw `new Date()` parsing — PocketBase returns UTC timestamps with a space instead of `T`.
+- **Dates & timezones:** Always use the `Temporal` helpers in `frontend/src/services/dates.ts` (`APP_TIMEZONE`, derived from `brand.json`'s `timezone` with default `'Europe/Amsterdam'`). Avoid raw `new Date()` parsing — PocketBase returns UTC timestamps with a space instead of `T`.
 - **Motion & accessibility:** Gate JS animations with `prefersReducedMotion()` (`frontend/src/services/motion.ts`) and pair CSS animations/transitions with `@media (prefers-reduced-motion: reduce)`. Keep keyboard navigation, focus states, and ARIA attributes working.
 - **Rich text:** Sanitize any rendered TipTap HTML with DOMPurify and wrap it in `.rich-text-content` to keep parity with `.ProseMirror` styles in `frontend/src/style.css`.
 - **Layering:** Keep PocketBase SDK calls in `src/stores/` or `src/services/`, not directly inside `.vue` components. Use the `@/` import alias.

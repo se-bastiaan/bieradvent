@@ -1,5 +1,75 @@
 import PocketBase from 'pocketbase';
 import { execFileSync } from 'child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
+const IANA_TIMEZONE_RE = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
+const DEFAULT_TIMEZONE = 'Europe/Amsterdam';
+
+function readBrandTimezone(brandId: string): string | undefined {
+  const filePath = path.resolve(__dirname, '../brand-assets', brandId, 'brand.json');
+  if (!existsSync(filePath)) return undefined;
+  try {
+    const parsed = JSON.parse(readFileSync(filePath, 'utf8')) as { timezone?: unknown };
+    return typeof parsed.timezone === 'string' ? parsed.timezone : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function resolveSeedTimezone(): string {
+  const rawBrand = (process.env.BRAND || 'default').trim();
+  const brandId = BRAND_ID_RE.test(rawBrand) ? rawBrand : 'default';
+  const candidate = (
+    (brandId !== 'default' ? readBrandTimezone(brandId) : undefined) ??
+    readBrandTimezone('default') ??
+    DEFAULT_TIMEZONE
+  ).trim();
+  if (!candidate || candidate.toLowerCase() === 'local' || !IANA_TIMEZONE_RE.test(candidate)) {
+    return DEFAULT_TIMEZONE;
+  }
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: candidate }).resolvedOptions().timeZone;
+  } catch {
+    return DEFAULT_TIMEZONE;
+  }
+}
+
+function getTimeZoneOffsetMs(utcMs: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(utcMs));
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const localAsUtcMs = Date.UTC(
+    part('year'),
+    part('month') - 1,
+    part('day'),
+    part('hour'),
+    part('minute'),
+    part('second'),
+  );
+  return localAsUtcMs - utcMs;
+}
+
+function localMidnightToUtcIso(dateStr: string, timeZone: string): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const targetUtcMs = Date.UTC(year, month - 1, day, 0, 0, 0);
+  const firstPassOffset = getTimeZoneOffsetMs(targetUtcMs, timeZone);
+  const secondPassOffset = getTimeZoneOffsetMs(targetUtcMs - firstPassOffset, timeZone);
+  return new Date(targetUtcMs - secondPassOffset).toISOString();
+}
+
+const brandTimezone = resolveSeedTimezone();
 
 const PB_URL = process.env.PB_URL || 'http://127.0.0.1:8090';
 const SUPERUSER_EMAIL = process.env.SUPERUSER_EMAIL || 'admin@example.com';
@@ -475,7 +545,7 @@ async function seed() {
       const { image_url: _imageUrl, ...beerData } = beer;
       const formattedUnlockDate = beer.unlock_date.includes('T')
         ? beer.unlock_date
-        : `${beer.unlock_date}T00:00:00+01:00`;
+        : localMidnightToUtcIso(beer.unlock_date, brandTimezone);
       const payload = { ...beerData, unlock_date: formattedUnlockDate };
 
       let existingRecord;

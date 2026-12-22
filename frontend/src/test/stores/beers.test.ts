@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { pb } from '@/services/pocketbase';
+import { nowZonedDateTime } from '@/services/dates';
 import { mockBeers } from '../mocks/testData';
 
 describe('useBeersStore', () => {
@@ -62,7 +63,7 @@ describe('useBeersStore', () => {
       store.resetSimulation();
       expect(store.isSimulationActive).toBe(false);
       // effectiveDate is now real-world time
-      const now = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
+      const now = nowZonedDateTime();
       expect(store.effectiveDate.day).toBe(now.day);
       expect(store.effectiveDate.month).toBe(now.month);
     });

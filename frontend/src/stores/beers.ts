@@ -5,7 +5,10 @@ import { useReviewsStore } from '@/stores/reviews';
 import { t } from '@/i18n';
 import type { Beer } from '@/types';
 import {
+  APP_TIMEZONE,
+  nowZonedDateTime,
   parseToPlainDate,
+  parseToZonedDateTime,
   getBeerDayNumber,
   getBeerDateKey,
   compareBeerUnlockDates,
@@ -20,7 +23,7 @@ export const useBeersStore = defineStore('beers', () => {
   const error = ref<string | null>(null);
 
   // Development-only controls are rendered only by the Vite dev build.
-  const defaultYear = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam').year;
+  const defaultYear = nowZonedDateTime().year;
   const simulatedDate = ref<string>(`${defaultYear}-12-05`);
   const isSimulationActive = ref<boolean>(import.meta.env.DEV);
   const forceWrapped = ref<boolean>(false);
@@ -31,8 +34,8 @@ export const useBeersStore = defineStore('beers', () => {
       clearTimeout(midnightTimer);
       midnightTimer = null;
     }
-    const now = Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
-    const nextMidnight = now.toPlainDate().add({ days: 1 }).toZonedDateTime('Europe/Amsterdam');
+    const now = nowZonedDateTime();
+    const nextMidnight = now.toPlainDate().add({ days: 1 }).toZonedDateTime(APP_TIMEZONE);
     const msUntilMidnight = Math.max(
       1000,
       nextMidnight.epochMilliseconds - now.epochMilliseconds + 250,
@@ -50,10 +53,10 @@ export const useBeersStore = defineStore('beers', () => {
 
   const effectiveDate = computed(() => {
     if (isSimulationActive.value && simulatedDate.value) {
-      return Temporal.ZonedDateTime.from(simulatedDate.value + 'T00:00:00[Europe/Amsterdam]');
+      return parseToZonedDateTime(simulatedDate.value) ?? nowZonedDateTime();
     }
     void nowTick.value;
-    return Temporal.Now.zonedDateTimeISO('Europe/Amsterdam');
+    return nowZonedDateTime();
   });
 
   // Determines if a specific day is unlocked

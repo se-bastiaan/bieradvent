@@ -1,18 +1,10 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 routerAdd("GET", "/api/custom/secret-beers", (e) => {
-    // Defined inside handler because PocketBase JSVM runs route callbacks without top-level bindings
-    function lastSundayUtcMs(year, monthIndex) {
-        const d = new Date(Date.UTC(year, monthIndex + 1, 0, 1, 0, 0))
-        d.setUTCDate(d.getUTCDate() - d.getUTCDay())
-        return d.getTime()
-    }
-
-    function getAmsterdamOffsetMs(d) {
-        const y = d.getUTCFullYear()
-        const t = d.getTime()
-        return t >= lastSundayUtcMs(y, 2) && t < lastSundayUtcMs(y, 9) ? 7200000 : 3600000
-    }
+    // Load inside handler because PocketBase JSVM runs route callbacks without top-level bindings
+    const { getBrandConfig } = require(`${__hooks}/brand_config.js`)
+    const brand = getBrandConfig()
+    const zone = new Timezone(brand.timezone)
 
     const beers = arrayOf(new Record())
 
@@ -27,7 +19,7 @@ routerAdd("GET", "/api/custom/secret-beers", (e) => {
         return e.json(500, { message: "Kon bieren niet ophalen." })
     }
 
-    // Deduplicate by calendar date (YYYY-MM-DD in Europe/Amsterdam) so locked dates never reveal multiple beers before unlock
+    // Deduplicate by calendar date (YYYY-MM-DD in configured brand timezone) so locked dates never reveal multiple beers before unlock
     const seenDates = {}
     const result = []
 
@@ -39,17 +31,13 @@ routerAdd("GET", "/api/custom/secret-beers", (e) => {
         }
         const unlock = b.get("unlock_date")
         let dateKey = ""
-        if (unlock) {
+        const rawUnlock = String(unlock || "").trim()
+        // Check non-empty first because new DateTime("") returns the current timestamp in PocketBase
+        if (rawUnlock) {
             try {
-                // PocketBase stores UTC ("YYYY-MM-DD HH:mm:ss.SSSZ"). Normalize to ISO UTC before applying Europe/Amsterdam CET/CEST offset.
-                let iso = String(unlock).trim().replace(" ", "T")
-                if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(iso)) {
-                    iso += "Z"
-                }
-                const d = new Date(iso)
-                if (!isNaN(d.getTime())) {
-                    const amsTime = new Date(d.getTime() + getAmsterdamOffsetMs(d))
-                    dateKey = amsTime.toISOString().slice(0, 10)
+                const dt = new DateTime(rawUnlock)
+                if (!dt.isZero()) {
+                    dateKey = dt.time().in(zone).format("2006-01-02")
                 }
             } catch (_) {
                 dateKey = ""

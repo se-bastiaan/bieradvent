@@ -344,7 +344,7 @@ import {
   PlusCircleIcon,
 } from '@heroicons/vue/24/outline';
 import { getBeerImageUrl } from '@/services/pocketbase';
-import { getBeerDateKey } from '@/services/dates';
+import { getBeerDateKey, nowPlainDate, plainDateToUnlockIso } from '@/services/dates';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -405,7 +405,7 @@ function getNextAvailableUnlockDate(): string {
     beersStore.beers.map((b) => getBeerDateKey(b.unlock_date)).filter(Boolean),
   );
 
-  const year = Temporal.Now.plainDateISO('Europe/Amsterdam').year;
+  const year = nowPlainDate().year;
   for (let d = 1; d <= 24; d++) {
     const dayStr = `${year}-12-${String(d).padStart(2, '0')}`;
     if (!existingDates.has(dayStr)) {
@@ -566,10 +566,7 @@ async function handleSave() {
 
   try {
     const payload: Record<string, unknown> = {
-      unlock_date: Temporal.PlainDate.from(formData.unlock_date)
-        .toPlainDateTime('00:00')
-        .toZonedDateTime('Europe/Amsterdam')
-        .toString({ timeZoneName: 'never' }),
+      unlock_date: plainDateToUnlockIso(formData.unlock_date),
       name: formData.name,
       brewery: formData.brewery,
       style: formData.style,

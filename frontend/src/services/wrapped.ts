@@ -446,7 +446,7 @@ export function calculateBeerAge(
 }
 
 /**
- * Finds the earliest clock time of day (starting strictly at 00:00 in Europe/Amsterdam)
+ * Finds the earliest clock time of day (starting strictly at 00:00 in the application timezone)
  * that the user reviewed a beer.
  */
 export function calculateEarliestBeer(
@@ -506,7 +506,7 @@ export function calculateEarliestBeer(
 }
 
 /**
- * Calculates daily tasting pace with emphasis on peak/multi-beer days in Europe/Amsterdam.
+ * Calculates daily tasting pace with emphasis on peak/multi-beer days in the application timezone.
  */
 export function calculateDailyPace(
   userReviewedBeers: Array<{ beer: Beer; review: Review }>,
@@ -1015,7 +1015,7 @@ export function calculateWrappedStats(
   }
 
   // 10. Same-Day Advent Streak & visual calendar heatmap (grouped by calendar day so multi-beer days stay 1 tile)
-  // Compare review date with beer's unlock_date in Europe/Amsterdam timezone
+  // Compare review date with beer's unlock_date in the application timezone
   const sortedBeersByDate = [...beers].sort(compareBeerUnlockDates);
 
   interface DayBucket {
@@ -1167,7 +1167,7 @@ export function calculateWrappedStats(
   // 13. Beer Age (playful persona age 18–85)
   const beerAge = calculateBeerAge(userReviewedBeers);
 
-  // 13. Earliest Beer of the Day (strictly from 00:00 in Europe/Amsterdam)
+  // 13. Earliest Beer of the Day (strictly from 00:00 in the application timezone)
   const earliestBeer = calculateEarliestBeer(userReviewedBeers);
 
   // 14. Daily Pace & Peak Multi-Beer Days
