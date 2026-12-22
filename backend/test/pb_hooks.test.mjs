@@ -156,7 +156,7 @@ test('account_created.pb.js sends welcome email with escaped name when e.next() 
   assert.equal(sentMessages.length, 1);
   assert.equal(sentMessages[0].to[0].address, 'tom@example.com');
   assert.match(sentMessages[0].html, /&lt;Tom&gt;/);
-  assert.match(sentMessages[0].html, /https:\/\/example\.com\/hedgehog-logo\.png/);
+  assert.match(sentMessages[0].html, /https:\/\/example\.com\/logo\.png/);
 });
 
 test('auth_emails.pb.js formats OTP email using shared layout and production logo fallback', () => {
@@ -181,7 +181,7 @@ test('auth_emails.pb.js formats OTP email using shared layout and production log
   assert.equal(nextCalled, true);
   assert.match(message.html, /87654321/);
   assert.match(message.html, /10 minuten geldig/);
-  assert.match(message.html, /https:\/\/example\.com\/hedgehog-logo\.png/);
+  assert.match(message.html, /https:\/\/example\.com\/logo\.png/);
   assert.match(message.text, /87654321/);
 });
 

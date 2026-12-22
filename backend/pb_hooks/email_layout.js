@@ -12,9 +12,9 @@ function escapeHtml(str) {
 function resolveLogoUrl(rawAppUrl) {
   const appUrl = String(rawAppUrl || "https://example.com").replace(/\/+$/, "");
   if (appUrl.startsWith("http://localhost") || appUrl.startsWith("http://127.0.0.1")) {
-    return "https://example.com/hedgehog-logo.png";
+    return "https://example.com/logo.png";
   }
-  return `${appUrl}/hedgehog-logo.png`;
+  return `${appUrl}/logo.png`;
 }
 
 function renderEmailLayout(opts) {
@@ -33,7 +33,7 @@ function renderEmailLayout(opts) {
 
   const subject = opts.subject || brandName;
   const preheader = opts.preheader || "";
-  const logoUrl = opts.logoUrl || "https://example.com/hedgehog-logo.png";
+  const logoUrl = opts.logoUrl || "https://example.com/logo.png";
   const contentHtml = opts.contentHtml || "";
 
   return `<!DOCTYPE html>
