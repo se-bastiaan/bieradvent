@@ -9,8 +9,11 @@ COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 COPY frontend/ ./
+COPY brand-presets/ /app/brand-presets/
+COPY brand-assets/ /app/brand-assets/
 ARG BRAND_NAME
 ARG BRAND_TAGLINE
+ARG BRAND_ASSETS_DIR
 ARG THEME_PRIMARY
 ARG THEME_SECONDARY
 ARG THEME_ACCENT

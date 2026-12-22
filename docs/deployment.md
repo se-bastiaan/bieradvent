@@ -79,7 +79,8 @@ cp .env.example .env
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `BRAND_NAME` | `Bier` | Short brand name (rendered as `<BRAND_NAME> Adventbox` unless `advent` is already included) |
-| `BRAND_TAGLINE` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in header, `<title>`, and email footer |
+| `BRAND_TAGLINE` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in header, `<title>`, `site.webmanifest`, and email footer |
+| `BRAND_ASSETS_DIR` | *(empty → `brand-assets/`)* | Optional logo/icon/mascot overlay directory relative to repo root (e.g. `brand-presets/egelbier`) |
 | `THEME_PRIMARY` | `#f59e0b` | Primary accent color (`#RRGGBB`); automatically derives the full `amber-*` utility scale |
 | `THEME_SECONDARY` | `#d97706` | Secondary accent color (`#RRGGBB`) |
 | `THEME_ACCENT` | `#10b981` | Accent color for status badges (`#RRGGBB`) |
@@ -88,7 +89,10 @@ cp .env.example .env
 | `THEME_BASE_300` | `#0a0806` | Darkest background color (`#RRGGBB`) |
 | `THEME_BASE_CONTENT` | `#fdfbf7` | Base text color for high contrast (`#RRGGBB`) |
 
-> **Custom logo, icons & mascot artwork:** The included logo, icon, and mascot files in `frontend/public/` (`hedgehog-logo.png`, `hedgehog-logo.svg`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and `mascot/*`) are **excluded from AGPL-3.0** (All Rights Reserved — see [`frontend/public/LICENSE`](../frontend/public/LICENSE)). Replace them with your own artwork before building your branded instance (`hedgehog-logo.png` is also used in emails).
+> **Custom logos, icons & mascot artwork (no tracked file edits needed):**
+> - **Default build:** Ships with generic open-source beer mug & glass artwork in `frontend/public/` (AGPL-3.0-or-later).
+> - **Your own brand:** Drop replacement files into the gitignored `brand-assets/` directory (e.g. `logo.svg`, `logo.png` for emails, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and optionally `mascot/{standing,toast,tasting,chilling,thumbs-up,advent-box}.svg`). If you only provide a single `brand-assets/logo.svg` (or `logo.png`), it automatically replaces all mascot slots without needing 6 separate illustrations!
+> - **Egel Bier preset:** Set `BRAND_ASSETS_DIR=brand-presets/egelbier` (note: those hedgehog assets are **All Rights Reserved** — see [`brand-presets/egelbier/LICENSE`](../brand-presets/egelbier/LICENSE)).
 
 ### 2. Build and start
 

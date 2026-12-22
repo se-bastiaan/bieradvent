@@ -132,6 +132,7 @@ jobs:
           build-args: |
             BRAND_NAME=${{ vars.BRAND_NAME }}
             BRAND_TAGLINE=${{ vars.BRAND_TAGLINE }}
+            BRAND_ASSETS_DIR=${{ vars.BRAND_ASSETS_DIR }}
             THEME_PRIMARY=${{ vars.THEME_PRIMARY }}
             THEME_SECONDARY=${{ vars.THEME_SECONDARY }}
             THEME_ACCENT=${{ vars.THEME_ACCENT }}

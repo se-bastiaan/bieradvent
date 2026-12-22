@@ -73,6 +73,9 @@ bieradvent/
 ├── LICENSE                         # GNU AGPL-3.0-or-later
 ├── README.md
 ├── ARCHITECTURE.md
+├── brand-assets/                   # Gitignored third-party logo/mascot overlay
+├── brand-presets/
+│   └── egelbier/                   # Egel Bier preset assets (All Rights Reserved)
 ├── docs/
 │   ├── getting-started.md          # Local development, seeding & dev commands
 │   ├── deployment.md               # Docker Compose, white-labeling, SMTP & backups

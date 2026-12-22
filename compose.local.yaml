@@ -5,6 +5,7 @@ services:
       args:
         BRAND_NAME: ${BRAND_NAME:-}
         BRAND_TAGLINE: ${BRAND_TAGLINE:-}
+        BRAND_ASSETS_DIR: ${BRAND_ASSETS_DIR:-}
         THEME_PRIMARY: ${THEME_PRIMARY:-}
         THEME_SECONDARY: ${THEME_SECONDARY:-}
         THEME_ACCENT: ${THEME_ACCENT:-}

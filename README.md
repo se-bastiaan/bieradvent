@@ -88,4 +88,4 @@ pnpm --dir frontend dev
 
 The source code of this project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)** — see [LICENSE](./LICENSE) for the full license text.
 
-**Excluded brand assets:** The logo, app icon, and mascot artwork files in [`frontend/public/`](./frontend/public/LICENSE) (`hedgehog-logo.*`, `favicon.svg`, `apple-touch-icon.png`, `icon-*.png`, and `mascot/*`) are **excluded from AGPL-3.0-or-later** and are **All Rights Reserved**. Replace them with your own assets when forking or self-hosting your own branded instance.
+**Excluded brand assets:** The Egel Bier hedgehog logo, icon, and mascot artwork files in [`brand-presets/egelbier/`](./brand-presets/egelbier/LICENSE) are **excluded from AGPL-3.0-or-later** and are **All Rights Reserved**. The default build uses the generic open-source beer mug/glass assets in `frontend/public/`, and you can supply your own logos via `brand-assets/` or `BRAND_ASSETS_DIR`.
