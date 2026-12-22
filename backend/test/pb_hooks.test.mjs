@@ -8,8 +8,14 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS_DIR = path.resolve(__dirname, '../pb_hooks');
 
-function loadCjsModule(modPath, env = {}) {
+function loadCjsModule(modPath, env = {}, jsonOverrides = {}) {
   if (modPath.endsWith('.json')) {
+    const normalized = path.normalize(modPath);
+    for (const [suffix, value] of Object.entries(jsonOverrides)) {
+      if (normalized.endsWith(path.normalize(suffix))) {
+        return value;
+      }
+    }
     return JSON.parse(fs.readFileSync(modPath, 'utf8'));
   }
   const mod = { exports: {} };
@@ -20,7 +26,7 @@ function loadCjsModule(modPath, env = {}) {
       module: mod,
       exports: mod.exports,
       __hooks: HOOKS_DIR,
-      require: (p) => loadCjsModule(p, env),
+      require: (p) => loadCjsModule(p, env, jsonOverrides),
       $os: { getenv: (key) => env[key] || '' },
       String,
       Number,
@@ -32,7 +38,7 @@ function loadCjsModule(modPath, env = {}) {
   return mod.exports;
 }
 
-function loadHook(filename, env = {}) {
+function loadHook(filename, env = {}, jsonOverrides = {}) {
   const routes = [];
   const createHooks = [];
   const updateHooks = [];
@@ -41,7 +47,7 @@ function loadHook(filename, env = {}) {
 
   const sandbox = {
     __hooks: HOOKS_DIR,
-    require: (p) => loadCjsModule(p, env),
+    require: (p) => loadCjsModule(p, env, jsonOverrides),
     $os: { getenv: (key) => env[key] || '' },
     console,
     Date,
@@ -308,18 +314,89 @@ test('beers.pb.js deduplicates multi-beer December dates and hides non-December 
   ]);
 });
 
-test('brand_config.js loads brand.json for default and BRAND=egelbier', () => {
+test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom locale/theme', () => {
   const defaultMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'));
   const parsedDefault = JSON.parse(JSON.stringify(defaultMod.getBrandConfig()));
   assert.equal(parsedDefault.name, 'Speciaalbier Adventbox');
   assert.equal(parsedDefault.shortName, 'Speciaalbier');
+  assert.equal(parsedDefault.locale, 'nl');
   assert.equal(parsedDefault.theme.primary, '#eab308');
 
-  const customMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'), {
+  const egelMod = loadCjsModule(path.join(HOOKS_DIR, 'brand_config.js'), {
     BRAND: 'egelbier',
   });
+  const parsedEgel = JSON.parse(JSON.stringify(egelMod.getBrandConfig()));
+  assert.equal(parsedEgel.name, 'Egel Bier Adventbox');
+  assert.equal(parsedEgel.shortName, 'Egel Bier');
+  assert.equal(parsedEgel.locale, 'nl');
+  assert.equal(parsedEgel.theme.primary, '#f59e0b');
+
+  const customMod = loadCjsModule(
+    path.join(HOOKS_DIR, 'brand_config.js'),
+    { BRAND: 'hopclub' },
+    {
+      'brand-assets/hopclub/brand.json': {
+        name: 'Hop Club',
+        locale: 'EN-US',
+        theme: {
+          primary: '#22c55e',
+          secondary: 'not-a-color',
+        },
+      },
+    },
+  );
   const parsedCustom = JSON.parse(JSON.stringify(customMod.getBrandConfig()));
-  assert.equal(parsedCustom.name, 'Egel Bier Adventbox');
-  assert.equal(parsedCustom.shortName, 'Egel Bier');
-  assert.equal(parsedCustom.theme.primary, '#f59e0b');
+  assert.equal(parsedCustom.name, 'Hop Club Adventbox');
+  assert.equal(parsedCustom.locale, 'en');
+  assert.equal(parsedCustom.theme.primary, '#22c55e');
+  assert.equal(parsedCustom.theme.secondary, '#d97706');
+});
+
+test('welcome and OTP emails render in English when brand.json sets locale to en', () => {
+  const env = { BRAND: 'en-brand' };
+  const overrides = { 'brand-assets/en-brand/brand.json': { locale: 'en' } };
+  const { createHooks } = loadHook('account_created.pb.js', env, overrides);
+  const sentMessages = [];
+
+  createHooks[0].handler({
+    next: () => null,
+    record: {
+      email: () => 'alex@example.com',
+      getString: () => 'Alex Hophead',
+    },
+    app: {
+      settings: () => ({
+        meta: {
+          appURL: 'https://advent.example.com',
+          senderAddress: 'noreply@example.com',
+          senderName: 'Speciaalbier Adventbox',
+        },
+      }),
+      newMailClient: () => ({
+        send: (msg) => sentMessages.push(msg),
+      }),
+      logger: () => ({ error: () => {} }),
+    },
+  });
+
+  assert.equal(sentMessages.length, 1);
+  assert.match(sentMessages[0].subject, /^Welcome to Speciaalbier Adventbox/);
+  assert.match(sentMessages[0].html, /<html lang="en">/);
+  assert.match(sentMessages[0].html, /Hi Alex,/);
+  assert.match(sentMessages[0].html, /https:\/\/advent\.example\.com\/logo\.png/);
+
+  const { otpHooks } = loadHook('auth_emails.pb.js', env, overrides);
+  const otpMessage = { subject: '', html: '', text: '' };
+  otpHooks[0].handler({
+    message: otpMessage,
+    meta: { password: '123456' },
+    record: { collection: () => ({ otp: { duration: 600 } }) },
+    app: { settings: () => ({ meta: { appURL: 'https://advent.example.com' } }) },
+    next: () => null,
+  });
+
+  assert.equal(otpMessage.subject, 'Your login code for Speciaalbier Adventbox');
+  assert.match(otpMessage.html, /<html lang="en">/);
+  assert.match(otpMessage.html, /valid for 10 minutes/);
+  assert.match(otpMessage.text, /Your login code is: 123456/);
 });

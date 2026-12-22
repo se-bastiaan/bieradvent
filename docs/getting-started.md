@@ -120,7 +120,7 @@ Brand name, tagline, and theme colors are read by Vite from the root `.env` file
 cp .env.example .env
 ```
 
-Set `BRAND=<folder>` in `.env` (for example `BRAND=egelbier` or your own `brand-assets/<folder>/` with a `brand.json` and logos) and restart `pnpm --dir frontend dev` to preview your custom brand. See [docs/deployment.md](./deployment.md#brandjson-reference) for the full `brand.json` reference.
+Set `BRAND=<folder>` in `.env` (for example `BRAND=egelbier` or your own `brand-assets/<folder>/` with a `brand.json` — including `locale: "nl" | "en"` — and logos) and restart `pnpm --dir frontend dev` to preview your custom brand. See [docs/deployment.md](./deployment.md#brandjson-reference) for the full `brand.json` reference.
 
 ---
 

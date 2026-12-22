@@ -2,6 +2,7 @@
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
+const SUPPORTED_LOCALES = ["nl", "en"];
 
 function readBrandId() {
   try {
@@ -39,6 +40,12 @@ function pickHexColor(val, fallback) {
   return typeof val === "string" && HEX_COLOR_RE.test(val.trim()) ? val.trim() : fallback;
 }
 
+function pickLocale(val) {
+  if (typeof val !== "string") return "nl";
+  const normalized = val.trim().toLowerCase().split(/[-_]/)[0];
+  return SUPPORTED_LOCALES.indexOf(normalized) !== -1 ? normalized : "nl";
+}
+
 function getBrandConfig() {
   const brandId = readBrandId();
   const defaultJson = loadBrandJson("default");
@@ -51,11 +58,13 @@ function getBrandConfig() {
     customJson.tagline || defaultJson.tagline,
     "24 Dagen Handgekozen Biergenot",
   );
+  const locale = pickLocale(customJson.locale || defaultJson.locale);
 
   return {
     name,
     shortName,
     tagline,
+    locale,
     theme: {
       primary: pickHexColor(mergedTheme.primary, "#f59e0b"),
       secondary: pickHexColor(mergedTheme.secondary, "#d97706"),

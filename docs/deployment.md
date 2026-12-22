@@ -83,6 +83,7 @@ Every field in `brand-assets/<your-brand>/brand.json` is optional — omitted fi
 | :--- | :--- | :--- |
 | `name` | `Speciaalbier` | Short brand name (rendered as `<name> Adventbox` unless `advent` is already included) |
 | `tagline` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in header, `<title>`, `site.webmanifest`, and email footer |
+| `locale` | `nl` | Build-time UI (`vue-i18n`) and email language (`nl` or `en`) |
 | `theme.primary` | `#f59e0b` | Primary accent color (`#RRGGBB`); automatically derives the full `amber-*` utility scale |
 | `theme.secondary` | `#d97706` | Secondary accent color (`#RRGGBB`) |
 | `theme.accent` | `#10b981` | Accent color for status badges (`#RRGGBB`) |

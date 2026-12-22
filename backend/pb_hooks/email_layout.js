@@ -20,9 +20,12 @@ function resolveLogoUrl(rawAppUrl) {
 function renderEmailLayout(opts) {
   const brand = opts.brand || {};
   const theme = brand.theme || {};
+  const locale = brand.locale === "en" ? "en" : "nl";
+  const defaultTagline =
+    locale === "en" ? "Exclusive craft beer advent calendar" : "Exclusieve bier-adventskalender";
   const brandName = escapeHtml(brand.name || "Bier Adventbox");
   const brandShort = escapeHtml(brand.shortName || "Bier");
-  const brandTagline = escapeHtml(brand.tagline || "Exclusieve bier-adventskalender");
+  const brandTagline = escapeHtml(brand.tagline || defaultTagline);
   const brandBadge = "ADVENTBOX";
   const primary = theme.primary || "#f59e0b";
   const secondary = theme.secondary || "#d97706";
@@ -37,7 +40,7 @@ function renderEmailLayout(opts) {
   const contentHtml = opts.contentHtml || "";
 
   return `<!DOCTYPE html>
-<html lang="nl">
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

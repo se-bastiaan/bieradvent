@@ -12,7 +12,7 @@ Bier Adventbox is a single-container web application:
 
 - **Production**: a multi-stage [Dockerfile](./Dockerfile) builds the Vue 3 SPA with Vite and copies `dist/` to `/pb/pb_public`. PocketBase serves both the API (`/api/*`) and the frontend on the same origin.
 - **Database & Auth**: PocketBase (SQLite) with migrations in `backend/pb_migrations/` and server-side JavaScript hooks in `backend/pb_hooks/`.
-- **White-Labeling**: `BRAND_*` and `THEME_*` are baked into CSS, `index.html`, and the JS bundle during the frontend build (zero runtime fetch or theme flash) and read by PocketBase from environment variables for branded emails.
+- **White-Labeling**: `BRAND` selects a `brand-assets/<BRAND>/` folder whose `brand.json` (name, tagline, locale, theme) and artwork are baked into CSS, `index.html`, and the JS bundle during the frontend build (zero runtime fetch or theme flash) and read by PocketBase for localized branded emails.
 
 ---
 
@@ -52,11 +52,11 @@ Bier Adventbox is a single-container web application:
 
 A single `BRAND` environment variable (default: `default`) selects a folder under `brand-assets/<BRAND>/` containing `brand.json` and logo/icon/mascot artwork (see [.env.example](./.env.example)):
 
-- **Frontend (`frontend/vite.config.ts` + `frontend/src/services/brand.ts`)**:
-  - Merges `brand-assets/default/brand.json` with `brand-assets/<BRAND>/brand.json` (`name` defaults to `Speciaalbier` → `Speciaalbier Adventbox`, `tagline`, and `theme.*` hex colors validated as `#RRGGBB`).
-  - A Vite plugin injects `:root` CSS variables directly into `src/style.css` (including a derived Tailwind v4 `--color-amber-200..950` scale via `color-mix(in oklch, ...)` when `theme.primary` differs from default amber), updates `index.html` (`<title>`, `theme-color`, OG tags) and `site.webmanifest`, overlays `brand-assets/<BRAND>/` assets onto `brand-assets/default/` (with single-logo fallback), and statically defines `__BRAND_CONFIG__`.
-- **Backend (`backend/pb_hooks/brand_config.js` + `email_layout.js`)**:
-  - Reads the same `BRAND` env var and `brand-assets/<BRAND>/brand.json` (falling back to `brand-assets/default/brand.json`) for OTP and welcome emails; the [Dockerfile](./Dockerfile) copies the resolved `brand.json` files into `/pb/brand-assets/` and bakes `ENV BRAND=${BRAND}`.
+- **Frontend (`frontend/vite.config.ts` + `frontend/src/services/brand.ts` + `frontend/src/i18n/`)**:
+  - Merges `brand-assets/default/brand.json` with `brand-assets/<BRAND>/brand.json` (`name` defaults to `Speciaalbier` → `Speciaalbier Adventbox`, `tagline`, `locale` (`nl` | `en`, default `nl`), and `theme.*` hex colors validated as `#RRGGBB`).
+  - A Vite plugin injects `:root` CSS variables directly into `src/style.css` (including a derived Tailwind v4 `--color-amber-200..950` scale via `color-mix(in oklch, ...)` when `theme.primary` differs from default amber), updates `index.html` (`<html lang>`, `<title>`, `theme-color`, OG tags) and `site.webmanifest`, overlays `brand-assets/<BRAND>/` assets onto `brand-assets/default/` (with single-logo fallback), and statically defines `__BRAND_CONFIG__`.
+- **Backend (`backend/pb_hooks/brand_config.js` + `email_i18n.js` + `email_layout.js`)**:
+  - Reads the same `BRAND` env var and `brand-assets/<BRAND>/brand.json` (falling back to `brand-assets/default/brand.json`) for localized OTP and welcome emails; the [Dockerfile](./Dockerfile) copies the resolved `brand.json` files into `/pb/brand-assets/` and bakes `ENV BRAND=${BRAND}`.
 
 ---
 
@@ -69,7 +69,7 @@ bieradvent/
 ├── Dockerfile                      # Multi-stage build (Vite + PocketBase)
 ├── compose.yaml                    # Production with prebuilt image
 ├── compose.local.yaml              # Local build with white-label build args
-├── .env.example                    # Example configuration for BRAND_* and THEME_*
+├── .env.example                    # Example configuration for BRAND
 ├── LICENSE                         # GNU AGPL-3.0-or-later
 ├── README.md
 ├── ARCHITECTURE.md
@@ -86,7 +86,8 @@ bieradvent/
 │   │   ├── account_created.pb.js   # Welcome email when a participant is created
 │   │   ├── auth_emails.pb.js       # Branded OTP login email
 │   │   ├── beers.pb.js             # GET /api/custom/secret-beers
-│   │   ├── brand_config.js         # Env config for email branding & colors
+│   │   ├── brand_config.js         # Env config for email branding, locale & colors
+│   │   ├── email_i18n.js           # Localized email copy (nl / en)
 │   │   ├── email_layout.js         # Shared HTML email layout + escaping
 │   │   └── reviews.pb.js           # GET /api/custom/beer-reviewers/{beerId} + anti-spoofing
 │   ├── pb_migrations/              # PocketBase schema & API rule migrations

@@ -1,6 +1,6 @@
 # 🍺 Bier Adventbox
 
-An open-source, white-label web application for a **24-day Craft Beer Advent Calendar** (Dutch UI).
+An open-source, white-label web application for a **24-day Craft Beer Advent Calendar** (build-time localized in Dutch & English).
 
 Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new door unlocks each day, tasters rate beers through a **server-enforced blind-review system**, and at the end of December (or via the simulator) every participant gets a personal **Wrapped** summary with a shareable PNG poster.
 
@@ -30,8 +30,8 @@ Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new d
    - No public signup; admins invite participants by name and email.
    - 100% passwordless login via one-time 6-digit email OTP codes.
    - Beer management with TipTap WYSIWYG editor, image focal point picker, and specs (ABV, IBU, EBC, serving temp, food pairing).
-6. **Build-Time White-Labeling & Theming**:
-   - Select a brand folder with `BRAND=<name>` (`brand-assets/<name>/brand.json` + logos/mascots); brand name, tagline, theme colors, and artwork are baked in at build time and reused by PocketBase for branded emails.
+6. **Build-Time White-Labeling, Custom Logos & Localization**:
+   - Select a brand folder with `BRAND=<name>` (`brand-assets/<name>/brand.json` + logos/mascots); brand name, tagline, locale (`nl` | `en` via `vue-i18n`), theme colors, and artwork are baked in at build time and reused by PocketBase for localized branded emails.
 
 ---
 
