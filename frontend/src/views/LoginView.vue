@@ -6,7 +6,7 @@
         <div
           class="w-14 h-14 rounded-3xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-amber-500/20"
         >
-          <HedgehogIcon pose="tasting" class="h-9 w-9" />
+          <BrandMascot pose="tasting" class="h-9 w-9" />
         </div>
         <h1 class="text-2xl font-black text-amber-200">Inloggen</h1>
         <p class="text-xs text-neutral-content/70 mt-1">
@@ -138,7 +138,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter, useRoute } from 'vue-router';
 import { InformationCircleIcon } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import { useToast } from '@/composables/useToast';
 
 const authStore = useAuthStore();

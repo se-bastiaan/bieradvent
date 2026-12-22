@@ -15,7 +15,7 @@
       v-if="stats.isWareAdventist"
       class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 text-neutral-950 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-3 story-step-2"
     >
-      <HedgehogIcon pose="thumbs-up" class="w-16 h-16 mx-auto" />
+      <BrandMascot pose="thumbs-up" class="w-16 h-16 mx-auto" />
       <h4 class="font-display text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
       <p class="text-sm font-bold leading-relaxed">
         {{ storyCopy.streak.reaction }}
@@ -247,7 +247,7 @@ import { computed } from 'vue';
 import type { WrappedStats } from '@/types';
 import type { WrappedStoryCopy } from '@/services/wrappedStory';
 import { ChevronRightIcon } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import WrappedBeerThumb from '../WrappedBeerThumb.vue';
 import AnimatedNumber from '../animations/AnimatedNumber.vue';
 import AnimatedFlameIcon from '../animations/AnimatedFlameIcon.vue';

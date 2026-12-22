@@ -320,7 +320,7 @@
         <div
           class="absolute -bottom-2 -right-3 w-11 h-11 rounded-full bg-neutral-950 border-2 border-warning flex items-center justify-center shadow-lg"
         >
-          <HedgehogIcon pose="thumbs-up" class="w-8 h-8" />
+          <BrandMascot pose="thumbs-up" class="w-8 h-8" />
         </div>
       </div>
 
@@ -370,7 +370,7 @@ import type { WrappedStats } from '@/types';
 import type { WrappedStoryCopy } from '@/services/wrappedStory';
 import { formatScore } from '@/services/wrapped';
 import { StarIcon } from '@heroicons/vue/24/solid';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import WrappedBeerThumb from '../WrappedBeerThumb.vue';
 import AnimatedNumber from '../animations/AnimatedNumber.vue';
 import BeerCheersIcon from '../animations/BeerCheersIcon.vue';

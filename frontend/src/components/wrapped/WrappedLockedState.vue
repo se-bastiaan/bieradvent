@@ -8,7 +8,7 @@
         data-testid="locked-mascot"
         @click="handleMascotTap"
       >
-        <HedgehogIcon pose="advent-box" class="w-20 h-20" />
+        <BrandMascot pose="advent-box" class="w-20 h-20" />
       </div>
     </div>
 
@@ -78,7 +78,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted } from 'vue';
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import { brandConfig } from '@/services/brand';
 
 const props = defineProps<{

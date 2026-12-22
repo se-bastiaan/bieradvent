@@ -9,7 +9,7 @@
       <div
         class="w-20 h-20 rounded-3xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center animate-pulse"
       >
-        <HedgehogIcon pose="toast" class="w-14 h-14" />
+        <BrandMascot pose="toast" class="w-14 h-14" />
       </div>
       <div class="space-y-1.5">
         <span class="loading loading-dots loading-md text-warning"></span>
@@ -94,7 +94,7 @@ import { calculateWrappedStats, buildWrappedShareText } from '@/services/wrapped
 import { triggerConfetti as fireConfetti } from '@/services/motion';
 import { getBrandSlug } from '@/services/brand';
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
 import WrappedStoryViewer from '@/components/wrapped/WrappedStoryViewer.vue';
 

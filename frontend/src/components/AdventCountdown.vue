@@ -41,7 +41,7 @@
           <div
             class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 flex items-center justify-center shadow-2xl shadow-amber-500/40"
           >
-            <HedgehogIcon pose="advent-box" class="w-14 h-14 sm:w-18 sm:h-18" />
+            <BrandMascot pose="advent-box" class="w-14 h-14 sm:w-18 sm:h-18" />
           </div>
           <span
             class="absolute inset-0 rounded-3xl border-2 border-amber-400/50 animate-ping"
@@ -144,7 +144,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { CalendarIcon, LockClosedIcon } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import { parseToZonedDateTime } from '@/services/dates';
 
 const beersStore = useBeersStore();

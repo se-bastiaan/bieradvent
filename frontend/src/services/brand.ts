@@ -8,11 +8,19 @@ export interface BrandTheme {
   baseContent: string;
 }
 
+export interface BrandAssetsConfig {
+  /** Single-logo fallback (e.g. '/logo.svg' or '/logo.png') when a custom overlay provides a logo without all 6 mascot poses. */
+  fallbackLogoUrl?: string;
+  /** Pose names explicitly provided in the overlay's mascot/ directory (e.g. ['standing', 'toast']). */
+  customMascotPoses: string[];
+}
+
 export interface BrandConfig {
   name: string;
   shortName: string;
   tagline: string;
   theme: BrandTheme;
+  assets: BrandAssetsConfig;
 }
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -30,6 +38,9 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
     base300: '#0a0806',
     baseContent: '#fdfbf7',
   },
+  assets: {
+    customMascotPoses: [],
+  },
 };
 
 function pickHex(val: unknown, fallback: string): string {
@@ -40,7 +51,10 @@ function pickString(val: unknown, fallback: string): string {
   return typeof val === 'string' && val.trim().length > 0 ? val.trim() : fallback;
 }
 
-export function resolveBrandConfig(env: Record<string, string | undefined>): BrandConfig {
+export function resolveBrandConfig(
+  env: Record<string, string | undefined>,
+  assets: BrandAssetsConfig = DEFAULT_BRAND_CONFIG.assets,
+): BrandConfig {
   const shortName = pickString(env.BRAND_NAME, DEFAULT_BRAND_CONFIG.shortName);
   const name = shortName.toLowerCase().includes('advent') ? shortName : `${shortName} Adventbox`;
   return {
@@ -56,7 +70,27 @@ export function resolveBrandConfig(env: Record<string, string | undefined>): Bra
       base300: pickHex(env.THEME_BASE_300, DEFAULT_BRAND_CONFIG.theme.base300),
       baseContent: pickHex(env.THEME_BASE_CONTENT, DEFAULT_BRAND_CONFIG.theme.baseContent),
     },
+    assets,
   };
+}
+
+/**
+ * Resolves the asset URL for a mascot pose:
+ * 1. If the custom overlay explicitly provides mascot/<pose>.svg, use '/mascot/<pose>.svg'.
+ * 2. Else if the custom overlay provides a single fallback logo (logo.svg / logo.png), use it.
+ * 3. Otherwise fall back to the built-in default '/mascot/<pose>.svg'.
+ */
+export function resolveMascotAssetUrl(
+  pose: string,
+  assets: BrandAssetsConfig = brandConfig.assets,
+): string {
+  if (assets.customMascotPoses.includes(pose)) {
+    return `/mascot/${pose}.svg`;
+  }
+  if (assets.fallbackLogoUrl) {
+    return assets.fallbackLogoUrl;
+  }
+  return `/mascot/${pose}.svg`;
 }
 
 /**

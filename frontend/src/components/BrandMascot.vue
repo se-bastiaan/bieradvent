@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { resolveMascotAssetUrl } from '@/services/brand';
 
 export type MascotPose = 'standing' | 'toast' | 'tasting' | 'chilling' | 'thumbs-up' | 'advent-box';
 
@@ -14,7 +15,7 @@ const props = withDefaults(
   },
 );
 
-const poseSrc = computed(() => `/mascot/${props.pose}.svg`);
+const poseSrc = computed(() => resolveMascotAssetUrl(props.pose));
 </script>
 
 <template>

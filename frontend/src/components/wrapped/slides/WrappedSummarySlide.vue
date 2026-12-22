@@ -32,7 +32,7 @@
             :style="{ transform: `rotate(${(idx - 1) * 8}deg)` }"
           />
         </div>
-        <HedgehogIcon v-else pose="toast" class="w-12 h-12" />
+        <BrandMascot v-else pose="toast" class="w-12 h-12" />
       </div>
 
       <!-- 4 Balanced Mini KPI Tiles -->
@@ -180,7 +180,7 @@ import type { WrappedStats } from '@/types';
 import { formatScore } from '@/services/wrapped';
 import { brandConfig } from '@/services/brand';
 import { ShareIcon, ClipboardDocumentIcon, ArrowPathIcon } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import WrappedBeerThumb from '../WrappedBeerThumb.vue';
 import AnimatedCrownIcon from '../animations/AnimatedCrownIcon.vue';
 

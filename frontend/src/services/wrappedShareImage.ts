@@ -1,7 +1,7 @@
 import type { WrappedStats } from '@/types';
 import { formatScore } from './wrapped';
 import { getBeerImageUrl } from './pocketbase';
-import { brandConfig } from './brand';
+import { brandConfig, resolveMascotAssetUrl } from './brand';
 
 export interface WrappedShareImageOptions {
   stats: WrappedStats;
@@ -198,7 +198,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   const topBeerSrc = topBeer?.beer.image ? getBeerImageUrl(topBeer.beer, '600x0') : '';
   const fonts = resolveThemeFonts();
   const [mascotImg, topBeerImg] = await Promise.all([
-    loadImage('/mascot/toast.svg'),
+    loadImage(resolveMascotAssetUrl('toast')),
     topBeerSrc ? loadImage(topBeerSrc) : Promise.resolve(null),
     document.fonts?.ready.catch(() => undefined) ?? Promise.resolve(),
   ]);

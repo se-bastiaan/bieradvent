@@ -41,7 +41,7 @@
           <div
             class="flex items-center justify-center bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 text-neutral-950 rounded-2xl w-10 h-10 shadow-md group-hover:scale-105 transition-transform font-black text-xl text-center"
           >
-            <HedgehogIcon class="w-7 h-7" />
+            <BrandMascot class="w-7 h-7" />
           </div>
         </div>
         <div>
@@ -160,7 +160,7 @@ import {
   ArrowLeftOnRectangleIcon,
   Bars3Icon,
 } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 
 const authStore = useAuthStore();
 const router = useRouter();

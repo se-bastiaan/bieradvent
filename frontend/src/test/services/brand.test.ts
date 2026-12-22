@@ -4,6 +4,7 @@ import {
   buildBrandThemeCss,
   getBrandSlug,
   resolveBrandConfig,
+  resolveMascotAssetUrl,
 } from '@/services/brand';
 
 describe('brand config (build-time)', () => {
@@ -42,5 +43,18 @@ describe('brand config (build-time)', () => {
     const css = buildBrandThemeCss(DEFAULT_BRAND_CONFIG.theme);
     expect(css).toContain('--color-primary: #f59e0b;');
     expect(css).not.toContain('--color-amber-500');
+  });
+
+  it('resolves mascot assets with pose override > single-logo fallback > default mascot', () => {
+    expect(resolveMascotAssetUrl('toast', { customMascotPoses: [] })).toBe('/mascot/toast.svg');
+    expect(
+      resolveMascotAssetUrl('toast', { fallbackLogoUrl: '/logo.svg', customMascotPoses: [] }),
+    ).toBe('/logo.svg');
+    expect(
+      resolveMascotAssetUrl('toast', {
+        fallbackLogoUrl: '/logo.svg',
+        customMascotPoses: ['toast'],
+      }),
+    ).toBe('/mascot/toast.svg');
   });
 });

@@ -102,7 +102,7 @@
                 <div
                   class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-300 text-neutral-950 flex items-center justify-center shadow-2xl shadow-amber-500/40"
                 >
-                  <HedgehogIcon pose="toast" class="w-20 h-20 sm:w-24 sm:h-24" />
+                  <BrandMascot pose="toast" class="w-20 h-20 sm:w-24 sm:h-24" />
                 </div>
               </div>
 
@@ -145,7 +145,7 @@
                   class="absolute inset-0 -m-4 rounded-full blur-2xl pointer-events-none"
                   :class="chapterOpener.glowClass"
                 ></div>
-                <HedgehogIcon
+                <BrandMascot
                   v-if="chapterOpener.pose"
                   :pose="chapterOpener.pose"
                   class="relative w-24 h-24 sm:w-28 sm:h-28"
@@ -268,7 +268,7 @@ import { buildWrappedStoryCopy } from '@/services/wrappedStory';
 import { brandConfig } from '@/services/brand';
 import { prefersReducedMotion } from '@/services/motion';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
-import HedgehogIcon from '@/components/HedgehogIcon.vue';
+import BrandMascot from '@/components/BrandMascot.vue';
 import BeerCheersIcon from './animations/BeerCheersIcon.vue';
 import BeerBubblesBackdrop from './animations/BeerBubblesBackdrop.vue';
 import BeerPourFill from './animations/BeerPourFill.vue';
