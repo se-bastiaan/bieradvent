@@ -9,7 +9,7 @@
         type="button"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('bold') }"
         class="btn btn-xs btn-ghost rounded-lg font-bold"
-        title="Vetgedrukt"
+        :title="t('editor.bold')"
         @click="editor?.chain().focus().toggleBold().run()"
       >
         B
@@ -20,7 +20,7 @@
         type="button"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('italic') }"
         class="btn btn-xs btn-ghost rounded-lg italic"
-        title="Cursief"
+        :title="t('editor.italic')"
         @click="editor?.chain().focus().toggleItalic().run()"
       >
         I
@@ -33,7 +33,7 @@
         type="button"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('heading', { level: 2 }) }"
         class="btn btn-xs btn-ghost rounded-lg font-extrabold"
-        title="Kop 2"
+        :title="t('editor.h2')"
         @click="editor?.chain().focus().toggleHeading({ level: 2 }).run()"
       >
         H2
@@ -44,7 +44,7 @@
         type="button"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('heading', { level: 3 }) }"
         class="btn btn-xs btn-ghost rounded-lg font-bold"
-        title="Kop 3"
+        :title="t('editor.h3')"
         @click="editor?.chain().focus().toggleHeading({ level: 3 }).run()"
       >
         H3
@@ -57,10 +57,10 @@
         type="button"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('bulletList') }"
         class="btn btn-xs btn-ghost rounded-lg"
-        title="Opsomming"
+        :title="t('editor.bulletList')"
         @click="editor?.chain().focus().toggleBulletList().run()"
       >
-        • Lijst
+        {{ t('editor.bulletListLabel') }}
       </button>
 
       <!-- Ordered List -->
@@ -68,10 +68,10 @@
         type="button"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('orderedList') }"
         class="btn btn-xs btn-ghost rounded-lg"
-        title="Genummerde lijst"
+        :title="t('editor.orderedList')"
         @click="editor?.chain().focus().toggleOrderedList().run()"
       >
-        1. Lijst
+        {{ t('editor.orderedListLabel') }}
       </button>
 
       <!-- Blockquote -->
@@ -79,10 +79,10 @@
         type="button"
         :class="{ 'btn-primary font-bold text-black': editor?.isActive('blockquote') }"
         class="btn btn-xs btn-ghost rounded-lg italic"
-        title="Citaat"
+        :title="t('editor.blockquote')"
         @click="editor?.chain().focus().toggleBlockquote().run()"
       >
-        “ Citaat
+        {{ t('editor.blockquoteLabel') }}
       </button>
 
       <div class="divider divider-horizontal my-1 mx-0.5"></div>
@@ -92,7 +92,7 @@
         type="button"
         :disabled="!editor?.can().undo()"
         class="btn btn-xs btn-ghost rounded-lg"
-        title="Ongedaan maken"
+        :title="t('editor.undo')"
         @click="editor?.chain().focus().undo().run()"
       >
         ↩
@@ -101,7 +101,7 @@
         type="button"
         :disabled="!editor?.can().redo()"
         class="btn btn-xs btn-ghost rounded-lg"
-        title="Opnieuw uitvoeren"
+        :title="t('editor.redo')"
         @click="editor?.chain().focus().redo().run()"
       >
         ↪
@@ -117,8 +117,11 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useEditor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   modelValue: string;

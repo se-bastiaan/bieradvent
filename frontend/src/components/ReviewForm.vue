@@ -9,16 +9,16 @@
           <div class="flex items-center gap-2">
             <PencilSquareIcon class="w-5 h-5 text-warning" />
             <h3 class="text-base sm:text-lg font-black text-base-content">
-              {{ isEditing ? 'Beoordeling bewerken' : 'Jouw beoordeling' }}
+              {{ isEditing ? t('reviews.editTitle') : t('reviews.newTitle') }}
             </h3>
           </div>
           <p class="text-xs text-base-content/60 font-normal mt-0.5">
-            Geef jouw eerlijke oordeel voor het bier van dag {{ beerDay }}.
+            {{ t('reviews.subtitle', { day: beerDay }) }}
           </p>
         </div>
 
         <span v-if="isEditing" class="badge badge-warning badge-sm font-black text-neutral-950">
-          Beoordeeld
+          {{ t('reviews.ratedBadge') }}
         </span>
       </div>
 
@@ -30,10 +30,9 @@
         <div class="flex items-center gap-3">
           <UserCircleIcon class="w-10 h-10 text-warning flex-shrink-0" />
           <div>
-            <h4 class="font-bold text-sm text-base-content">Log in om te beoordelen</h4>
+            <h4 class="font-bold text-sm text-base-content">{{ t('reviews.loginTitle') }}</h4>
             <p class="text-xs text-base-content/70">
-              Om een review achter te laten en de groepsscore te ontgrendelen, log je in met je
-              account.
+              {{ t('reviews.loginBody') }}
             </p>
           </div>
         </div>
@@ -41,7 +40,7 @@
           :to="{ path: '/inloggen', query: { redirect: route.fullPath } }"
           class="btn btn-primary btn-sm text-neutral-950 font-black rounded-xl px-6"
         >
-          Inloggen
+          {{ t('nav.login') }}
         </router-link>
       </div>
 
@@ -51,7 +50,7 @@
         <div class="form-control">
           <label for="beer-score-slider" class="label">
             <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
-              1. Kies jouw score (1 - 10) *
+              {{ t('reviews.step1') }}
             </span>
           </label>
           <RatingSelector v-model="formScore" />
@@ -61,7 +60,7 @@
         <div class="form-control">
           <label class="label">
             <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
-              2. Smaakkarakter & aroma's (optioneel)
+              {{ t('reviews.step2') }}
             </span>
           </label>
           <div class="flex flex-wrap gap-1.5">
@@ -87,7 +86,7 @@
         <div class="form-control">
           <label for="review-comment" class="label">
             <span class="label-text font-black text-xs uppercase tracking-wider text-primary mb-4">
-              3. Jouw proefnotities & toelichting (optioneel)
+              {{ t('reviews.step3') }}
             </span>
           </label>
           <!-- DaisyUI Textarea -->
@@ -95,7 +94,7 @@
             id="review-comment"
             v-model="formComment"
             rows="3"
-            placeholder="Wat viel je op aan de geur, smaak, schuimkraag en afdronk? Wat vind je van de smaakbalans?"
+            :placeholder="t('reviews.commentPlaceholder')"
             class="textarea textarea-bordered bg-base-100 text-xs sm:text-sm rounded-2xl w-full focus:border-warning"
           ></textarea>
         </div>
@@ -114,7 +113,7 @@
           >
             <span v-if="reviewsStore.submitting" class="loading loading-spinner loading-xs"></span>
             <CheckCircleIcon v-else class="w-4 h-4 mr-1.5" />
-            {{ isEditing ? 'Beoordeling aanpassen' : 'Beoordeling versturen' }}
+            {{ isEditing ? t('reviews.updateButton') : t('reviews.submitButton') }}
           </button>
         </div>
       </form>
@@ -124,6 +123,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useReviewsStore } from '@/stores/reviews';
@@ -141,37 +141,40 @@ const emit = defineEmits<{
   (e: 'submitted', payload: { isFirstReview: boolean }): void;
 }>();
 
+const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 const reviewsStore = useReviewsStore();
 const { showToast } = useToast();
 
-const availableTags = [
-  '🍋 Citrus',
-  '🥭 Tropisch Fruit',
-  '🍇 Donker Fruit',
-  '🍎 Rood Fruit',
-  '🌲 Dennen & Hars',
-  '🌾 Brood & Graan',
-  '🍯 Karamel & Honing',
-  '🍫 Chocolade & Cacao',
-  '☕ Koffie & Espresso',
-  '🛢️ Hout & Vanille',
-  '🍌 Rijp Fruit',
-  '🌿 Kruidig & Peperig',
-  '🧪 Zuurtje',
-  '🪵 Gerookt',
-  '🧂 Ziltig',
-  '🌸 Bloemig',
-  '💦 Fris & Doordrinkbaar',
-  '🔥 Vol & Verwarmend',
-  '🥛 Zacht & Romig',
-  '⚡ Strak & Droog',
-  '💥 Uitgesproken Bitter',
-  '🍭 Zoet & Rijk',
-  '⚖️ Goed in Balans',
-  '🌊 Waterig / Dun',
-];
+const TAG_KEYS = [
+  'citrus',
+  'tropical',
+  'darkFruit',
+  'redFruit',
+  'pine',
+  'bread',
+  'caramel',
+  'chocolate',
+  'coffee',
+  'wood',
+  'ripeFruit',
+  'spicy',
+  'sour',
+  'smoked',
+  'salty',
+  'floral',
+  'crisp',
+  'warming',
+  'creamy',
+  'dry',
+  'bitter',
+  'sweet',
+  'balanced',
+  'watery',
+] as const;
+
+const availableTags = computed(() => TAG_KEYS.map((key) => t(`reviews.tags.${key}`)));
 
 const formScore = ref<number>(8.0);
 const formComment = ref<string>('');
@@ -234,13 +237,10 @@ async function handleSubmit() {
       origin: { y: 0.6 },
       colors: ['#f59e0b', '#d97706', '#10b981', '#ffffff'],
     });
-    showToast(
-      wasEditing ? 'Beoordeling bijgewerkt!' : 'Beoordeling opgeslagen — groepsscore ontgrendeld!',
-      'success',
-    );
+    showToast(wasEditing ? t('reviews.updatedToast') : t('reviews.savedToast'), 'success');
     emit('submitted', { isFirstReview: !wasEditing });
   } else {
-    errorMessage.value = res.error || 'Er is een fout opgetreden bij het indienen.';
+    errorMessage.value = res.error || t('reviews.submitErrorFallback');
   }
 }
 </script>

@@ -3,10 +3,10 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="text-xs font-black text-amber-300 uppercase tracking-wider">
-          Focus & Uitsnede (Optioneel)
+          {{ t('imageFocus.title') }}
         </h3>
         <p class="text-xs text-stone-400 mt-0.5">
-          Klik of sleep op het bier om het focuspunt te kiezen, of laat automatisch detecteren.
+          {{ t('imageFocus.subtitle') }}
         </p>
       </div>
 
@@ -19,7 +19,7 @@
         >
           <span v-if="isBusy" class="loading loading-spinner loading-xs"></span>
           <SparklesIcon v-else class="w-3.5 h-3.5" />
-          Auto-detecteer focus
+          {{ t('imageFocus.autoDetect') }}
         </button>
 
         <button
@@ -28,7 +28,7 @@
           class="btn btn-xs btn-ghost text-stone-300 hover:text-white rounded-lg font-bold"
           @click="resetFocus"
         >
-          Reset
+          {{ t('imageFocus.reset') }}
         </button>
       </div>
     </div>
@@ -41,11 +41,16 @@
           class="relative inline-block overflow-hidden rounded-xl border border-amber-500/30 bg-base-300 cursor-crosshair select-none touch-none shadow-md"
           role="slider"
           tabindex="0"
-          aria-label="Focuspunt op bierafbeelding"
+          :aria-label="t('imageFocus.sliderAria')"
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="Math.round(activeFocus.x)"
-          :aria-valuetext="`Horizontaal ${Math.round(activeFocus.x)}%, Verticaal ${Math.round(activeFocus.y)}%`"
+          :aria-valuetext="
+            t('imageFocus.sliderValueText', {
+              x: Math.round(activeFocus.x),
+              y: Math.round(activeFocus.y),
+            })
+          "
           @pointerdown="handlePointerDown"
           @pointermove="handlePointerMove"
           @pointerup="handlePointerUp"
@@ -54,7 +59,7 @@
         >
           <img
             :src="src"
-            alt="Voorvertoning voor focuspunt"
+            :alt="t('imageFocus.previewAlt')"
             class="block max-h-72 max-w-full w-auto h-auto pointer-events-none select-none"
             draggable="false"
           />
@@ -75,7 +80,9 @@
         <!-- Zoom Slider -->
         <div class="w-full max-w-xs space-y-1.5">
           <div class="flex items-center justify-between text-xs">
-            <label for="beer-image-zoom" class="font-bold text-stone-200">Inzoomen</label>
+            <label for="beer-image-zoom" class="font-bold text-stone-200">{{
+              t('imageFocus.zoomLabel')
+            }}</label>
             <span class="badge badge-neutral badge-xs tabular-nums text-amber-300">
               {{ activeFocus.zoom.toFixed(2) }}×
             </span>
@@ -93,9 +100,14 @@
           />
           <p class="text-[11px] text-stone-400 text-center">
             <template v-if="modelValue">
-              Aangepaste focus: {{ Math.round(activeFocus.x) }}% × {{ Math.round(activeFocus.y) }}%
+              {{
+                t('imageFocus.customFocus', {
+                  x: Math.round(activeFocus.x),
+                  y: Math.round(activeFocus.y),
+                })
+              }}
             </template>
-            <template v-else>Standaard framing (niet aangepast)</template>
+            <template v-else>{{ t('imageFocus.defaultFraming') }}</template>
           </p>
         </div>
       </div>
@@ -103,7 +115,7 @@
       <!-- Live Miniature Previews -->
       <div class="lg:col-span-6 space-y-3">
         <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-          Live voorvertoning hoofdpagina
+          {{ t('imageFocus.livePreviewTitle') }}
         </p>
 
         <div class="flex flex-wrap items-end gap-4">
@@ -114,12 +126,14 @@
             >
               <img
                 :src="src"
-                alt="Mobiele kaart voorvertoning"
+                :alt="t('imageFocus.mobileCardAlt')"
                 class="w-full h-full object-cover object-[50%_65%]"
                 :style="previewStyle"
               />
             </div>
-            <p class="text-[10px] font-semibold text-stone-400 text-center">Mobiele kaart</p>
+            <p class="text-[10px] font-semibold text-stone-400 text-center">
+              {{ t('imageFocus.mobileCard') }}
+            </p>
           </div>
 
           <!-- Desktop Card Thumbnail -->
@@ -129,12 +143,14 @@
             >
               <img
                 :src="src"
-                alt="Desktop kaart voorvertoning"
+                :alt="t('imageFocus.desktopCardAlt')"
                 class="w-full h-full object-cover object-[50%_65%]"
                 :style="previewStyle"
               />
             </div>
-            <p class="text-[10px] font-semibold text-stone-400 text-center">Desktop kaart</p>
+            <p class="text-[10px] font-semibold text-stone-400 text-center">
+              {{ t('imageFocus.desktopCard') }}
+            </p>
           </div>
 
           <!-- Today Hero Preview -->
@@ -144,12 +160,14 @@
             >
               <img
                 :src="src"
-                alt="Bier van vandaag voorvertoning"
+                :alt="t('imageFocus.todayHeroAlt')"
                 class="w-full h-full object-cover object-[50%_65%]"
                 :style="previewStyle"
               />
             </div>
-            <p class="text-[10px] font-semibold text-stone-400 text-center">Bier van vandaag</p>
+            <p class="text-[10px] font-semibold text-stone-400 text-center">
+              {{ t('imageFocus.todayHero') }}
+            </p>
           </div>
         </div>
       </div>
@@ -159,6 +177,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { SparklesIcon } from '@heroicons/vue/24/outline';
 import type { BeerImageFocus } from '@/types';
 import {
@@ -180,6 +199,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: BeerImageFocus | null];
 }>();
 
+const { t } = useI18n();
 const stageRef = ref<HTMLElement | null>(null);
 const isDragging = ref(false);
 const localDetecting = ref(false);

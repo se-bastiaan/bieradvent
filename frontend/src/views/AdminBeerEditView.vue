@@ -7,7 +7,7 @@
         class="btn btn-sm btn-ghost gap-1.5 border border-amber-500/30 text-stone-200 hover:text-warning font-bold rounded-xl"
       >
         <ArrowLeftIcon class="w-4 h-4" />
-        Terug naar Admin Overzicht
+        {{ t('admin.beerEdit.backToOverview') }}
       </router-link>
 
       <div class="flex items-center gap-2">
@@ -18,7 +18,7 @@
           target="_blank"
         >
           <EyeIcon class="w-4 h-4 mr-1" />
-          Bekijk Live Pagina
+          {{ t('admin.beerEdit.viewLivePage') }}
         </router-link>
       </div>
     </div>
@@ -26,7 +26,9 @@
     <!-- Loading State -->
     <div v-if="loading" class="text-center py-20">
       <span class="loading loading-spinner loading-lg text-warning"></span>
-      <p class="text-sm sm:text-sm text-stone-300 mt-2 font-bold">Biergegevens inladen...</p>
+      <p class="text-sm sm:text-sm text-stone-300 mt-2 font-bold">
+        {{ t('admin.beerEdit.loading') }}
+      </p>
     </div>
 
     <!-- Not Found State -->
@@ -35,14 +37,14 @@
       class="card bg-base-200 p-8 sm:p-12 rounded-3xl border border-amber-500/25 text-center space-y-4"
       role="alert"
     >
-      <h1 class="text-2xl font-black text-white">Bier niet gevonden</h1>
-      <p class="text-sm text-stone-300">Dit bier bestaat niet meer of het ID is ongeldig.</p>
+      <h1 class="text-2xl font-black text-white">{{ t('admin.beerEdit.notFoundTitle') }}</h1>
+      <p class="text-sm text-stone-300">{{ t('admin.beerEdit.notFoundBody') }}</p>
       <div class="pt-2">
         <router-link
           to="/admin"
           class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950"
         >
-          Terug naar Admin Overzicht
+          {{ t('admin.beerEdit.backToOverview') }}
         </router-link>
       </div>
     </div>
@@ -59,8 +61,10 @@
         <h1 class="text-2xl font-black text-white">
           {{
             isCreate
-              ? 'Nieuw Advent Bier Toevoegen'
-              : `Bewerken: ${formData.name || 'Bier Bewerken'}`
+              ? t('admin.beerEdit.createTitle')
+              : t('admin.beerEdit.editTitle', {
+                  name: formData.name || t('admin.beerEdit.editTitleFallback'),
+                })
           }}
         </h1>
       </div>
@@ -71,13 +75,13 @@
           class="font-sans text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
         >
           <SparklesIcon class="w-4 h-4 text-warning" />
-          1. Kalender & Basisgegevens
+          {{ t('admin.beerEdit.section1') }}
         </h2>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <fieldset class="fieldset">
             <label class="label label-text text-sm font-semibold text-stone-200 pb-1">
-              Ontgrendeldatum *
+              {{ t('admin.beerEdit.unlockDateLabel') }}
             </label>
             <input
               v-model="formData.unlock_date"
@@ -88,39 +92,39 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >Brouwerij *
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.breweryLabel')
+            }}</label>
             <input
               v-model="formData.brewery"
               type="text"
               required
-              placeholder="Bijv. Brouwerij De Molen"
+              :placeholder="t('admin.beerEdit.breweryPlaceholder')"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
           </fieldset>
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >Biernaam *
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.nameLabel')
+            }}</label>
             <input
               v-model="formData.name"
               type="text"
               required
-              placeholder="Bijv. Winter Warmte Tripel"
+              :placeholder="t('admin.beerEdit.namePlaceholder')"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >Bierstijl *
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.styleLabel')
+            }}</label>
             <input
               v-model="formData.style"
               type="text"
               required
-              placeholder="Bijv. Kruidige Tripel, Imperial Stout..."
+              :placeholder="t('admin.beerEdit.stylePlaceholder')"
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
           </fieldset>
@@ -133,14 +137,14 @@
           class="font-sans text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
         >
           <AdjustmentsHorizontalIcon class="w-4 h-4 text-warning" />
-          2. Bierspecificaties & Smaakprofiel
+          {{ t('admin.beerEdit.section2') }}
         </h2>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >ABV (%)
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.abvLabel')
+            }}</label>
             <input
               v-model.number="formData.abv"
               type="number"
@@ -151,7 +155,9 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">IBU </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.ibuLabel')
+            }}</label>
             <input
               v-model.number="formData.ibu"
               type="number"
@@ -160,7 +166,9 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">EBC </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.ebcLabel')
+            }}</label>
             <input
               v-model.number="formData.ebc"
               type="number"
@@ -172,9 +180,9 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >Schenktemp.
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.servingTempLabel')
+            }}</label>
             <input
               v-model="formData.serving_temp"
               type="text"
@@ -184,20 +192,20 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >Korte Smaaknotities
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.tastingNotesLabel')
+            }}</label>
             <input
               v-model="formData.tasting_notes"
               type="text"
-              placeholder="Bijv. Rijpe banaan, sinaasappelschil, steranijs en honing"
+              :placeholder="t('admin.beerEdit.tastingNotesPlaceholder')"
               class="input input-sm input-bordered bg-base-100 text-stone-100 rounded-xl"
             />
           </fieldset>
           <fieldset class="fieldset sm:col-span-2 space-y-3">
-            <label class="label label-text text-sm font-semibold text-stone-200 pb-1"
-              >Afbeelding
-            </label>
+            <label class="label label-text text-sm font-semibold text-stone-200 pb-1">{{
+              t('admin.beerEdit.imageLabel')
+            }}</label>
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp,image/gif"
@@ -221,7 +229,7 @@
             class="font-sans text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5"
           >
             <PencilSquareIcon class="w-4 h-4 text-warning" />
-            3. Bierverhaal
+            {{ t('admin.beerEdit.section3') }}
           </h2>
         </div>
 
@@ -248,7 +256,7 @@
       <div class="card-actions justify-between items-center pt-4 border-t border-amber-500/15">
         <div class="flex items-center gap-2">
           <router-link to="/admin" class="btn btn-ghost btn-sm text-stone-300 font-bold">
-            Annuleren
+            {{ t('common.cancel') }}
           </router-link>
           <button
             v-if="!isCreate"
@@ -257,7 +265,7 @@
             @click="openDeleteDialog"
           >
             <TrashIcon class="w-4 h-4 mr-1" />
-            Bier Verwijderen
+            {{ t('admin.beerEdit.deleteButton') }}
           </button>
         </div>
 
@@ -269,16 +277,16 @@
           <span v-if="saving" class="loading loading-spinner loading-xs"></span>
           <PlusCircleIcon v-else-if="isCreate" class="w-5 h-5 mr-1.5" />
           <CheckCircleIcon v-else class="w-5 h-5 mr-1.5" />
-          {{ isCreate ? 'Bier Toevoegen' : 'Wijzigingen Opslaan' }}
+          {{ isCreate ? t('admin.beerEdit.createSubmit') : t('admin.beerEdit.saveSubmit') }}
         </button>
       </div>
     </form>
 
     <ConfirmDialog
       :open="showDeleteDialog"
-      title="Bier definitief verwijderen"
-      :message="`Weet je zeker dat je het bier '${formData.name}' wilt verwijderen? Dit verwijdert ook alle bijbehorende beoordelingen definitief.`"
-      confirm-label="Definitief verwijderen"
+      :title="t('admin.deleteBeerModal.title')"
+      :message="t('admin.deleteBeerModal.message', { name: formData.name })"
+      :confirm-label="t('admin.deleteBeerModal.confirm')"
       :loading="deleting"
       @confirm="confirmDelete"
       @cancel="showDeleteDialog = false"
@@ -296,6 +304,7 @@ import {
   watch,
   defineAsyncComponent,
 } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import ImageFocusPicker from '@/components/ImageFocusPicker.vue';
@@ -317,6 +326,7 @@ import {
 import { getBeerImageUrl } from '@/services/pocketbase';
 import { getBeerDateKey } from '@/services/dates';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const beersStore = useBeersStore();
@@ -454,12 +464,12 @@ async function handleFileSelect(e: Event) {
   if (filesAsArray.length > 0) {
     const file = filesAsArray[0];
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-      errorMessage.value = 'Alleen PNG, JPEG, WebP en GIF afbeeldingen zijn toegestaan.';
+      errorMessage.value = t('admin.beerEdit.invalidImageType');
       input.value = '';
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      errorMessage.value = 'Afbeelding is te groot (maximaal 5 MB).';
+      errorMessage.value = t('admin.beerEdit.imageTooLarge');
       input.value = '';
       return;
     }
@@ -509,7 +519,7 @@ async function confirmDelete() {
   } catch (err: unknown) {
     showDeleteDialog.value = false;
     errorMessage.value =
-      err instanceof Error ? err.message : 'Fout bij het verwijderen van het bier.';
+      err instanceof Error ? err.message : t('admin.deleteBeerModal.deleteError');
   } finally {
     deleting.value = false;
   }
@@ -556,19 +566,19 @@ async function handleSave() {
     if (isCreate.value) {
       await beersStore.createBeer(payload);
       redirecting.value = true;
-      successMessage.value = `Bier ("${formData.name}") is succesvol toegevoegd!`;
+      successMessage.value = t('admin.beerEdit.createdSuccess', { name: formData.name });
       feedbackTimer = setTimeout(() => {
         router.push('/admin');
       }, 1200);
     } else {
       await beersStore.updateBeer(beerId.value, payload);
-      successMessage.value = `Bier ("${formData.name}") is succesvol opgeslagen!`;
+      successMessage.value = t('admin.beerEdit.savedSuccess', { name: formData.name });
       feedbackTimer = setTimeout(() => {
         successMessage.value = null;
       }, 4000);
     }
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Fout bij opslaan van de gegevens.';
+    errorMessage.value = err instanceof Error ? err.message : t('admin.beerEdit.saveError');
   } finally {
     saving.value = false;
   }

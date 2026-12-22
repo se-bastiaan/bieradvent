@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { pb } from '@/services/pocketbase';
 import { useAuthStore } from './auth';
+import { t } from '@/i18n';
 import type { Review, ReviewerPreview, BeerStats } from '@/types';
 
 export const useReviewsStore = defineStore('reviews', () => {
@@ -152,7 +153,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     } catch (err: unknown) {
       console.error(`Error fetching reviewers for beer ${beerId}:`, err);
       beerReviewsError.value =
-        err instanceof Error ? err.message : 'Kon de proevers voor dit bier niet ophalen.';
+        err instanceof Error ? err.message : t('reviews.errors.fetchReviewers');
     }
   }
 
@@ -179,7 +180,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     } catch (err: unknown) {
       console.error(`Error fetching reviews for beer ${beerId}:`, err);
       beerReviewsError.value =
-        err instanceof Error ? err.message : 'Kon de beoordelingen voor dit bier niet ophalen.';
+        err instanceof Error ? err.message : t('reviews.errors.fetchBeerReviews');
     } finally {
       loading.value = false;
     }
@@ -248,7 +249,7 @@ export const useReviewsStore = defineStore('reviews', () => {
         }
       } catch (err: unknown) {
         console.error('Error fetching all reviews:', err);
-        error.value = err instanceof Error ? err.message : 'Kon de beoordelingen niet ophalen.';
+        error.value = err instanceof Error ? err.message : t('reviews.errors.fetchAll');
       } finally {
         inFlightAllReviews = null;
       }
@@ -265,7 +266,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     taste_aroma?: string;
   }): Promise<{ success: boolean; review?: Review; error?: string }> {
     if (!authStore.user) {
-      return { success: false, error: 'Je moet ingelogd zijn om een beoordeling te geven.' };
+      return { success: false, error: t('reviews.errors.mustBeLoggedIn') };
     }
 
     submitting.value = true;
@@ -331,8 +332,7 @@ export const useReviewsStore = defineStore('reviews', () => {
       return { success: true, review: savedReview };
     } catch (err: unknown) {
       console.error('Error submitting review:', err);
-      const msg =
-        err instanceof Error ? err.message : 'Kon beoordeling niet opslaan. Probeer het opnieuw.';
+      const msg = err instanceof Error ? err.message : t('reviews.errors.saveFailed');
       error.value = msg;
       return { success: false, error: msg };
     } finally {

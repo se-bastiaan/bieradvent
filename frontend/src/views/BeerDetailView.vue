@@ -7,7 +7,7 @@
         class="btn btn-sm btn-ghost gap-1.5 border border-amber-500/30 text-stone-200 hover:text-warning hover:bg-neutral font-bold rounded-xl"
       >
         <ArrowLeftIcon class="w-4 h-4" />
-        Terug naar kalender
+        {{ t('beer.backToCalendar') }}
       </router-link>
 
       <!-- Day Switcher (1 to 24) -->
@@ -16,8 +16,8 @@
           v-if="currentDayNumber > 1"
           :to="`/bier/${currentDayNumber - 1}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
-          title="Vorige dag"
-          aria-label="Vorige dag"
+          :title="t('beer.prevDay')"
+          :aria-label="t('beer.prevDay')"
         >
           <ChevronLeftIcon class="w-4 h-4" />
         </router-link>
@@ -32,8 +32,8 @@
           v-if="currentDayNumber < 24"
           :to="`/bier/${currentDayNumber + 1}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
-          title="Volgende dag"
-          aria-label="Volgende dag"
+          :title="t('beer.nextDay')"
+          :aria-label="t('beer.nextDay')"
         >
           <ChevronRightIcon class="w-4 h-4" />
         </router-link>
@@ -45,7 +45,7 @@
       v-if="loading"
       class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-pulse"
       aria-busy="true"
-      aria-label="Biergegevens ophalen"
+      :aria-label="t('beer.loadingAria')"
     >
       <div
         class="lg:col-span-4 h-80 lg:h-[480px] rounded-3xl bg-base-200 border border-amber-500/15"
@@ -62,14 +62,14 @@
       class="glass-panel rounded-3xl p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4"
       role="alert"
     >
-      <h2 class="text-lg font-black text-white">Kon het bier niet laden</h2>
+      <h2 class="text-lg font-black text-white">{{ t('beer.loadErrorTitle') }}</h2>
       <p class="text-sm text-base-content/75">{{ beersStore.error }}</p>
       <button
         type="button"
         class="btn btn-primary rounded-xl font-black text-neutral-950"
         @click="loadBeerData"
       >
-        Opnieuw proberen
+        {{ t('common.retry') }}
       </button>
     </div>
 
@@ -93,15 +93,15 @@
           <span
             class="badge badge-warning badge-outline text-xs font-black uppercase tracking-wider mb-2"
           >
-            Nog Even Geduld
+            {{ t('beer.lockedBadge') }}
           </span>
           <h2 class="text-2xl sm:text-3xl font-black text-white">
-            Dag {{ currentDayNumber }} is vergrendeld
+            {{ t('beer.lockedTitle', { day: currentDayNumber }) }}
           </h2>
         </div>
 
         <p class="text-xs sm:text-sm text-stone-200 leading-relaxed font-medium">
-          We houden de verrassing nog even geheim zodat iedereen tegelijkertijd kan genieten!
+          {{ t('beer.lockedBody') }}
         </p>
 
         <div class="pt-4 flex items-center justify-center">
@@ -109,7 +109,7 @@
             to="/"
             class="btn btn-outline border-amber-500/40 text-stone-200 hover:text-warning btn-sm w-full sm:w-auto font-bold rounded-xl"
           >
-            Terug naar kalender
+            {{ t('beer.backToCalendar') }}
           </router-link>
         </div>
       </div>
@@ -124,15 +124,15 @@
         <div class="flex items-center gap-2">
           <EyeIcon class="w-5 h-5 flex-shrink-0" />
           <span>
-            <strong>Admin Voorvertoning:</strong> Dit bier is nog vergrendeld voor reguliere
-            proevers tot {{ formattedUnlockDate }}.
+            <strong>{{ t('beer.adminPreviewLabel') }}</strong>
+            {{ ' ' + t('beer.adminPreviewBody', { date: formattedUnlockDate }) }}
           </span>
         </div>
         <router-link
           :to="`/admin/bier/${beer.id}`"
           class="btn btn-xs btn-warning text-neutral-950 font-bold rounded-lg flex-shrink-0"
         >
-          Bewerken in Beheer
+          {{ t('beer.editInAdmin') }}
         </router-link>
       </div>
 
@@ -179,7 +179,7 @@
           <div
             class="absolute top-4 left-4 badge badge-warning badge-lg font-black text-neutral-950 text-sm shadow-lg"
           >
-            Dag {{ currentDayNumber }}
+            {{ t('beer.dayBadge', { day: currentDayNumber }) }}
           </div>
           <div
             class="absolute bottom-4 left-4 badge badge-neutral bg-neutral/90 text-amber-300 border border-amber-500/30 text-xs font-black"
@@ -201,7 +201,7 @@
                   {{ beer.brewery }}
                 </span>
                 <span class="text-xs text-right font-semibold text-stone-400">
-                  Ontgrendeld op {{ formattedUnlockDate }}
+                  {{ t('beer.unlockedOn', { date: formattedUnlockDate }) }}
                 </span>
               </div>
 
@@ -217,7 +217,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn-xs sm:btn-sm bg-base-100 hover:bg-neutral border border-amber-500/15 hover:border-amber-400 text-stone-200 hover:text-amber-300 rounded-2xl gap-2 shadow-sm transition-all inline-flex items-center"
-                  aria-label="Bekijk dit bier op Untappd"
+                  :aria-label="t('beer.untappdAria')"
                 >
                   <img
                     src="/untappd-app-icon.svg"
@@ -227,7 +227,7 @@
                     class="w-4 h-4 rounded-sm"
                     aria-hidden="true"
                   />
-                  <span>Zoek op Untappd</span>
+                  <span>{{ t('beer.untappdSearch') }}</span>
                   <ArrowTopRightOnSquareIcon class="w-3.5 h-3.5 opacity-60" />
                 </a>
               </div>
@@ -238,7 +238,7 @@
                 class="bg-base-100 p-3.5 rounded-2xl border border-amber-500/15"
               >
                 <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider mb-1">
-                  Smaaknotities
+                  {{ t('beer.tastingNotes') }}
                 </h4>
                 <p class="text-xs sm:text-sm text-stone-200 font-semibold leading-relaxed">
                   {{ beer.tasting_notes }}
@@ -264,7 +264,7 @@
           >
             <div class="flex items-center gap-2 mb-4 pb-3 border-b border-amber-500/15">
               <BookOpenIcon class="w-5 h-5 text-warning" />
-              <h2 class="card-title text-lg font-black text-white">Bierverhaal</h2>
+              <h2 class="card-title text-lg font-black text-white">{{ t('beer.storyTitle') }}</h2>
             </div>
             <!-- eslint-disable vue/no-v-html -->
             <div class="rich-text-content text-xs sm:text-sm" v-html="sanitizedDescription"></div>
@@ -278,7 +278,7 @@
         <div class="flex items-center justify-between pb-2 border-b border-amber-500/15">
           <div class="flex items-center gap-2">
             <StarIconSolid class="w-6 h-6 text-warning" />
-            <h2 class="text-xl font-black text-white">Proeven & Beoordelen</h2>
+            <h2 class="text-xl font-black text-white">{{ t('beer.tasteAndRateTitle') }}</h2>
           </div>
         </div>
 
@@ -290,7 +290,7 @@
         >
           <span class="text-sm font-bold">{{ reviewsStore.beerReviewsError }}</span>
           <button type="button" class="btn btn-sm btn-ghost font-bold" @click="retryBeerReviews">
-            Opnieuw proberen
+            {{ t('common.retry') }}
           </button>
         </div>
 
@@ -327,6 +327,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { prefersReducedMotion } from '@/services/motion';
 import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
@@ -359,6 +360,7 @@ const props = defineProps<{
   day: string | number;
 }>();
 
+const { t } = useI18n();
 const route = useRoute();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
@@ -470,7 +472,7 @@ async function loadBeerData() {
       beer.value = found;
       markDoorOpened(found.id);
       if (typeof document !== 'undefined') {
-        document.title = `Dag ${currentDayNumber.value}: ${found.name} | ${brandConfig.name}`;
+        document.title = `${t('beer.pageTitle', { day: currentDayNumber.value, name: found.name })} | ${brandConfig.name}`;
       }
 
       if (authStore.isAuthenticated) {

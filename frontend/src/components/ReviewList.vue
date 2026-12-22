@@ -8,7 +8,7 @@
         <div class="flex items-center gap-2">
           <ChatBubbleLeftRightIcon class="w-5 h-5 text-primary" />
           <h3 class="text-base sm:text-lg text-base-content font-black">
-            Proefnotities ({{ reviews.length }})
+            {{ t('reviews.listTitle', { count: reviews.length }) }}
           </h3>
         </div>
       </div>
@@ -34,11 +34,11 @@
           <div
             class="chat-header text-xs text-base-content/80 font-bold mb-1 flex items-center gap-2"
           >
-            <span>{{ rev.userName || 'Bierliefhebber' }}</span>
+            <span>{{ rev.userName || t('blindReview.anonymousTaster') }}</span>
             <span class="text-[10px] text-base-content/50 font-normal">
               {{ formatDate(rev.updated) }}
 
-              <span v-if="wasUpdated(rev)">(bewerkt)</span>
+              <span v-if="wasUpdated(rev)">{{ t('reviews.edited') }}</span>
             </span>
           </div>
 
@@ -72,18 +72,21 @@
 
       <!-- Empty State -->
       <div v-else class="text-center py-8 text-base-content/60">
-        <p class="text-sm font-bold">Nog geen proefnotities geschreven.</p>
-        <p class="text-xs mt-1">Wees de eerste proever met een mening!</p>
+        <p class="text-sm font-bold">{{ t('reviews.emptyTitle') }}</p>
+        <p class="text-xs mt-1">{{ t('reviews.emptySubtitle') }}</p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import type { Review } from '@/types';
 import { ChatBubbleLeftRightIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';
 import { formatDate, parseToZonedDateTime } from '@/services/dates';
+
+const { t } = useI18n();
 
 defineProps<{
   reviews: Review[];

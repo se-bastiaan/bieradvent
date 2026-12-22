@@ -7,12 +7,14 @@
       >
         <div class="flex items-center gap-2">
           <SparklesIcon class="w-5 h-5 text-warning" />
-          <h3 class="text-base sm:text-lg font-black text-base-content">Groepsoordeel</h3>
+          <h3 class="text-base sm:text-lg font-black text-base-content">
+            {{ t('communityScore.title') }}
+          </h3>
         </div>
 
         <span class="badge badge-success badge-sm font-black text-neutral-950 gap-1">
           <CheckCircleIcon class="w-3.5 h-3.5" />
-          Ontgrendeld
+          {{ t('communityScore.unlocked') }}
         </span>
       </div>
 
@@ -25,14 +27,14 @@
               <div
                 class="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60"
               >
-                Gemiddelde Score
+                {{ t('communityScore.averageScore') }}
               </div>
               <div class="stat-value text-warning text-4xl sm:text-5xl font-black my-1">
                 {{ stats.totalReviews > 0 ? stats.averageScore.toFixed(1) : '—' }}
                 <span class="text-base font-normal text-base-content/40">/ 10</span>
               </div>
               <div class="stat-desc font-bold text-xs text-base-content/80 mt-1">
-                Gebaseerd op {{ stats.totalReviews }} proever(s)
+                {{ t('communityScore.basedOn', { count: stats.totalReviews }) }}
               </div>
               <div class="badge badge-warning badge-outline badge-sm mt-3 font-semibold">
                 {{ getSummaryVerdict(stats.averageScore, stats.totalReviews) }}
@@ -46,7 +48,7 @@
           class="md:col-span-7 space-y-3 bg-base-100 p-5 rounded-2xl border border-base-content/10"
         >
           <span class="text-xs font-bold uppercase tracking-wider text-base-content/70 block mb-4">
-            Score verdeling
+            {{ t('communityScore.distribution') }}
           </span>
           <div
             v-for="(count, range) in stats.scoreDistribution"
@@ -73,20 +75,23 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import type { BeerStats } from '@/types';
 import { SparklesIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
+
+const { t } = useI18n();
 
 defineProps<{
   stats: BeerStats;
 }>();
 
 function getSummaryVerdict(score: number, total: number): string {
-  if (total === 0) return 'Nog geen beoordelingen';
-  if (score >= 9.0) return '👑 Topfavoriet van de groep';
-  if (score >= 8.0) return '⭐ Hoog gewaardeerd door de groep';
-  if (score >= 7.0) return '👍 Goed in de smaak gevallen';
-  if (score >= 6.0) return '🍺 Prima ontvangen door de groep';
-  if (score >= 4.5) return '😐 Niet ieders favoriet';
-  return '👎 Valt tegen bij de groep';
+  if (total === 0) return t('communityScore.verdicts.none');
+  if (score >= 9.0) return t('communityScore.verdicts.top');
+  if (score >= 8.0) return t('communityScore.verdicts.high');
+  if (score >= 7.0) return t('communityScore.verdicts.good');
+  if (score >= 6.0) return t('communityScore.verdicts.ok');
+  if (score >= 4.5) return t('communityScore.verdicts.mixed');
+  return t('communityScore.verdicts.low');
 }
 </script>
