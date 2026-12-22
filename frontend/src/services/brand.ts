@@ -45,7 +45,7 @@ export interface BrandConfig {
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
-const IANA_TIMEZONE_RE = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
+const IANA_TIMEZONE_RE = /^[A-Z][A-Za-z0-9_+-]*(?:\/[A-Z][A-Za-z0-9_+-]*)*$/;
 
 export const DEFAULT_TAGLINE_BY_LOCALE: Record<BrandLocale, string> = {
   nl: '24 Dagen Handgekozen Biergenot',
@@ -105,7 +105,14 @@ export function resolveBrandTimezone(val: unknown): string {
     return DEFAULT_BRAND_CONFIG.timezone;
   }
   try {
-    return new Intl.DateTimeFormat('en-US', { timeZone: trimmed }).resolvedOptions().timeZone;
+    const resolved = new Intl.DateTimeFormat('en-US', {
+      timeZone: trimmed,
+    }).resolvedOptions().timeZone;
+    // Reject wrong casing (e.g. "America/New_york") because PocketBase's Timezone lookup is case-sensitive
+    if (resolved.toLowerCase() === trimmed.toLowerCase() && resolved !== trimmed) {
+      return DEFAULT_BRAND_CONFIG.timezone;
+    }
+    return trimmed;
   } catch {
     return DEFAULT_BRAND_CONFIG.timezone;
   }

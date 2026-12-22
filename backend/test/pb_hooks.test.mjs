@@ -12,15 +12,14 @@ class MockTimezone {
   constructor(name) {
     this._name = 'UTC';
     if (typeof name === 'string' && name.trim()) {
-      if (name === 'UTC' || name === 'Etc/UTC') {
-        this._name = name;
-      } else {
+      const trimmed = name.trim();
+      if (!/(?:^|\/)[a-z]/.test(trimmed)) {
         try {
           const resolved = new Intl.DateTimeFormat('en-US', {
-            timeZone: name,
+            timeZone: trimmed,
           }).resolvedOptions().timeZone;
-          if (resolved === name) {
-            this._name = name;
+          if (!(resolved.toLowerCase() === trimmed.toLowerCase() && resolved !== trimmed)) {
+            this._name = trimmed;
           }
         } catch {
           this._name = 'UTC';
@@ -536,7 +535,10 @@ test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom l
   assert.equal(parsedCustom.theme.primary, '#22c55e');
   assert.equal(parsedCustom.theme.secondary, '#d97706');
 
-  for (const validTz of ['UTC', 'Etc/UTC']) {
+  assert.equal(defaultMod.getBrandConfig(), defaultMod.getBrandConfig());
+  assert.equal(defaultMod.getBrandTimezone(), defaultMod.getBrandTimezone());
+
+  for (const validTz of ['UTC', 'Etc/UTC', 'Asia/Kolkata', 'Europe/Kyiv']) {
     const mod = loadCjsModule(
       path.join(HOOKS_DIR, 'brand_config.js'),
       { BRAND: 'tz-valid' },
@@ -545,7 +547,13 @@ test('brand_config.js loads brand.json for default, BRAND=egelbier, and custom l
     assert.equal(mod.getBrandConfig().timezone, validTz);
   }
 
-  for (const invalidTz of ['Invalid/Zone', 'Local', '+02:00', 'america/new_york']) {
+  for (const invalidTz of [
+    'Invalid/Zone',
+    'Local',
+    '+02:00',
+    'america/new_york',
+    'America/New_york',
+  ]) {
     const mod = loadCjsModule(
       path.join(HOOKS_DIR, 'brand_config.js'),
       { BRAND: 'tz-invalid' },

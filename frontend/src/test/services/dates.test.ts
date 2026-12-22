@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   nowZonedDateTime,
-  nowPlainDate,
   plainDateToUnlockIso,
   parseToZonedDateTime,
   parseToPlainDate,
@@ -174,11 +173,8 @@ describe('dates service', () => {
   });
 
   describe('non-Amsterdam timezone overrides', () => {
-    it('supports nowZonedDateTime, nowPlainDate, and plainDateToUnlockIso across timezones', () => {
+    it('supports nowZonedDateTime and plainDateToUnlockIso across timezones', () => {
       expect(nowZonedDateTime('America/New_York').timeZoneId).toBe('America/New_York');
-      expect(nowPlainDate('Asia/Tokyo').toString()).toBe(
-        Temporal.Now.plainDateISO('Asia/Tokyo').toString(),
-      );
 
       expect(plainDateToUnlockIso('2026-12-01', 'Europe/Amsterdam')).toBe(
         '2026-12-01T00:00:00+01:00',

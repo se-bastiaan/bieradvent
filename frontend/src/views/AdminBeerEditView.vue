@@ -344,7 +344,7 @@ import {
   PlusCircleIcon,
 } from '@heroicons/vue/24/outline';
 import { getBeerImageUrl } from '@/services/pocketbase';
-import { getBeerDateKey, nowPlainDate, plainDateToUnlockIso } from '@/services/dates';
+import { getBeerDateKey, nowZonedDateTime, plainDateToUnlockIso } from '@/services/dates';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -405,7 +405,7 @@ function getNextAvailableUnlockDate(): string {
     beersStore.beers.map((b) => getBeerDateKey(b.unlock_date)).filter(Boolean),
   );
 
-  const year = nowPlainDate().year;
+  const year = nowZonedDateTime().year;
   for (let d = 1; d <= 24; d++) {
     const dayStr = `${year}-12-${String(d).padStart(2, '0')}`;
     if (!existingDates.has(dayStr)) {

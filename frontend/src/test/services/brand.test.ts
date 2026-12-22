@@ -51,13 +51,27 @@ describe('brand config (build-time)', () => {
   });
 
   it('resolves and validates timezone from brand.json with Europe/Amsterdam fallback', () => {
-    expect(resolveBrandTimezone('America/New_York')).toBe('America/New_York');
-    expect(resolveBrandTimezone('Asia/Tokyo')).toBe('Asia/Tokyo');
-    expect(resolveBrandTimezone('UTC')).toBe('UTC');
-    expect(resolveBrandTimezone('america/new_york')).toBe('America/New_York');
+    for (const valid of [
+      'America/New_York',
+      'Asia/Tokyo',
+      'UTC',
+      'Etc/UTC',
+      'Asia/Kolkata',
+      'Europe/Kyiv',
+    ]) {
+      expect(resolveBrandTimezone(valid)).toBe(valid);
+    }
     expect(resolveBrandConfig({ timezone: 'Asia/Tokyo' }).timezone).toBe('Asia/Tokyo');
 
-    for (const invalid of ['Invalid/Zone', 'Local', '+02:00', '', undefined]) {
+    for (const invalid of [
+      'Invalid/Zone',
+      'Local',
+      '+02:00',
+      'america/new_york',
+      'America/New_york',
+      '',
+      undefined,
+    ]) {
       expect(resolveBrandTimezone(invalid)).toBe('Europe/Amsterdam');
     }
     expect(resolveBrandConfig({}).timezone).toBe('Europe/Amsterdam');

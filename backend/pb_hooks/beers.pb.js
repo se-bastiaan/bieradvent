@@ -2,9 +2,8 @@
 
 routerAdd("GET", "/api/custom/secret-beers", (e) => {
     // Load inside handler because PocketBase JSVM runs route callbacks without top-level bindings
-    const { getBrandConfig } = require(`${__hooks}/brand_config.js`)
-    const brand = getBrandConfig()
-    const zone = new Timezone(brand.timezone)
+    const { getBrandTimezone } = require(`${__hooks}/brand_config.js`)
+    const zone = getBrandTimezone()
 
     const beers = arrayOf(new Record())
 

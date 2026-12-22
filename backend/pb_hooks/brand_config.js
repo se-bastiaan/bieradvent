@@ -4,7 +4,10 @@ const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const BRAND_ID_RE = /^[a-zA-Z0-9_-]+$/;
 const SUPPORTED_LOCALES = ["nl", "en"];
 const DEFAULT_TIMEZONE = "Europe/Amsterdam";
-const IANA_TIMEZONE_RE = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
+const IANA_TIMEZONE_RE = /^[A-Z][A-Za-z0-9_+-]*(?:\/[A-Z][A-Za-z0-9_+-]*)*$/;
+
+let cachedConfig = null;
+let cachedZone = null;
 
 function readBrandId() {
   try {
@@ -48,27 +51,32 @@ function pickLocale(val) {
   return SUPPORTED_LOCALES.indexOf(normalized) !== -1 ? normalized : "nl";
 }
 
-function pickTimezone(val) {
-  if (typeof val !== "string") return DEFAULT_TIMEZONE;
+function resolveTimezone(val) {
+  const fallbackZone = () =>
+    typeof Timezone === "function" ? new Timezone(DEFAULT_TIMEZONE) : null;
+  if (typeof val !== "string") return { name: DEFAULT_TIMEZONE, zone: fallbackZone() };
   const trimmed = val.trim();
   if (!trimmed || trimmed.toLowerCase() === "local" || !IANA_TIMEZONE_RE.test(trimmed)) {
-    return DEFAULT_TIMEZONE;
+    return { name: DEFAULT_TIMEZONE, zone: fallbackZone() };
   }
   if (typeof Timezone === "function") {
     try {
       // PocketBase's Timezone silently falls back to UTC on invalid names instead of throwing
       const zone = new Timezone(trimmed);
       if (!zone || typeof zone.string !== "function" || zone.string() !== trimmed) {
-        return DEFAULT_TIMEZONE;
+        return { name: DEFAULT_TIMEZONE, zone: fallbackZone() };
       }
+      return { name: trimmed, zone };
     } catch (_) {
-      return DEFAULT_TIMEZONE;
+      return { name: DEFAULT_TIMEZONE, zone: fallbackZone() };
     }
   }
-  return trimmed;
+  return { name: trimmed, zone: null };
 }
 
 function getBrandConfig() {
+  if (cachedConfig) return cachedConfig;
+
   const { getEmailMessages } = require(`${__hooks}/email_i18n.js`);
   const brandId = readBrandId();
   const defaultJson = loadBrandJson("default");
@@ -84,14 +92,15 @@ function getBrandConfig() {
     customJson.tagline || (locale === defaultLocale ? defaultJson.tagline : ""),
     fallbackTagline,
   );
-  const timezone = pickTimezone(customJson.timezone || defaultJson.timezone);
+  const resolvedTz = resolveTimezone(customJson.timezone || defaultJson.timezone);
+  cachedZone = resolvedTz.zone;
 
-  return {
+  cachedConfig = {
     name,
     shortName,
     tagline,
     locale,
-    timezone,
+    timezone: resolvedTz.name,
     theme: {
       primary: pickHexColor(mergedTheme.primary, "#f59e0b"),
       secondary: pickHexColor(mergedTheme.secondary, "#d97706"),
@@ -102,8 +111,19 @@ function getBrandConfig() {
       baseContent: pickHexColor(mergedTheme.baseContent, "#fdfbf7"),
     },
   };
+  return cachedConfig;
+}
+
+function getBrandTimezone() {
+  if (cachedZone) return cachedZone;
+  const cfg = getBrandConfig();
+  if (!cachedZone && typeof Timezone === "function") {
+    cachedZone = new Timezone(cfg.timezone);
+  }
+  return cachedZone;
 }
 
 module.exports = {
   getBrandConfig,
+  getBrandTimezone,
 };

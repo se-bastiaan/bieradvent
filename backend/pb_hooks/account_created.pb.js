@@ -9,13 +9,12 @@ onRecordCreateRequest((e) => {
   const email = e.record.email();
   if (!email) return null;
 
-  const { getBrandConfig } = require(`${__hooks}/brand_config.js`);
+  const { getBrandConfig, getBrandTimezone } = require(`${__hooks}/brand_config.js`);
   const { getEmailMessages } = require(`${__hooks}/email_i18n.js`);
   const { escapeHtml, resolveLogoUrl, renderEmailLayout } = require(`${__hooks}/email_layout.js`);
   const brand = getBrandConfig();
   const msg = getEmailMessages(brand.locale).welcome;
-  const zone = new Timezone(brand.timezone);
-  const year = new DateTime().time().in(zone).year();
+  const year = new DateTime().time().in(getBrandTimezone()).year();
   const fullName = String(e.record.getString("name") || "").trim();
   const rawName = fullName ? fullName.split(/\s+/)[0] : msg.defaultName;
   const escapedName = escapeHtml(rawName);

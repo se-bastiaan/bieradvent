@@ -11,13 +11,6 @@ export function nowZonedDateTime(timeZone = APP_TIMEZONE): Temporal.ZonedDateTim
 }
 
 /**
- * Returns today's calendar date in the application timezone.
- */
-export function nowPlainDate(timeZone = APP_TIMEZONE): Temporal.PlainDate {
-  return Temporal.Now.plainDateISO(timeZone);
-}
-
-/**
  * Converts a calendar date "YYYY-MM-DD" to a midnight ISO8601 string with offset in the application timezone.
  */
 export function plainDateToUnlockIso(dateStr: string, timeZone = APP_TIMEZONE): string {
