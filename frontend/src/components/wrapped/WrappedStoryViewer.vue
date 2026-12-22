@@ -14,7 +14,7 @@
               ? 'bg-amber-500/60'
               : 'bg-base-content/20'
         "
-        :aria-label="`Ga naar kaart ${idx + 1}`"
+        :aria-label="t('wrapped.viewer.goToSlideAria', { n: idx + 1 })"
         @click="goToSlide(idx)"
       ></button>
     </div>
@@ -132,7 +132,7 @@
                   class="btn btn-primary btn-md rounded-2xl font-black text-neutral-950 px-6 shadow-xl shadow-amber-500/25"
                   @click="nextSlide"
                 >
-                  Start jouw Wrapped
+                  {{ t('wrapped.viewer.startCta') }}
                   <ChevronRightIcon class="w-5 h-5" />
                 </button>
               </div>
@@ -222,11 +222,11 @@
           type="button"
           :disabled="currentSlide === 0"
           class="btn btn-sm btn-ghost rounded-xl text-base-content/80 hover:text-white disabled:opacity-30"
-          aria-label="Vorige kaart"
+          :aria-label="t('wrapped.viewer.prevSlideAria')"
           @click="prevSlide"
         >
           <ChevronLeftIcon class="w-5 h-5 mr-1" />
-          Vorige
+          {{ t('wrapped.viewer.prev') }}
         </button>
 
         <div class="hidden sm:flex items-center gap-1">
@@ -242,10 +242,10 @@
           v-if="currentSlide < visibleSlides.length - 1"
           type="button"
           class="btn btn-sm btn-primary rounded-xl font-black text-neutral-950 px-4"
-          aria-label="Volgende kaart"
+          :aria-label="t('wrapped.viewer.nextSlideAria')"
           @click="nextSlide"
         >
-          Volgende
+          {{ t('wrapped.viewer.next') }}
           <ChevronRightIcon class="w-5 h-5 ml-1" />
         </button>
         <router-link
@@ -253,7 +253,7 @@
           to="/"
           class="btn btn-sm btn-warning rounded-xl font-black text-neutral-950 px-4"
         >
-          Kalender
+          {{ t('wrapped.calendar') }}
           <ChevronRightIcon class="w-4 h-4 ml-1" />
         </router-link>
       </div>
@@ -263,6 +263,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { WrappedStats } from '@/types';
 import { buildWrappedStoryCopy } from '@/services/wrappedStory';
 import { brandConfig } from '@/services/brand';
@@ -317,12 +318,14 @@ interface SlideMeta {
   confetti?: boolean;
 }
 
-const CHAPTER_META: Record<ChapterKey, { label: string; dotClass: string }> = {
-  taste: { label: 'Hoofdstuk 1 · Jouw Smaak', dotClass: 'bg-amber-400' },
-  journey: { label: 'Hoofdstuk 2 · Jouw Reis', dotClass: 'bg-emerald-400' },
-  group: { label: 'Hoofdstuk 3 · Jij & De Groep', dotClass: 'bg-indigo-400' },
-  summary: { label: 'Finale · Samenvatting', dotClass: 'bg-warning' },
-};
+const { t } = useI18n();
+
+const CHAPTER_META = computed<Record<ChapterKey, { label: string; dotClass: string }>>(() => ({
+  taste: { label: t('wrapped.viewer.chapters.taste'), dotClass: 'bg-amber-400' },
+  journey: { label: t('wrapped.viewer.chapters.journey'), dotClass: 'bg-emerald-400' },
+  group: { label: t('wrapped.viewer.chapters.group'), dotClass: 'bg-indigo-400' },
+  summary: { label: t('wrapped.viewer.chapters.summary'), dotClass: 'bg-warning' },
+}));
 
 const TONE_GLOW: Record<BubbleTone, { top: string; bottom: string }> = {
   amber: { top: 'bg-amber-500/15', bottom: 'bg-amber-700/15' },
@@ -494,7 +497,7 @@ watch(
 const activeSlide = computed<SlideId>(() => visibleSlides.value[currentSlide.value] ?? 'intro');
 const slideMeta = computed(() => SLIDE_META[activeSlide.value]);
 const activeChapter = computed(() =>
-  slideMeta.value.chapter ? CHAPTER_META[slideMeta.value.chapter] : null,
+  slideMeta.value.chapter ? CHAPTER_META.value[slideMeta.value.chapter] : null,
 );
 
 const chapterOpener = computed(() => {

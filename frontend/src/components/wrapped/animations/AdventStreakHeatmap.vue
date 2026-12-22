@@ -29,22 +29,25 @@
     >
       <span class="inline-flex items-center gap-1.5">
         <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>
-        Langste streak
+        {{ t('wrapped.heatmap.longestStreak') }}
       </span>
       <span class="inline-flex items-center gap-1.5">
         <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/70"></span>
-        Op tijd
+        {{ t('wrapped.heatmap.onTime') }}
       </span>
       <span class="inline-flex items-center gap-1.5">
         <span class="w-2.5 h-2.5 rounded-sm bg-base-300 border border-amber-500/30"></span>
-        Later geproefd
+        {{ t('wrapped.heatmap.tastedLater') }}
       </span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import type { AdventDayTile } from '@/types';
+
+const { t } = useI18n();
 
 defineProps<{
   days: AdventDayTile[];
@@ -67,13 +70,15 @@ function tileClass(tile: AdventDayTile): string {
 }
 
 function tileTitle(tile: AdventDayTile): string {
-  const countSuffix =
-    tile.beerCount > 1 ? ` (${tile.onTimeCount}/${tile.beerCount} bieren op tijd)` : '';
-  if (tile.inLongestStreak) return `Dag ${tile.day}${countSuffix}: op tijd (langste streak)`;
-  if (tile.status === 'on-time') return `Dag ${tile.day}${countSuffix}: op de adventdag geproefd`;
-  if (tile.status === 'partial') return `Dag ${tile.day}${countSuffix}: deels op tijd geproefd`;
-  if (tile.status === 'late') return `Dag ${tile.day}: later geproefd`;
-  return `Dag ${tile.day}: niet beoordeeld`;
+  const suffix =
+    tile.beerCount > 1
+      ? t('wrapped.heatmap.countSuffix', { onTime: tile.onTimeCount, total: tile.beerCount })
+      : '';
+  if (tile.inLongestStreak) return t('wrapped.heatmap.titleStreak', { day: tile.day, suffix });
+  if (tile.status === 'on-time') return t('wrapped.heatmap.titleOnTime', { day: tile.day, suffix });
+  if (tile.status === 'partial') return t('wrapped.heatmap.titlePartial', { day: tile.day, suffix });
+  if (tile.status === 'late') return t('wrapped.heatmap.titleLate', { day: tile.day });
+  return t('wrapped.heatmap.titleUnrated', { day: tile.day });
 }
 </script>
 

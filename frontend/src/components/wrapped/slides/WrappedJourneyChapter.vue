@@ -7,7 +7,7 @@
         {{ storyCopy.streak.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
-        Bieren geproefd op de dag dat het deurtje open ging.
+        {{ t('wrapped.journey.streakSubtitle') }}
       </p>
     </div>
 
@@ -16,7 +16,9 @@
       class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 text-neutral-950 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-3 story-step-2"
     >
       <BrandMascot pose="thumbs-up" class="w-16 h-16 mx-auto" />
-      <h4 class="font-display text-2xl font-black tracking-tight uppercase">Ware Adventist</h4>
+      <h4 class="font-display text-2xl font-black tracking-tight uppercase">
+        {{ t('wrapped.journey.wareAdventistTitle') }}
+      </h4>
       <p class="text-sm font-bold leading-relaxed">
         {{ storyCopy.streak.reaction }}
       </p>
@@ -27,12 +29,19 @@
         <span
           class="badge badge-lg bg-base-200 border border-emerald-500/35 text-emerald-300 font-black px-3.5 py-3"
         >
-          {{ stats.sameDayCount }}/{{ stats.totalBeers }} op tijd ({{ onTimePercentage }}%)
+          {{
+            t('wrapped.journey.onTimeBadge', {
+              count: stats.sameDayCount,
+              total: stats.totalBeers,
+              percent: onTimePercentage,
+            })
+          }}
         </span>
         <span
           class="badge badge-lg bg-base-200 border border-orange-500/35 text-orange-300 font-black px-3.5 py-3"
         >
-          🔥 <AnimatedNumber :value="stats.longestSameDayStreak" /> dg streak
+          🔥 <AnimatedNumber :value="stats.longestSameDayStreak" />
+          {{ ' ' + t('wrapped.journey.dayStreakSuffix') }}
         </span>
       </div>
 
@@ -98,7 +107,7 @@
             {{ day.formattedDate }}
           </span>
           <span class="badge badge-warning badge-sm font-black text-neutral-950">
-            {{ day.count }} bieren
+            {{ t('wrapped.journey.beersBadge', { count: day.count }) }}
           </span>
         </div>
         <p class="text-[11px] text-base-content/70 leading-snug">
@@ -132,7 +141,7 @@
           {{ stats.earliestBeer.formattedTime }}
         </span>
         <span class="text-xs text-base-content/65 font-semibold block">
-          op {{ stats.earliestBeer.formattedDate }}
+          {{ t('wrapped.journey.onDate', { date: stats.earliestBeer.formattedDate }) }}
         </span>
       </div>
     </div>
@@ -171,10 +180,14 @@
         {{ storyCopy.punctuality.headline }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/75">
-        Gemiddeld
+        {{ t('wrapped.journey.avgPrefix') }}
         <strong class="text-warning font-black">{{ stats.punctuality.formattedDuration }}</strong>
-        {{ stats.punctuality.classification === 'early' ? 'eerder' : 'later' }}
-        dan de andere proevers.
+        {{
+          stats.punctuality.classification === 'early'
+            ? t('wrapped.journey.earlier')
+            : t('wrapped.journey.later')
+        }}
+        {{ t('wrapped.journey.thanOtherTasters') }}
       </p>
     </div>
 
@@ -183,9 +196,9 @@
       class="bg-base-200/80 rounded-2xl p-4 border border-base-content/10 space-y-3 story-step-2"
     >
       <div class="flex items-center justify-between text-[11px] font-bold">
-        <span class="text-emerald-400">Eerder</span>
-        <span class="text-base-content/50">De groep</span>
-        <span class="text-sky-400">Later</span>
+        <span class="text-emerald-400">{{ t('wrapped.journey.trackEarlier') }}</span>
+        <span class="text-base-content/50">{{ t('wrapped.journey.trackGroup') }}</span>
+        <span class="text-sky-400">{{ t('wrapped.journey.trackLater') }}</span>
       </div>
       <div class="relative h-2.5 rounded-full bg-base-300">
         <div
@@ -199,7 +212,7 @@
               : 'bg-sky-400 text-neutral-950 left-[78%]'
           "
         >
-          Jij
+          {{ t('wrapped.journey.trackYou') }}
         </div>
       </div>
     </div>
@@ -211,14 +224,18 @@
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
         <span class="text-[10px] font-black uppercase text-emerald-400 block">
-          🚀 Je beste timing
+          {{ t('wrapped.journey.bestTiming') }}
         </span>
         <h5 class="font-bold text-white truncate mt-1">
           {{ stats.punctuality.fastest.beer.name }}
         </h5>
         <p class="text-base-content/60 text-[11px]">
           {{ stats.punctuality.fastest.formattedDuration }}
-          {{ stats.punctuality.fastest.diffMs < 0 ? 'eerder' : 'later' }}
+          {{
+            stats.punctuality.fastest.diffMs < 0
+              ? t('wrapped.journey.earlier')
+              : t('wrapped.journey.later')
+          }}
         </p>
       </router-link>
 
@@ -228,14 +245,18 @@
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
         <span class="text-[10px] font-black uppercase text-amber-400 block">
-          ⏳ Je grootste vertraging
+          {{ t('wrapped.journey.biggestDelay') }}
         </span>
         <h5 class="font-bold text-white truncate mt-1">
           {{ stats.punctuality.slowest.beer.name }}
         </h5>
         <p class="text-base-content/60 text-[11px]">
           {{ stats.punctuality.slowest.formattedDuration }}
-          {{ stats.punctuality.slowest.diffMs < 0 ? 'eerder' : 'later' }}
+          {{
+            stats.punctuality.slowest.diffMs < 0
+              ? t('wrapped.journey.earlier')
+              : t('wrapped.journey.later')
+          }}
         </p>
       </router-link>
     </div>
@@ -244,6 +265,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { WrappedStats } from '@/types';
 import type { WrappedStoryCopy } from '@/services/wrappedStory';
 import { ChevronRightIcon } from '@heroicons/vue/24/outline';
@@ -255,6 +277,8 @@ import AdventStreakHeatmap from '../animations/AdventStreakHeatmap.vue';
 import BeerCapPopIcon from '../animations/BeerCapPopIcon.vue';
 import BeerClockIcon from '../animations/BeerClockIcon.vue';
 import AnimatedSpeedIcon from '../animations/AnimatedSpeedIcon.vue';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   slide: string;

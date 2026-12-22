@@ -35,20 +35,26 @@ import {
 } from '@/services/dates';
 import { convertEbcToHex } from '@/services/ebcColor';
 import { brandConfig } from '@/services/brand';
+import { getIntlLocale, t } from '@/i18n';
 
 /**
- * Format numeric score with Dutch comma separator (e.g. 8.7 -> "8,7").
+ * Format numeric score using the active locale's decimal separator (e.g. nl-NL: 8.7 -> "8,7").
  */
 export function formatScore(score: number, decimals: number = 1): string {
-  if (isNaN(score) || !isFinite(score)) return '0,0';
-  return Number(score).toLocaleString('nl-NL', {
+  if (isNaN(score) || !isFinite(score)) {
+    return (0).toLocaleString(getIntlLocale(), {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+  }
+  return Number(score).toLocaleString(getIntlLocale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
 }
 
 /**
- * Format millisecond duration into natural Dutch phrasing:
+ * Format millisecond duration into natural localized phrasing:
  * e.g. "1 dag en 3 uur", "8 uur", "45 minuten", "1 minuut".
  */
 export function formatDurationDutch(ms: number): string {
@@ -59,33 +65,36 @@ export function formatDurationDutch(ms: number): string {
   const days = Math.floor(totalHours / 24);
   const remainingHours = totalHours % 24;
 
+  const fmtDays = (n: number) =>
+    n === 1 ? t('wrapped.duration.oneDay') : t('wrapped.duration.manyDays', { n });
+  const fmtHours = (n: number) =>
+    n === 1 ? t('wrapped.duration.oneHour') : t('wrapped.duration.manyHours', { n });
+  const fmtMinutes = (n: number) =>
+    n === 1 ? t('wrapped.duration.oneMinute') : t('wrapped.duration.manyMinutes', { n });
+
   if (days >= 1) {
     if (remainingHours === 0) {
-      return days === 1 ? '1 dag' : `${days} dagen`;
+      return fmtDays(days);
     }
-    const dayStr = days === 1 ? '1 dag' : `${days} dagen`;
-    const hourStr = remainingHours === 1 ? '1 uur' : `${remainingHours} uur`;
-    return `${dayStr} en ${hourStr}`;
+    return t('wrapped.duration.and', { a: fmtDays(days), b: fmtHours(remainingHours) });
   }
 
   if (totalHours >= 1) {
     if (remainingMinutes === 0) {
-      return totalHours === 1 ? '1 uur' : `${totalHours} uur`;
+      return fmtHours(totalHours);
     }
     // Only add minutes if under 6 hours for cleaner display
     if (totalHours <= 5) {
-      const hourStr = totalHours === 1 ? '1 uur' : `${totalHours} uur`;
-      const minStr = remainingMinutes === 1 ? '1 minuut' : `${remainingMinutes} minuten`;
-      return `${hourStr} en ${minStr}`;
+      return t('wrapped.duration.and', { a: fmtHours(totalHours), b: fmtMinutes(remainingMinutes) });
     }
-    return totalHours === 1 ? '1 uur' : `${totalHours} uur`;
+    return fmtHours(totalHours);
   }
 
   if (totalMinutes <= 1) {
-    return '1 minuut';
+    return t('wrapped.duration.oneMinute');
   }
 
-  return `${totalMinutes} minuten`;
+  return fmtMinutes(totalMinutes);
 }
 
 /**
@@ -294,97 +303,32 @@ export function calculateSoulColour(
     Math.max(5, Math.min(95, Math.pow(clampedForScale / 120, 0.65) * 100)),
   );
 
-  const SOUL_COLOUR_TIERS: Array<[number, string, string, string]> = [
-    [
-      4,
-      'Parelend Bleek',
-      'Ultralicht & Fris',
-      'Een vederlichte bierziel: kraakhelder, subtiel en zo verfrissend als een eerste zomerse bries.',
-    ],
-    [
-      6,
-      'Helder Strogeel',
-      'Licht & Knisperend',
-      'Jouw bierziel is puur en knisperend — jij straalt het meest bij lichte bieren waar de zon doorheen schijnt.',
-    ],
-    [
-      8,
-      'Zomers Lichtblond',
-      'Zonnig & Speels',
-      'Een zonnige, lichtvoetige bierziel: speels, dorstlessend en altijd in voor een fris glas.',
-    ],
-    [
-      12,
-      'Zonnig Goudblond',
-      'Blond & Sprankelend',
-      'Jouw bierziel heeft een klassieke gouden glans: toegankelijke toppers en levendige hoppen laten je stralen.',
-    ],
-    [
-      20,
-      'Stralend Zonnegoud',
-      'Fris & Fruitig',
-      'Een levendige, aromatische bierziel: precies de sweet spot waar fris fruit en volle smaak samenkomen.',
-    ],
-    [
-      25,
-      'Warm Honinggoud',
-      'Vol & Fruitig',
-      'Jouw bierziel gloeit warm goud — altijd op zoek naar de perfecte balans tussen zacht fruit en rijke smaak.',
-    ],
-    [
-      30,
-      'Koperen Amber',
-      'Amber & Kruidig',
-      'Een warme bierziel vol karakter: karamel en gloed, precies op de grens tussen soepel en stevig.',
-    ],
-    [
-      35,
-      'Vurig Koperrood',
-      'Warm & Moutig',
-      'Jouw bierziel heeft pit en vuur: diepe kopertinten, kruidige warmte en bieren met een eigen wil.',
-    ],
-    [
-      40,
-      'Geroosterd Hazelnootbruin',
-      'Zacht & Karamel',
-      'Een aardse, warme bierziel: geroosterde mout, zachte karamel en een ronde body zijn helemaal jouw thuis.',
-    ],
-    [
-      50,
-      'Gloeiend Robijnrood',
-      'Rijk & Robijn',
-      'Jouw bierziel kleurt diep robijn — vol body, rijp donker fruit en een karakter waar je niet omheen kunt.',
-    ],
-    [
-      60,
-      'Diep Kastanjebruin',
-      'Vol & Verwarmend',
-      'Een rustige, doorgewinterde bierziel: toffee, gedroogd fruit en een lange afdronk waar je echt voor gaat zitten.',
-    ],
-    [
-      119,
-      'Gebrand Espresso',
-      'Donker & Geroosterd',
-      'Jouw bierziel neigt naar het donkere spectrum: cacao, espresso en fluweelzachte diepte maken jou het gelukkigst.',
-    ],
-    [
-      Infinity,
-      'Fluwelen Nachtzwart',
-      'Pikzwart & Intens',
-      'Een mysterieuze, intense bierziel — ondoorgrondelijk donker en helemaal thuis bij zware stouts en grote klassiekers.',
-    ],
+  const SOUL_COLOUR_TIERS: Array<[number, string]> = [
+    [4, '4'],
+    [6, '6'],
+    [8, '8'],
+    [12, '12'],
+    [20, '20'],
+    [25, '25'],
+    [30, '30'],
+    [35, '35'],
+    [40, '40'],
+    [50, '50'],
+    [60, '60'],
+    [119, '119'],
+    [Infinity, 'max'],
   ];
 
-  const [, colourName, vibeLabel, description] =
+  const [, tierKey] =
     SOUL_COLOUR_TIERS.find(([maxEbc]) => ebc <= maxEbc) ??
     SOUL_COLOUR_TIERS[SOUL_COLOUR_TIERS.length - 1];
 
   return {
     ebc,
     hex,
-    colourName,
-    vibeLabel,
-    description,
+    colourName: t(`wrapped.soulColours.${tierKey}.name`),
+    vibeLabel: t(`wrapped.soulColours.${tierKey}.vibe`),
+    description: t(`wrapped.soulColours.${tierKey}.desc`),
     spectrumPercent,
   };
 }
@@ -440,13 +384,13 @@ export function calculateBeerAge(
   let commentTrait: string | null = null;
   if (avgCommentLength >= 80) {
     commentOffset = 4;
-    commentTrait = 'Uitgebreide proefnotities';
+    commentTrait = t('wrapped.beerAge.traits.detailedNotes');
   } else if (avgCommentLength >= 40) {
     commentOffset = 2;
-    commentTrait = 'Aandachtige proever';
+    commentTrait = t('wrapped.beerAge.traits.attentiveTaster');
   } else if (avgCommentLength < 10) {
     commentOffset = -2;
-    commentTrait = 'Kort maar krachtig';
+    commentTrait = t('wrapped.beerAge.traits.shortAndSweet');
   }
 
   const rawAge = weightedAgeSum / totalWeight + commentOffset;
@@ -460,54 +404,38 @@ export function calculateBeerAge(
 
   const traits: string[] = [];
   if (dominantVibe === 'classic') {
-    traits.push('Houdt van klassiekers');
+    traits.push(t('wrapped.beerAge.traits.lovesClassics'));
   } else if (dominantVibe === 'modern') {
-    traits.push('Fan van modern craft');
+    traits.push(t('wrapped.beerAge.traits.modernCraftFan'));
   } else {
-    traits.push('Stijl-alleseter');
+    traits.push(t('wrapped.beerAge.traits.styleAllrounder'));
   }
 
   if (weightedAbv >= 8.5) {
-    traits.push('Liefhebber van zware bieren');
+    traits.push(t('wrapped.beerAge.traits.heavyBeerLover'));
   } else if (weightedAbv <= 6.2) {
-    traits.push('Frisse doordrinker');
+    traits.push(t('wrapped.beerAge.traits.crispDrinker'));
   } else if (highIbuRatio >= 0.4) {
-    traits.push('Houdt van hopbitter');
+    traits.push(t('wrapped.beerAge.traits.lovesHopBitter'));
   }
 
   if (commentTrait) {
     traits.push(commentTrait);
   }
 
-  const AGE_PERSONAS: Array<[number, string, string]> = [
-    [
-      29,
-      'Moderne Craft-Ontdekker',
-      'Fris, hoppig en vooruitstrevend: jouw smaak zit midden in de nieuwe generatie speciaalbier.',
-    ],
-    [
-      44,
-      'Evenwichtige Bierliefhebber',
-      'Je schakelt moeiteloos tussen moderne hopbommen en rijke, ambachtelijke klassiekers.',
-    ],
-    [
-      60,
-      'Doorgewinterde Genieter',
-      'Volle smaken, karakter en diepgang: jij waardeert bieren waar je echt even voor gaat zitten.',
-    ],
-    [
-      Infinity,
-      'Klassieke Kloosterkenner',
-      'De ziel van een echte traditiebewaker: zware, complexe en rijke bieren zijn helemaal jouw ding.',
-    ],
+  const AGE_PERSONAS: Array<[number, string]> = [
+    [29, '29'],
+    [44, '44'],
+    [60, '60'],
+    [Infinity, 'max'],
   ];
-  const [, personaTitle, personaDescription] =
+  const [, personaKey] =
     AGE_PERSONAS.find(([maxAge]) => age <= maxAge) ?? AGE_PERSONAS[AGE_PERSONAS.length - 1];
 
   return {
     age,
-    personaTitle,
-    personaDescription,
+    personaTitle: t(`wrapped.beerAge.personas.${personaKey}.title`),
+    personaDescription: t(`wrapped.beerAge.personas.${personaKey}.desc`),
     dominantVibe,
     weightedAbv,
     traits: traits.slice(0, 3),
@@ -552,19 +480,15 @@ export function calculateEarliestBeer(
   const formattedTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   const formattedDate = formatDate(earliest.review.created);
 
-  const EARLIEST_SLOTS: Array<[number, string, string]> = [
-    [
-      6,
-      'Nachtbraker 🌙',
-      'Direct na middernacht al aan het bier — kon je niet wachten tot morgen?',
-    ],
-    [12, 'Ochtendbiertje ☀️', 'Het is ergens ter wereld al vijf uur!'],
-    [15, 'Lunchbiertje 🥪', 'Waarom wachten tot de borrel als het middag is?'],
-    [17, 'Vroege borrel 🕓', 'Heerlijke vrijdagmiddagborrel-vibes!'],
-    [20, 'Keurig op borreltijd 🍻', 'Precies op het juiste moment opengetrokken.'],
-    [Infinity, 'Avondproever 🕯️', 'Jij bewaart je biertjes rustig voor de avond.'],
+  const EARLIEST_SLOTS: Array<[number, string]> = [
+    [6, 'night'],
+    [12, 'morning'],
+    [15, 'lunch'],
+    [17, 'earlyDrinks'],
+    [20, 'drinksTime'],
+    [Infinity, 'evening'],
   ];
-  const [, label, subtitle] =
+  const [, slotKey] =
     EARLIEST_SLOTS.find(([maxHour]) => hour < maxHour) ?? EARLIEST_SLOTS[EARLIEST_SLOTS.length - 1];
 
   return {
@@ -573,8 +497,8 @@ export function calculateEarliestBeer(
     formattedDate,
     hour,
     minute,
-    label,
-    subtitle,
+    label: t(`wrapped.earliestSlots.${slotKey}.label`),
+    subtitle: t(`wrapped.earliestSlots.${slotKey}.subtitle`),
   };
 }
 
@@ -693,7 +617,7 @@ export function calculateBeerBuddy(
       if (!candidatesByUser[otherReview.user]) {
         candidatesByUser[otherReview.user] = {
           userId: otherReview.user,
-          userName: otherReview.userName || 'Proever',
+          userName: otherReview.userName || t('wrapped.defaultTasterName'),
           shared: [],
         };
       } else if (!candidatesByUser[otherReview.user].userName && otherReview.userName) {
@@ -1281,29 +1205,51 @@ export function calculateWrappedStats(
 export function buildWrappedShareText(stats: WrappedStats, verdictText: string): string {
   const lines = [
     `🎄 ${brandConfig.shortName} Wrapped ${stats.year} 🍺`,
-    `📊 ${stats.reviewedBeers}/${stats.totalBeers} bieren · Gemiddelde score: ${formatScore(stats.averageScore)}`,
-    `🔥 ${stats.sameDayCount} op tijd · ${stats.longestSameDayStreak} dagen streak`,
+    t('wrapped.shareText.statsLine', {
+      reviewed: stats.reviewedBeers,
+      total: stats.totalBeers,
+      avg: formatScore(stats.averageScore),
+    }),
+    t('wrapped.shareText.streakLine', {
+      onTime: stats.sameDayCount,
+      streak: stats.longestSameDayStreak,
+    }),
   ];
 
   if (stats.topFive[0]) {
     const fav = stats.topFive[0];
-    lines.push(`🏆 #1 Bier: ${fav.beer.name} (${formatScore(fav.userScore)})`);
+    lines.push(
+      t('wrapped.shareText.topBeerLine', { name: fav.beer.name, score: formatScore(fav.userScore) }),
+    );
   }
   if (stats.soulColour) {
-    lines.push(`🎨 Zielkleur: ${stats.soulColour.colourName} (${stats.soulColour.ebc} EBC)`);
+    lines.push(
+      t('wrapped.shareText.soulColourLine', {
+        name: stats.soulColour.colourName,
+        ebc: stats.soulColour.ebc,
+      }),
+    );
   }
   if (stats.beerAge) {
-    lines.push(`🎂 Bierleeftijd: ${stats.beerAge.age} jaar (${stats.beerAge.personaTitle})`);
+    lines.push(
+      t('wrapped.shareText.beerAgeLine', {
+        age: stats.beerAge.age,
+        persona: stats.beerAge.personaTitle,
+      }),
+    );
   }
   if (stats.earliestBeer) {
-    lines.push(`⏰ Vroegste biertje: ${stats.earliestBeer.formattedTime}`);
+    lines.push(t('wrapped.shareText.earliestLine', { time: stats.earliestBeer.formattedTime }));
   }
   if (stats.dailyPace && stats.dailyPace.maxBeersInOneDay >= 2) {
-    lines.push(`🍻 Recorddag: ${stats.dailyPace.maxBeersInOneDay} bieren op één dag`);
+    lines.push(t('wrapped.shareText.peakDayLine', { count: stats.dailyPace.maxBeersInOneDay }));
   }
   if (stats.beerBuddy) {
     lines.push(
-      `🤝 Bierbuddy: ${stats.beerBuddy.userName} (${stats.beerBuddy.matchPercentage}% match)`,
+      t('wrapped.shareText.buddyLine', {
+        name: stats.beerBuddy.userName,
+        percent: stats.beerBuddy.matchPercentage,
+      }),
     );
   }
   lines.push(verdictText);

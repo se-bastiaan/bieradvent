@@ -2,6 +2,7 @@ import type { WrappedStats } from '@/types';
 import { formatScore } from './wrapped';
 import { getBeerImageUrl } from './pocketbase';
 import { brandConfig, resolveMascotAssetUrl } from './brand';
+import { t } from '@/i18n';
 
 export interface WrappedShareImageOptions {
   stats: WrappedStats;
@@ -273,7 +274,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
   ctx.fillStyle = '#fbbf24';
   ctx.font = `800 22px ${fonts.sans}`;
-  ctx.fillText('OFFICIËLE TERUGBLIK', padX, 128);
+  ctx.fillText(t('wrapped.poster.officialRecap'), padX, 128);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = `900 58px ${fonts.display}`;
@@ -281,7 +282,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
   ctx.fillStyle = '#d6d3d1';
   ctx.font = `600 24px ${fonts.sans}`;
-  ctx.fillText('Jouw persoonlijke bieravontuur in beeld', padX, 234);
+  ctx.fillText(t('wrapped.poster.subtitle'), padX, 234);
 
   // Framed Mascot Medallion (top-right)
   const medX = WIDTH - padX - 66;
@@ -316,14 +317,22 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   const tileH = 136;
 
   const kpis = [
-    { label: 'BEOORDEELD', value: `${stats.reviewedBeers}/${stats.totalBeers}`, color: '#fbbf24' },
     {
-      label: 'GEM. SCORE',
+      label: t('wrapped.poster.kpiRated'),
+      value: `${stats.reviewedBeers}/${stats.totalBeers}`,
+      color: '#fbbf24',
+    },
+    {
+      label: t('wrapped.poster.kpiAvg'),
       value: stats.hasReviews ? formatScore(stats.averageScore) : '—',
       color: '#f59e0b',
     },
-    { label: 'OP TIJD', value: `${stats.sameDayCount}`, color: '#34d399' },
-    { label: 'STREAK', value: `${stats.longestSameDayStreak} dg`, color: '#fb923c' },
+    { label: t('wrapped.poster.kpiOnTime'), value: `${stats.sameDayCount}`, color: '#34d399' },
+    {
+      label: t('wrapped.poster.kpiStreak'),
+      value: t('wrapped.summary.streakValue', { count: stats.longestSameDayStreak }),
+      color: '#fb923c',
+    },
   ];
 
   kpis.forEach((kpi, idx) => {
@@ -356,7 +365,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   }> = [];
   if (stats.soulColour) {
     highlights.push({
-      kicker: 'ZIELKLEUR',
+      kicker: t('wrapped.poster.kickerSoulColour'),
       title: stats.soulColour.colourName,
       sub: `${stats.soulColour.ebc} EBC · ${stats.soulColour.vibeLabel}`,
       accent: '#fbbf24',
@@ -365,38 +374,42 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
   }
   if (stats.beerAge) {
     highlights.push({
-      kicker: 'BIERLEEFTIJD',
-      title: `${stats.beerAge.age} bierjaar`,
+      kicker: t('wrapped.poster.kickerBeerAge'),
+      title: t('wrapped.summary.beerAgeValue', { age: stats.beerAge.age }),
       sub: stats.beerAge.personaTitle,
       accent: '#fbbf24',
     });
   }
   if (stats.tastingProfile.mostUsedTag) {
     highlights.push({
-      kicker: 'SMAAKPROFIEL',
+      kicker: t('wrapped.poster.kickerTastingProfile'),
       title: stats.tastingProfile.mostUsedTag.tag,
-      sub: `In ${stats.tastingProfile.mostUsedTag.percentage}% van je notities`,
+      sub: t('wrapped.poster.tastingProfileSub', {
+        percent: stats.tastingProfile.mostUsedTag.percentage,
+      }),
       accent: '#fb923c',
     });
   }
   if (stats.beerBuddy) {
     highlights.push({
-      kicker: 'BIERBUDDY',
+      kicker: t('wrapped.poster.kickerBeerBuddy'),
       title: `${stats.beerBuddy.userName.split(' ')[0]} · ${stats.beerBuddy.matchPercentage}%`,
-      sub: `${stats.beerBuddy.sharedBeersCount} bieren samen geproefd`,
+      sub: t('wrapped.poster.beerBuddySub', { count: stats.beerBuddy.sharedBeersCount }),
       accent: '#818cf8',
     });
   }
   if (stats.communityFavorite) {
     highlights.push({
-      kicker: 'PUBLIEKSFAVORIET',
+      kicker: t('wrapped.poster.kickerCrowdFav'),
       title: stats.communityFavorite.beer.name,
-      sub: `Groepsscore: ${formatScore(stats.communityFavorite.averageScore)}`,
+      sub: t('wrapped.poster.crowdFavSub', {
+        score: formatScore(stats.communityFavorite.averageScore),
+      }),
       accent: '#34d399',
     });
   } else if (stats.earliestBeer) {
     highlights.push({
-      kicker: 'VROEGSTE BIERTJE',
+      kicker: t('wrapped.poster.kickerEarliest'),
       title: stats.earliestBeer.formattedTime,
       sub: stats.earliestBeer.beer.name,
       accent: '#f59e0b',
@@ -455,7 +468,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
 
     ctx.fillStyle = '#fbbf24';
     ctx.font = `800 19px ${fonts.sans}`;
-    ctx.fillText('JOUW #1 FAVORIETE BIER', textStartX, topCardY + 52);
+    ctx.fillText(t('wrapped.poster.kickerTopBeer'), textStartX, topCardY + 52);
 
     // #1 Beer name: adaptive 1-2 lines, never truncated
     const titleLayout = layoutWrappedText(
@@ -662,7 +675,7 @@ export async function generateWrappedShareImage(options: WrappedShareImageOption
       if (blob) {
         resolve(blob);
       } else {
-        reject(new Error('Kon Wrapped-afbeelding niet genereren.'));
+        reject(new Error(t('wrapped.poster.generateError')));
       }
     }, 'image/png');
   });

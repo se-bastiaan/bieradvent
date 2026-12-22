@@ -13,7 +13,7 @@
       </div>
       <div class="space-y-1.5">
         <span class="loading loading-dots loading-md text-warning"></span>
-        <p class="text-sm font-bold text-base-content/80">Jouw Wrapped wordt samengesteld…</p>
+        <p class="text-sm font-bold text-base-content/80">{{ t('wrapped.loading') }}</p>
       </div>
     </div>
 
@@ -22,7 +22,7 @@
       v-else-if="loadError"
       class="card glass-panel border border-error/30 shadow-2xl p-8 text-center space-y-4"
     >
-      <h2 class="text-base font-black text-white">Kon Wrapped niet laden</h2>
+      <h2 class="text-base font-black text-white">{{ t('wrapped.loadErrorTitle') }}</h2>
       <p class="text-sm text-base-content/70">{{ loadError }}</p>
       <div>
         <button
@@ -30,7 +30,7 @@
           class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 px-5"
           @click="loadWrappedData"
         >
-          Opnieuw proberen
+          {{ t('common.retry') }}
         </button>
       </div>
     </div>
@@ -54,14 +54,14 @@
           class="btn btn-ghost btn-xs sm:btn-sm gap-1.5 text-base-content/70 hover:text-white rounded-xl"
         >
           <ArrowLeftIcon class="w-4 h-4" />
-          <span class="hidden min-[380px]:inline">Kalender</span>
+          <span class="hidden min-[380px]:inline">{{ t('wrapped.calendar') }}</span>
         </router-link>
 
         <button
           type="button"
           class="btn btn-ghost btn-xs sm:btn-sm btn-circle text-warning hover:bg-warning/10"
-          title="Confetti!"
-          aria-label="Vuur confetti af"
+          :title="t('wrapped.confettiTitle')"
+          :aria-label="t('wrapped.confettiAria')"
           @click="triggerConfetti"
         >
           🎉
@@ -86,6 +86,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
@@ -98,6 +99,7 @@ import BrandMascot from '@/components/BrandMascot.vue';
 import WrappedLockedState from '@/components/wrapped/WrappedLockedState.vue';
 import WrappedStoryViewer from '@/components/wrapped/WrappedStoryViewer.vue';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -166,18 +168,18 @@ const wrappedStats = computed(() => {
 const verdictText = computed(() => {
   const stats = wrappedStats.value;
   if (stats.isWareAdventist) {
-    return `👑 Ware Adventist: ${stats.totalBeers}/${stats.totalBeers} bieren op tijd geproefd!`;
+    return t('wrapped.verdict.wareAdventist', { total: stats.totalBeers });
   }
   if (stats.punctuality.classification === 'early') {
-    return '🏎️ Jij was officieel een vroege Adventist 🦔🍺';
+    return t('wrapped.verdict.early');
   }
   if (stats.generosity.classification === 'generous') {
-    return '❤️ Een gulle levensgenieter met oog voor smaak!';
+    return t('wrapped.verdict.generous');
   }
   if (stats.generosity.classification === 'critical') {
-    return '🧐 Een kritische bierconnaisseur met hoge standaarden!';
+    return t('wrapped.verdict.critical');
   }
-  return '⚖️ Een evenwichtige proever in perfecte harmonie met de box!';
+  return t('wrapped.verdict.balanced');
 });
 
 function triggerConfetti() {
@@ -203,9 +205,9 @@ async function copyTextSummary() {
 
   try {
     await navigator.clipboard.writeText(text);
-    setTransientFeedback('Tekst gekopieerd! 🎉');
+    setTransientFeedback(t('wrapped.feedback.copied'));
   } catch {
-    setTransientFeedback('Kopiëren mislukt');
+    setTransientFeedback(t('wrapped.feedback.copyFailed'));
   }
 }
 
@@ -273,7 +275,7 @@ async function shareImage() {
       try {
         // Share image file only so Instagram & WhatsApp stay visible in mobile share sheets
         await navigator.share({ files: [asset.file] });
-        setTransientFeedback('Gedeeld! 🎉');
+        setTransientFeedback(t('wrapped.feedback.shared'));
         return;
       } catch (err: unknown) {
         if (err instanceof DOMException && err.name === 'AbortError') {
@@ -283,7 +285,7 @@ async function shareImage() {
     }
 
     asset.downloadBlob(asset.blob, asset.filename);
-    setTransientFeedback('Afbeelding opgeslagen! 🎉');
+    setTransientFeedback(t('wrapped.feedback.saved'));
   } catch {
     await copyTextSummary();
   } finally {
@@ -312,7 +314,7 @@ async function loadWrappedData() {
       loadError.value = beersStore.error || reviewsStore.error;
     }
   } catch (err: unknown) {
-    loadError.value = err instanceof Error ? err.message : 'Kon de Wrapped-gegevens niet ophalen.';
+    loadError.value = err instanceof Error ? err.message : t('wrapped.loadErrorFallback');
   } finally {
     isLoading.value = false;
   }

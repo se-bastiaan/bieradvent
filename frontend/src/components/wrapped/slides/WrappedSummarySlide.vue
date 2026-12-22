@@ -5,7 +5,7 @@
         {{ brandConfig.shortName }} Wrapped {{ stats.year }}
       </h3>
       <p class="text-xs sm:text-sm text-base-content/70">
-        Deel jouw officiële terugblik met de rest van de groep!
+        {{ t('wrapped.summary.subtitle') }}
       </p>
     </div>
 
@@ -16,7 +16,7 @@
       <div class="flex items-center justify-between border-b border-amber-500/20 pb-3.5">
         <div>
           <span class="text-[10px] font-black uppercase tracking-wider text-warning">
-            Officiële terugblik
+            {{ t('wrapped.summary.officialRecap') }}
           </span>
           <h4 class="font-display text-lg sm:text-xl font-black text-white">
             {{ firstName }}
@@ -43,7 +43,9 @@
           >
             {{ stats.reviewedBeers }}/{{ stats.totalBeers }}
           </span>
-          <span class="text-[9px] uppercase font-bold text-base-content/60">Bieren</span>
+          <span class="text-[9px] uppercase font-bold text-base-content/60">{{
+            t('wrapped.summary.kpiBeers')
+          }}</span>
         </div>
         <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
           <span
@@ -51,7 +53,9 @@
           >
             {{ stats.hasReviews ? formatScore(stats.averageScore) : '—' }}
           </span>
-          <span class="text-[9px] uppercase font-bold text-base-content/60">Gem.</span>
+          <span class="text-[9px] uppercase font-bold text-base-content/60">{{
+            t('wrapped.summary.kpiAvg')
+          }}</span>
         </div>
         <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
           <span
@@ -59,15 +63,19 @@
           >
             {{ stats.sameDayCount }}
           </span>
-          <span class="text-[9px] uppercase font-bold text-base-content/60">Op tijd</span>
+          <span class="text-[9px] uppercase font-bold text-base-content/60">{{
+            t('wrapped.summary.kpiOnTime')
+          }}</span>
         </div>
         <div class="bg-base-200/80 rounded-xl py-2 px-1 border border-base-content/10">
           <span
             class="text-sm sm:text-base font-black tabular-nums text-orange-400 block leading-tight"
           >
-            {{ stats.longestSameDayStreak }} dg
+            {{ t('wrapped.summary.streakValue', { count: stats.longestSameDayStreak }) }}
           </span>
-          <span class="text-[9px] uppercase font-bold text-base-content/60">Streak</span>
+          <span class="text-[9px] uppercase font-bold text-base-content/60">{{
+            t('wrapped.summary.kpiStreak')
+          }}</span>
         </div>
       </div>
 
@@ -83,7 +91,7 @@
               class="inline-flex items-center gap-1 text-[10px] uppercase text-warning font-black"
             >
               <AnimatedCrownIcon />
-              Jouw #1 Bier
+              {{ t('wrapped.summary.yourNumber1') }}
             </span>
             <span class="text-sm font-black text-white truncate block">
               {{ stats.topFive[0].beer.name }}
@@ -103,7 +111,9 @@
             v-if="stats.soulColour"
             class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
           >
-            <span class="text-[10px] uppercase text-base-content/60 block">Zielkleur</span>
+            <span class="text-[10px] uppercase text-base-content/60 block">{{
+              t('wrapped.summary.soulColour')
+            }}</span>
             <span class="font-black text-white inline-flex items-center gap-1.5 max-w-full">
               <span
                 class="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"
@@ -117,8 +127,12 @@
             v-if="stats.beerAge"
             class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
           >
-            <span class="text-[10px] uppercase text-base-content/60 block">Bierleeftijd</span>
-            <span class="font-black text-white"> {{ stats.beerAge.age }} bierjaar </span>
+            <span class="text-[10px] uppercase text-base-content/60 block">{{
+              t('wrapped.summary.beerAge')
+            }}</span>
+            <span class="font-black text-white">
+              {{ t('wrapped.summary.beerAgeValue', { age: stats.beerAge.age }) }}
+            </span>
           </div>
 
           <div
@@ -126,7 +140,9 @@
             class="bg-base-200/70 rounded-xl px-3 py-2 border border-base-content/10"
             :class="stats.soulColour && stats.beerAge ? 'col-span-2' : ''"
           >
-            <span class="text-[10px] uppercase text-base-content/60 block">Bierbuddy</span>
+            <span class="text-[10px] uppercase text-base-content/60 block">{{
+              t('wrapped.summary.beerBuddy')
+            }}</span>
             <span class="font-black text-warning truncate block">
               {{ stats.beerBuddy.userName.split(' ')[0] }} ({{ stats.beerBuddy.matchPercentage }}%)
             </span>
@@ -150,7 +166,11 @@
       >
         <span v-if="isSharing" class="loading loading-spinner loading-xs mr-1"></span>
         <ShareIcon v-else class="w-4 h-4 mr-1.5" />
-        {{ isSharing ? 'Afbeelding maken…' : shareFeedback || 'Deel jouw Wrapped' }}
+        {{
+          isSharing
+            ? t('wrapped.summary.generatingImage')
+            : shareFeedback || t('wrapped.summary.shareCta')
+        }}
       </button>
 
       <button
@@ -159,7 +179,7 @@
         @click="emit('copy-text')"
       >
         <ClipboardDocumentIcon class="w-4 h-4 mr-1" />
-        Kopieer tekst
+        {{ t('wrapped.summary.copyText') }}
       </button>
 
       <button
@@ -168,7 +188,7 @@
         @click="emit('restart')"
       >
         <ArrowPathIcon class="w-4 h-4 mr-1" />
-        Opnieuw bekijken
+        {{ t('wrapped.summary.watchAgain') }}
       </button>
     </div>
   </div>
@@ -176,6 +196,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { WrappedStats } from '@/types';
 import { formatScore } from '@/services/wrapped';
 import { brandConfig } from '@/services/brand';
@@ -183,6 +204,8 @@ import { ShareIcon, ClipboardDocumentIcon, ArrowPathIcon } from '@heroicons/vue/
 import BrandMascot from '@/components/BrandMascot.vue';
 import WrappedBeerThumb from '../WrappedBeerThumb.vue';
 import AnimatedCrownIcon from '../animations/AnimatedCrownIcon.vue';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   stats: WrappedStats;

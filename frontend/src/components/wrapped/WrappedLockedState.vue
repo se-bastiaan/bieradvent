@@ -16,7 +16,7 @@
       <span
         class="badge badge-warning badge-outline font-black uppercase tracking-wider text-xs px-3 py-1"
       >
-        Binnenkort beschikbaar
+        {{ t('wrapped.locked.badge') }}
       </span>
       <h1 class="text-2xl sm:text-4xl font-black text-white">
         {{ brandConfig.shortName }} Wrapped {{ year }}
@@ -31,7 +31,7 @@
     >
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-base-content/80">Deurtjes geopend</span>
+          <span class="text-base-content/80">{{ t('wrapped.locked.doorsOpened') }}</span>
           <span class="text-primary">{{ unlockedCount }} / {{ totalBeers }}</span>
         </div>
         <progress
@@ -43,7 +43,7 @@
 
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-base-content/80">Bieren beoordeeld</span>
+          <span class="text-base-content/80">{{ t('wrapped.locked.beersRated') }}</span>
           <span
             :class="
               reviewedCount >= totalBeers && totalBeers > 0 ? 'text-success' : 'text-amber-300'
@@ -69,7 +69,7 @@
         class="btn btn-primary btn-sm sm:btn-md font-black text-neutral-950 rounded-xl px-6"
       >
         <ArrowLeftIcon class="w-4 h-4 mr-1" />
-        {{ allDoorsUnlocked ? 'Beoordeel je laatste bieren' : 'Terug naar kalender' }}
+        {{ allDoorsUnlocked ? t('wrapped.locked.ctaRateLast') : t('wrapped.locked.ctaBack') }}
       </router-link>
     </div>
   </div>
@@ -77,9 +77,12 @@
 
 <script setup lang="ts">
 import { computed, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 import BrandMascot from '@/components/BrandMascot.vue';
 import { brandConfig } from '@/services/brand';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   year: number;
@@ -120,9 +123,12 @@ const remainingReviews = computed(() => Math.max(0, props.totalBeers - props.rev
 
 const lockExplanation = computed(() => {
   if (allDoorsUnlocked.value && remainingReviews.value > 0) {
-    const beerWord = remainingReviews.value === 1 ? 'bier' : 'bieren';
-    return `Alle adventsdeurtjes zijn open! Beoordeel nog ${remainingReviews.value} ${beerWord} om jouw Wrapped te ontgrendelen (zo blijven de groepsscores eerlijk en geheim).`;
+    const beerWord =
+      remainingReviews.value === 1
+        ? t('wrapped.locked.beerSingular')
+        : t('wrapped.locked.beerPlural');
+    return t('wrapped.locked.explainRemaining', { count: remainingReviews.value, beerWord });
   }
-  return 'De Wrapped-terugblik ontgrendelt automatisch zodra alle adventsdeurtjes zijn geopend en je alle bieren hebt beoordeeld.';
+  return t('wrapped.locked.explainDefault');
 });
 </script>

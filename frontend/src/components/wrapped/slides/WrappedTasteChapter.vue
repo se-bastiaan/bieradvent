@@ -6,7 +6,7 @@
         {{ storyCopy.tasteOpener.badge }}
       </span>
       <p class="text-xs sm:text-sm text-base-content/70 font-semibold">
-        Jouw gemiddelde over {{ stats.reviewedBeers }} bieren
+        {{ t('wrapped.taste.averageOver', { count: stats.reviewedBeers }) }}
       </p>
     </div>
 
@@ -16,7 +16,9 @@
       >
         <AnimatedNumber :value="stats.averageScore" :decimals="1" />
       </span>
-      <span class="text-xs font-bold uppercase tracking-[0.2em] text-base-content/50"> op 10 </span>
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-base-content/50">
+        {{ t('wrapped.taste.outOf10') }}
+      </span>
     </div>
 
     <div class="space-y-2.5 story-step-3">
@@ -69,7 +71,7 @@
               class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-300"
             >
               <AnimatedCrownIcon />
-              Jouw absolute nummer 1
+              {{ t('wrapped.taste.absoluteNumber1') }}
             </span>
             <h4 class="font-black text-base sm:text-lg text-white truncate">
               {{ stats.topFive[0].beer.name }}
@@ -180,13 +182,13 @@
         <span
           class="badge badge-error badge-lg font-black text-white text-base px-4 py-2 shadow-lg"
         >
-          Jouw score: {{ formatScore(stats.lowestRated.userScore) }} / 10
+          {{ t('wrapped.taste.yourScore', { score: formatScore(stats.lowestRated.userScore) }) }}
         </span>
         <span
           v-if="stats.lowestRated.communityScore > 0"
           class="badge badge-neutral badge-lg border border-base-content/15 text-stone-200 font-bold"
         >
-          Groep: {{ formatScore(stats.lowestRated.communityScore) }}
+          {{ t('wrapped.taste.groupScore', { score: formatScore(stats.lowestRated.communityScore) }) }}
         </span>
       </div>
     </router-link>
@@ -240,7 +242,9 @@
       >
         <div class="flex justify-between items-baseline text-[11px] font-bold">
           <span class="text-base-content/80">{{ item.tag }}</span>
-          <span class="text-amber-300 tabular-nums"> {{ item.count }} bieren </span>
+          <span class="text-amber-300 tabular-nums">
+            {{ t('wrapped.taste.beersCount', { count: item.count }) }}
+          </span>
         </div>
         <div class="h-2 w-full rounded-full bg-base-300 overflow-hidden">
           <div
@@ -257,7 +261,7 @@
         class="bg-base-200/70 rounded-2xl px-4 py-3 border border-amber-500/20 flex items-center justify-between gap-2"
       >
         <span class="text-[10px] uppercase font-black tracking-wider text-base-content/60">
-          Gouden combi
+          {{ t('wrapped.taste.goldenCombo') }}
         </span>
         <span class="text-xs sm:text-sm font-black text-amber-300">
           {{ stats.tastingProfile.topCombination.tags[0] }} +
@@ -321,7 +325,9 @@
       class="bg-base-200/75 rounded-2xl p-4 border border-base-content/10 space-y-3 text-left story-step-3"
     >
       <div class="flex items-center justify-between text-xs">
-        <span class="text-base-content/60 font-semibold">Jouw zielkleur op de EBC-schaal</span>
+        <span class="text-base-content/60 font-semibold">{{
+          t('wrapped.taste.soulColourScale')
+        }}</span>
         <span class="badge badge-warning badge-sm font-black text-neutral-950">
           {{ stats.soulColour.vibeLabel }}
         </span>
@@ -341,9 +347,9 @@
           ></div>
         </div>
         <div class="grid grid-cols-3 text-[10px] font-bold text-base-content/55">
-          <span class="text-left">Bleek</span>
-          <span class="text-center">Koper</span>
-          <span class="text-right">Zwart</span>
+          <span class="text-left">{{ t('wrapped.taste.scalePale') }}</span>
+          <span class="text-center">{{ t('wrapped.taste.scaleCopper') }}</span>
+          <span class="text-right">{{ t('wrapped.taste.scaleBlack') }}</span>
         </div>
       </div>
     </div>
@@ -365,7 +371,7 @@
         <AnimatedNumber :value="stats.beerAge.age" />
       </span>
       <span class="text-xs font-black uppercase tracking-[0.25em] text-warning/90 block mt-1">
-        bierjaar
+        {{ t('wrapped.taste.beerYears') }}
       </span>
     </div>
 
@@ -395,7 +401,7 @@
       class="bg-base-200/75 rounded-2xl p-4 border border-base-content/10 space-y-3 text-left story-step-3"
     >
       <div class="flex items-center justify-between text-xs">
-        <span class="text-base-content/60 font-semibold">Stijlprofiel</span>
+        <span class="text-base-content/60 font-semibold">{{ t('wrapped.taste.styleProfile') }}</span>
         <span class="badge badge-warning badge-sm font-black text-neutral-950">
           {{ formatBeerAgeVibe(stats.beerAge.dominantVibe) }}
         </span>
@@ -416,19 +422,19 @@
               stats.beerAge.dominantVibe === 'modern' ? 'text-amber-300' : 'text-base-content/50'
             "
           >
-            Modern craft
+            {{ t('wrapped.taste.modernCraft') }}
           </span>
           <span
             :class="
               stats.beerAge.dominantVibe === 'classic' ? 'text-amber-300' : 'text-base-content/50'
             "
           >
-            Klassiek
+            {{ t('wrapped.taste.classic') }}
           </span>
         </div>
       </div>
       <div class="flex items-center justify-between text-xs pt-1.5 border-t border-white/5">
-        <span class="text-base-content/60 font-semibold">Gewogen alcoholpercentage</span>
+        <span class="text-base-content/60 font-semibold">{{ t('wrapped.taste.weightedAbv') }}</span>
         <span class="font-black text-white">
           {{ formatScore(stats.beerAge.weightedAbv) }}% ABV
         </span>
@@ -439,6 +445,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { WrappedStats, BeerAgeVibe } from '@/types';
 import type { WrappedStoryCopy } from '@/services/wrappedStory';
 import { formatScore } from '@/services/wrapped';
@@ -448,6 +455,8 @@ import WrappedBeerThumb from '../WrappedBeerThumb.vue';
 import AnimatedNumber from '../animations/AnimatedNumber.vue';
 import AnimatedCrownIcon from '../animations/AnimatedCrownIcon.vue';
 import BeerColorGlass from '../animations/BeerColorGlass.vue';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   slide: string;
@@ -467,18 +476,18 @@ const beerAgeSpectrumPercent = computed(() => {
 });
 
 function formatBeerAgeVibe(vibe: BeerAgeVibe): string {
-  if (vibe === 'classic') return 'Klassiek';
-  if (vibe === 'modern') return 'Modern craft';
-  return 'Gebalanceerd';
+  if (vibe === 'classic') return t('wrapped.taste.classic');
+  if (vibe === 'modern') return t('wrapped.taste.modernCraft');
+  return t('wrapped.taste.balanced');
 }
 
 function formatScoreComparison(diff: number): string {
   if (Math.abs(diff) < 0.1) {
-    return 'Gelijk aan het groepsgemiddelde';
+    return t('wrapped.taste.scoreEqual');
   }
   if (diff > 0) {
-    return `+${formatScore(diff)} pt boven gemiddelde`;
+    return t('wrapped.taste.scoreAbove', { diff: formatScore(diff) });
   }
-  return `${formatScore(diff)} pt onder gemiddelde`;
+  return t('wrapped.taste.scoreBelow', { diff: formatScore(diff) });
 }
 </script>

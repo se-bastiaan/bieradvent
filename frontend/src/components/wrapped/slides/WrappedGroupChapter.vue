@@ -20,7 +20,7 @@
     >
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-warning">Jouw gemiddelde</span>
+          <span class="text-warning">{{ t('wrapped.group.yourAverage') }}</span>
           <span class="text-base font-black tabular-nums text-warning flex items-center gap-1">
             <StarIcon class="w-4 h-4" />
             {{ formatScore(stats.generosity.userAverage) }}
@@ -38,7 +38,7 @@
 
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-stone-300">De rest van de groep</span>
+          <span class="text-stone-300">{{ t('wrapped.group.restOfGroup') }}</span>
           <span class="text-base font-black tabular-nums text-white flex items-center gap-1">
             <StarIcon class="w-4 h-4 text-stone-400" />
             {{ formatScore(stats.generosity.communityAverage) }}
@@ -66,7 +66,9 @@
       <p class="text-xs sm:text-sm font-semibold text-base-content/75">
         {{ storyCopy.beerBuddy.leadIn }}
       </p>
-      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">Jouw Bierbuddy</h3>
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">
+        {{ t('wrapped.group.beerBuddyTitle') }}
+      </h3>
     </div>
 
     <div class="flex flex-col items-center gap-3 py-1 story-step-2">
@@ -93,7 +95,7 @@
           {{ stats.beerBuddy.userName }}
         </h4>
         <p class="text-xs text-base-content/70 mt-0.5">
-          {{ stats.beerBuddy.sharedBeersCount }} bieren samen · gem. verschil
+          {{ t('wrapped.group.sharedBeers', { count: stats.beerBuddy.sharedBeersCount }) }}
           <strong class="text-warning"
             >{{ formatScore(stats.beerBuddy.averageScoreDiff) }} pt</strong
           >
@@ -109,13 +111,13 @@
       <WrappedBeerThumb :beer="stats.beerBuddy.sharedFavoriteBeer.beer" size="sm" />
       <div class="min-w-0 flex-1 space-y-0.5">
         <span class="text-[10px] font-black uppercase tracking-wider text-warning block">
-          🍻 Jullie gezamenlijke favoriet
+          {{ t('wrapped.group.sharedFavorite') }}
         </span>
         <p class="text-sm font-extrabold text-white truncate">
           {{ stats.beerBuddy.sharedFavoriteBeer.beer.name }}
         </p>
         <p class="text-[11px] text-base-content/70">
-          Jij:
+          {{ t('wrapped.group.you') }}:
           <strong class="text-warning">{{
             formatScore(stats.beerBuddy.sharedFavoriteBeer.userScore)
           }}</strong>
@@ -138,7 +140,9 @@
       <p class="text-xs sm:text-sm font-semibold text-base-content/75">
         {{ storyCopy.mostDivisive.leadIn }}
       </p>
-      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">Meest verdeelde bier</h3>
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">
+        {{ t('wrapped.group.mostDivisiveTitle') }}
+      </h3>
     </div>
 
     <router-link
@@ -167,7 +171,9 @@
     >
       <div class="grid grid-cols-3 items-center gap-2 text-center">
         <div class="bg-base-300/80 rounded-xl p-2.5 border border-error/25">
-          <span class="text-[10px] font-bold uppercase text-error/90 block">Laagste</span>
+          <span class="text-[10px] font-bold uppercase text-error/90 block">{{
+            t('wrapped.group.lowest')
+          }}</span>
           <span class="text-xl font-black tabular-nums text-white">
             {{ formatScore(stats.mostDivisive.minScore) }}
           </span>
@@ -177,11 +183,15 @@
           <span class="badge badge-warning badge-sm font-black text-neutral-950">
             {{ formatScore(divisiveSpread) }} pt
           </span>
-          <span class="text-[10px] font-bold text-base-content/60 mt-1"> verschil </span>
+          <span class="text-[10px] font-bold text-base-content/60 mt-1">
+            {{ t('wrapped.group.difference') }}
+          </span>
         </div>
 
         <div class="bg-base-300/80 rounded-xl p-2.5 border border-emerald-500/25">
-          <span class="text-[10px] font-bold uppercase text-emerald-400 block">Hoogste</span>
+          <span class="text-[10px] font-bold uppercase text-emerald-400 block">{{
+            t('wrapped.group.highest')
+          }}</span>
           <span class="text-xl font-black tabular-nums text-white">
             {{ formatScore(stats.mostDivisive.maxScore) }}
           </span>
@@ -241,7 +251,9 @@
       <p class="text-xs sm:text-sm font-semibold text-base-content/75">
         {{ storyCopy.communityLeast.leadIn }}
       </p>
-      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">Minst populaire bier</h3>
+      <h3 class="font-display text-2xl sm:text-3xl font-black text-white">
+        {{ t('wrapped.group.leastPopularTitle') }}
+      </h3>
     </div>
 
     <router-link
@@ -279,7 +291,7 @@
           v-if="stats.communityLeastFavorite.userScore !== undefined"
           class="badge badge-neutral badge-lg border border-base-content/15 text-stone-300 font-bold"
         >
-          Jij: {{ formatScore(stats.communityLeastFavorite.userScore) }}
+          {{ t('wrapped.group.you') }}: {{ formatScore(stats.communityLeastFavorite.userScore) }}
         </span>
       </div>
     </router-link>
@@ -300,7 +312,7 @@
         {{ storyCopy.communityFavorite.leadIn }}
       </p>
       <span class="badge badge-warning badge-sm font-black uppercase text-neutral-950">
-        De #1 Publieksfavoriet
+        {{ t('wrapped.group.crowdFavoriteBadge') }}
       </span>
     </div>
 
@@ -343,7 +355,7 @@
           <StarIcon class="w-5 h-5" />
           <AnimatedNumber :value="stats.communityFavorite.averageScore" :decimals="1" />
           <span class="text-xs font-semibold text-base-content/70">
-            ({{ stats.communityFavorite.totalRatings }} reviews)
+            {{ t('wrapped.group.reviewsCount', { count: stats.communityFavorite.totalRatings }) }}
           </span>
         </span>
       </div>
@@ -366,6 +378,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { WrappedStats } from '@/types';
 import type { WrappedStoryCopy } from '@/services/wrappedStory';
 import { formatScore } from '@/services/wrapped';
@@ -378,6 +391,8 @@ import AnimatedScaleIcon from '../animations/AnimatedScaleIcon.vue';
 import AnimatedLightningIcon from '../animations/AnimatedLightningIcon.vue';
 import AnimatedSkullIcon from '../animations/AnimatedSkullIcon.vue';
 import AnimatedTrophyIcon from '../animations/AnimatedTrophyIcon.vue';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   slide: string;
