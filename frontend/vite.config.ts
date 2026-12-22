@@ -14,6 +14,7 @@ import {
   type BrandConfig,
   type BrandJsonConfig,
 } from './src/services/brand.ts';
+import { DEFAULT_SOURCE_URL, resolveSourceUrl } from './src/services/source.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -215,11 +216,20 @@ export default defineConfig(({ mode }) => {
   const rootEnv = loadEnv(mode, REPO_ROOT, '');
   const brandId = resolveBrandId(process.env.BRAND ?? rootEnv.BRAND);
   const { defaultDir, customDir, brand } = resolveBrandBundle(brandId);
+  const rawSourceUrl = process.env.SOURCE_URL ?? rootEnv.SOURCE_URL;
+  const parsedSourceUrl = resolveSourceUrl(rawSourceUrl);
+  if (typeof rawSourceUrl === 'string' && rawSourceUrl.trim().length > 0 && !parsedSourceUrl) {
+    console.warn(
+      `[source] Ignoring invalid SOURCE_URL "${rawSourceUrl}"; falling back to ${DEFAULT_SOURCE_URL}`,
+    );
+  }
+  const sourceUrl = parsedSourceUrl ?? DEFAULT_SOURCE_URL;
 
   return {
     plugins: [brandWhiteLabelPlugin(brand, defaultDir, customDir), vue(), tailwindcss()],
     define: {
       __BRAND_CONFIG__: JSON.stringify(brand),
+      __SOURCE_URL__: JSON.stringify(sourceUrl),
     },
     resolve: {
       alias: {

@@ -57,6 +57,8 @@ A single `BRAND` environment variable (default: `default`) selects a folder unde
   - A Vite plugin injects `:root` CSS variables directly into `src/style.css` (including a derived Tailwind v4 `--color-amber-200..950` scale via `color-mix(in oklch, ...)` when `theme.primary` differs from default amber), updates `index.html` (`<html lang>`, `<title>`, `theme-color`, OG tags) and `site.webmanifest`, overlays `brand-assets/<BRAND>/` assets onto `brand-assets/default/` (with single-logo fallback), and statically defines `__BRAND_CONFIG__`.
 - **Backend (`backend/pb_hooks/brand_config.js` + `email_i18n.js` + `email_layout.js`)**:
   - Reads the same `BRAND` env var and `brand-assets/<BRAND>/brand.json` (falling back to `brand-assets/default/brand.json`) for localized OTP and welcome emails; the [Dockerfile](./Dockerfile) copies the resolved `brand.json` files into `/pb/brand-assets/` and bakes `ENV BRAND=${BRAND}`.
+- **AGPL Source Sharing (`SOURCE_URL` + `frontend/src/services/source.ts` + `AppFooter.vue`)**:
+  - `SOURCE_URL` (build arg / env var, defaulting to `https://git.wolkk.nl/sebastiaan/bieradvent` and auto-populated from the repository URL in CI) is validated as `http://` or `https://` at build time, exposed via `__SOURCE_URL__`, and surfaced globally in `AppFooter.vue` with a direct link and AGPL-3.0 license modal.
 
 ---
 
@@ -69,7 +71,7 @@ bieradvent/
 ├── Dockerfile                      # Multi-stage build (Vite + PocketBase)
 ├── compose.yaml                    # Production with prebuilt image
 ├── compose.local.yaml              # Local build with white-label build args
-├── .env.example                    # Example configuration for BRAND
+├── .env.example                    # Example configuration for BRAND and SOURCE_URL
 ├── LICENSE                         # GNU AGPL-3.0-or-later
 ├── README.md
 ├── ARCHITECTURE.md
@@ -107,10 +109,10 @@ bieradvent/
         ├── style.css               # Tailwind v4 + daisyUI 5 base theme
         ├── router/index.ts         # Routes + auth/admin guards + dynamic titles
         ├── stores/                 # Pinia stores (auth, beers, reviews)
-        ├── services/               # pocketbase, brand, auth, dates, ebcColor, wrapped*
+        ├── services/               # pocketbase, brand, source, auth, dates, ebcColor, wrapped*
         ├── components/
         │   ├── wrapped/            # Wrapped viewer + 4 chapter slides + animations
-        │   └── *.vue               # Navbar, TodayBeerHero, AdventGrid, ReviewForm, etc.
+        │   └── *.vue               # Navbar, AppFooter, TodayBeerHero, AdventGrid, ReviewForm, etc.
         ├── views/                  # Home, BeerDetail, Login, Wrapped, Admin*
         └── test/                   # Vitest unit & integration tests
 ```

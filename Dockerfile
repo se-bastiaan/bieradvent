@@ -11,6 +11,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY frontend/ ./
 COPY brand-assets/ /app/brand-assets/
 ARG BRAND=default
+ARG SOURCE_URL=https://git.wolkk.nl/sebastiaan/bieradvent
 RUN pnpm run build \
   && mkdir -p /app/brand-meta/default \
   && cp /app/brand-assets/default/brand.json /app/brand-meta/default/brand.json \

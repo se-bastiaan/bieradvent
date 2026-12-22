@@ -131,6 +131,7 @@ jobs:
           cache-to: ${{ github.event_name != 'pull_request' && format('type=registry,ref={0}:buildcache,mode=max,image-manifest=true,oci-mediatypes=true', steps.registry.outputs.image) || '' }}
           build-args: |
             BRAND=${{ vars.BRAND || 'default' }}
+            SOURCE_URL=${{ vars.SOURCE_URL || format('{0}/{1}', github.server_url, github.repository) }}
 
       - name: Trigger deployment webhook
         if: github.event_name != 'pull_request'

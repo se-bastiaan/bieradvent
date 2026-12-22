@@ -819,5 +819,22 @@
         "yourScore": "Jij gaf 'm zelf een {score}"
       }
     }
+  },
+  "footer": {
+    "navAria": "Open source en licentie",
+    "licenseAria": "Bekijk open-source licentie en broncode-informatie (AGPL-3.0)",
+    "sourceCode": "Broncode",
+    "modal": {
+      "title": "Open Source & Broncode",
+      "licenseBadge": "GNU AGPL-3.0-or-later",
+      "description": "{brand} draait op open-sourcesoftware onder de GNU AGPL-3.0-or-later licentie. Je hebt het recht om de volledige broncode te bekijken, downloaden, aanpassen en zelf te hosten.",
+      "locationLabel": "Broncodelocatie",
+      "copyUrl": "Kopieer URL",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren mislukt",
+      "brandAssetsNote": "Let op: eventuele aangepaste merklogo's en illustraties kunnen onder aparte rechten vallen en zijn mogelijk uitgesloten van de AGPL-licentie.",
+      "readLicense": "AGPL-3.0 licentie",
+      "viewSource": "Bekijk broncode"
+    }
   }
 }

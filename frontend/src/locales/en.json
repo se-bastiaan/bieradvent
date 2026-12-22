@@ -819,5 +819,22 @@
         "yourScore": "You gave it a {score}"
       }
     }
+  },
+  "footer": {
+    "navAria": "Open source and license",
+    "licenseAria": "View open-source license and source code information (AGPL-3.0)",
+    "sourceCode": "Source code",
+    "modal": {
+      "title": "Open Source & Source Code",
+      "licenseBadge": "GNU AGPL-3.0-or-later",
+      "description": "{brand} is powered by open-source software licensed under GNU AGPL-3.0-or-later. You have the right to inspect, download, modify, and self-host the complete source code.",
+      "locationLabel": "Source code location",
+      "copyUrl": "Copy URL",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "brandAssetsNote": "Note: custom brand logos and artwork may carry separate rights and may be excluded from the AGPL license.",
+      "readLicense": "AGPL-3.0 license",
+      "viewSource": "View source code"
+    }
   }
 }

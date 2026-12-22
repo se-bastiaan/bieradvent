@@ -99,7 +99,17 @@ Every field in `brand-assets/<your-brand>/brand.json` is optional — omitted fi
 > - **Your own brand (`BRAND=<your-brand>`):** Place replacement files in `brand-assets/<your-brand>/` (e.g. `logo.svg`, `logo.png` for emails, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and optionally `mascot/{standing,toast,tasting,chilling,thumbs-up,advent-box}.svg`). If you only provide a single `logo.svg` (or `logo.png`), it automatically replaces all mascot slots without needing 6 separate illustrations!
 > - **Egel Bier (`BRAND=egelbier`):** Uses `brand-assets/egelbier/` (note: those hedgehog assets are **All Rights Reserved** — see [`brand-assets/egelbier/LICENSE`](../brand-assets/egelbier/LICENSE)).
 
-### 2. Build and start
+### 2. Build-time source code URL (AGPL-3.0)
+
+The footer displays an **AGPL-3.0** license modal and direct source code link configured at build time via `SOURCE_URL` (`http://` or `https://`). It defaults to `https://git.wolkk.nl/sebastiaan/bieradvent` when unset; if you publish a modified fork, set `SOURCE_URL` in `.env` (or as a CI variable) so users can access your Corresponding Source:
+
+```bash
+SOURCE_URL="https://git.example.com/you/bieradvent"
+```
+
+The Gitea Actions workflow automatically sets `SOURCE_URL` to the repository being built unless overridden by `vars.SOURCE_URL`.
+
+### 3. Build and start
 
 ```bash
 docker compose -f compose.local.yaml up -d --build

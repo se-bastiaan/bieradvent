@@ -18,7 +18,7 @@
     <!-- Main Content View -->
     <main
       id="main-content"
-      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-[calc(3rem+env(safe-area-inset-bottom))]"
+      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-10 sm:pb-12"
     >
       <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
@@ -26,6 +26,8 @@
         </transition>
       </router-view>
     </main>
+
+    <AppFooter />
   </div>
 </template>
 
@@ -33,6 +35,7 @@
 import { defineAsyncComponent, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Navbar from '@/components/Navbar.vue';
+import AppFooter from '@/components/AppFooter.vue';
 import ToastContainer from '@/components/ToastContainer.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';

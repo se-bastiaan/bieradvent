@@ -4,6 +4,7 @@ services:
       context: .
       args:
         BRAND: ${BRAND:-default}
+        SOURCE_URL: ${SOURCE_URL:-https://git.wolkk.nl/sebastiaan/bieradvent}
     ports:
       - "7090:8090"
     volumes:
