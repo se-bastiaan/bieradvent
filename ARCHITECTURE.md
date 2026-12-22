@@ -1,6 +1,6 @@
-# 📐 Architecture — Bier Adventbox
+# 📐 Architecture — Beer Adventbox
 
-This document describes the technical architecture, security invariants, data model, and build-time white-label theming of **Bier Adventbox**.
+This document describes the technical architecture, security invariants, data model, and build-time white-label theming of **Beer Adventbox**.
 
 > 🗺️ For visual diagrams of the system architecture, user flows, and data relations: see [docs/application-overview.md](./docs/application-overview.md).
 
@@ -8,7 +8,7 @@ This document describes the technical architecture, security invariants, data mo
 
 ## Overview
 
-Bier Adventbox is a single-container web application:
+Beer Adventbox is a single-container web application:
 
 - **Production**: a multi-stage [Dockerfile](./Dockerfile) builds the Vue 3 SPA with Vite and copies `dist/` to `/pb/pb_public`. PocketBase serves both the API (`/api/*`) and the frontend on the same origin.
 - **Database & Auth**: PocketBase (SQLite) with migrations in `backend/pb_migrations/` and server-side JavaScript hooks in `backend/pb_hooks/`.

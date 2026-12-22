@@ -1,6 +1,6 @@
 # 🚀 Getting Started (Local Development)
 
-This guide helps you run **Bier Adventbox** locally in a few minutes for development, testing, and white-label customization.
+This guide helps you run **Beer Adventbox** locally in a few minutes for development, testing, and white-label customization.
 
 > 🐳 Looking to self-host in production with Docker? See [docs/deployment.md](./deployment.md).  
 > 🗺️ Want to see how all pieces fit together first? See [docs/application-overview.md](./application-overview.md) and [ARCHITECTURE.md](../ARCHITECTURE.md).

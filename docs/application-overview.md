@@ -1,6 +1,6 @@
 # 🗺️ Application Overview
 
-This document provides a visual overview of how **Bier Adventbox** works: from the single-container system architecture and core user flows (OTP login, hidden future doors, and blind ratings) to the data model and build-time white-labeling pipeline.
+This document provides a visual overview of how **Beer Adventbox** works: from the single-container system architecture and core user flows (OTP login, hidden future doors, and blind ratings) to the data model and build-time white-labeling pipeline.
 
 > 📐 For complete field specifications, directory layout, and technical details: see [ARCHITECTURE.md](../ARCHITECTURE.md).  
 > 🚀 Local dev: [docs/getting-started.md](./getting-started.md) • 🐳 Deploy: [docs/deployment.md](./deployment.md)

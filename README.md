@@ -1,4 +1,4 @@
-# 🍺 Bier Adventbox
+# 🍺 Craft Beer Advent Calendar
 
 An open-source, white-label web application for a **Craft Beer Advent Calendar** (build-time localized in Dutch & English).
 
@@ -15,9 +15,9 @@ Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new d
 
 ## ✨ Features
 
-1. **Beer of the Day Front & Center (Mobile-First)**:
+1. **Beer of the Day Front & Center**:
    - Large, touch-friendly hero card at the top of the home page showing today's beer with photo, brewery, style, ABV, and tasting notes.
-   - High-contrast dark theme (WCAG AAA) optimized for mobile readability.
+   - High-contrast dark theme optimized for mobile readability.
 2. **Advent Calendar Grid**:
    - Flexible number of doors with locked/unlocked states, multi-beer day support, countdown timer, and status badges.
    - Future doors are protected server-side via PocketBase API rules and `/api/custom/secret-beers`.
@@ -25,11 +25,11 @@ Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new d
    - Score from **1 to 10**, flavor tags, and tasting notes.
    - **Enforced server-side**: other participants' scores and comments stay hidden until you submit your own review.
 4. **Personal Wrapped (`/wrapped`)**:
-   - 4-part year-in-review story featuring favorite beers, community comparison, **beer soul color** based on the EBC scale (0–120+), beer age, and a shareable PNG poster (with native mobile share).
+   - 4-part year-in-review story featuring favorite beers, community comparison, fun statistics, and a shareable PNG poster.
 5. **Invite-Only Participant Management & Admin Panel (`/admin`)**:
    - No public signup; admins invite participants by name and email.
-   - 100% passwordless login via one-time 6-digit email OTP codes.
-   - Beer management with TipTap WYSIWYG editor, image focal point picker, and specs (ABV, IBU, EBC, serving temp, food pairing).
+   - 100% passwordless login via email OTP codes.
+   - Beer management with WYSIWYG editor, image focal point picker, and specs (ABV, IBU, EBC, serving temp, food pairing).
 6. **Build-Time White-Labeling, Custom Logos & Localization**:
    - Select a brand folder with `BRAND=<name>` (`brand-assets/<name>/brand.json` + logos/mascots); brand name, tagline, locale (`nl` | `en` via `vue-i18n`), theme colors, and artwork are baked in at build time and reused by PocketBase for localized branded emails.
 

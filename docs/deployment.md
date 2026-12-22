@@ -1,6 +1,6 @@
 # 🐳 Deployment & Operations
 
-This guide covers deploying **Bier Adventbox** in production with Docker Compose, building a custom white-label image, completing first-time PocketBase configuration, and handling backups and upgrades.
+This guide covers deploying **Beer Adventbox** in production with Docker Compose, building a custom white-label image, completing first-time PocketBase configuration, and handling backups and upgrades.
 
 > 🚀 Want to run the app locally for development first? See [docs/getting-started.md](./getting-started.md).  
 > 🗺️ Want to understand how the app works under the hood? See [docs/application-overview.md](./application-overview.md).
