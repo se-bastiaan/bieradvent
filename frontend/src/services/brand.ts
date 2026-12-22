@@ -1,3 +1,11 @@
+export const SUPPORTED_LOCALES = ['nl', 'en'] as const;
+export type BrandLocale = (typeof SUPPORTED_LOCALES)[number];
+
+export const INTL_LOCALE_MAP: Record<BrandLocale, string> = {
+  nl: 'nl-NL',
+  en: 'en-US',
+};
+
 export interface BrandTheme {
   primary: string;
   secondary: string;
@@ -11,6 +19,7 @@ export interface BrandTheme {
 export interface BrandJsonConfig {
   name?: string;
   tagline?: string;
+  locale?: string;
   theme?: Partial<BrandTheme>;
 }
 
@@ -25,6 +34,7 @@ export interface BrandConfig {
   name: string;
   shortName: string;
   tagline: string;
+  locale: BrandLocale;
   theme: BrandTheme;
   assets: BrandAssetsConfig;
 }
@@ -36,6 +46,7 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
   name: 'Speciaalbier Adventbox',
   shortName: 'Speciaalbier',
   tagline: '24 Dagen Handgekozen Biergenot',
+  locale: 'nl',
   theme: {
     primary: '#f59e0b',
     secondary: '#d97706',
@@ -64,6 +75,14 @@ export function resolveBrandId(val: unknown): string {
   return BRAND_ID_RE.test(trimmed) ? trimmed : 'default';
 }
 
+export function resolveBrandLocale(val: unknown): BrandLocale {
+  if (typeof val !== 'string') return DEFAULT_BRAND_CONFIG.locale;
+  const normalized = val.trim().toLowerCase().split(/[-_]/)[0];
+  return (SUPPORTED_LOCALES as readonly string[]).includes(normalized)
+    ? (normalized as BrandLocale)
+    : DEFAULT_BRAND_CONFIG.locale;
+}
+
 export function resolveBrandConfig(
   brandJson: BrandJsonConfig = {},
   assets: BrandAssetsConfig = DEFAULT_BRAND_CONFIG.assets,
@@ -75,6 +94,7 @@ export function resolveBrandConfig(
     name,
     shortName,
     tagline: pickString(brandJson.tagline, DEFAULT_BRAND_CONFIG.tagline),
+    locale: resolveBrandLocale(brandJson.locale),
     theme: {
       primary: pickHex(themeJson.primary, DEFAULT_BRAND_CONFIG.theme.primary),
       secondary: pickHex(themeJson.secondary, DEFAULT_BRAND_CONFIG.theme.secondary),

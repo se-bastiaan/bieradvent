@@ -1,6 +1,7 @@
 {
   "name": "Egel Bier",
   "tagline": "24 Dagen Handgekozen Biergenot",
+  "locale": "nl",
   "theme": {
     "primary": "#f59e0b",
     "secondary": "#d97706",

@@ -2,11 +2,14 @@
 import { beforeEach, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { config } from '@vue/test-utils';
+import { i18n } from '@/i18n';
 
 // Mock canvas-confetti
 vi.mock('canvas-confetti', () => ({
   default: vi.fn(),
 }));
+
+config.global.plugins = [...(config.global.plugins ?? []), i18n];
 
 // Global RouterLink stub so view/component tests don't repeat inline stubs
 config.global.stubs = {
@@ -48,5 +51,6 @@ if (typeof window !== 'undefined') {
 // Ensure isolated Pinia store for every test
 beforeEach(() => {
   setActivePinia(createPinia());
+  i18n.global.locale.value = 'nl';
   vi.clearAllMocks();
 });

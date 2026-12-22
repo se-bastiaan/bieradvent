@@ -1,0 +1,813 @@
+{
+  "common": {
+    "recently": "Recently",
+    "mascotAlt": "Adventbox Mascot",
+    "user": "User",
+    "close": "Close",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "dismissNotification": "Dismiss notification",
+    "skipToContent": "Skip to content",
+    "on": "ON",
+    "off": "OFF"
+  },
+  "routes": {
+    "beerDetail": "Beer details",
+    "login": "Sign in",
+    "adminDashboard": "Admin",
+    "adminBeerCreate": "New beer",
+    "adminBeerEdit": "Edit beer",
+    "wrapped": "Advent Wrapped"
+  },
+  "nav": {
+    "openMenu": "Open menu",
+    "adventCalendar": "Advent Calendar",
+    "adminPanel": "Admin Panel",
+    "subtitle": "24 Handpicked Beers",
+    "accountMenuFor": "Account menu for {name}",
+    "loggedInAs": "Signed in as {email}",
+    "logout": "Sign out",
+    "login": "Sign in"
+  },
+  "banner": {
+    "badge": "Exclusive Advent Calendar {year}",
+    "articlePrefix": "The",
+    "adventboxSuffix": "Adventbox",
+    "subtitle": "24 days counting down to Christmas with handpicked craft beers"
+  },
+  "simulator": {
+    "label": "Advent Test Simulator:",
+    "doorsUnlocked": "({count}/24 doors unlocked)",
+    "presets": "Presets:",
+    "liveTitle": "Disable simulator and use current date/time",
+    "live": "Live",
+    "liveDate": "{date} (Live)",
+    "forceWrappedTitle": "Force show and unlock Wrapped immediately",
+    "forceWrappedLabel": "Force Wrapped:",
+    "view": "View"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitleEmail": "Sign in with a one-time verification code",
+    "subtitleCode": "Enter your verification code",
+    "exclusiveTitle": "Invite-only access",
+    "exclusiveBody": "The adventbox is exclusively accessible to participants with an account.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you{'@'}example.com",
+    "sendCode": "Send login code",
+    "codeSentPrefix": "We sent a verification code to",
+    "codeLabel": "Verification code",
+    "submitLogin": "Sign in",
+    "resendCooldown": "Resend ({seconds}s)",
+    "resendCode": "Resend code",
+    "otherEmail": "Different email",
+    "codeResentToast": "New verification code sent!",
+    "errors": {
+      "invalidEmail": "Please enter a valid email address.",
+      "requestFailed": "An error occurred while requesting the code.",
+      "sendOtpFallback": "Could not send login code. Please try again.",
+      "emptyCode": "Please enter the verification code.",
+      "invalidCode": "Invalid code. Please try again.",
+      "verifyOtpFallback": "Invalid or expired login code. Request a new code.",
+      "adminOnlyAddParticipants": "Only admins can add participants."
+    }
+  },
+  "home": {
+    "loadingAria": "Loading Adventbox",
+    "loadErrorTitle": "Could not load the Adventbox",
+    "errors": {
+      "lockedDoorsFailed": "Could not load locked doors.",
+      "fetchBeersFailed": "Could not load beers from the server."
+    }
+  },
+  "countdown": {
+    "startsOn": "Advent {year} starts {date}",
+    "titleLead": "The box is being",
+    "titleHighlight": "filled…",
+    "subtitleLine1": "24 handpicked craft beers are waiting for you.",
+    "subtitleLine2": "The first door opens on December 1.",
+    "timerAria": "Countdown to Advent",
+    "pillBeers": "24 craft beers",
+    "pillSurprise": "A surprise every day",
+    "lockedHeader": "24 doors — still locked",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Min",
+    "seconds": "Sec"
+  },
+  "calendar": {
+    "journeyTitle": "Your Advent Tasting Journey",
+    "unlockedPart": "of {total} beers unlocked",
+    "reviewedPart": "beers rated by you",
+    "lockedDoorsOne": "1 locked door remaining",
+    "lockedDoorsMany": "{count} locked doors remaining",
+    "doorUnlockedAria": "Day {day}: {name} by {brewery}",
+    "doorLockedAria": "Day {day} (locked)",
+    "todayBadge": "Today!",
+    "newBadge": "New",
+    "tasteNow": "Taste now",
+    "open": "Open",
+    "previewAsAdmin": "Preview as admin"
+  },
+  "todayHero": {
+    "beersOfToday": "Today's beers • Day {day}",
+    "beerOfToday": "Beer of the day • Day {day}",
+    "dayBadge": "Day {day}",
+    "rated": "Rated: {score}/10",
+    "notTastedYet": "Not tasted yet!",
+    "viewTodayBeer": "View today's beer"
+  },
+  "wrappedHero": {
+    "title": "Your Advent Wrapped {year} is ready!",
+    "subtitle": "Discover your tasting stats, top 5 beers, the crowd favorite, and your unique beer profile.",
+    "cta": "View your wrapped"
+  },
+  "beer": {
+    "backToCalendar": "Back to calendar",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "loadingAria": "Loading beer details",
+    "loadErrorTitle": "Could not load beer",
+    "lockedBadge": "Patience",
+    "lockedTitle": "Day {day} is locked",
+    "lockedBody": "We're keeping the surprise under wraps so everyone can enjoy it together!",
+    "adminPreviewLabel": "Admin Preview:",
+    "adminPreviewBody": "This beer is still locked for regular tasters until {date}.",
+    "editInAdmin": "Edit in Admin",
+    "dayBadge": "Day {day}",
+    "unlockedOn": "Unlocked on {date}",
+    "untappdAria": "View this beer on Untappd",
+    "untappdSearch": "Search on Untappd",
+    "tastingNotes": "Tasting notes",
+    "storyTitle": "Beer story",
+    "tasteAndRateTitle": "Taste & Rate",
+    "pageTitle": "Day {day}: {name}"
+  },
+  "specs": {
+    "alcohol": "Alcohol",
+    "bitterness": "Bitterness",
+    "color": "Color",
+    "servingTemp": "Serving temp",
+    "optimal": "Optimal"
+  },
+  "blindReview": {
+    "title": "Group score is locked",
+    "showAllReviewersAria": "Show all {count} tasters",
+    "alreadyRatedBy": "Already rated by",
+    "ratedCountOne": "1 taster has already submitted a score",
+    "ratedCountMany": "{count} tasters have already submitted a score",
+    "noReviewsYet": "No reviews yet — be the first!",
+    "prompt": "Pour your glass, take a sip, and enter your score below to unlock everyone's opinions.",
+    "anonymousTaster": "Beer lover",
+    "andSeparator": " and "
+  },
+  "communityScore": {
+    "title": "Group verdict",
+    "unlocked": "Unlocked",
+    "averageScore": "Average Score",
+    "basedOn": "Based on {count} taster(s)",
+    "distribution": "Score distribution",
+    "verdicts": {
+      "none": "No reviews yet",
+      "top": "👑 Group top favorite",
+      "high": "⭐ Highly rated by the group",
+      "good": "👍 Well received",
+      "ok": "🍺 Enjoyed by the group",
+      "mixed": "😐 Not everyone's favorite",
+      "low": "👎 Disappointing for the group"
+    }
+  },
+  "rating": {
+    "yourScore": "Your Score",
+    "sliderAria": "Your score from 1 to 10",
+    "sliderValueText": "{score} out of 10 — {label}",
+    "scale1": "1 (Macro lager)",
+    "scale4": "4 (Mediocre)",
+    "scale7": "7 (Nice beer)",
+    "scale10": "10 (Legendary)",
+    "quickSelect": "Quick pick:",
+    "tiers": {
+      "9_5": "Legendary, I want a crate of this",
+      "9_0": "World-class, pure enjoyment",
+      "8_5": "Excellent, leaves you wanting more",
+      "8_0": "Really good, highly recommended",
+      "7_5": "Tasty, stands out from the crowd",
+      "7_0": "Nice beer, well balanced",
+      "6_5": "Solid, enjoyable to taste",
+      "6_0": "Decent, nothing wrong with it",
+      "5_5": "Okay, but doesn't quite stick",
+      "5_0": "Average, nothing too special",
+      "4_0": "Mediocre, lacks balance",
+      "3_0": "Letdown, not my taste",
+      "fallback": "Undrinkable, tastes like macro lager"
+    }
+  },
+  "reviews": {
+    "editTitle": "Edit review",
+    "newTitle": "Your review",
+    "subtitle": "Share your honest verdict for day {day}'s beer.",
+    "ratedBadge": "Rated",
+    "loginTitle": "Sign in to rate",
+    "loginBody": "Sign in with your account to leave a review and unlock the group score.",
+    "step1": "1. Pick your score (1 - 10) *",
+    "step2": "2. Flavor profile & aromas (optional)",
+    "step3": "3. Your tasting notes & comments (optional)",
+    "commentPlaceholder": "What stood out in the aroma, flavor, head, and finish? How did you like the balance?",
+    "updateButton": "Update review",
+    "submitButton": "Submit review",
+    "updatedToast": "Review updated!",
+    "savedToast": "Review saved — group score unlocked!",
+    "submitErrorFallback": "An error occurred while submitting.",
+    "listTitle": "Tasting notes ({count})",
+    "edited": "(edited)",
+    "emptyTitle": "No tasting notes written yet.",
+    "emptySubtitle": "Be the first taster to share an opinion!",
+    "tags": {
+      "citrus": "🍋 Citrus",
+      "tropical": "🥭 Tropical Fruit",
+      "darkFruit": "🍇 Dark Fruit",
+      "redFruit": "🍎 Red Fruit",
+      "pine": "🌲 Pine & Resin",
+      "bread": "🌾 Bread & Grain",
+      "caramel": "🍯 Caramel & Honey",
+      "chocolate": "🍫 Chocolate & Cocoa",
+      "coffee": "☕ Coffee & Espresso",
+      "wood": "🛢️ Wood & Vanilla",
+      "ripeFruit": "🍌 Ripe Fruit",
+      "spicy": "🌿 Spicy & Peppery",
+      "sour": "🧪 Tart / Sour",
+      "smoked": "🪵 Smoked",
+      "salty": "🧂 Salty",
+      "floral": "🌸 Floral",
+      "crisp": "💦 Crisp & Drinkable",
+      "warming": "🔥 Full & Warming",
+      "creamy": "🥛 Smooth & Creamy",
+      "dry": "⚡ Crisp & Dry",
+      "bitter": "💥 Boldly Bitter",
+      "sweet": "🍭 Sweet & Rich",
+      "balanced": "⚖️ Well Balanced",
+      "watery": "🌊 Watery / Thin"
+    },
+    "errors": {
+      "fetchReviewers": "Could not fetch tasters for this beer.",
+      "fetchBeerReviews": "Could not fetch reviews for this beer.",
+      "fetchAll": "Could not fetch reviews.",
+      "mustBeLoggedIn": "You must be signed in to submit a review.",
+      "saveFailed": "Could not save review. Please try again."
+    }
+  },
+  "admin": {
+    "title": "Bierista Admin Panel",
+    "subtitle": "Manage beers, advent dates, descriptions, and invite exclusive tasters for {brand}.",
+    "stats": {
+      "participants": "Participants",
+      "participantsDesc": "Registered tasters",
+      "reviews": "Reviews",
+      "reviewsDesc": "Submitted ratings",
+      "averageScore": "Average score",
+      "averageScoreDesc": "Across all beers"
+    },
+    "tabsAria": "Admin sections",
+    "tabBeers": "Beer Management ({count})",
+    "tabUsers": "Participants ({count})",
+    "beersOverviewTitle": "All Advent Beers ({count})",
+    "beersOverviewSubtitle": "Manage unlock dates, specs, stories, and photos for the advent beers.",
+    "addBeer": "Add new beer",
+    "table": {
+      "unlockDate": "Unlock date",
+      "nameAndBrewery": "Beer & Brewery",
+      "style": "Style",
+      "specs": "ABV / IBU / EBC",
+      "communityScore": "Group score",
+      "actions": "Actions",
+      "revShort": "({count} rev.)",
+      "viewDetail": "View detail page",
+      "edit": "Edit",
+      "deleteBeer": "Delete beer"
+    },
+    "invite": {
+      "title": "Invite new participant",
+      "subtitle": "Because {brand} is invite-only, create taster accounts here as an admin.",
+      "nameLabel": "Taster name*",
+      "namePlaceholder": "e.g. Alex Hophead",
+      "emailLabel": "Email address *",
+      "emailPlaceholder": "alex{'@'}example.com",
+      "submit": "Add participant",
+      "invitedToast": "Participant \"{name}\" invited!",
+      "createError": "Error creating participant."
+    },
+    "participants": {
+      "title": "Registered Participants ({count})",
+      "onlyTheseCanLogin": "Only these accounts can sign in",
+      "taster": "Taster",
+      "email": "Email address",
+      "role": "Role",
+      "reviewsPosted": "Reviews Posted",
+      "reviewsCount": "{count} reviews",
+      "deleteTitle": "Delete participant",
+      "deleteAria": "Delete participant {name}",
+      "empty": "No participants invited yet.",
+      "deleteModalTitle": "Delete participant",
+      "deleteModalMessage": "Are you sure you want to delete participant '{name}'?",
+      "deleteConfirm": "Delete",
+      "deletedToast": "Participant \"{name}\" deleted.",
+      "deleteError": "Could not delete participant."
+    },
+    "deleteBeerModal": {
+      "title": "Permanently delete beer",
+      "message": "Are you sure you want to delete '{name}'? This will also permanently delete all associated reviews.",
+      "confirm": "Delete permanently",
+      "deletedToast": "Beer \"{name}\" deleted successfully!",
+      "deleteError": "Error deleting beer."
+    },
+    "beerEdit": {
+      "backToOverview": "Back to Admin Overview",
+      "viewLivePage": "View Live Page",
+      "loading": "Loading beer details...",
+      "notFoundTitle": "Beer not found",
+      "notFoundBody": "This beer no longer exists or the ID is invalid.",
+      "createTitle": "Add New Advent Beer",
+      "editTitle": "Editing: {name}",
+      "editTitleFallback": "Edit Beer",
+      "section1": "1. Calendar & Basic Info",
+      "unlockDateLabel": "Unlock date *",
+      "breweryLabel": "Brewery *",
+      "breweryPlaceholder": "e.g. Brouwerij De Molen",
+      "nameLabel": "Beer name *",
+      "namePlaceholder": "e.g. Winter Warmth Tripel",
+      "styleLabel": "Beer style *",
+      "stylePlaceholder": "e.g. Spiced Tripel, Imperial Stout...",
+      "section2": "2. Beer Specs & Flavor Profile",
+      "abvLabel": "ABV (%)",
+      "ibuLabel": "IBU",
+      "ebcLabel": "EBC",
+      "servingTempLabel": "Serving temp",
+      "tastingNotesLabel": "Short Tasting Notes",
+      "tastingNotesPlaceholder": "e.g. Ripe banana, orange peel, star anise, and honey",
+      "imageLabel": "Image",
+      "section3": "3. Beer Story",
+      "deleteButton": "Delete Beer",
+      "createSubmit": "Add Beer",
+      "saveSubmit": "Save Changes",
+      "invalidImageType": "Only PNG, JPEG, WebP, and GIF images are allowed.",
+      "imageTooLarge": "Image is too large (maximum 5 MB).",
+      "createdSuccess": "Beer (\"{name}\") added successfully!",
+      "savedSuccess": "Beer (\"{name}\") saved successfully!",
+      "saveError": "Error saving data."
+    }
+  },
+  "imageFocus": {
+    "title": "Focus & Crop (Optional)",
+    "subtitle": "Click or drag on the beer to pick the focal point, or let it auto-detect.",
+    "autoDetect": "Auto-detect focus",
+    "reset": "Reset",
+    "sliderAria": "Focal point on beer image",
+    "sliderValueText": "Horizontal {x}%, Vertical {y}%",
+    "previewAlt": "Focal point preview",
+    "zoomLabel": "Zoom",
+    "customFocus": "Custom focus: {x}% × {y}%",
+    "defaultFraming": "Default framing (unchanged)",
+    "livePreviewTitle": "Live home page preview",
+    "mobileCardAlt": "Mobile card preview",
+    "mobileCard": "Mobile card",
+    "desktopCardAlt": "Desktop card preview",
+    "desktopCard": "Desktop card",
+    "todayHeroAlt": "Beer of the day preview",
+    "todayHero": "Beer of the day"
+  },
+  "editor": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "h2": "Heading 2",
+    "h3": "Heading 3",
+    "bulletList": "Bullet list",
+    "bulletListLabel": "• List",
+    "orderedList": "Numbered list",
+    "orderedListLabel": "1. List",
+    "blockquote": "Quote",
+    "blockquoteLabel": "“ Quote",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "wrapped": {
+    "loading": "Building your Wrapped…",
+    "loadErrorTitle": "Could not load Wrapped",
+    "loadErrorFallback": "Could not fetch Wrapped data.",
+    "calendar": "Calendar",
+    "confettiTitle": "Confetti!",
+    "confettiAria": "Launch confetti",
+    "defaultTasterName": "Taster",
+    "verdict": {
+      "wareAdventist": "👑 True Adventist: {total}/{total} beers tasted on time!",
+      "early": "🏎️ You were officially an early Adventist 🍺",
+      "generous": "❤️ A generous bon vivant with an eye for flavor!",
+      "critical": "🧐 A discerning beer connoisseur with high standards!",
+      "balanced": "⚖️ A balanced taster in perfect harmony with the box!"
+    },
+    "feedback": {
+      "copied": "Text copied! 🎉",
+      "copyFailed": "Copy failed",
+      "shared": "Shared! 🎉",
+      "saved": "Image saved! 🎉"
+    },
+    "locked": {
+      "badge": "Coming soon",
+      "doorsOpened": "Doors opened",
+      "beersRated": "Beers rated",
+      "ctaRateLast": "Rate your remaining beers",
+      "ctaBack": "Back to calendar",
+      "beerSingular": "beer",
+      "beerPlural": "beers",
+      "explainRemaining": "All advent doors are open! Rate {count} more {beerWord} to unlock your Wrapped (keeping group scores fair and secret).",
+      "explainDefault": "Your Wrapped recap unlocks automatically once all advent doors have opened and you have rated every beer."
+    },
+    "viewer": {
+      "goToSlideAria": "Go to slide {n}",
+      "startCta": "Start your Wrapped",
+      "prevSlideAria": "Previous slide",
+      "prev": "Previous",
+      "nextSlideAria": "Next slide",
+      "next": "Next",
+      "chapters": {
+        "taste": "Chapter 1 · Your Taste",
+        "journey": "Chapter 2 · Your Journey",
+        "group": "Chapter 3 · You & The Group",
+        "summary": "Finale · Summary"
+      }
+    },
+    "taste": {
+      "averageOver": "Your average across {count} beers",
+      "outOf10": "out of 10",
+      "absoluteNumber1": "Your absolute number 1",
+      "yourScore": "Your score: {score} / 10",
+      "groupScore": "Group: {score}",
+      "beersCount": "{count} beers",
+      "goldenCombo": "Golden combo",
+      "soulColourScale": "Your soul color on the EBC scale",
+      "scalePale": "Pale",
+      "scaleCopper": "Copper",
+      "scaleBlack": "Black",
+      "beerYears": "beer years",
+      "styleProfile": "Style profile",
+      "modernCraft": "Modern craft",
+      "classic": "Classic",
+      "balanced": "Balanced",
+      "weightedAbv": "Weighted ABV",
+      "scoreEqual": "Right on the group average",
+      "scoreAbove": "+{diff} pts above average",
+      "scoreBelow": "{diff} pts below average"
+    },
+    "journey": {
+      "streakSubtitle": "Beers tasted on the very day their door opened.",
+      "wareAdventistTitle": "True Adventist",
+      "onTimeBadge": "{count}/{total} on time ({percent}%)",
+      "dayStreakSuffix": "d streak",
+      "beersBadge": "{count} beers",
+      "onDate": "on {date}",
+      "avgPrefix": "On average",
+      "earlier": "earlier",
+      "later": "later",
+      "thanOtherTasters": "than the other tasters.",
+      "trackEarlier": "Earlier",
+      "trackGroup": "The group",
+      "trackLater": "Later",
+      "trackYou": "You",
+      "bestTiming": "🚀 Your best timing",
+      "biggestDelay": "⏳ Your biggest delay"
+    },
+    "heatmap": {
+      "longestStreak": "Longest streak",
+      "onTime": "On time",
+      "tastedLater": "Tasted later",
+      "countSuffix": " ({onTime}/{total} beers on time)",
+      "titleStreak": "Day {day}{suffix}: on time (longest streak)",
+      "titleOnTime": "Day {day}{suffix}: tasted on advent day",
+      "titlePartial": "Day {day}{suffix}: partially tasted on time",
+      "titleLate": "Day {day}: tasted later",
+      "titleUnrated": "Day {day}: not rated"
+    },
+    "group": {
+      "yourAverage": "Your average",
+      "restOfGroup": "Rest of the group",
+      "beerBuddyTitle": "Your Beer Buddy",
+      "sharedBeers": "{count} beers together · avg diff",
+      "sharedFavorite": "🍻 Your shared favorite",
+      "you": "You",
+      "mostDivisiveTitle": "Most divisive beer",
+      "lowest": "Lowest",
+      "highest": "Highest",
+      "difference": "spread",
+      "leastPopularTitle": "Least popular beer",
+      "crowdFavoriteBadge": "The #1 Crowd Favorite",
+      "reviewsCount": "({count} reviews)"
+    },
+    "summary": {
+      "subtitle": "Share your official recap with the rest of the group!",
+      "officialRecap": "Official recap",
+      "kpiBeers": "Beers",
+      "kpiAvg": "Avg.",
+      "kpiOnTime": "On time",
+      "kpiStreak": "Streak",
+      "streakValue": "{count} d",
+      "yourNumber1": "Your #1 Beer",
+      "soulColour": "Soul color",
+      "beerAge": "Beer age",
+      "beerAgeValue": "{age} beer yrs",
+      "beerBuddy": "Beer buddy",
+      "generatingImage": "Generating image…",
+      "shareCta": "Share your Wrapped",
+      "copyText": "Copy text",
+      "watchAgain": "Watch again"
+    },
+    "poster": {
+      "officialRecap": "OFFICIAL RECAP",
+      "subtitle": "Your personal beer adventure in review",
+      "kpiRated": "RATED",
+      "kpiAvg": "AVG. SCORE",
+      "kpiOnTime": "ON TIME",
+      "kpiStreak": "STREAK",
+      "kickerSoulColour": "SOUL COLOR",
+      "kickerBeerAge": "BEER AGE",
+      "kickerTastingProfile": "TASTING PROFILE",
+      "tastingProfileSub": "In {percent}% of your notes",
+      "kickerBeerBuddy": "BEER BUDDY",
+      "beerBuddySub": "{count} beers tasted together",
+      "kickerCrowdFav": "CROWD FAVORITE",
+      "crowdFavSub": "Group score: {score}",
+      "kickerEarliest": "EARLIEST BEER",
+      "kickerTopBeer": "YOUR #1 FAVORITE BEER",
+      "generateError": "Could not generate Wrapped image."
+    },
+    "duration": {
+      "oneDay": "1 day",
+      "manyDays": "{n} days",
+      "oneHour": "1 hour",
+      "manyHours": "{n} hours",
+      "oneMinute": "1 minute",
+      "manyMinutes": "{n} minutes",
+      "and": "{a} and {b}"
+    },
+    "soulColours": {
+      "4": {
+        "name": "Sparkling Pale",
+        "vibe": "Ultra-Light & Crisp",
+        "desc": "A feather-light beer soul: crystal clear, subtle, and as refreshing as a first summer breeze."
+      },
+      "6": {
+        "name": "Clear Straw",
+        "vibe": "Light & Crisp",
+        "desc": "Your beer soul is pure and crisp — you shine brightest with light beers that catch the sunlight."
+      },
+      "8": {
+        "name": "Summer Blonde",
+        "vibe": "Sunny & Playful",
+        "desc": "A sunny, easygoing beer soul: playful, thirst-quenching, and always up for a fresh glass."
+      },
+      "12": {
+        "name": "Sunny Golden Blonde",
+        "vibe": "Blonde & Lively",
+        "desc": "Your beer soul carries a classic golden glow: approachable favorites and vibrant hops make you shine."
+      },
+      "20": {
+        "name": "Radiant Sun Gold",
+        "vibe": "Fresh & Fruity",
+        "desc": "A lively, aromatic beer soul: right in the sweet spot where bright fruit meets full flavor."
+      },
+      "25": {
+        "name": "Warm Honey Gold",
+        "vibe": "Full & Fruity",
+        "desc": "Your beer soul glows warm gold — always seeking the sweet balance between soft fruit and rich flavor."
+      },
+      "30": {
+        "name": "Copper Amber",
+        "vibe": "Amber & Spiced",
+        "desc": "A warm beer soul full of character: caramel and glow, right on the line between smooth and bold."
+      },
+      "35": {
+        "name": "Fiery Copper Red",
+        "vibe": "Warm & Malty",
+        "desc": "Your beer soul has fire and spice: deep copper tones, warming spice, and beers with a mind of their own."
+      },
+      "40": {
+        "name": "Roasted Hazelnut Brown",
+        "vibe": "Smooth & Caramel",
+        "desc": "An earthy, warm beer soul: roasted malt, soft caramel, and a rounded body feel right at home."
+      },
+      "50": {
+        "name": "Glowing Ruby Red",
+        "vibe": "Rich & Ruby",
+        "desc": "Your beer soul glows deep ruby — full-bodied, ripe dark fruit, and unmistakable character."
+      },
+      "60": {
+        "name": "Deep Chestnut Brown",
+        "vibe": "Full & Warming",
+        "desc": "A calm, seasoned beer soul: toffee, dried fruit, and a long finish worth savoring slowly."
+      },
+      "119": {
+        "name": "Roasted Espresso",
+        "vibe": "Dark & Roasted",
+        "desc": "Your beer soul leans dark: cocoa, espresso, and velvety depth bring you the most joy."
+      },
+      "max": {
+        "name": "Velvet Midnight Black",
+        "vibe": "Pitch Black & Intense",
+        "desc": "A mysterious, intense beer soul — fathomlessly dark and right at home with big stouts and bold classics."
+      }
+    },
+    "beerAge": {
+      "traits": {
+        "detailedNotes": "Detailed tasting notes",
+        "attentiveTaster": "Attentive taster",
+        "shortAndSweet": "Short and sweet",
+        "lovesClassics": "Loves classics",
+        "modernCraftFan": "Modern craft fan",
+        "styleAllrounder": "Style all-rounder",
+        "heavyBeerLover": "Loves strong beers",
+        "crispDrinker": "Crisp & easy-drinking",
+        "lovesHopBitter": "Loves hop bitterness"
+      },
+      "personas": {
+        "29": {
+          "title": "Modern Craft Explorer",
+          "desc": "Fresh, hoppy, and forward-looking: your palate sits squarely in the new wave of craft beer."
+        },
+        "44": {
+          "title": "Balanced Beer Lover",
+          "desc": "You switch effortlessly between modern hop bombs and rich, traditional craft classics."
+        },
+        "60": {
+          "title": "Seasoned Sipper",
+          "desc": "Full flavors, character, and depth: you appreciate beers worth slowing down for."
+        },
+        "max": {
+          "title": "Classic Abbey Connoisseur",
+          "desc": "The soul of a true guardian of tradition: strong, complex, and rich beers are right up your alley."
+        }
+      }
+    },
+    "earliestSlots": {
+      "night": {
+        "label": "Night Owl 🌙",
+        "subtitle": "Cracking a beer right after midnight — couldn't wait until morning?"
+      },
+      "morning": {
+        "label": "Morning Beer ☀️",
+        "subtitle": "It's five o'clock somewhere!"
+      },
+      "lunch": {
+        "label": "Lunchtime Beer 🥪",
+        "subtitle": "Why wait for happy hour when it's already noon?"
+      },
+      "earlyDrinks": {
+        "label": "Early Happy Hour 🕓",
+        "subtitle": "Peak Friday afternoon drink vibes!"
+      },
+      "drinksTime": {
+        "label": "Right on Happy Hour 🍻",
+        "subtitle": "Popped open at the exact right moment."
+      },
+      "evening": {
+        "label": "Evening Taster 🕯️",
+        "subtitle": "You calmly save your beers for the evening."
+      }
+    },
+    "shareText": {
+      "statsLine": "📊 {reviewed}/{total} beers · Average score: {avg}",
+      "streakLine": "🔥 {onTime} on time · {streak} day streak",
+      "topBeerLine": "🏆 #1 Beer: {name} ({score})",
+      "soulColourLine": "🎨 Soul color: {name} ({ebc} EBC)",
+      "beerAgeLine": "🎂 Beer age: {age} years ({persona})",
+      "earliestLine": "⏰ Earliest beer: {time}",
+      "peakDayLine": "🍻 Record day: {count} beers in one day",
+      "buddyLine": "🤝 Beer buddy: {name} ({percent}% match)"
+    },
+    "story": {
+      "introGreeting": "Advent is a wrap, {name}.",
+      "introBodyMulti": "{days} days, {beers} beers — and every sip told a story about you. Ready to look back?",
+      "introBodySingle": "{beers} beers, tasted one by one — and every sip told a story about you. Ready to look back?",
+      "tasteChapterHeadline": "Let's start with what it's all about: your taste.",
+      "tasteChapterTeaser": "What made your heart beat faster — and what would you rather skip?",
+      "tasteOpener": {
+        "high": {
+          "badge": "Pure enthusiast",
+          "headline": "This box hit the bullseye.",
+          "body": "With an average of {avg} across {count} beers, you thoroughly enjoyed the lineup.",
+          "bridge": "Still, a few really stood head and shoulders above the rest…"
+        },
+        "good": {
+          "badge": "Connoisseur",
+          "headline": "You clearly enjoyed it — with an eye for quality.",
+          "body": "With an average of {avg} across {count} beers, a beer really had to deliver to earn a top score.",
+          "bridge": "Time to see which beers won your heart…"
+        },
+        "mid": {
+          "badge": "Critical taster",
+          "headline": "You don't hand out high scores easily.",
+          "body": "An average of {avg} across {count} beers shows you judge strictly. Only true standouts earned your approval.",
+          "bridge": "All the more exciting to see who made your top 5…"
+        },
+        "low": {
+          "badge": "Toughest judge",
+          "headline": "You weren't easily impressed.",
+          "body": "With an average of {avg} across {count} beers, the bar was sky-high this year.",
+          "bridge": "Let's see which beers actually left an impression…"
+        }
+      },
+      "topFive": {
+        "defaultHeadline": "Your top 5 beers",
+        "clearWinnerHeadline": "With a {score}, one beer left the rest behind.",
+        "singleWinnerHeadline": "One beer stole your heart.",
+        "subtitle": "These were your absolute highlights from the advent box.",
+        "bridgeWithLowest": "But not every door was a hit…",
+        "bridgeDefault": "And what did those choices say about your taste?"
+      },
+      "lowestRated": {
+        "headline": "Every taster has a limit.",
+        "subtitle": "This was your lowest-rated beer of the advent.",
+        "reactionDefault": "Sometimes you have to taste a miss to appreciate the hits even more.",
+        "reactionGroupHigher": "The group still gave this a {score}, but you were quickly done with it.",
+        "reactionGroupAgreed": "Don't worry: the rest of the group wasn't thrilled about it either."
+      },
+      "tastingProfile": {
+        "headlineWithTag": "One flavor kept showing up: {tag}.",
+        "headlineDefault": "Your flavor profile at a glance.",
+        "subtitleWithTag": "This note appeared in {percent}% of your tasting notes.",
+        "subtitleDefault": "The aroma tags you picked most often.",
+        "bridgeSoul": "But what color is your beer soul, really…",
+        "bridgeAge": "All those flavors and preferences reveal something special…",
+        "bridgeJourney": "Enough about taste — how did you experience the journey?"
+      },
+      "soulColour": {
+        "kicker": "Your Soul Color",
+        "leadIn": "Every taster has a unique beer soul. Based on your favorites, yours shines…"
+      },
+      "beerAge": {
+        "leadInWithSoul": "And how old is that beer soul? Based on your favorite styles and tasting notes…",
+        "leadInDefault": "Based on your favorite styles and tasting notes, your beer age is…"
+      },
+      "journeyOpener": {
+        "headline": "Enough about taste. How did you actually drink your way through this box?",
+        "teaserDefault": "At your own pace, sip by sip.",
+        "teaserWare": "Spoiler: with iron discipline.",
+        "teaserPace": "Let's just say some days got a little carried away…",
+        "teaserStreak": "You really found your rhythm."
+      },
+      "streak": {
+        "defaultHeadline": "Your own rhythm",
+        "defaultReaction": "You opened {count} on the advent day itself — and the rest whenever it suited you.",
+        "wareHeadline": "{days} days. {beers} beers. Not a single one missed.",
+        "wareReaction": "A legendary achievement!",
+        "longHeadline": "{streak} days in a row on time!",
+        "longReaction": "An impressive streak of consecutive tasting days."
+      },
+      "dailyPace": {
+        "defaultHeadline": "Your tasting pace",
+        "defaultBody": "Here's how you paced your beers across December.",
+        "oneHeadline": "Neatly at most 1 beer per day.",
+        "oneBody": "No catch-up sessions needed — pure, measured enjoyment.",
+        "highHeadline": "On {date} you stepped on the gas!",
+        "highBody": "A whopping {max} beers in one day — averaging {avg} per tasting day.",
+        "multiHeadline": "On {date} one just wasn't enough.",
+        "multiBody": "{max} beers in one day, averaging {avg} per tasting day."
+      },
+      "earliestBeerLeadIn": "And how early did the first bottle cap pop?",
+      "punctuality": {
+        "leadIn": "Compared to the rest of the group, you were…",
+        "early": "A true early bird",
+        "late": "A laid-back sipper"
+      },
+      "groupOpener": {
+        "headline": "You didn't taste alone.",
+        "body": "Time to see how your taste compares to the rest of the {brand} group."
+      },
+      "generosity": {
+        "leadIn": "Were you the optimist at the table, or the tough critic?",
+        "balancedHeadline": "Right in line with the group",
+        "balancedBody": "Your average closely matches the rest of the tasters.",
+        "generousHeadline": "The optimist at the table",
+        "generousBody": "You rated {diff} points higher on average than your fellow tasters.",
+        "criticalHeadline": "The critical connoisseur",
+        "criticalBody": "You rated {diff} points lower on average than your fellow tasters."
+      },
+      "beerBuddyLeadIn": "Somewhere in the group was someone with almost the exact same taste buds as you…",
+      "mostDivisive": {
+        "leadIn": "There was one beer the group couldn't agree on at all.",
+        "high": "You were on the high side ({score})",
+        "low": "You were on the critical side ({score})",
+        "mid": "You were right in the middle ({score})"
+      },
+      "communityLeast": {
+        "leadIn": "And then the beer the group liked least…",
+        "reactionDefault": "There's no accounting for taste — thankfully everyone's different!",
+        "reactionLiked": "And secretly you quite liked it with a {score}!",
+        "reactionAgreed": "With a {score}, you completely agreed with the group."
+      },
+      "communityFavorite": {
+        "leadIn": "Only one beer can wear the crown. The whole group's favorite…",
+        "alsoTop": "And yes — your very own #1 too! 🏆",
+        "yourScore": "You gave it a {score}"
+      }
+    }
+  }
+}

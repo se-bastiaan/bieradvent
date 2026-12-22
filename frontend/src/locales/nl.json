@@ -1,0 +1,813 @@
+{
+  "common": {
+    "recently": "Onlangs",
+    "mascotAlt": "Adventbox Mascotte",
+    "user": "Gebruiker",
+    "close": "Sluiten",
+    "confirm": "Bevestigen",
+    "cancel": "Annuleren",
+    "retry": "Opnieuw proberen",
+    "dismissNotification": "Melding sluiten",
+    "skipToContent": "Direct naar inhoud",
+    "on": "AAN",
+    "off": "UIT"
+  },
+  "routes": {
+    "beerDetail": "Bier details",
+    "login": "Inloggen",
+    "adminDashboard": "Beheer",
+    "adminBeerCreate": "Nieuw bier",
+    "adminBeerEdit": "Bier bewerken",
+    "wrapped": "Advent Wrapped"
+  },
+  "nav": {
+    "openMenu": "Menu openen",
+    "adventCalendar": "Adventskalender",
+    "adminPanel": "Beheerpaneel (Admin)",
+    "subtitle": "24 Handgekozen Bieren",
+    "accountMenuFor": "Accountmenu voor {name}",
+    "loggedInAs": "Ingelogd als {email}",
+    "logout": "Uitloggen",
+    "login": "Inloggen"
+  },
+  "banner": {
+    "badge": "Exclusieve Adventskalender {year}",
+    "articlePrefix": "De",
+    "adventboxSuffix": "Adventbox",
+    "subtitle": "24 dagen aftellen naar Kerstmis met handgekozen speciaalbieren"
+  },
+  "simulator": {
+    "label": "Advent Test Simulator:",
+    "doorsUnlocked": "({count}/24 deuren ontgrendeld)",
+    "presets": "Presets:",
+    "liveTitle": "Schakel simulator uit en gebruik huidige datum/tijd",
+    "live": "Live",
+    "liveDate": "{date} (Live)",
+    "forceWrappedTitle": "Forceer Wrapped direct tonen en ontgrendelen",
+    "forceWrappedLabel": "Forceer Wrapped:",
+    "view": "Bekijk"
+  },
+  "auth": {
+    "title": "Inloggen",
+    "subtitleEmail": "Log in met een eenmalige verificatiecode",
+    "subtitleCode": "Voer je verificatiecode in",
+    "exclusiveTitle": "Exclusieve deelname",
+    "exclusiveBody": "De adventbox is uitsluitend toegankelijk voor deelnemers met een account.",
+    "emailLabel": "E-mailadres",
+    "emailPlaceholder": "jouw{'@'}email.nl",
+    "sendCode": "Inlogcode sturen",
+    "codeSentPrefix": "We hebben een verificatiecode gestuurd naar",
+    "codeLabel": "Verificatiecode",
+    "submitLogin": "Inloggen",
+    "resendCooldown": "Opnieuw versturen ({seconds}s)",
+    "resendCode": "Code opnieuw versturen",
+    "otherEmail": "Ander e-mailadres",
+    "codeResentToast": "Nieuwe verificatiecode verstuurd!",
+    "errors": {
+      "invalidEmail": "Vul een geldig e-mailadres in.",
+      "requestFailed": "Er is een fout opgetreden bij het aanvragen van de code.",
+      "sendOtpFallback": "Kon inlogcode niet verzenden. Probeer het opnieuw.",
+      "emptyCode": "Vul de verificatiecode in.",
+      "invalidCode": "Ongeldige code. Probeer het opnieuw.",
+      "verifyOtpFallback": "Ongeldige of verlopen inlogcode. Vraag een nieuwe code aan.",
+      "adminOnlyAddParticipants": "Alleen beheerders kunnen deelnemers toevoegen."
+    }
+  },
+  "home": {
+    "loadingAria": "Adventbox wordt geladen",
+    "loadErrorTitle": "Kon de Adventbox niet laden",
+    "errors": {
+      "lockedDoorsFailed": "Kon vergrendelde deurtjes niet laden.",
+      "fetchBeersFailed": "Kon bieren niet laden van de server."
+    }
+  },
+  "countdown": {
+    "startsOn": "Advent {year} start {date}",
+    "titleLead": "De doos wordt",
+    "titleHighlight": "gevuld…",
+    "subtitleLine1": "24 handgekozen speciaalbieren wachten op jou.",
+    "subtitleLine2": "Het eerste deurtje opent op 1 december.",
+    "timerAria": "Aftellen tot de advent",
+    "pillBeers": "24 speciaalbieren",
+    "pillSurprise": "Elke dag een verrassing",
+    "lockedHeader": "24 deurtjes — nog op slot",
+    "days": "Dagen",
+    "hours": "Uren",
+    "minutes": "Min",
+    "seconds": "Sec"
+  },
+  "calendar": {
+    "journeyTitle": "Jouw Advent Ontdekkingsreis",
+    "unlockedPart": "van {total} bieren ontgrendeld",
+    "reviewedPart": "bieren door jou beoordeeld",
+    "lockedDoorsOne": "Nog 1 gesloten deurtje",
+    "lockedDoorsMany": "Nog {count} gesloten deurtjes",
+    "doorUnlockedAria": "Dag {day}: {name} van {brewery}",
+    "doorLockedAria": "Dag {day} (vergrendeld)",
+    "todayBadge": "Vandaag!",
+    "newBadge": "Nieuw",
+    "tasteNow": "Proef nu",
+    "open": "Openen",
+    "previewAsAdmin": "Voorvertonen als admin"
+  },
+  "todayHero": {
+    "beersOfToday": "Bieren van vandaag • Dag {day}",
+    "beerOfToday": "Bier van vandaag • Dag {day}",
+    "dayBadge": "Dag {day}",
+    "rated": "Beoordeeld: {score}/10",
+    "notTastedYet": "Nog niet geproefd!",
+    "viewTodayBeer": "Bekijk bier van vandaag"
+  },
+  "wrappedHero": {
+    "title": "Jouw Advent Wrapped {year} staat klaar!",
+    "subtitle": "Ontdek jouw proefstatistieken, top 5 bieren, de publieksfavoriet en jouw unieke bierprofiel.",
+    "cta": "Bekijk jouw wrapped"
+  },
+  "beer": {
+    "backToCalendar": "Terug naar kalender",
+    "prevDay": "Vorige dag",
+    "nextDay": "Volgende dag",
+    "loadingAria": "Biergegevens ophalen",
+    "loadErrorTitle": "Kon het bier niet laden",
+    "lockedBadge": "Nog Even Geduld",
+    "lockedTitle": "Dag {day} is vergrendeld",
+    "lockedBody": "We houden de verrassing nog even geheim zodat iedereen tegelijkertijd kan genieten!",
+    "adminPreviewLabel": "Admin Voorvertoning:",
+    "adminPreviewBody": "Dit bier is nog vergrendeld voor reguliere proevers tot {date}.",
+    "editInAdmin": "Bewerken in Beheer",
+    "dayBadge": "Dag {day}",
+    "unlockedOn": "Ontgrendeld op {date}",
+    "untappdAria": "Bekijk dit bier op Untappd",
+    "untappdSearch": "Zoek op Untappd",
+    "tastingNotes": "Smaaknotities",
+    "storyTitle": "Bierverhaal",
+    "tasteAndRateTitle": "Proeven & Beoordelen",
+    "pageTitle": "Dag {day}: {name}"
+  },
+  "specs": {
+    "alcohol": "Alcohol",
+    "bitterness": "Bitterheid",
+    "color": "Kleur",
+    "servingTemp": "Schenktemp.",
+    "optimal": "Optimaal"
+  },
+  "blindReview": {
+    "title": "Groepsscore is vergrendeld",
+    "showAllReviewersAria": "Toon alle {count} proevers",
+    "alreadyRatedBy": "Al beoordeeld door",
+    "ratedCountOne": "1 proever heeft al een cijfer gegeven",
+    "ratedCountMany": "{count} proevers hebben al een cijfer gegeven",
+    "noReviewsYet": "Nog geen beoordelingen — wees de eerste!",
+    "prompt": "Schenk je glas in, neem een slok en vul hieronder jouw cijfer in om de meningen te ontgrendelen.",
+    "anonymousTaster": "Bierliefhebber",
+    "andSeparator": " en "
+  },
+  "communityScore": {
+    "title": "Groepsoordeel",
+    "unlocked": "Ontgrendeld",
+    "averageScore": "Gemiddelde Score",
+    "basedOn": "Gebaseerd op {count} proever(s)",
+    "distribution": "Score verdeling",
+    "verdicts": {
+      "none": "Nog geen beoordelingen",
+      "top": "👑 Topfavoriet van de groep",
+      "high": "⭐ Hoog gewaardeerd door de groep",
+      "good": "👍 Goed in de smaak gevallen",
+      "ok": "🍺 Prima ontvangen door de groep",
+      "mixed": "😐 Niet ieders favoriet",
+      "low": "👎 Valt tegen bij de groep"
+    }
+  },
+  "rating": {
+    "yourScore": "Jouw Cijfer",
+    "sliderAria": "Jouw cijfer van 1 tot 10",
+    "sliderValueText": "{score} van 10 — {label}",
+    "scale1": "1 (Heineken)",
+    "scale4": "4 (Matig)",
+    "scale7": "7 (Fijn bier)",
+    "scale10": "10 (Legendarisch)",
+    "quickSelect": "Snelkeuze:",
+    "tiers": {
+      "9_5": "Legendarisch, hier wil ik een krat van",
+      "9_0": "Wereldklasse, echt genieten",
+      "8_5": "Uitstekend, smaakt naar meer",
+      "8_0": "Erg goed, dikke aanrader",
+      "7_5": "Lekker, steekt erbovenuit",
+      "7_0": "Fijn bier, mooi in balans",
+      "6_5": "Prima, lekker om te proeven",
+      "6_0": "Voldoende, niks mis mee",
+      "5_5": "Aardig, maar blijft niet hangen",
+      "5_0": "Gemiddeld, niet heel bijzonder",
+      "4_0": "Matig, mist wat balans",
+      "3_0": "Tegenvaller, niet mijn smaak",
+      "fallback": "Niet te drinken, is net Heineken"
+    }
+  },
+  "reviews": {
+    "editTitle": "Beoordeling bewerken",
+    "newTitle": "Jouw beoordeling",
+    "subtitle": "Geef jouw eerlijke oordeel voor het bier van dag {day}.",
+    "ratedBadge": "Beoordeeld",
+    "loginTitle": "Log in om te beoordelen",
+    "loginBody": "Om een review achter te laten en de groepsscore te ontgrendelen, log je in met je account.",
+    "step1": "1. Kies jouw score (1 - 10) *",
+    "step2": "2. Smaakkarakter & aroma's (optioneel)",
+    "step3": "3. Jouw proefnotities & toelichting (optioneel)",
+    "commentPlaceholder": "Wat viel je op aan de geur, smaak, schuimkraag en afdronk? Wat vind je van de smaakbalans?",
+    "updateButton": "Beoordeling aanpassen",
+    "submitButton": "Beoordeling versturen",
+    "updatedToast": "Beoordeling bijgewerkt!",
+    "savedToast": "Beoordeling opgeslagen — groepsscore ontgrendeld!",
+    "submitErrorFallback": "Er is een fout opgetreden bij het indienen.",
+    "listTitle": "Proefnotities ({count})",
+    "edited": "(bewerkt)",
+    "emptyTitle": "Nog geen proefnotities geschreven.",
+    "emptySubtitle": "Wees de eerste proever met een mening!",
+    "tags": {
+      "citrus": "🍋 Citrus",
+      "tropical": "🥭 Tropisch Fruit",
+      "darkFruit": "🍇 Donker Fruit",
+      "redFruit": "🍎 Rood Fruit",
+      "pine": "🌲 Dennen & Hars",
+      "bread": "🌾 Brood & Graan",
+      "caramel": "🍯 Karamel & Honing",
+      "chocolate": "🍫 Chocolade & Cacao",
+      "coffee": "☕ Koffie & Espresso",
+      "wood": "🛢️ Hout & Vanille",
+      "ripeFruit": "🍌 Rijp Fruit",
+      "spicy": "🌿 Kruidig & Peperig",
+      "sour": "🧪 Zuurtje",
+      "smoked": "🪵 Gerookt",
+      "salty": "🧂 Ziltig",
+      "floral": "🌸 Bloemig",
+      "crisp": "💦 Fris & Doordrinkbaar",
+      "warming": "🔥 Vol & Verwarmend",
+      "creamy": "🥛 Zacht & Romig",
+      "dry": "⚡ Strak & Droog",
+      "bitter": "💥 Uitgesproken Bitter",
+      "sweet": "🍭 Zoet & Rijk",
+      "balanced": "⚖️ Goed in Balans",
+      "watery": "🌊 Waterig / Dun"
+    },
+    "errors": {
+      "fetchReviewers": "Kon de proevers voor dit bier niet ophalen.",
+      "fetchBeerReviews": "Kon de beoordelingen voor dit bier niet ophalen.",
+      "fetchAll": "Kon de beoordelingen niet ophalen.",
+      "mustBeLoggedIn": "Je moet ingelogd zijn om een beoordeling te geven.",
+      "saveFailed": "Kon beoordeling niet opslaan. Probeer het opnieuw."
+    }
+  },
+  "admin": {
+    "title": "Bierista Beheerpaneel",
+    "subtitle": "Beheer de bieren, adventsdata, beschrijvingen en nodig exclusieve proevers uit voor {brand}.",
+    "stats": {
+      "participants": "Deelnemers",
+      "participantsDesc": "Geregistreerde proevers",
+      "reviews": "Reviews",
+      "reviewsDesc": "Ingezonden beoordelingen",
+      "averageScore": "Gemiddelde score",
+      "averageScoreDesc": "Over alle bieren heen"
+    },
+    "tabsAria": "Beheer secties",
+    "tabBeers": "Bierbeheer ({count})",
+    "tabUsers": "Deelnemers ({count})",
+    "beersOverviewTitle": "Overzicht van alle Advent Bieren ({count})",
+    "beersOverviewSubtitle": "Beheer data, specificaties, verhalen en afbeeldingen van de adventsbieren.",
+    "addBeer": "Nieuw bier toevoegen",
+    "table": {
+      "unlockDate": "Ontgrendeldatum",
+      "nameAndBrewery": "Biernaam & Brouwerij",
+      "style": "Stijl",
+      "specs": "ABV / IBU / EBC",
+      "communityScore": "Groepsscore",
+      "actions": "Acties",
+      "revShort": "({count} rev.)",
+      "viewDetail": "Bekijk detailpagina",
+      "edit": "Bewerken",
+      "deleteBeer": "Bier verwijderen"
+    },
+    "invite": {
+      "title": "Nieuwe deelnemer uitnodigen",
+      "subtitle": "Omdat {brand} exclusief op uitnodiging is, maak je hier als beheerder accounts aan voor de proevers.",
+      "nameLabel": "Naam proever*",
+      "namePlaceholder": "Bijv. Sander Bierkenner",
+      "emailLabel": "E-mailadres *",
+      "emailPlaceholder": "sander{'@'}voorbeeld.nl",
+      "submit": "Deelnemer toevoegen",
+      "invitedToast": "Deelnemer \"{name}\" uitgenodigd!",
+      "createError": "Fout bij aanmaken van deelnemer."
+    },
+    "participants": {
+      "title": "Geregistreerde Deelnemers ({count})",
+      "onlyTheseCanLogin": "Alleen deze accounts kunnen inloggen",
+      "taster": "Proever",
+      "email": "E-mailadres",
+      "role": "Rol",
+      "reviewsPosted": "Reviews Geplaatst",
+      "reviewsCount": "{count} reviews",
+      "deleteTitle": "Verwijder deelnemer",
+      "deleteAria": "Verwijder deelnemer {name}",
+      "empty": "Nog geen deelnemers uitgenodigd.",
+      "deleteModalTitle": "Deelnemer verwijderen",
+      "deleteModalMessage": "Weet je zeker dat je deelnemer '{name}' wilt verwijderen?",
+      "deleteConfirm": "Verwijderen",
+      "deletedToast": "Deelnemer \"{name}\" verwijderd.",
+      "deleteError": "Kon deelnemer niet verwijderen."
+    },
+    "deleteBeerModal": {
+      "title": "Bier definitief verwijderen",
+      "message": "Weet je zeker dat je het bier '{name}' wilt verwijderen? Dit verwijdert ook alle bijbehorende beoordelingen definitief.",
+      "confirm": "Definitief verwijderen",
+      "deletedToast": "Bier \"{name}\" is succesvol verwijderd!",
+      "deleteError": "Fout bij het verwijderen van het bier."
+    },
+    "beerEdit": {
+      "backToOverview": "Terug naar Admin Overzicht",
+      "viewLivePage": "Bekijk Live Pagina",
+      "loading": "Biergegevens inladen...",
+      "notFoundTitle": "Bier niet gevonden",
+      "notFoundBody": "Dit bier bestaat niet meer of het ID is ongeldig.",
+      "createTitle": "Nieuw Advent Bier Toevoegen",
+      "editTitle": "Bewerken: {name}",
+      "editTitleFallback": "Bier Bewerken",
+      "section1": "1. Kalender & Basisgegevens",
+      "unlockDateLabel": "Ontgrendeldatum *",
+      "breweryLabel": "Brouwerij *",
+      "breweryPlaceholder": "Bijv. Brouwerij De Molen",
+      "nameLabel": "Biernaam *",
+      "namePlaceholder": "Bijv. Winter Warmte Tripel",
+      "styleLabel": "Bierstijl *",
+      "stylePlaceholder": "Bijv. Kruidige Tripel, Imperial Stout...",
+      "section2": "2. Bierspecificaties & Smaakprofiel",
+      "abvLabel": "ABV (%)",
+      "ibuLabel": "IBU",
+      "ebcLabel": "EBC",
+      "servingTempLabel": "Schenktemp.",
+      "tastingNotesLabel": "Korte Smaaknotities",
+      "tastingNotesPlaceholder": "Bijv. Rijpe banaan, sinaasappelschil, steranijs en honing",
+      "imageLabel": "Afbeelding",
+      "section3": "3. Bierverhaal",
+      "deleteButton": "Bier Verwijderen",
+      "createSubmit": "Bier Toevoegen",
+      "saveSubmit": "Wijzigingen Opslaan",
+      "invalidImageType": "Alleen PNG, JPEG, WebP en GIF afbeeldingen zijn toegestaan.",
+      "imageTooLarge": "Afbeelding is te groot (maximaal 5 MB).",
+      "createdSuccess": "Bier (\"{name}\") is succesvol toegevoegd!",
+      "savedSuccess": "Bier (\"{name}\") is succesvol opgeslagen!",
+      "saveError": "Fout bij opslaan van de gegevens."
+    }
+  },
+  "imageFocus": {
+    "title": "Focus & Uitsnede (Optioneel)",
+    "subtitle": "Klik of sleep op het bier om het focuspunt te kiezen, of laat automatisch detecteren.",
+    "autoDetect": "Auto-detecteer focus",
+    "reset": "Reset",
+    "sliderAria": "Focuspunt op bierafbeelding",
+    "sliderValueText": "Horizontaal {x}%, Verticaal {y}%",
+    "previewAlt": "Voorvertoning voor focuspunt",
+    "zoomLabel": "Inzoomen",
+    "customFocus": "Aangepaste focus: {x}% × {y}%",
+    "defaultFraming": "Standaard framing (niet aangepast)",
+    "livePreviewTitle": "Live voorvertoning hoofdpagina",
+    "mobileCardAlt": "Mobiele kaart voorvertoning",
+    "mobileCard": "Mobiele kaart",
+    "desktopCardAlt": "Desktop kaart voorvertoning",
+    "desktopCard": "Desktop kaart",
+    "todayHeroAlt": "Bier van vandaag voorvertoning",
+    "todayHero": "Bier van vandaag"
+  },
+  "editor": {
+    "bold": "Vetgedrukt",
+    "italic": "Cursief",
+    "h2": "Kop 2",
+    "h3": "Kop 3",
+    "bulletList": "Opsomming",
+    "bulletListLabel": "• Lijst",
+    "orderedList": "Genummerde lijst",
+    "orderedListLabel": "1. Lijst",
+    "blockquote": "Citaat",
+    "blockquoteLabel": "“ Citaat",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw uitvoeren"
+  },
+  "wrapped": {
+    "loading": "Jouw Wrapped wordt samengesteld…",
+    "loadErrorTitle": "Kon Wrapped niet laden",
+    "loadErrorFallback": "Kon de Wrapped-gegevens niet ophalen.",
+    "calendar": "Kalender",
+    "confettiTitle": "Confetti!",
+    "confettiAria": "Vuur confetti af",
+    "defaultTasterName": "Proever",
+    "verdict": {
+      "wareAdventist": "👑 Ware Adventist: {total}/{total} bieren op tijd geproefd!",
+      "early": "🏎️ Jij was officieel een vroege Adventist 🦔🍺",
+      "generous": "❤️ Een gulle levensgenieter met oog voor smaak!",
+      "critical": "🧐 Een kritische bierconnaisseur met hoge standaarden!",
+      "balanced": "⚖️ Een evenwichtige proever in perfecte harmonie met de box!"
+    },
+    "feedback": {
+      "copied": "Tekst gekopieerd! 🎉",
+      "copyFailed": "Kopiëren mislukt",
+      "shared": "Gedeeld! 🎉",
+      "saved": "Afbeelding opgeslagen! 🎉"
+    },
+    "locked": {
+      "badge": "Binnenkort beschikbaar",
+      "doorsOpened": "Deurtjes geopend",
+      "beersRated": "Bieren beoordeeld",
+      "ctaRateLast": "Beoordeel je laatste bieren",
+      "ctaBack": "Terug naar kalender",
+      "beerSingular": "bier",
+      "beerPlural": "bieren",
+      "explainRemaining": "Alle adventsdeurtjes zijn open! Beoordeel nog {count} {beerWord} om jouw Wrapped te ontgrendelen (zo blijven de groepsscores eerlijk en geheim).",
+      "explainDefault": "De Wrapped-terugblik ontgrendelt automatisch zodra alle adventsdeurtjes zijn geopend en je alle bieren hebt beoordeeld."
+    },
+    "viewer": {
+      "goToSlideAria": "Ga naar kaart {n}",
+      "startCta": "Start jouw Wrapped",
+      "prevSlideAria": "Vorige kaart",
+      "prev": "Vorige",
+      "nextSlideAria": "Volgende kaart",
+      "next": "Volgende",
+      "chapters": {
+        "taste": "Hoofdstuk 1 · Jouw Smaak",
+        "journey": "Hoofdstuk 2 · Jouw Reis",
+        "group": "Hoofdstuk 3 · Jij & De Groep",
+        "summary": "Finale · Samenvatting"
+      }
+    },
+    "taste": {
+      "averageOver": "Jouw gemiddelde over {count} bieren",
+      "outOf10": "op 10",
+      "absoluteNumber1": "Jouw absolute nummer 1",
+      "yourScore": "Jouw score: {score} / 10",
+      "groupScore": "Groep: {score}",
+      "beersCount": "{count} bieren",
+      "goldenCombo": "Gouden combi",
+      "soulColourScale": "Jouw zielkleur op de EBC-schaal",
+      "scalePale": "Bleek",
+      "scaleCopper": "Koper",
+      "scaleBlack": "Zwart",
+      "beerYears": "bierjaar",
+      "styleProfile": "Stijlprofiel",
+      "modernCraft": "Modern craft",
+      "classic": "Klassiek",
+      "balanced": "Gebalanceerd",
+      "weightedAbv": "Gewogen alcoholpercentage",
+      "scoreEqual": "Gelijk aan het groepsgemiddelde",
+      "scoreAbove": "+{diff} pt boven gemiddelde",
+      "scoreBelow": "{diff} pt onder gemiddelde"
+    },
+    "journey": {
+      "streakSubtitle": "Bieren geproefd op de dag dat het deurtje open ging.",
+      "wareAdventistTitle": "Ware Adventist",
+      "onTimeBadge": "{count}/{total} op tijd ({percent}%)",
+      "dayStreakSuffix": "dg streak",
+      "beersBadge": "{count} bieren",
+      "onDate": "op {date}",
+      "avgPrefix": "Gemiddeld",
+      "earlier": "eerder",
+      "later": "later",
+      "thanOtherTasters": "dan de andere proevers.",
+      "trackEarlier": "Eerder",
+      "trackGroup": "De groep",
+      "trackLater": "Later",
+      "trackYou": "Jij",
+      "bestTiming": "🚀 Je beste timing",
+      "biggestDelay": "⏳ Je grootste vertraging"
+    },
+    "heatmap": {
+      "longestStreak": "Langste streak",
+      "onTime": "Op tijd",
+      "tastedLater": "Later geproefd",
+      "countSuffix": " ({onTime}/{total} bieren op tijd)",
+      "titleStreak": "Dag {day}{suffix}: op tijd (langste streak)",
+      "titleOnTime": "Dag {day}{suffix}: op de adventdag geproefd",
+      "titlePartial": "Dag {day}{suffix}: deels op tijd geproefd",
+      "titleLate": "Dag {day}: later geproefd",
+      "titleUnrated": "Dag {day}: niet beoordeeld"
+    },
+    "group": {
+      "yourAverage": "Jouw gemiddelde",
+      "restOfGroup": "De rest van de groep",
+      "beerBuddyTitle": "Jouw Bierbuddy",
+      "sharedBeers": "{count} bieren samen · gem. verschil",
+      "sharedFavorite": "🍻 Jullie gezamenlijke favoriet",
+      "you": "Jij",
+      "mostDivisiveTitle": "Meest verdeelde bier",
+      "lowest": "Laagste",
+      "highest": "Hoogste",
+      "difference": "verschil",
+      "leastPopularTitle": "Minst populaire bier",
+      "crowdFavoriteBadge": "De #1 Publieksfavoriet",
+      "reviewsCount": "({count} reviews)"
+    },
+    "summary": {
+      "subtitle": "Deel jouw officiële terugblik met de rest van de groep!",
+      "officialRecap": "Officiële terugblik",
+      "kpiBeers": "Bieren",
+      "kpiAvg": "Gem.",
+      "kpiOnTime": "Op tijd",
+      "kpiStreak": "Streak",
+      "streakValue": "{count} dg",
+      "yourNumber1": "Jouw #1 Bier",
+      "soulColour": "Zielkleur",
+      "beerAge": "Bierleeftijd",
+      "beerAgeValue": "{age} bierjaar",
+      "beerBuddy": "Bierbuddy",
+      "generatingImage": "Afbeelding maken…",
+      "shareCta": "Deel jouw Wrapped",
+      "copyText": "Kopieer tekst",
+      "watchAgain": "Opnieuw bekijken"
+    },
+    "poster": {
+      "officialRecap": "OFFICIËLE TERUGBLIK",
+      "subtitle": "Jouw persoonlijke bieravontuur in beeld",
+      "kpiRated": "BEOORDEELD",
+      "kpiAvg": "GEM. SCORE",
+      "kpiOnTime": "OP TIJD",
+      "kpiStreak": "STREAK",
+      "kickerSoulColour": "ZIELKLEUR",
+      "kickerBeerAge": "BIERLEEFTIJD",
+      "kickerTastingProfile": "SMAAKPROFIEL",
+      "tastingProfileSub": "In {percent}% van je notities",
+      "kickerBeerBuddy": "BIERBUDDY",
+      "beerBuddySub": "{count} bieren samen geproefd",
+      "kickerCrowdFav": "PUBLIEKSFAVORIET",
+      "crowdFavSub": "Groepsscore: {score}",
+      "kickerEarliest": "VROEGSTE BIERTJE",
+      "kickerTopBeer": "JOUW #1 FAVORIETE BIER",
+      "generateError": "Kon Wrapped-afbeelding niet genereren."
+    },
+    "duration": {
+      "oneDay": "1 dag",
+      "manyDays": "{n} dagen",
+      "oneHour": "1 uur",
+      "manyHours": "{n} uur",
+      "oneMinute": "1 minuut",
+      "manyMinutes": "{n} minuten",
+      "and": "{a} en {b}"
+    },
+    "soulColours": {
+      "4": {
+        "name": "Parelend Bleek",
+        "vibe": "Ultralicht & Fris",
+        "desc": "Een vederlichte bierziel: kraakhelder, subtiel en zo verfrissend als een eerste zomerse bries."
+      },
+      "6": {
+        "name": "Helder Strogeel",
+        "vibe": "Licht & Knisperend",
+        "desc": "Jouw bierziel is puur en knisperend — jij straalt het meest bij lichte bieren waar de zon doorheen schijnt."
+      },
+      "8": {
+        "name": "Zomers Lichtblond",
+        "vibe": "Zonnig & Speels",
+        "desc": "Een zonnige, lichtvoetige bierziel: speels, dorstlessend en altijd in voor een fris glas."
+      },
+      "12": {
+        "name": "Zonnig Goudblond",
+        "vibe": "Blond & Sprankelend",
+        "desc": "Jouw bierziel heeft een klassieke gouden glans: toegankelijke toppers en levendige hoppen laten je stralen."
+      },
+      "20": {
+        "name": "Stralend Zonnegoud",
+        "vibe": "Fris & Fruitig",
+        "desc": "Een levendige, aromatische bierziel: precies de sweet spot waar fris fruit en volle smaak samenkomen."
+      },
+      "25": {
+        "name": "Warm Honinggoud",
+        "vibe": "Vol & Fruitig",
+        "desc": "Jouw bierziel gloeit warm goud — altijd op zoek naar de perfecte balans tussen zacht fruit en rijke smaak."
+      },
+      "30": {
+        "name": "Koperen Amber",
+        "vibe": "Amber & Kruidig",
+        "desc": "Een warme bierziel vol karakter: karamel en gloed, precies op de grens tussen soepel en stevig."
+      },
+      "35": {
+        "name": "Vurig Koperrood",
+        "vibe": "Warm & Moutig",
+        "desc": "Jouw bierziel heeft pit en vuur: diepe kopertinten, kruidige warmte en bieren met een eigen wil."
+      },
+      "40": {
+        "name": "Geroosterd Hazelnootbruin",
+        "vibe": "Zacht & Karamel",
+        "desc": "Een aardse, warme bierziel: geroosterde mout, zachte karamel en een ronde body zijn helemaal jouw thuis."
+      },
+      "50": {
+        "name": "Gloeiend Robijnrood",
+        "vibe": "Rijk & Robijn",
+        "desc": "Jouw bierziel kleurt diep robijn — vol body, rijp donker fruit en een karakter waar je niet omheen kunt."
+      },
+      "60": {
+        "name": "Diep Kastanjebruin",
+        "vibe": "Vol & Verwarmend",
+        "desc": "Een rustige, doorgewinterde bierziel: toffee, gedroogd fruit en een lange afdronk waar je echt voor gaat zitten."
+      },
+      "119": {
+        "name": "Gebrand Espresso",
+        "vibe": "Donker & Geroosterd",
+        "desc": "Jouw bierziel neigt naar het donkere spectrum: cacao, espresso en fluweelzachte diepte maken jou het gelukkigst."
+      },
+      "max": {
+        "name": "Fluwelen Nachtzwart",
+        "vibe": "Pikzwart & Intens",
+        "desc": "Een mysterieuze, intense bierziel — ondoorgrondelijk donker en helemaal thuis bij zware stouts en grote klassiekers."
+      }
+    },
+    "beerAge": {
+      "traits": {
+        "detailedNotes": "Uitgebreide proefnotities",
+        "attentiveTaster": "Aandachtige proever",
+        "shortAndSweet": "Kort maar krachtig",
+        "lovesClassics": "Houdt van klassiekers",
+        "modernCraftFan": "Fan van modern craft",
+        "styleAllrounder": "Stijl-alleseter",
+        "heavyBeerLover": "Liefhebber van zware bieren",
+        "crispDrinker": "Frisse doordrinker",
+        "lovesHopBitter": "Houdt van hopbitter"
+      },
+      "personas": {
+        "29": {
+          "title": "Moderne Craft-Ontdekker",
+          "desc": "Fris, hoppig en vooruitstrevend: jouw smaak zit midden in de nieuwe generatie speciaalbier."
+        },
+        "44": {
+          "title": "Evenwichtige Bierliefhebber",
+          "desc": "Je schakelt moeiteloos tussen moderne hopbommen en rijke, ambachtelijke klassiekers."
+        },
+        "60": {
+          "title": "Doorgewinterde Genieter",
+          "desc": "Volle smaken, karakter en diepgang: jij waardeert bieren waar je echt even voor gaat zitten."
+        },
+        "max": {
+          "title": "Klassieke Kloosterkenner",
+          "desc": "De ziel van een echte traditiebewaker: zware, complexe en rijke bieren zijn helemaal jouw ding."
+        }
+      }
+    },
+    "earliestSlots": {
+      "night": {
+        "label": "Nachtbraker 🌙",
+        "subtitle": "Direct na middernacht al aan het bier — kon je niet wachten tot morgen?"
+      },
+      "morning": {
+        "label": "Ochtendbiertje ☀️",
+        "subtitle": "Het is ergens ter wereld al vijf uur!"
+      },
+      "lunch": {
+        "label": "Lunchbiertje 🥪",
+        "subtitle": "Waarom wachten tot de borrel als het middag is?"
+      },
+      "earlyDrinks": {
+        "label": "Vroege borrel 🕓",
+        "subtitle": "Heerlijke vrijdagmiddagborrel-vibes!"
+      },
+      "drinksTime": {
+        "label": "Keurig op borreltijd 🍻",
+        "subtitle": "Precies op het juiste moment opengetrokken."
+      },
+      "evening": {
+        "label": "Avondproever 🕯️",
+        "subtitle": "Jij bewaart je biertjes rustig voor de avond."
+      }
+    },
+    "shareText": {
+      "statsLine": "📊 {reviewed}/{total} bieren · Gemiddelde score: {avg}",
+      "streakLine": "🔥 {onTime} op tijd · {streak} dagen streak",
+      "topBeerLine": "🏆 #1 Bier: {name} ({score})",
+      "soulColourLine": "🎨 Zielkleur: {name} ({ebc} EBC)",
+      "beerAgeLine": "🎂 Bierleeftijd: {age} jaar ({persona})",
+      "earliestLine": "⏰ Vroegste biertje: {time}",
+      "peakDayLine": "🍻 Recorddag: {count} bieren op één dag",
+      "buddyLine": "🤝 Bierbuddy: {name} ({percent}% match)"
+    },
+    "story": {
+      "introGreeting": "De advent zit erop, {name}.",
+      "introBodyMulti": "{days} dagen, {beers} bieren — en elke slok vertelde iets over jou. Klaar om terug te kijken?",
+      "introBodySingle": "{beers} bieren, stuk voor stuk geproefd — en elke slok vertelde iets over jou. Klaar om terug te kijken?",
+      "tasteChapterHeadline": "Laten we beginnen bij waar het allemaal om draait: jouw smaak.",
+      "tasteChapterTeaser": "Wat liet je hart sneller kloppen — en wat liet je liever staan?",
+      "tasteOpener": {
+        "high": {
+          "badge": "Liefhebber pur sang",
+          "headline": "Deze doos was een schot in de roos.",
+          "body": "Met een gemiddelde van {avg} over {count} bieren genoot je volop van de selectie.",
+          "bridge": "Toch staken er een paar écht met kop en schouders bovenuit…"
+        },
+        "good": {
+          "badge": "Fijnproever",
+          "headline": "Je genoot zichtbaar — met oog voor kwaliteit.",
+          "body": "Met een gemiddelde van {avg} over {count} bieren moest een bier wel echt iets meebrengen voor een topscore.",
+          "bridge": "Tijd om te zien welke bieren jouw hart veroverden…"
+        },
+        "mid": {
+          "badge": "Kritische proever",
+          "headline": "Jij geeft geen hoge cijfers cadeau.",
+          "body": "Een gemiddelde van {avg} over {count} bieren laat zien dat jij streng keurt. Alleen echte uitblinkers kregen jouw goedkeuring.",
+          "bridge": "Des te mooier om te zien wie jouw top 5 haalde…"
+        },
+        "low": {
+          "badge": "Strengste jury",
+          "headline": "Jij liet je niet zomaar omverblazen.",
+          "body": "Met een gemiddelde van {avg} over {count} bieren lag de lat dit jaar torenhoog.",
+          "bridge": "Laten we kijken welke bieren wél indruk maakten…"
+        }
+      },
+      "topFive": {
+        "defaultHeadline": "Jouw top 5 bieren",
+        "clearWinnerHeadline": "Met een {score} liet één bier de rest achter zich.",
+        "singleWinnerHeadline": "Eén bier stal jouw hart.",
+        "subtitle": "Dit waren jouw absolute hoogtepunten uit de adventbox.",
+        "bridgeWithLowest": "Maar niet elk deurtje was een voltreffer…",
+        "bridgeDefault": "En wat zeiden die keuzes over jouw smaak?"
+      },
+      "lowestRated": {
+        "headline": "Elke proever heeft een grens.",
+        "subtitle": "Dit was jouw minst gewaardeerde bier van de advent.",
+        "reactionDefault": "Soms moet je een mindere proeven om de toppers extra te waarderen.",
+        "reactionGroupHigher": "De groep gaf dit nog een {score}, maar jij was er snel klaar mee.",
+        "reactionGroupAgreed": "Geen zorgen: de rest van de groep liep er ook niet warm voor."
+      },
+      "tastingProfile": {
+        "headlineWithTag": "Eén smaak dook steeds weer op: {tag}.",
+        "headlineDefault": "Jouw smaakprofiel in beeld.",
+        "subtitleWithTag": "In {percent}% van jouw proefnotities kwam deze smaak terug.",
+        "subtitleDefault": "De aroma-tags die jij het vaakst aanklikte.",
+        "bridgeSoul": "Maar welke kleur heeft jouw bierziel eigenlijk…",
+        "bridgeAge": "Al die smaken en voorkeuren samen verraden iets bijzonders…",
+        "bridgeJourney": "Genoeg over smaak — hoe beleefde jij de reis?"
+      },
+      "soulColour": {
+        "kicker": "Jouw Zielkleur",
+        "leadIn": "Elke proever heeft een eigen bierziel. Op basis van jouw favorieten kleurt die van jou…"
+      },
+      "beerAge": {
+        "leadInWithSoul": "En hoe oud is die bierziel eigenlijk? Op basis van jouw favoriete stijlen en proefnotities…",
+        "leadInDefault": "Op basis van jouw favoriete stijlen en proefnotities is jouw bierleeftijd…"
+      },
+      "journeyOpener": {
+        "headline": "Genoeg over smaak. Hóé dronk jij deze box eigenlijk leeg?",
+        "teaserDefault": "Op jouw eigen tempo, slok voor slok.",
+        "teaserWare": "Spoiler: met ijzeren discipline.",
+        "teaserPace": "Laten we zeggen: sommige dagen liepen iets uit de hand…",
+        "teaserStreak": "Je had de smaak — en het ritme — goed te pakken."
+      },
+      "streak": {
+        "defaultHeadline": "Jouw eigen ritme",
+        "defaultReaction": "Je opende {count} keer op de adventdag zelf — de rest precies wanneer het jou uitkwam.",
+        "wareHeadline": "{days} dagen. {beers} bieren. Geen één gemist.",
+        "wareReaction": "Een legendarische prestatie!",
+        "longHeadline": "{streak} dagen op rij op tijd!",
+        "longReaction": "Een ijzersterke reeks van opeenvolgende proefdagen."
+      },
+      "dailyPace": {
+        "defaultHeadline": "Jouw proeftempo",
+        "defaultBody": "Zo verdeelde jij de bieren over december.",
+        "oneHeadline": "Keurig maximaal 1 biertje per dag.",
+        "oneBody": "Geen enkele inhaalslag nodig gehad — puur gedoseerd genieten.",
+        "highHeadline": "Op {date} ging het gas erop!",
+        "highBody": "Maar liefst {max} bieren op één dag — gemiddeld {avg} per proefdag.",
+        "multiHeadline": "Op {date} smaakte het naar meer.",
+        "multiBody": "{max} bieren op één dag, en gemiddeld {avg} per proefdag."
+      },
+      "earliestBeerLeadIn": "En hoe vroeg ging de eerste kroonkurk eraf?",
+      "punctuality": {
+        "leadIn": "Vergeleken met de rest van de groep was jij…",
+        "early": "Een echte vroege vogel",
+        "late": "Een rustige genieter"
+      },
+      "groupOpener": {
+        "headline": "Je proefde niet alleen.",
+        "body": "Tijd om te zien hoe jouw smaak zich verhoudt tot de rest van de {brand}-groep."
+      },
+      "generosity": {
+        "leadIn": "Was jij de optimist aan tafel, of de strenge criticus?",
+        "balancedHeadline": "Precies op één lijn met de groep",
+        "balancedBody": "Jouw gemiddelde komt vrijwel overeen met de rest van de proevers.",
+        "generousHeadline": "De optimist aan tafel",
+        "generousBody": "Je gaf gemiddeld {diff} punten méér dan je mede-proevers.",
+        "criticalHeadline": "De kritische kenner",
+        "criticalBody": "Je gaf gemiddeld {diff} punten minder dan je mede-proevers."
+      },
+      "beerBuddyLeadIn": "Ergens in de groep zat iemand met bijna precies dezelfde smaakpapillen als jij…",
+      "mostDivisive": {
+        "leadIn": "Over één bier werd de groep het totaal niet eens.",
+        "high": "Jij zat aan de hoge kant ({score})",
+        "low": "Jij zat aan de kritische kant ({score})",
+        "mid": "Jij zat precies in het midden ({score})"
+      },
+      "communityLeast": {
+        "leadIn": "En dan het bier dat de groep het minst kon bekoren…",
+        "reactionDefault": "Over smaak valt niet te twisten — smaken verschillen gelukkig!",
+        "reactionLiked": "En stiekem vond jij 'm met een {score} best lekker!",
+        "reactionAgreed": "Met een {score} was jij het helemaal met de groep eens."
+      },
+      "communityFavorite": {
+        "leadIn": "Er kan er maar één de kroon dragen. Het favoriete bier van de hele groep…",
+        "alsoTop": "En jawel — ook jouw eigen #1! 🏆",
+        "yourScore": "Jij gaf 'm zelf een {score}"
+      }
+    }
+  }
+}

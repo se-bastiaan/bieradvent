@@ -1,3 +1,5 @@
+import { getIntlLocale, t } from '@/i18n';
+
 export const APP_TIMEZONE = 'Europe/Amsterdam';
 
 /**
@@ -93,13 +95,13 @@ export function compareBeerUnlockDates(
 }
 
 /**
- * Formats date into Dutch long date representation (e.g. "1 december 2026") in Europe/Amsterdam.
+ * Formats date into a localized long date representation (e.g. "1 december 2026") in Europe/Amsterdam.
  */
 export function formatDate(dateStr?: string | null, timeZone = APP_TIMEZONE): string {
-  if (!dateStr) return 'Onlangs';
+  if (!dateStr) return t('common.recently');
   const pd = parseToPlainDate(dateStr, timeZone);
   if (!pd) return dateStr;
-  return pd.toLocaleString('nl-NL', {
+  return pd.toLocaleString(getIntlLocale(), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

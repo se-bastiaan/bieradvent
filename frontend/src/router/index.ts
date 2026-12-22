@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { prefersReducedMotion } from '@/services/motion';
 import { brandConfig } from '@/services/brand';
+import { t } from '@/i18n';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,13 +17,13 @@ const router = createRouter({
       name: 'beer-detail',
       component: () => import('@/views/BeerDetailView.vue'),
       props: true,
-      meta: { titlePrefix: 'Bier details' },
+      meta: { titleKey: 'routes.beerDetail' },
     },
     {
       path: '/inloggen',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { titlePrefix: 'Inloggen' },
+      meta: { titleKey: 'routes.login' },
     },
     {
       path: '/registreren',
@@ -32,25 +33,25 @@ const router = createRouter({
       path: '/admin',
       name: 'admin-dashboard',
       component: () => import('@/views/AdminDashboardView.vue'),
-      meta: { requiresAdmin: true, titlePrefix: 'Beheer' },
+      meta: { requiresAdmin: true, titleKey: 'routes.adminDashboard' },
     },
     {
       path: '/admin/bier/nieuw',
       name: 'admin-beer-create',
       component: () => import('@/views/AdminBeerEditView.vue'),
-      meta: { requiresAdmin: true, titlePrefix: 'Nieuw bier' },
+      meta: { requiresAdmin: true, titleKey: 'routes.adminBeerCreate' },
     },
     {
       path: '/admin/bier/:id',
       name: 'admin-beer-edit',
       component: () => import('@/views/AdminBeerEditView.vue'),
-      meta: { requiresAdmin: true, titlePrefix: 'Bier bewerken' },
+      meta: { requiresAdmin: true, titleKey: 'routes.adminBeerEdit' },
     },
     {
       path: '/wrapped/:slide?',
       name: 'wrapped',
       component: () => import('@/views/WrappedView.vue'),
-      meta: { requiresAuth: true, titlePrefix: 'Advent Wrapped' },
+      meta: { requiresAuth: true, titleKey: 'routes.wrapped' },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -84,7 +85,8 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   if (typeof document !== 'undefined') {
-    const prefix = typeof to.meta.titlePrefix === 'string' ? to.meta.titlePrefix : '';
+    const titleKey = typeof to.meta.titleKey === 'string' ? to.meta.titleKey : '';
+    const prefix = titleKey ? t(titleKey) : '';
     document.title = prefix
       ? `${prefix} | ${brandConfig.name}`
       : `${brandConfig.name} | ${brandConfig.tagline}`;

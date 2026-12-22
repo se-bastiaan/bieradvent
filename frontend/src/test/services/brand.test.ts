@@ -36,6 +36,13 @@ describe('brand config (build-time)', () => {
     expect(resolveBrandId(undefined)).toBe('default');
   });
 
+  it('resolves locale from brand.json and falls back to nl on unsupported locales', () => {
+    expect(resolveBrandConfig({ locale: 'en' }).locale).toBe('en');
+    expect(resolveBrandConfig({ locale: 'en-US' }).locale).toBe('en');
+    expect(resolveBrandConfig({ locale: 'de' }).locale).toBe('nl');
+    expect(resolveBrandConfig({}).locale).toBe('nl');
+  });
+
   it('emits CSS custom properties and derives Tailwind amber shades when primary changes', () => {
     const css = buildBrandThemeCss({
       ...DEFAULT_BRAND_CONFIG.theme,
