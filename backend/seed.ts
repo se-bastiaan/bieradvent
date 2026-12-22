@@ -557,7 +557,7 @@ async function seed() {
       }
     }
 
-    console.log('🎉 Seeding succesvol voltooid! Alle 24 bieren, demo accounts en data staan klaar.');
+    console.log(`🎉 Seeding succesvol voltooid! Alle ${BEERS_DATA.length} bieren, demo accounts en data staan klaar.`);
   } catch (err: unknown) {
     console.error('❌ Fout tijdens seeden:', err);
     process.exit(1);

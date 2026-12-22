@@ -147,4 +147,20 @@ describe('AdventGrid.vue', () => {
         .map((c) => c.props('day')),
     ).toEqual([3, 2, 1]);
   });
+
+  it('uses the known beers count instead of 24 for shorter calendars and renders no fake doors when empty', () => {
+    mockMatchMedia(false);
+    const beersStore = useBeersStore();
+    beersStore.beers = mockBeers.slice(0, 12);
+    beersStore.setSimulatedDate('2026-12-05');
+
+    const wrapper = mount(AdventGrid);
+    expect(wrapper.text()).toContain('van 12 bieren ontgrendeld');
+    expect(wrapper.findAllComponents(AdventDoorCard)).toHaveLength(12);
+
+    beersStore.beers = [];
+    const emptyWrapper = mount(AdventGrid);
+    expect(emptyWrapper.text()).toContain('van 0 bieren ontgrendeld');
+    expect(emptyWrapper.findAllComponents(AdventDoorCard)).toHaveLength(0);
+  });
 });

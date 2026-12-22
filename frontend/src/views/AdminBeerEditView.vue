@@ -128,6 +128,26 @@
               class="input input-sm input-bordered bg-base-100 text-stone-100 font-bold rounded-xl"
             />
           </fieldset>
+
+          <fieldset class="fieldset sm:col-span-2">
+            <label
+              class="flex items-start justify-between gap-4 cursor-pointer rounded-2xl bg-base-100 border border-amber-500/20 p-3.5"
+            >
+              <div class="space-y-0.5">
+                <span class="text-sm font-semibold text-stone-200 block">
+                  {{ t('admin.beerEdit.secretLabel') }}
+                </span>
+                <span class="text-xs text-stone-400 block">
+                  {{ t('admin.beerEdit.secretHelp') }}
+                </span>
+              </div>
+              <input
+                v-model="formData.secret"
+                type="checkbox"
+                class="toggle toggle-warning toggle-sm mt-0.5 shrink-0"
+              />
+            </label>
+          </fieldset>
         </div>
       </div>
 
@@ -376,6 +396,7 @@ const formData = reactive({
   tasting_notes: '',
   image: null as File | null,
   image_focus: null as BeerImageFocus | null,
+  secret: false,
   description: '',
 });
 
@@ -423,6 +444,7 @@ async function loadBeerForm() {
       formData.description = '';
       formData.image = null;
       formData.image_focus = null;
+      formData.secret = false;
     } else {
       const b = await beersStore.getBeerById(beerId.value);
       if (b) {
@@ -439,6 +461,7 @@ async function loadBeerForm() {
           tasting_notes: b.tasting_notes || '',
           image: null,
           image_focus: b.image_focus ?? null,
+          secret: Boolean(b.secret),
           description: b.description || '',
         });
       } else {
@@ -557,6 +580,7 @@ async function handleSave() {
       tasting_notes: formData.tasting_notes,
       description: formData.description,
       image_focus: formData.image_focus,
+      secret: formData.secret,
     };
 
     if (formData.image instanceof File) {

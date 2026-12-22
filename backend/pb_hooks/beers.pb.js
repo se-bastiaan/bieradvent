@@ -6,7 +6,7 @@ routerAdd("GET", "/api/custom/secret-beers", (e) => {
     try {
         e.app
             .recordQuery("beers")
-            .select("id", "unlock_date")
+            .select("id", "unlock_date", "secret")
             .orderBy("unlock_date ASC")
             .all(beers)
     } catch (err) {
@@ -20,6 +20,10 @@ routerAdd("GET", "/api/custom/secret-beers", (e) => {
 
     for (let i = 0; i < beers.length; i++) {
         const b = beers[i]
+        // Skip secret bonus beers before seenDates so they never hide a normal beer on the same date
+        if (b.getBool("secret")) {
+            continue
+        }
         const unlock = b.get("unlock_date")
         let dateKey = ""
         if (unlock) {
@@ -39,11 +43,6 @@ routerAdd("GET", "/api/custom/secret-beers", (e) => {
             }
         }
         if (dateKey && !seenDates[dateKey]) {
-            const monthNum = parseInt(dateKey.slice(5, 7), 10)
-            const dayNum = parseInt(dateKey.slice(8, 10), 10)
-            if (monthNum !== 12 || isNaN(dayNum) || dayNum < 1 || dayNum > 24) {
-                continue
-            }
             seenDates[dateKey] = true
             result.push({
                 id: b.id,

@@ -29,7 +29,7 @@
       </h1>
 
       <p class="text-sm sm:text-base text-neutral-content/85 leading-relaxed max-w-2xl mb-6">
-        {{ t('banner.subtitle') }}
+        {{ brandConfig.bannerSubtitle || t('banner.subtitle') }}
       </p>
     </div>
   </section>

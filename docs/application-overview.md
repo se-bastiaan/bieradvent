@@ -73,7 +73,7 @@ sequenceDiagram
 ### Advent Calendar, Hidden Future Doors & Blind-Review System
 
 Two fair-play invariants are enforced **server-side** in PocketBase so no one can peek via the browser or API:
-1. **Hidden future doors**: beers with a future `unlock_date` are blocked by API rules. The frontend fetches `/api/custom/secret-beers` to get only the December dates needed to render closed doors.
+1. **Hidden future doors**: beers with a future `unlock_date` are blocked by API rules. The frontend fetches `/api/custom/secret-beers` to get only deduplicated `unlock_date` stubs for non-secret locked doors (`secret = false`).
 2. **Blind ratings**: reviews from other participants remain hidden until the logged-in user submits their own review for that beer. Before reviewing, `/api/custom/beer-reviewers/{beerId}` returns only who has already tasted the beer (never scores or comments).
 
 ```mermaid
@@ -125,7 +125,8 @@ erDiagram
 
     BEERS {
         string id PK
-        date unlock_date "December day"
+        date unlock_date "Unlock date"
+        boolean secret "Hide locked door until unlock"
         string name
         string brewery
         string style

@@ -103,7 +103,7 @@ Testing locally without an external mail server:
 
 | Route | Description | Access |
 | :--- | :--- | :--- |
-| `/` | Home page with Beer of the Day & 24-day advent calendar | Public (login required to review) |
+| `/` | Home page with Beer of the Day & advent calendar | Public (login required to review) |
 | `/inloggen` | Passwordless login with 6-digit OTP code | Public |
 | `/bier/:day` | Detail page for an unlocked beer + blind-review form | Public (others' reviews unlock after your own) |
 | `/wrapped` | Personal year-in-review story + shareable PNG poster | Authenticated tasters |

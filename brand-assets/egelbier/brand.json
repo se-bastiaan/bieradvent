@@ -1,6 +1,7 @@
 {
   "name": "Egel Bier",
   "tagline": "24 Dagen Handgekozen Biergenot",
+  "bannerSubtitle": "24 dagen aftellen naar Kerstmis met handgekozen speciaalbieren",
   "locale": "nl",
   "theme": {
     "primary": "#f59e0b",

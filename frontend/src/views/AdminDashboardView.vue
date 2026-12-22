@@ -133,7 +133,17 @@
 
                 <!-- Name & Brewery -->
                 <td>
-                  <div class="font-black text-base-content text-sm">{{ beer.name }}</div>
+                  <div
+                    class="font-black text-base-content text-sm flex items-center gap-1.5 flex-wrap"
+                  >
+                    <span>{{ beer.name }}</span>
+                    <span
+                      v-if="beer.secret"
+                      class="badge badge-xs badge-warning badge-outline font-bold"
+                    >
+                      {{ t('admin.table.secretBadge') }}
+                    </span>
+                  </div>
                   <div class="text-[11px] text-base-content/60 font-semibold">
                     {{ beer.brewery }}
                   </div>
@@ -165,7 +175,11 @@
                       }}
                     </span>
                     <span class="text-[10px] text-base-content/50 font-normal">
-                      {{ t('admin.table.revShort', { count: reviewsStore.getBeerStats(beer.id).totalReviews }) }}
+                      {{
+                        t('admin.table.revShort', {
+                          count: reviewsStore.getBeerStats(beer.id).totalReviews,
+                        })
+                      }}
                     </span>
                   </div>
                 </td>
@@ -303,7 +317,9 @@
                     </span>
                   </td>
                   <td class="font-black text-primary">
-                    {{ t('admin.participants.reviewsCount', { count: getUserReviewCount(part.id) }) }}
+                    {{
+                      t('admin.participants.reviewsCount', { count: getUserReviewCount(part.id) })
+                    }}
                   </td>
                   <td class="text-right px-4">
                     <button
@@ -394,10 +410,7 @@ async function confirmDeleteBeer() {
     await beersStore.deleteBeer(id);
     showToast(t('admin.deleteBeerModal.deletedToast', { name }), 'success');
   } catch (err: unknown) {
-    showToast(
-      err instanceof Error ? err.message : t('admin.deleteBeerModal.deleteError'),
-      'error',
-    );
+    showToast(err instanceof Error ? err.message : t('admin.deleteBeerModal.deleteError'), 'error');
   } finally {
     deletingBeer.value = false;
     beerToDelete.value = null;

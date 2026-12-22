@@ -356,6 +356,30 @@ describe('Wrapped Calculation Service', () => {
       expect(perfectStats.isWareAdventist).toBe(true);
     });
 
+    it('awards Ware Adventist status for non-24-beer calendars when all beers are on time, and not when empty', () => {
+      const twelveBeers = beers.slice(0, 12);
+      const twelveReviews: Record<string, Review> = {};
+      twelveBeers.forEach((beer) => {
+        twelveReviews[beer.id] = {
+          id: `r_12_${beer.id}`,
+          beer: beer.id,
+          user: testUser.id,
+          userName: testUser.name,
+          score: 8.0,
+          created: `${beer.unlock_date}T20:00:00Z`,
+          updated: `${beer.unlock_date}T20:00:00Z`,
+        };
+      });
+
+      const twelveStats = calculateWrappedStats(testUser, twelveBeers, twelveReviews, {});
+      expect(twelveStats.totalBeers).toBe(12);
+      expect(twelveStats.isWareAdventist).toBe(true);
+
+      const emptyStats = calculateWrappedStats(testUser, [], {}, {});
+      expect(emptyStats.totalBeers).toBe(0);
+      expect(emptyStats.isWareAdventist).toBe(false);
+    });
+
     it('calculates relative punctuality excluding current user', () => {
       expect(stats.punctuality.fastest).not.toBeNull();
       expect(stats.punctuality.slowest).not.toBeNull();

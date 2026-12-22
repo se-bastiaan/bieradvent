@@ -19,6 +19,7 @@ export interface BrandTheme {
 export interface BrandJsonConfig {
   name?: string;
   tagline?: string;
+  bannerSubtitle?: string;
   locale?: string;
   theme?: Partial<BrandTheme>;
 }
@@ -34,6 +35,7 @@ export interface BrandConfig {
   name: string;
   shortName: string;
   tagline: string;
+  bannerSubtitle?: string;
   locale: BrandLocale;
   theme: BrandTheme;
   assets: BrandAssetsConfig;
@@ -69,6 +71,10 @@ function pickString(val: unknown, fallback: string): string {
   return typeof val === 'string' && val.trim().length > 0 ? val.trim() : fallback;
 }
 
+function pickOptionalString(val: unknown): string | undefined {
+  return typeof val === 'string' && val.trim().length > 0 ? val.trim() : undefined;
+}
+
 export function resolveBrandId(val: unknown): string {
   if (typeof val !== 'string') return 'default';
   const trimmed = val.trim();
@@ -94,6 +100,7 @@ export function resolveBrandConfig(
     name,
     shortName,
     tagline: pickString(brandJson.tagline, DEFAULT_BRAND_CONFIG.tagline),
+    bannerSubtitle: pickOptionalString(brandJson.bannerSubtitle),
     locale: resolveBrandLocale(brandJson.locale),
     theme: {
       primary: pickHex(themeJson.primary, DEFAULT_BRAND_CONFIG.theme.primary),

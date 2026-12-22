@@ -72,7 +72,7 @@ export const useBeersStore = defineStore('beers', () => {
     return isBeerUnlocked(beer) && Boolean(beer.name);
   }
 
-  // Fetch all 24 beers from PocketBase
+  // Fetch all known beers from PocketBase
   async function fetchBeers(): Promise<void> {
     if (inFlightFetchBeers) {
       return inFlightFetchBeers;

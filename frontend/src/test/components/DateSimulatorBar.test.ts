@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import DateSimulatorBar from '@/components/DateSimulatorBar.vue';
 import { useBeersStore } from '@/stores/beers';
+import { mockBeers } from '../mocks/testData';
 
 const routeMock = { path: '/' };
 vi.mock('vue-router', () => ({
@@ -74,5 +75,21 @@ describe('DateSimulatorBar.vue', () => {
 
     await forceBtn!.trigger('click');
     expect(beersStore.forceWrapped).toBe(true);
+  });
+
+  it('shows unlocked doors relative to the known beer count', async () => {
+    const beersStore = useBeersStore();
+    beersStore.beers = mockBeers.slice(0, 12);
+    beersStore.setSimulatedDate('2026-12-05');
+
+    const wrapper = mountComponent();
+    expect(wrapper.text()).toContain('(5/12 deuren ontgrendeld)');
+
+    beersStore.beers = [
+      ...mockBeers,
+      { ...mockBeers[23], id: 'beer_25', unlock_date: '2026-12-25' },
+    ];
+    await wrapper.vm.$nextTick();
+    expect(wrapper.text()).toContain('(5/25 deuren ontgrendeld)');
   });
 });

@@ -189,6 +189,12 @@ function brandWhiteLabelPlugin(
     transformIndexHtml(html, ctx) {
       const name = escapeHtmlAttr(brand.name);
       const tagline = escapeHtmlAttr(brand.tagline);
+      const metaDesc = escapeHtmlAttr(
+        brand.bannerSubtitle ||
+          (brand.locale === 'en'
+            ? `Discover unique handpicked craft beers with ${brand.name}`
+            : `Ontdek unieke handgekozen speciaalbieren tot aan Kerstmis met ${brand.name}`),
+      );
       const ogLocale = brand.locale === 'en' ? 'en_US' : 'nl_NL';
       const preloadTags = Object.keys(ctx.bundle ?? {})
         .filter((file) => /(?:outfit|fraunces)-latin-wght-normal.*\.woff2$/.test(file))
@@ -199,11 +205,22 @@ function brandWhiteLabelPlugin(
         .join('\n');
       return html
         .replace(/<html lang="[^"]*"/, `<html lang="${brand.locale}"`)
-        .replace(/<meta property="og:locale" content="[^"]*" \/>/, `<meta property="og:locale" content="${ogLocale}" />`)
+        .replace(
+          /<meta property="og:locale" content="[^"]*" \/>/,
+          `<meta property="og:locale" content="${ogLocale}" />`,
+        )
         .replace(/<title>.*?<\/title>/, `<title>${name} | ${tagline}</title>`)
         .replace(
           /<meta name="theme-color" content="[^"]*" \/>/,
           `<meta name="theme-color" content="${brand.theme.base200}" />`,
+        )
+        .replace(
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+          `<meta name="description" content="${metaDesc}" />`,
+        )
+        .replace(
+          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+          `<meta property="og:description" content="${metaDesc}" />`,
         )
         .replace(/Bier Adventbox/g, name)
         .replace('</head>', preloadTags ? `${preloadTags}\n  </head>` : '</head>');

@@ -251,4 +251,39 @@ describe('BeerDetailView.vue', () => {
     expect(wrapper.text()).toContain(mockBeers[4].name);
     expect(wrapper.text()).toContain('Kon proevers niet ophalen');
   });
+
+  it('bounds the day switcher to known beers for 12-day, 25-day, and non-contiguous calendars', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-25');
+    const authStore = useAuthStore();
+    authStore.user = null;
+
+    // 12-day calendar: day 5 shows 5 / 12; day 12 hides next arrow
+    const twelveWrapper = mountView({ day: '5' }, mockBeers.slice(0, 12));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(twelveWrapper.text()).toContain('5 / 12');
+    expect(twelveWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/6');
+
+    const lastTwelveWrapper = mountView({ day: '12' }, mockBeers.slice(0, 12));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(lastTwelveWrapper.text()).toContain('12 / 12');
+    expect(lastTwelveWrapper.find('a[aria-label="Volgende dag"]').exists()).toBe(false);
+
+    // 25-day calendar: day 24 links forward to day 25
+    const twentyFiveBeers = [
+      ...mockBeers,
+      { ...mockBeers[23], id: 'beer_25', name: 'Bonus Kerstbier', unlock_date: '2026-12-25' },
+    ];
+    const day24Wrapper = mountView({ day: '24' }, twentyFiveBeers);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(day24Wrapper.text()).toContain('24 / 25');
+    expect(day24Wrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/25');
+
+    // Non-contiguous calendar (Dec 13–24): Dec 13 is 1 / 12 with next /bier/14 and no prev link
+    const lateWrapper = mountView({ day: '13' }, mockBeers.slice(12, 24));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(lateWrapper.text()).toContain('1 / 12');
+    expect(lateWrapper.find('a[aria-label="Vorige dag"]').exists()).toBe(false);
+    expect(lateWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/14');
+  });
 });

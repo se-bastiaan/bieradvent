@@ -17,6 +17,7 @@ export interface Beer {
   tasting_notes?: string;
   image?: string;
   image_focus?: BeerImageFocus | null;
+  secret?: boolean;
   description?: string;
   created?: string;
   updated?: string;

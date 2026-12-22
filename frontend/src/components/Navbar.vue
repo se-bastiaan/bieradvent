@@ -58,7 +58,7 @@
               ADVENTBOX
             </span>
           </div>
-          <p class="text-[10px] text-base-content/60 hidden sm:block">{{ t('nav.subtitle') }}</p>
+          <p class="text-[10px] text-base-content/60 hidden sm:block">{{ brandConfig.tagline }}</p>
         </div>
       </router-link>
     </div>

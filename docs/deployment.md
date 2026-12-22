@@ -82,7 +82,8 @@ Every field in `brand-assets/<your-brand>/brand.json` is optional — omitted fi
 | Field | Default (`default/brand.json`) | Description |
 | :--- | :--- | :--- |
 | `name` | `Speciaalbier` | Short brand name (rendered as `<name> Adventbox` unless `advent` is already included) |
-| `tagline` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in header, `<title>`, `site.webmanifest`, and email footer |
+| `tagline` | `24 Dagen Handgekozen Biergenot` | Subtitle shown in navbar, `<title>`, `site.webmanifest`, and email footer |
+| `bannerSubtitle` | *(optional)* | Override copy for the home banner and HTML meta/OG descriptions (falls back to localized `banner.subtitle`) |
 | `locale` | `nl` | Build-time UI (`vue-i18n`) and email language (`nl` or `en`) |
 | `theme.primary` | `#f59e0b` | Primary accent color (`#RRGGBB`); automatically derives the full `amber-*` utility scale |
 | `theme.secondary` | `#d97706` | Secondary accent color (`#RRGGBB`) |
@@ -155,7 +156,7 @@ Create your first app admin:
 ### 6. Add beers & invite participants
 
 Open `https://<your-domain>/admin`:
-- Add the 24 beers with December `unlock_date` values (future doors stay hidden server-side until their unlock date).
+- Add your beers with `unlock_date` values (future doors stay hidden server-side until their unlock date; toggle **Geheim bonusbier / Secret bonus beer** to hide a locked door completely until it unlocks).
 - Invite participants via the user management tab; each new participant automatically receives a branded welcome email with a login link.
 
 ---

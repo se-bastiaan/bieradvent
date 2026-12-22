@@ -25,8 +25,9 @@
 </template>
 
 <script setup lang="ts">
-interface MiniDoor {
-  day: number;
+import { computed } from 'vue';
+
+interface DoorSlot {
   top?: string;
   bottom?: string;
   left?: string;
@@ -34,13 +35,32 @@ interface MiniDoor {
   delay: number;
 }
 
-const doors: MiniDoor[] = [
-  { day: 1, top: '12%', left: '5%', delay: 0.2 },
-  { day: 6, top: '14%', right: '5%', delay: 0.6 },
-  { day: 12, bottom: '18%', left: '6%', delay: 1.0 },
-  { day: 18, bottom: '16%', right: '6%', delay: 1.4 },
-  { day: 24, top: '44%', right: '3%', delay: 1.8 },
+const props = defineProps<{
+  days?: number[];
+}>();
+
+const slots: DoorSlot[] = [
+  { top: '12%', left: '5%', delay: 0.2 },
+  { top: '14%', right: '5%', delay: 0.6 },
+  { bottom: '18%', left: '6%', delay: 1.0 },
+  { bottom: '16%', right: '6%', delay: 1.4 },
+  { top: '44%', right: '3%', delay: 1.8 },
 ];
+
+const FALLBACK_DAYS = [1, 6, 12, 18, 24];
+
+const doors = computed(() => {
+  const uniqueDays =
+    props.days && props.days.length > 0 ? Array.from(new Set(props.days)) : FALLBACK_DAYS;
+  const sampled =
+    uniqueDays.length <= slots.length
+      ? uniqueDays
+      : Array.from(
+          { length: slots.length },
+          (_, i) => uniqueDays[Math.round((i * (uniqueDays.length - 1)) / (slots.length - 1))],
+        );
+  return sampled.map((day, idx) => ({ day, ...slots[idx] }));
+});
 </script>
 
 <style scoped>

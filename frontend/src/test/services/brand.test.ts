@@ -75,4 +75,12 @@ describe('brand config (build-time)', () => {
       }),
     ).toBe('/mascot/toast.svg');
   });
+
+  it('resolves optional bannerSubtitle when non-empty and leaves undefined when blank or omitted', () => {
+    expect(resolveBrandConfig({ bannerSubtitle: '  12 Dagen Bier  ' }).bannerSubtitle).toBe(
+      '12 Dagen Bier',
+    );
+    expect(resolveBrandConfig({ bannerSubtitle: '   ' }).bannerSubtitle).toBeUndefined();
+    expect(resolveBrandConfig({}).bannerSubtitle).toBeUndefined();
+  });
 });

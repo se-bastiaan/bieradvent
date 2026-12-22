@@ -199,4 +199,43 @@ describe('AdminBeerEditView.vue', () => {
 
     expect(wrapper.text()).toContain('Delete failed');
   });
+
+  it('supports toggling the secret bonus beer flag on create and edit', async () => {
+    const beersStore = useBeersStore();
+    const createSpy = vi.spyOn(beersStore, 'createBeer').mockResolvedValue(mockBeers[0]);
+
+    const createWrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const toggle = createWrapper.find('input[type="checkbox"].toggle');
+    expect(toggle.exists()).toBe(true);
+    await toggle.setValue(true);
+    await createWrapper.find('form').trigger('submit.prevent');
+
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        secret: true,
+      }),
+    );
+
+    mockRouteName = 'admin-beer-edit';
+    mockParams = { id: 'beer_01' };
+    vi.spyOn(beersStore, 'getBeerById').mockResolvedValue({ ...mockBeers[0], secret: true });
+    const updateSpy = vi.spyOn(beersStore, 'updateBeer').mockResolvedValue(mockBeers[0]);
+
+    const editWrapper = mountView();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const editToggle = editWrapper.find('input[type="checkbox"].toggle');
+    expect((editToggle.element as HTMLInputElement).checked).toBe(true);
+    await editToggle.setValue(false);
+    await editWrapper.find('form').trigger('submit.prevent');
+
+    expect(updateSpy).toHaveBeenCalledWith(
+      'beer_01',
+      expect.objectContaining({
+        secret: false,
+      }),
+    );
+  });
 });

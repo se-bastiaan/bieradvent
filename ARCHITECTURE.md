@@ -41,7 +41,7 @@ Bier Adventbox is a single-container web application:
    - `reviews.pb.js` overwrites `userName` server-side from the authenticated user record to prevent spoofing.
 3. **Hidden future doors**:
    - The `beers` collection hides future beers based on `unlock_date`.
-   - `GET /api/custom/secret-beers` (`beers.pb.js`) returns only deduplicated December `unlock_date` stubs so the calendar can render locked doors without leaking beer metadata.
+   - `GET /api/custom/secret-beers` (`beers.pb.js`) returns only deduplicated non-secret `unlock_date` stubs so the calendar can render locked doors without leaking beer metadata or spoiling secret bonus beers (`secret = true`).
 4. **XSS protection**:
    - TipTap HTML descriptions are sanitized with DOMPurify before rendering.
    - Email templates escape all dynamic values (`escapeHtml` in `email_layout.js`).
@@ -53,7 +53,7 @@ Bier Adventbox is a single-container web application:
 A single `BRAND` environment variable (default: `default`) selects a folder under `brand-assets/<BRAND>/` containing `brand.json` and logo/icon/mascot artwork (see [.env.example](./.env.example)):
 
 - **Frontend (`frontend/vite.config.ts` + `frontend/src/services/brand.ts` + `frontend/src/i18n/`)**:
-  - Merges `brand-assets/default/brand.json` with `brand-assets/<BRAND>/brand.json` (`name` defaults to `Speciaalbier` → `Speciaalbier Adventbox`, `tagline`, `locale` (`nl` | `en`, default `nl`), and `theme.*` hex colors validated as `#RRGGBB`).
+  - Merges `brand-assets/default/brand.json` with `brand-assets/<BRAND>/brand.json` (`name` defaults to `Speciaalbier` → `Speciaalbier Adventbox`, `tagline`, optional `bannerSubtitle`, `locale` (`nl` | `en`, default `nl`), and `theme.*` hex colors validated as `#RRGGBB`).
   - A Vite plugin injects `:root` CSS variables directly into `src/style.css` (including a derived Tailwind v4 `--color-amber-200..950` scale via `color-mix(in oklch, ...)` when `theme.primary` differs from default amber), updates `index.html` (`<html lang>`, `<title>`, `theme-color`, OG tags) and `site.webmanifest`, overlays `brand-assets/<BRAND>/` assets onto `brand-assets/default/` (with single-logo fallback), and statically defines `__BRAND_CONFIG__`.
 - **Backend (`backend/pb_hooks/brand_config.js` + `email_i18n.js` + `email_layout.js`)**:
   - Reads the same `BRAND` env var and `brand-assets/<BRAND>/brand.json` (falling back to `brand-assets/default/brand.json`) for localized OTP and welcome emails; the [Dockerfile](./Dockerfile) copies the resolved `brand.json` files into `/pb/brand-assets/` and bakes `ENV BRAND=${BRAND}`.
@@ -122,7 +122,8 @@ bieradvent/
 ### `beers`
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `unlock_date` | Date | Unlock date in December |
+| `unlock_date` | Date | Unlock date |
+| `secret` | Bool | Hide locked door from `/api/custom/secret-beers` until unlocked (for surprise bonus beers) |
 | `name` | Text | Beer name |
 | `brewery` | Text | Brewery |
 | `style` | Text | Beer style (e.g. Imperial Stout, Tripel, NEIPA) |

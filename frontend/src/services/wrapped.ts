@@ -85,7 +85,10 @@ export function formatDurationDutch(ms: number): string {
     }
     // Only add minutes if under 6 hours for cleaner display
     if (totalHours <= 5) {
-      return t('wrapped.duration.and', { a: fmtHours(totalHours), b: fmtMinutes(remainingMinutes) });
+      return t('wrapped.duration.and', {
+        a: fmtHours(totalHours),
+        b: fmtMinutes(remainingMinutes),
+      });
     }
     return fmtHours(totalHours);
   }
@@ -1101,7 +1104,7 @@ export function calculateWrappedStats(
   }
 
   const isWareAdventist =
-    totalBeers >= 24 &&
+    totalBeers > 0 &&
     sameDayCount === totalBeers &&
     adventDays.length > 0 &&
     longestSameDayStreak === adventDays.length;
@@ -1219,7 +1222,10 @@ export function buildWrappedShareText(stats: WrappedStats, verdictText: string):
   if (stats.topFive[0]) {
     const fav = stats.topFive[0];
     lines.push(
-      t('wrapped.shareText.topBeerLine', { name: fav.beer.name, score: formatScore(fav.userScore) }),
+      t('wrapped.shareText.topBeerLine', {
+        name: fav.beer.name,
+        score: formatScore(fav.userScore),
+      }),
     );
   }
   if (stats.soulColour) {

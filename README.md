@@ -1,6 +1,6 @@
 # 🍺 Bier Adventbox
 
-An open-source, white-label web application for a **24-day Craft Beer Advent Calendar** (build-time localized in Dutch & English).
+An open-source, white-label web application for a **Craft Beer Advent Calendar** (build-time localized in Dutch & English).
 
 Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new door unlocks each day, tasters rate beers through a **server-enforced blind-review system**, and at the end of December (or via the simulator) every participant gets a personal **Wrapped** summary with a shareable PNG poster.
 
@@ -18,8 +18,8 @@ Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new d
 1. **Beer of the Day Front & Center (Mobile-First)**:
    - Large, touch-friendly hero card at the top of the home page showing today's beer with photo, brewery, style, ABV, and tasting notes.
    - High-contrast dark theme (WCAG AAA) optimized for mobile readability.
-2. **24-Day Advent Calendar Grid**:
-   - Days 1–24 with locked/unlocked doors, countdown timer, and status badges.
+2. **Advent Calendar Grid**:
+   - Flexible number of doors with locked/unlocked states, multi-beer day support, countdown timer, and status badges.
    - Future doors are protected server-side via PocketBase API rules and `/api/custom/secret-beers`.
 3. **Fair-Play Blind-Review System**:
    - Score from **1 to 10**, flavor tags, and tasting notes.

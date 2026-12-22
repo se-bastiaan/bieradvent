@@ -7,7 +7,4 @@
   <rect x="55" y="34" width="18" height="78" fill="#fef3c7" stroke="#78350f" stroke-width="3" />
   <!-- Bow -->
   <path d="M64 34c-6-14-24-18-26-8-2 8 10 12 26 8ZM64 34c6-14 24-18 26-8 2 8-10 12-26 8Z" fill="#fbbf24" stroke="#78350f" stroke-width="3.5" stroke-linejoin="round" />
-  <!-- Number 24 badge -->
-  <circle cx="94" cy="88" r="18" fill="#1a1511" stroke="#fbbf24" stroke-width="3.5" />
-  <text x="94" y="94" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="16" font-weight="800">24</text>
 </svg>

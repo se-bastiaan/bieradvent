@@ -103,4 +103,25 @@ describe('AdminDashboardView.vue', () => {
 
     expect(deleteSpy).toHaveBeenCalledWith(mockUsers.user1.id);
   });
+
+  it('displays a Geheim badge for beers marked as secret', () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.admin;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [
+      { ...mockBeers[0], secret: false },
+      { ...mockBeers[1], secret: true },
+    ];
+    vi.spyOn(beersStore, 'fetchBeers').mockResolvedValue();
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+    vi.spyOn(authStore, 'fetchParticipants').mockResolvedValue();
+
+    const wrapper = mount(AdminDashboardView);
+    const rows = wrapper.findAll('tbody tr');
+    expect(rows[0].text()).not.toContain('Geheim');
+    expect(rows[1].text()).toContain('Geheim');
+  });
 });

@@ -70,6 +70,9 @@ function loadHook(filename, env = {}, jsonOverrides = {}) {
       get(key) {
         return this._data[key];
       }
+      getBool(key) {
+        return Boolean(this._data[key]);
+      }
       getString(key) {
         return String(this._data[key] ?? '');
       }
@@ -260,7 +263,7 @@ test('reviews.pb.js exposes authenticated score-free beer-reviewers route and bl
   assert.equal(reviewRecord.get('userName'), 'Tom');
 });
 
-test('beers.pb.js deduplicates multi-beer December dates and hides non-December dates', () => {
+test('beers.pb.js excludes secret beers, deduplicates multi-beer dates, and allows non-secret dates', () => {
   const { routes, sandbox } = loadHook('beers.pb.js');
   assert.equal(routes.length, 1);
   assert.equal(routes[0].routePath, '/api/custom/secret-beers');
@@ -276,16 +279,39 @@ test('beers.pb.js deduplicates multi-beer December dates and hides non-December 
             all: (arr) => {
               arr.push(
                 new sandbox.Record({
-                  id: 'b_nov',
-                  unlock_date: '2026-11-30 22:00:00.000Z', // 23:00 CET Nov 30 -> excluded
+                  id: 'b_nov_public',
+                  unlock_date: '2026-11-30 22:00:00.000Z', // 23:00 CET Nov 30, non-secret -> kept
+                  secret: false,
+                }),
+                new sandbox.Record({
+                  id: 'b_dec5_secret',
+                  unlock_date: '2026-12-04 23:00:00.000Z', // secret on same day -> excluded without hiding normal beer
+                  secret: true,
                 }),
                 new sandbox.Record({
                   id: 'b_dec5_a',
                   unlock_date: '2026-12-04 23:00:00.000Z', // 00:00 CET Dec 5 -> kept
+                  secret: false,
                 }),
                 new sandbox.Record({
                   id: 'b_dec5_b',
                   unlock_date: '2026-12-05 12:00:00.000Z', // Dec 5 duplicate -> hidden
+                  secret: false,
+                }),
+                new sandbox.Record({
+                  id: 'b_dec13_secret',
+                  unlock_date: '2026-12-13 00:00:00.000Z', // secret mid-month -> excluded
+                  secret: true,
+                }),
+                new sandbox.Record({
+                  id: 'b_dec25_secret',
+                  unlock_date: '2026-12-25 00:00:00.000Z', // secret Dec 25 -> excluded
+                  secret: true,
+                }),
+                new sandbox.Record({
+                  id: 'b_dec25_public',
+                  unlock_date: '2026-12-25 00:00:00.000Z', // non-secret Dec 25 -> kept
+                  secret: false,
                 }),
                 new sandbox.Record({
                   id: 'b_invalid',
@@ -310,7 +336,9 @@ test('beers.pb.js deduplicates multi-beer December dates and hides non-December 
 
   assert.equal(status, 200);
   assert.deepEqual(JSON.parse(JSON.stringify(body)), [
+    { id: 'b_nov_public', unlock_date: '2026-11-30 22:00:00.000Z' },
     { id: 'b_dec5_a', unlock_date: '2026-12-04 23:00:00.000Z' },
+    { id: 'b_dec25_public', unlock_date: '2026-12-25 00:00:00.000Z' },
   ]);
 });
 

@@ -59,7 +59,7 @@
             >
           </h2>
           <p class="text-sm sm:text-base text-neutral-content/70 max-w-md mx-auto leading-relaxed">
-            {{ t('countdown.subtitleLine1') }}<br />{{ t('countdown.subtitleLine2') }}
+            {{ subtitleLine1 }}<br />{{ t('countdown.subtitleLine2') }}
           </p>
         </div>
 
@@ -100,7 +100,7 @@
           <span
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-200/80 border border-primary/20 text-xs font-bold text-primary"
           >
-            🍺 {{ t('countdown.pillBeers') }}
+            🍺 {{ pillBeers }}
           </span>
           <span
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-200/80 border border-primary/20 text-xs font-bold text-primary"
@@ -112,18 +112,18 @@
     </section>
 
     <!-- Locked doors preview grid -->
-    <section>
+    <section v-if="doors.length > 0">
       <div class="flex items-center gap-2 mb-4 px-1">
         <LockClosedIcon class="w-4 h-4 text-amber-500/60" />
         <h3 class="text-sm font-black uppercase tracking-wider text-amber-500/60">
-          {{ t('countdown.lockedHeader') }}
+          {{ lockedHeader }}
         </h3>
       </div>
 
       <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
         <div
           v-for="door in doors"
-          :key="door.n"
+          :key="door.key"
           class="aspect-square rounded-2xl door-locked border border-amber-500/25 flex flex-col items-center justify-center gap-1 relative overflow-hidden"
         >
           <!-- Random auto shimmer sweep -->
@@ -145,7 +145,7 @@ import { useI18n } from 'vue-i18n';
 import { useBeersStore } from '@/stores/beers';
 import { CalendarIcon, LockClosedIcon } from '@heroicons/vue/24/outline';
 import BrandMascot from '@/components/BrandMascot.vue';
-import { parseToZonedDateTime } from '@/services/dates';
+import { getBeerDayNumber, parseToZonedDateTime } from '@/services/dates';
 import { getIntlLocale } from '@/i18n';
 
 const { t } = useI18n();
@@ -236,15 +236,41 @@ const stars = Array.from({ length: 36 }, (_, i) => ({
   duration: Math.random() * 3 + 2.5,
 }));
 
-// ─── Door shimmer data (random per-tile timing) ───────────────────────────────
+// ─── Dynamic beer counts & door shimmer data ─────────────────────────────────
 
-/** Each door sweeps its shimmer once per cycle. The cycle length (5–11 s) and
- *  start offset (0–10 s) are randomised so all 24 tiles fire independently. */
-const doors = Array.from({ length: 24 }, (_, i) => ({
-  n: i + 1,
-  duration: (Math.random() * 10 + 5).toFixed(2) + 's', // 5–11 s full cycle
-  delay: '-' + (Math.random() * 10).toFixed(2) + 's', // negative = already mid-cycle on mount
-}));
+const knownBeersCount = computed(() => beersStore.beers.length);
+
+const subtitleLine1 = computed(() => {
+  if (knownBeersCount.value === 0) return t('countdown.subtitleLine1');
+  if (knownBeersCount.value === 1) return t('countdown.subtitleLine1One');
+  return t('countdown.subtitleLine1Many', { count: knownBeersCount.value });
+});
+
+const pillBeers = computed(() => {
+  if (knownBeersCount.value === 0) return t('countdown.pillBeers');
+  if (knownBeersCount.value === 1) return t('countdown.pillBeersOne');
+  return t('countdown.pillBeersMany', { count: knownBeersCount.value });
+});
+
+/** Deterministic per-index shimmer timings so reactive list updates don't reset animations. */
+const doors = computed(() =>
+  beersStore.beers.map((beer, i) => {
+    const seedA = ((i + 1) * 2654435761) >>> 0;
+    const seedB = ((i + 1) * 2246822519) >>> 0;
+    return {
+      key: beer.id,
+      n: getBeerDayNumber(beer.unlock_date, i + 1),
+      duration: (5 + (seedA % 1000) / 100).toFixed(2) + 's',
+      delay: '-' + ((seedB % 1000) / 100).toFixed(2) + 's',
+    };
+  }),
+);
+
+const lockedHeader = computed(() =>
+  doors.value.length === 1
+    ? t('countdown.lockedHeaderOne')
+    : t('countdown.lockedHeaderMany', { count: doors.value.length }),
+);
 </script>
 
 <style scoped>

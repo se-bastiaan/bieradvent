@@ -10,11 +10,11 @@
         {{ t('beer.backToCalendar') }}
       </router-link>
 
-      <!-- Day Switcher (1 to 24) -->
+      <!-- Day Switcher -->
       <div class="flex items-center gap-2">
         <router-link
-          v-if="currentDayNumber > 1"
-          :to="`/bier/${currentDayNumber - 1}`"
+          v-if="prevDay !== null"
+          :to="`/bier/${prevDay}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           :title="t('beer.prevDay')"
           :aria-label="t('beer.prevDay')"
@@ -25,12 +25,12 @@
         <span
           class="badge badge-warning badge-lg font-black text-neutral-950 px-4 py-3 shadow tabular-nums"
         >
-          {{ currentDayNumber }} / 24
+          {{ daySwitcherLabel }}
         </span>
 
         <router-link
-          v-if="currentDayNumber < 24"
-          :to="`/bier/${currentDayNumber + 1}`"
+          v-if="nextDay !== null"
+          :to="`/bier/${nextDay}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           :title="t('beer.nextDay')"
           :aria-label="t('beer.nextDay')"
@@ -382,6 +382,53 @@ const currentDayNumber = computed(() => {
     return parseInt(raw, 10);
   }
   return 1;
+});
+
+const availableDays = computed(() => {
+  const seen = new Set<number>();
+  const days: number[] = [];
+  for (const b of beersStore.beers) {
+    if (!b.unlock_date) continue;
+    const d = getBeerDayNumber(b.unlock_date);
+    if (!seen.has(d)) {
+      seen.add(d);
+      days.push(d);
+    }
+  }
+  return days;
+});
+
+const currentDayIndex = computed(() => availableDays.value.indexOf(currentDayNumber.value));
+
+const prevDay = computed<number | null>(() => {
+  const days = availableDays.value;
+  if (days.length === 0) return null;
+  if (currentDayIndex.value >= 0) {
+    return currentDayIndex.value > 0 ? days[currentDayIndex.value - 1] : null;
+  }
+  for (let i = days.length - 1; i >= 0; i--) {
+    if (days[i] < currentDayNumber.value) return days[i];
+  }
+  return null;
+});
+
+const nextDay = computed<number | null>(() => {
+  const days = availableDays.value;
+  if (days.length === 0) return null;
+  if (currentDayIndex.value >= 0) {
+    return currentDayIndex.value < days.length - 1 ? days[currentDayIndex.value + 1] : null;
+  }
+  for (const d of days) {
+    if (d > currentDayNumber.value) return d;
+  }
+  return null;
+});
+
+const daySwitcherLabel = computed(() => {
+  if (currentDayIndex.value >= 0) {
+    return `${currentDayIndex.value + 1} / ${availableDays.value.length}`;
+  }
+  return t('beer.dayBadge', { day: currentDayNumber.value });
 });
 
 const dayBeers = computed(() => {

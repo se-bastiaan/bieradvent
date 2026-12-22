@@ -47,7 +47,10 @@
       />
       <GoldenRaysBackdrop v-if="slideMeta.backdrop === 'golden-rays'" />
       <HopMaltBackdrop v-if="slideMeta.backdrop === 'hop-malt'" />
-      <AdventDoorsBackdrop v-if="slideMeta.backdrop === 'advent-doors'" />
+      <AdventDoorsBackdrop
+        v-if="slideMeta.backdrop === 'advent-doors'"
+        :days="stats.adventDays.map((d) => d.day)"
+      />
       <DivisiveSplitBackdrop v-if="slideMeta.backdrop === 'divisive-split'" />
       <div
         v-if="slideMeta.backdrop === 'dawn-arc'"

@@ -19,7 +19,7 @@
         {{ formattedEffectiveDate }}
       </span>
       <span class="text-base-content/70 hidden sm:inline text-[11px]">
-        {{ t('simulator.doorsUnlocked', { count: unlockedCount }) }}
+        {{ t('simulator.doorsUnlocked', { count: unlockedCount, total: totalCount }) }}
       </span>
     </div>
 
@@ -138,6 +138,8 @@ const formattedEffectiveDate = computed(() => {
   });
   return beersStore.isSimulationActive ? dateStr : t('simulator.liveDate', { date: dateStr });
 });
+
+const totalCount = computed(() => beersStore.beers.length);
 
 const unlockedCount = computed(
   () => beersStore.beers.filter((b) => beersStore.isBeerRevealed(b)).length,
