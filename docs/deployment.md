@@ -2,6 +2,7 @@
 
 This guide covers deploying **Beer Adventbox** in production with Docker Compose, building a custom white-label image, completing first-time PocketBase configuration, and handling backups and upgrades.
 
+> 🎁 Organising a full beer advent calendar with friends & family? See [docs/organise-your-own.md](./organise-your-own.md).  
 > 🚀 Want to run the app locally for development first? See [docs/getting-started.md](./getting-started.md).  
 > 🗺️ Want to understand how the app works under the hood? See [docs/application-overview.md](./application-overview.md).
 

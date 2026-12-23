@@ -79,6 +79,7 @@ bieradvent/
 │   ├── default/                    # Default open-source brand (brand.json + generic beer icons)
 │   └── egelbier/                   # Egel Bier brand (brand.json + hedgehog assets, All Rights Reserved)
 ├── docs/
+│   ├── organise-your-own.md        # Step-by-step guide to organising your own beer advent
 │   ├── getting-started.md          # Local development, seeding & dev commands
 │   ├── deployment.md               # Docker Compose, white-labeling, SMTP & backups
 │   └── application-overview.md     # Visual application overview with diagrams

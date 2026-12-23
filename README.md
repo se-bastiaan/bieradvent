@@ -6,6 +6,7 @@ Built around a single compact Docker container (PocketBase + Vue 3 SPA): a new d
 
 ## 📚 Documentation
 
+- 🎁 **[Organise Your Own Beer Advent](./docs/organise-your-own.md)** — End-to-end organiser's guide: hosting, buying & wrapping beers, entering them in `/admin`, distributing boxes, and inviting participants.
 - 🚀 **[Getting Started (Local Development)](./docs/getting-started.md)** — Prerequisites, installation, seeding demo data, testing OTP locally, and dev commands.
 - 🐳 **[Deployment & Operations](./docs/deployment.md)** — Production deployment with Docker Compose, custom white-label builds, SMTP/superuser setup, backups, and upgrades.
 - 🗺️ **[Application Overview](./docs/application-overview.md)** — Visual diagrams of the system architecture, OTP login, hidden doors, blind ratings, data model, and white-labeling flow.
