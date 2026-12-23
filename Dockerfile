@@ -44,10 +44,10 @@ COPY backend/pb_hooks /pb/pb_hooks
 COPY --from=frontend-build /app/frontend/dist /pb/pb_public
 COPY --from=frontend-build /app/brand-meta /pb/brand-assets
 
-RUN wget -qO /tmp/pb.zip "https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" \
-  && unzip -o -p /tmp/pb.zip pocketbase > /pb/pocketbase \
-  && chmod +x /pb/pocketbase \
-  && rm -f /tmp/pb.zip
+COPY backend/scripts/download-pocketbase.sh backend/pocketbase.checksums /tmp/pb-dl/
+RUN PB_VERSION="${PB_VERSION}" TARGETOS=linux TARGETARCH="${TARGETARCH}" \
+  /tmp/pb-dl/download-pocketbase.sh /pb/pocketbase \
+  && rm -rf /tmp/pb-dl
 
 RUN chown -R nonroot:nonroot /pb /home/nonroot
 

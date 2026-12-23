@@ -109,35 +109,12 @@
   }
 }
 
-/* High-Contrast Readability Utilities */
-.text-body-bright {
-  color: #fdfbf7 !important;
-}
-
-.text-body-muted {
-  color: #d1d5db !important; /* Tailwind gray-300: 9.5:1 contrast against dark background */
-}
-
-.text-gold-bright {
-  color: #fbbf24 !important; /* Bright amber gold */
-}
-
 /* Custom festive & craft beer aesthetics */
 .glass-panel {
   background: rgba(26, 21, 17, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(245, 158, 11, 0.22);
-}
-
-.glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.glass-panel-hover:hover {
-  background: rgba(36, 29, 23, 0.95);
-  border-color: rgba(245, 158, 11, 0.45);
-  box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.2);
-  transform: translateY(-2px);
 }
 
 .gold-glow {

@@ -70,7 +70,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: backend/pocketbase
-          key: pocketbase-${{ runner.os }}-${{ hashFiles('backend/package.json') }}
+          key: pocketbase-${{ runner.os }}-${{ hashFiles('Dockerfile', 'backend/pocketbase.checksums', 'backend/scripts/download-pocketbase.sh') }}
 
       - name: Download PocketBase binary
         if: steps.pb-cache.outputs.cache-hit != 'true'
