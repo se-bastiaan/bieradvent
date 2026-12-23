@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { generateWrappedShareImage, downloadBlob } from '@/services/wrappedShareImage';
+import { brandConfig } from '@/services/brand';
 import { makeWrappedStats as makeStats } from '../mocks/testData';
 
 function makeMockCanvasContext() {
@@ -222,6 +223,56 @@ describe('wrappedShareImage', () => {
       expect(revokeSpy).toHaveBeenCalledWith('blob:mock');
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('uses brandConfig.theme colors instead of hardcoded amber palette', async () => {
+    const { ctx } = makeMockCanvasContext();
+    const fillStyles: string[] = [];
+    const gradientStops: string[] = [];
+    let currentFill = '';
+    Object.defineProperty(ctx, 'fillStyle', {
+      get: () => currentFill,
+      set: (val: string) => {
+        currentFill = val;
+        if (typeof val === 'string') fillStyles.push(val);
+      },
+    });
+    const gradient = {
+      addColorStop: vi.fn((_offset: number, color: string) => {
+        gradientStops.push(color);
+      }),
+    };
+    ctx.createLinearGradient = vi.fn(() => gradient);
+    ctx.createRadialGradient = vi.fn(() => gradient);
+
+    const fakeBlob = new Blob(['png'], { type: 'image/png' });
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'canvas') {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ctx,
+          toBlob: (cb: (b: Blob | null) => void) => cb(fakeBlob),
+        } as unknown as HTMLCanvasElement;
+      }
+      return origCreate(tag);
+    });
+
+    const origPrimary = brandConfig.theme.primary;
+    const origBase200 = brandConfig.theme.base200;
+    try {
+      brandConfig.theme.primary = '#22c55e';
+      brandConfig.theme.base200 = '#0f172a';
+      await generateWrappedShareImage({ stats: makeStats(), verdictText: 'Proost!' });
+
+      expect(fillStyles).toContain('#22c55e');
+      expect(gradientStops).toContain('#0f172a');
+      expect(gradientStops).toContain('rgba(34, 197, 94, 0.3)');
+    } finally {
+      brandConfig.theme.primary = origPrimary;
+      brandConfig.theme.base200 = origBase200;
     }
   });
 });

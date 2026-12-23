@@ -347,4 +347,59 @@ describe('WrappedView.vue', () => {
     cardEl.dispatchEvent(endEvent);
     expect(cardEl.style.height).toBe('');
   });
+
+  it('fetches all reviews when unlocked mid-session even if one beer was already cached', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+    beersStore.setForceWrapped(false);
+
+    const reviewsStore = useReviewsStore();
+    const userRevs = makeAllUserReviews(mockUsers.user1.id);
+    delete userRevs['beer_24'];
+    reviewsStore.userReviewsByBeer = userRevs;
+    // Simulate having visited 1 beer page earlier in the session
+    reviewsStore.reviewsByBeer = { beer_01: [userRevs['beer_01']] };
+    vi.spyOn(reviewsStore, 'fetchUserReviews').mockResolvedValue();
+    const fetchAllSpy = vi.spyOn(reviewsStore, 'fetchAllReviews').mockResolvedValue();
+
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+    expect(wrapper.findComponent(WrappedLockedState).exists()).toBe(true);
+    expect(fetchAllSpy).not.toHaveBeenCalled();
+
+    const mascot = wrapper.find('[data-testid="locked-mascot"]');
+    for (let i = 0; i < 5; i++) {
+      await mascot.trigger('click');
+    }
+    await flushPromises();
+
+    expect(fetchAllSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows error retry state instead of locked screen when fetchUserReviews fails', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+    vi.spyOn(authStore, 'isAuthenticated', 'get').mockReturnValue(true);
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [...mockBeers];
+    beersStore.setSimulatedDate('2026-12-25');
+    beersStore.setForceWrapped(false);
+
+    const reviewsStore = useReviewsStore();
+    vi.spyOn(reviewsStore, 'fetchUserReviews').mockImplementation(async () => {
+      reviewsStore.error = 'Netwerkverbinding verbroken';
+    });
+
+    const wrapper = mount(WrappedView, mountOptions);
+    await flushPromises();
+
+    expect(wrapper.findComponent(WrappedLockedState).exists()).toBe(false);
+    expect(wrapper.text()).toContain('Netwerkverbinding verbroken');
+    expect(wrapper.text()).toContain('Opnieuw proberen');
+  });
 });

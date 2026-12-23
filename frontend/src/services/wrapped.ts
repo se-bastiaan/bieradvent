@@ -698,53 +698,14 @@ export function calculateBeerBuddy(
   };
 }
 
-/**
- * Calculates the complete WrappedStats for a given user.
- */
-export function calculateWrappedStats(
-  currentUser: User | null,
-  beers: Beer[],
-  userReviewsByBeer: Record<string, Review>,
-  allReviewsByBeer: Record<string, Review[]>,
-): WrappedStats {
-  const year = getWrappedYear(beers);
-  const totalBeers = beers.length;
-  const userId = currentUser?.id;
+type CommunityStats = ReturnType<typeof getBeerCommunityStats>;
+type ReviewedBeerEntry = { beer: Beer; review: Review };
 
-  // 1. User reviews list mapped to beers
-  const userReviewedBeers = beers.reduce<{ beer: Beer; review: Review }[]>((acc, beer) => {
-    const rev = userReviewsByBeer[beer.id];
-    if (rev && typeof rev.score === 'number' && !isNaN(rev.score)) {
-      acc.push({ beer, review: rev });
-    }
-    return acc;
-  }, []);
-
-  const reviewedBeersCount = userReviewedBeers.length;
-  const hasReviews = reviewedBeersCount > 0;
-
-  // 2. User Average Score
-  const userAverageScore = hasReviews
-    ? userReviewedBeers.reduce((sum, item) => sum + Number(item.review.score), 0) /
-      reviewedBeersCount
-    : 0;
-
-  const communityStatsByBeer = new Map<string, ReturnType<typeof getBeerCommunityStats>>();
-  const getCachedCommunityStats = (beerId: string) => {
-    let cached = communityStatsByBeer.get(beerId);
-    if (!cached) {
-      cached = getBeerCommunityStats(allReviewsByBeer, beerId);
-      communityStatsByBeer.set(beerId, cached);
-    }
-    return cached;
-  };
-
-  // 3. User Top 5
-  // Deterministic tie-breaking:
-  // 1. User score descending
-  // 2. Community average descending
-  // 3. Beer unlock date / day ascending
-  // 4. Beer name ascending
+function calculateTopAndLowestBeers(
+  userReviewedBeers: ReviewedBeerEntry[],
+  getCachedCommunityStats: (beerId: string) => CommunityStats,
+): { topFive: TopBeerItem[]; lowestRated: LowestBeerItem | null } {
+  // Deterministic tie-breaking: user score, community average, unlock date, beer name
   const topFive: TopBeerItem[] = [...userReviewedBeers]
     .sort((a, b) => {
       const scoreDiff = Number(b.review.score) - Number(a.review.score);
@@ -772,14 +733,8 @@ export function calculateWrappedStats(
       };
     });
 
-  // 4. User Lowest Rated ("Nope")
-  // Deterministic tie-breaking:
-  // 1. User score ascending
-  // 2. Community average ascending
-  // 3. Beer unlock date ascending
-  // 4. Beer name ascending
   let lowestRated: LowestBeerItem | null = null;
-  if (hasReviews) {
+  if (userReviewedBeers.length > 0) {
     const sortedLowest = [...userReviewedBeers].sort((a, b) => {
       const scoreDiff = Number(a.review.score) - Number(b.review.score);
       if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
@@ -803,7 +758,10 @@ export function calculateWrappedStats(
     };
   }
 
-  // 5. Tasting Profile (from user's taste_aroma field)
+  return { topFive, lowestRated };
+}
+
+function calculateTastingProfile(userReviewedBeers: ReviewedBeerEntry[]): TastingProfile {
   const tagCountsMap: Record<string, number> = {};
   const pairCountsMap: Record<string, { tags: [string, string]; count: number }> = {};
   let userReviewsWithTagsCount = 0;
@@ -817,7 +775,6 @@ export function calculateWrappedStats(
       tagCountsMap[tag] = (tagCountsMap[tag] || 0) + 1;
     });
 
-    // Track pair combinations
     if (uniqueTagsInReview.length >= 2) {
       for (let i = 0; i < uniqueTagsInReview.length; i++) {
         for (let j = i + 1; j < uniqueTagsInReview.length; j++) {
@@ -856,18 +813,23 @@ export function calculateWrappedStats(
   const topCombination: TastingTagCombination | null =
     sortedPairs.length > 0 ? sortedPairs[0] : null;
 
-  const tastingProfile: TastingProfile = {
+  return {
     mostUsedTag,
     topTags,
     topCombination,
   };
+}
 
-  // 6 & 7. Community Favorite & Least Favorite (require >= 3 ratings)
-  const beersWithMin3Ratings: Array<{
-    beer: Beer;
-    stats: ReturnType<typeof getBeerCommunityStats>;
-  }> = [];
-
+function calculateCommunityHighlights(
+  beers: Beer[],
+  userReviewsByBeer: Record<string, Review>,
+  getCachedCommunityStats: (beerId: string) => CommunityStats,
+): {
+  communityFavorite: CommunityHighlightBeer | null;
+  communityLeastFavorite: CommunityHighlightBeer | null;
+  mostDivisive: DivisiveBeer | null;
+} {
+  const beersWithMin3Ratings: Array<{ beer: Beer; stats: CommunityStats }> = [];
   beers.forEach((beer) => {
     const stats = getCachedCommunityStats(beer.id);
     if (stats.count >= 3) {
@@ -875,86 +837,79 @@ export function calculateWrappedStats(
     }
   });
 
-  let communityFavorite: CommunityHighlightBeer | null = null;
-  let communityLeastFavorite: CommunityHighlightBeer | null = null;
-
-  if (beersWithMin3Ratings.length > 0) {
-    // Favorite (highest average)
-    const sortedFav = [...beersWithMin3Ratings].sort((a, b) => {
-      const avgDiff = b.stats.average - a.stats.average;
-      if (Math.abs(avgDiff) > 0.001) return avgDiff;
-      if (b.stats.count !== a.stats.count) return b.stats.count - a.stats.count;
-      return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
-    });
-
-    const favUserRev = userReviewsByBeer[sortedFav[0].beer.id];
-    communityFavorite = {
-      beer: sortedFav[0].beer,
-      averageScore: sortedFav[0].stats.average,
-      totalRatings: sortedFav[0].stats.count,
-      ...(favUserRev && typeof favUserRev.score === 'number' && !isNaN(favUserRev.score)
-        ? { userScore: Number(favUserRev.score) }
-        : {}),
-    };
-
-    // Least favorite (lowest average)
-    const sortedLeast = [...beersWithMin3Ratings].sort((a, b) => {
-      const avgDiff = a.stats.average - b.stats.average;
-      if (Math.abs(avgDiff) > 0.001) return avgDiff;
-      if (b.stats.count !== a.stats.count) return b.stats.count - a.stats.count;
-      return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
-    });
-
-    const leastUserRev = userReviewsByBeer[sortedLeast[0].beer.id];
-    communityLeastFavorite = {
-      beer: sortedLeast[0].beer,
-      averageScore: sortedLeast[0].stats.average,
-      totalRatings: sortedLeast[0].stats.count,
-      ...(leastUserRev && typeof leastUserRev.score === 'number' && !isNaN(leastUserRev.score)
-        ? { userScore: Number(leastUserRev.score) }
-        : {}),
-    };
+  if (beersWithMin3Ratings.length === 0) {
+    return { communityFavorite: null, communityLeastFavorite: null, mostDivisive: null };
   }
 
-  // 8. Most Divisive Beer (highest sample standard deviation, >= 3 ratings)
-  let mostDivisive: DivisiveBeer | null = null;
-  if (beersWithMin3Ratings.length > 0) {
-    const divisiveList: DivisiveBeer[] = beersWithMin3Ratings.map((item) => {
-      const stdDev = calculateSampleStandardDeviation(item.stats.scores);
-      const minScore = Math.min(...item.stats.scores);
-      const maxScore = Math.max(...item.stats.scores);
-      const divUserRev = userReviewsByBeer[item.beer.id];
-      return {
-        beer: item.beer,
-        standardDeviation: stdDev,
-        minScore,
-        maxScore,
-        totalRatings: item.stats.count,
-        ...(divUserRev && typeof divUserRev.score === 'number' && !isNaN(divUserRev.score)
-          ? { userScore: Number(divUserRev.score) }
-          : {}),
-      };
-    });
+  const pickUserScore = (beerId: string) => {
+    const rev = userReviewsByBeer[beerId];
+    return rev && typeof rev.score === 'number' && !isNaN(rev.score)
+      ? { userScore: Number(rev.score) }
+      : {};
+  };
 
-    divisiveList.sort((a, b) => {
-      const devDiff = b.standardDeviation - a.standardDeviation;
-      if (Math.abs(devDiff) > 0.001) return devDiff;
-      const rangeDiff = b.maxScore - b.minScore - (a.maxScore - a.minScore);
-      if (Math.abs(rangeDiff) > 0.001) return rangeDiff;
-      if (b.totalRatings !== a.totalRatings) return b.totalRatings - a.totalRatings;
-      return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
-    });
+  const sortedFav = [...beersWithMin3Ratings].sort((a, b) => {
+    const avgDiff = b.stats.average - a.stats.average;
+    if (Math.abs(avgDiff) > 0.001) return avgDiff;
+    if (b.stats.count !== a.stats.count) return b.stats.count - a.stats.count;
+    return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
+  });
 
-    mostDivisive = divisiveList[0];
-  }
+  const communityFavorite: CommunityHighlightBeer = {
+    beer: sortedFav[0].beer,
+    averageScore: sortedFav[0].stats.average,
+    totalRatings: sortedFav[0].stats.count,
+    ...pickUserScore(sortedFav[0].beer.id),
+  };
 
-  // 9. Advent Punctuality
-  // Per-beer: user timestamp - median of OTHER users' timestamps (excluding current user)
+  const sortedLeast = [...beersWithMin3Ratings].sort((a, b) => {
+    const avgDiff = a.stats.average - b.stats.average;
+    if (Math.abs(avgDiff) > 0.001) return avgDiff;
+    if (b.stats.count !== a.stats.count) return b.stats.count - a.stats.count;
+    return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
+  });
+
+  const communityLeastFavorite: CommunityHighlightBeer = {
+    beer: sortedLeast[0].beer,
+    averageScore: sortedLeast[0].stats.average,
+    totalRatings: sortedLeast[0].stats.count,
+    ...pickUserScore(sortedLeast[0].beer.id),
+  };
+
+  const divisiveList: DivisiveBeer[] = beersWithMin3Ratings.map((item) => ({
+    beer: item.beer,
+    standardDeviation: calculateSampleStandardDeviation(item.stats.scores),
+    minScore: Math.min(...item.stats.scores),
+    maxScore: Math.max(...item.stats.scores),
+    totalRatings: item.stats.count,
+    ...pickUserScore(item.beer.id),
+  }));
+
+  divisiveList.sort((a, b) => {
+    const devDiff = b.standardDeviation - a.standardDeviation;
+    if (Math.abs(devDiff) > 0.001) return devDiff;
+    const rangeDiff = b.maxScore - b.minScore - (a.maxScore - a.minScore);
+    if (Math.abs(rangeDiff) > 0.001) return rangeDiff;
+    if (b.totalRatings !== a.totalRatings) return b.totalRatings - a.totalRatings;
+    return (a.beer.unlock_date || '').localeCompare(b.beer.unlock_date || '');
+  });
+
+  return {
+    communityFavorite,
+    communityLeastFavorite,
+    mostDivisive: divisiveList[0],
+  };
+}
+
+function calculatePunctuality(
+  userReviewedBeers: ReviewedBeerEntry[],
+  allReviewsByBeer: Record<string, Review[]>,
+  userId: string | undefined,
+): PunctualityStats {
   const punctualityDiffs: Array<{ beer: Beer; diffMs: number }> = [];
 
   userReviewedBeers.forEach(({ beer, review }) => {
     const allBeerReviews = allReviewsByBeer[beer.id] || [];
-    // Exclude current user's review
     const otherReviews = allBeerReviews.filter(
       (r) => r.id !== review.id && (!userId || r.user !== userId),
     );
@@ -963,59 +918,58 @@ export function calculateWrappedStats(
     const userTime = parseToZonedDateTime(review.created)?.epochMilliseconds ?? 0;
     const otherTimes = otherReviews
       .map((r) => parseToZonedDateTime(r.created)?.epochMilliseconds ?? 0)
-      .filter((t) => t > 0);
+      .filter((time) => time > 0);
 
     if (userTime === 0 || otherTimes.length === 0) return;
 
     const medianOtherTime = calculateMedian(otherTimes);
-    const diffMs = userTime - medianOtherTime;
-    punctualityDiffs.push({ beer, diffMs });
+    punctualityDiffs.push({ beer, diffMs: userTime - medianOtherTime });
   });
 
-  let punctuality: PunctualityStats;
   if (punctualityDiffs.length === 0) {
-    punctuality = {
+    return {
       formattedDuration: 'Geen vergelijkbare data',
       classification: 'insufficient_data',
       fastest: null,
       slowest: null,
     };
-  } else {
-    const diffValues = punctualityDiffs.map((p) => p.diffMs);
-    const medianDiffMs = calculateMedian(diffValues);
-
-    const classification: PunctualityClassification = medianDiffMs <= 0 ? 'early' : 'late';
-
-    const formattedDuration = formatDurationDutch(Math.abs(medianDiffMs));
-
-    // Furthest ahead (most negative diff)
-    const fastestTasting = [...punctualityDiffs].sort((a, b) => a.diffMs - b.diffMs);
-    const furthestAheadItem = fastestTasting[0];
-    const furthestAhead: TimingExtremeBeer | null = {
-      beer: furthestAheadItem.beer,
-      diffMs: furthestAheadItem.diffMs,
-      formattedDuration: formatDurationDutch(Math.abs(furthestAheadItem.diffMs)),
-    };
-
-    // Furthest behind (most positive diff)
-    const sortedBehind = [...punctualityDiffs].sort((a, b) => b.diffMs - a.diffMs);
-    const furthestBehindItem = sortedBehind[0];
-    const furthestBehind: TimingExtremeBeer | null = {
-      beer: furthestBehindItem.beer,
-      diffMs: furthestBehindItem.diffMs,
-      formattedDuration: formatDurationDutch(Math.abs(furthestBehindItem.diffMs)),
-    };
-
-    punctuality = {
-      formattedDuration,
-      classification,
-      fastest: furthestAhead,
-      slowest: furthestBehind,
-    };
   }
 
-  // 10. Same-Day Advent Streak & visual calendar heatmap (grouped by calendar day so multi-beer days stay 1 tile)
-  // Compare review date with beer's unlock_date in the application timezone
+  const medianDiffMs = calculateMedian(punctualityDiffs.map((p) => p.diffMs));
+  const classification: PunctualityClassification = medianDiffMs <= 0 ? 'early' : 'late';
+
+  const furthestAheadItem = [...punctualityDiffs].sort((a, b) => a.diffMs - b.diffMs)[0];
+  const furthestAhead: TimingExtremeBeer = {
+    beer: furthestAheadItem.beer,
+    diffMs: furthestAheadItem.diffMs,
+    formattedDuration: formatDurationDutch(Math.abs(furthestAheadItem.diffMs)),
+  };
+
+  const furthestBehindItem = [...punctualityDiffs].sort((a, b) => b.diffMs - a.diffMs)[0];
+  const furthestBehind: TimingExtremeBeer = {
+    beer: furthestBehindItem.beer,
+    diffMs: furthestBehindItem.diffMs,
+    formattedDuration: formatDurationDutch(Math.abs(furthestBehindItem.diffMs)),
+  };
+
+  return {
+    formattedDuration: formatDurationDutch(Math.abs(medianDiffMs)),
+    classification,
+    fastest: furthestAhead,
+    slowest: furthestBehind,
+  };
+}
+
+function calculateAdventStreak(
+  beers: Beer[],
+  userReviewsByBeer: Record<string, Review>,
+): {
+  sameDayCount: number;
+  longestSameDayStreak: number;
+  adventDays: AdventDayTile[];
+  isWareAdventist: boolean;
+} {
+  // Grouped by calendar day in the application timezone so multi-beer days stay 1 tile
   const sortedBeersByDate = [...beers].sort(compareBeerUnlockDates);
 
   interface DayBucket {
@@ -1103,78 +1057,131 @@ export function calculateWrappedStats(
     }
   }
 
+  const totalBeers = beers.length;
   const isWareAdventist =
     totalBeers > 0 &&
     sameDayCount === totalBeers &&
     adventDays.length > 0 &&
     longestSameDayStreak === adventDays.length;
 
-  // 11. You vs the crowd (Generosity)
-  // Compare user's average score with community average across beers that also have other reviewers
-  let generosity: GenerosityStats;
-  if (!hasReviews) {
-    generosity = {
+  return { sameDayCount, longestSameDayStreak, adventDays, isWareAdventist };
+}
+
+function calculateGenerosity(
+  userReviewedBeers: ReviewedBeerEntry[],
+  allReviewsByBeer: Record<string, Review[]>,
+  userAverageScore: number,
+  userId: string | undefined,
+): GenerosityStats {
+  if (userReviewedBeers.length === 0) {
+    return {
       userAverage: 0,
       communityAverage: 0,
       diff: 0,
       classification: 'no_data',
     };
-  } else {
-    let comparableUserSum = 0;
-    let communitySum = 0;
-    let comparableCount = 0;
-
-    userReviewedBeers.forEach(({ beer, review }) => {
-      const comm = getBeerCommunityStats(allReviewsByBeer, beer.id, userId);
-      if (comm.count > 0) {
-        comparableUserSum += Number(review.score) || 0;
-        communitySum += comm.average;
-        comparableCount++;
-      }
-    });
-
-    if (comparableCount === 0) {
-      generosity = {
-        userAverage: userAverageScore,
-        communityAverage: 0,
-        diff: 0,
-        classification: 'no_data',
-      };
-    } else {
-      const comparableUserAverage = comparableUserSum / comparableCount;
-      const communityAverage = communitySum / comparableCount;
-      const diff = comparableUserAverage - communityAverage;
-
-      let classification: GenerosityClassification = 'balanced';
-      if (diff > 0.2) {
-        classification = 'generous';
-      } else if (diff < -0.2) {
-        classification = 'critical';
-      }
-
-      generosity = {
-        userAverage: comparableUserAverage,
-        communityAverage,
-        diff,
-        classification,
-      };
-    }
   }
 
-  // 12. Soul Colour (score-weighted EBC colour persona)
-  const soulColour = calculateSoulColour(userReviewedBeers);
+  let comparableUserSum = 0;
+  let communitySum = 0;
+  let comparableCount = 0;
 
-  // 13. Beer Age (playful persona age 18–85)
-  const beerAge = calculateBeerAge(userReviewedBeers);
+  userReviewedBeers.forEach(({ beer, review }) => {
+    const comm = getBeerCommunityStats(allReviewsByBeer, beer.id, userId);
+    if (comm.count > 0) {
+      comparableUserSum += Number(review.score) || 0;
+      communitySum += comm.average;
+      comparableCount++;
+    }
+  });
 
-  // 13. Earliest Beer of the Day (strictly from 00:00 in the application timezone)
-  const earliestBeer = calculateEarliestBeer(userReviewedBeers);
+  if (comparableCount === 0) {
+    return {
+      userAverage: userAverageScore,
+      communityAverage: 0,
+      diff: 0,
+      classification: 'no_data',
+    };
+  }
 
-  // 14. Daily Pace & Peak Multi-Beer Days
-  const dailyPace = calculateDailyPace(userReviewedBeers);
+  const comparableUserAverage = comparableUserSum / comparableCount;
+  const communityAverage = communitySum / comparableCount;
+  const diff = comparableUserAverage - communityAverage;
 
-  // 15. Beerbuddy (closest taste twin in the community)
-  const beerBuddy = calculateBeerBuddy(userId, userReviewedBeers, allReviewsByBeer);
+  let classification: GenerosityClassification = 'balanced';
+  if (diff > 0.2) {
+    classification = 'generous';
+  } else if (diff < -0.2) {
+    classification = 'critical';
+  }
+
+  return {
+    userAverage: comparableUserAverage,
+    communityAverage,
+    diff,
+    classification,
+  };
+}
+
+/**
+ * Calculates the complete WrappedStats for a given user.
+ */
+export function calculateWrappedStats(
+  currentUser: User | null,
+  beers: Beer[],
+  userReviewsByBeer: Record<string, Review>,
+  allReviewsByBeer: Record<string, Review[]>,
+): WrappedStats {
+  const year = getWrappedYear(beers);
+  const totalBeers = beers.length;
+  const userId = currentUser?.id;
+
+  const userReviewedBeers = beers.reduce<ReviewedBeerEntry[]>((acc, beer) => {
+    const rev = userReviewsByBeer[beer.id];
+    if (rev && typeof rev.score === 'number' && !isNaN(rev.score)) {
+      acc.push({ beer, review: rev });
+    }
+    return acc;
+  }, []);
+
+  const reviewedBeersCount = userReviewedBeers.length;
+  const hasReviews = reviewedBeersCount > 0;
+  const userAverageScore = hasReviews
+    ? userReviewedBeers.reduce((sum, item) => sum + Number(item.review.score), 0) /
+      reviewedBeersCount
+    : 0;
+
+  const communityStatsByBeer = new Map<string, CommunityStats>();
+  const getCachedCommunityStats = (beerId: string) => {
+    let cached = communityStatsByBeer.get(beerId);
+    if (!cached) {
+      cached = getBeerCommunityStats(allReviewsByBeer, beerId);
+      communityStatsByBeer.set(beerId, cached);
+    }
+    return cached;
+  };
+
+  const { topFive, lowestRated } = calculateTopAndLowestBeers(
+    userReviewedBeers,
+    getCachedCommunityStats,
+  );
+  const tastingProfile = calculateTastingProfile(userReviewedBeers);
+  const { communityFavorite, communityLeastFavorite, mostDivisive } = calculateCommunityHighlights(
+    beers,
+    userReviewsByBeer,
+    getCachedCommunityStats,
+  );
+  const punctuality = calculatePunctuality(userReviewedBeers, allReviewsByBeer, userId);
+  const { sameDayCount, longestSameDayStreak, adventDays, isWareAdventist } = calculateAdventStreak(
+    beers,
+    userReviewsByBeer,
+  );
+  const generosity = calculateGenerosity(
+    userReviewedBeers,
+    allReviewsByBeer,
+    userAverageScore,
+    userId,
+  );
 
   return {
     year,
@@ -1184,20 +1191,20 @@ export function calculateWrappedStats(
     topFive,
     lowestRated,
     tastingProfile,
-    soulColour,
-    beerAge,
+    soulColour: calculateSoulColour(userReviewedBeers),
+    beerAge: calculateBeerAge(userReviewedBeers),
     communityFavorite,
     communityLeastFavorite,
     mostDivisive,
     punctuality,
-    earliestBeer,
-    dailyPace,
+    earliestBeer: calculateEarliestBeer(userReviewedBeers),
+    dailyPace: calculateDailyPace(userReviewedBeers),
     sameDayCount,
     longestSameDayStreak,
     adventDays,
     isWareAdventist,
     generosity,
-    beerBuddy,
+    beerBuddy: calculateBeerBuddy(userId, userReviewedBeers, allReviewsByBeer),
     hasReviews,
   };
 }

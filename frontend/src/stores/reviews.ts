@@ -21,6 +21,7 @@ export const useReviewsStore = defineStore('reviews', () => {
   const submitting = ref<boolean>(false);
   const error = ref<string | null>(null);
   const beerReviewsError = ref<string | null>(null);
+  const allReviewsLoaded = ref<boolean>(false);
 
   let inFlightUserReviews: Promise<void> | null = null;
   let inFlightAllReviews: Promise<void> | null = null;
@@ -52,6 +53,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     reviewersByBeer.value = {};
     error.value = null;
     beerReviewsError.value = null;
+    allReviewsLoaded.value = false;
   }
 
   // Removes cached reviews authored by a deleted participant
@@ -195,6 +197,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     if (inFlightUserReviews) return inFlightUserReviews;
 
     const userId = authStore.user.id;
+    error.value = null;
     inFlightUserReviews = (async () => {
       try {
         const records = await pb.collection('reviews').getFullList<Review>({
@@ -210,8 +213,9 @@ export const useReviewsStore = defineStore('reviews', () => {
           }
         });
         userReviewsByBeer.value = mapping;
-      } catch (err) {
+      } catch (err: unknown) {
         console.error('Error fetching user reviews:', err);
+        error.value = err instanceof Error ? err.message : t('reviews.errors.fetchAll');
       } finally {
         inFlightUserReviews = null;
       }
@@ -247,6 +251,7 @@ export const useReviewsStore = defineStore('reviews', () => {
         if (authStore.user) {
           userReviewsByBeer.value = userGrouped;
         }
+        allReviewsLoaded.value = true;
       } catch (err: unknown) {
         console.error('Error fetching all reviews:', err);
         error.value = err instanceof Error ? err.message : t('reviews.errors.fetchAll');
@@ -348,6 +353,7 @@ export const useReviewsStore = defineStore('reviews', () => {
     submitting,
     error,
     beerReviewsError,
+    allReviewsLoaded,
     hasUserReviewed,
     isScoreUnlocked,
     getUserReview,

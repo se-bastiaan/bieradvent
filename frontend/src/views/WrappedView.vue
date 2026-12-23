@@ -321,7 +321,7 @@ async function loadWrappedData() {
 }
 
 watch(isLocked, (locked) => {
-  if (!locked && !isLoading.value && Object.keys(reviewsStore.reviewsByBeer).length === 0) {
+  if (!locked && !isLoading.value && !reviewsStore.allReviewsLoaded) {
     void reviewsStore.fetchAllReviews();
   }
 });

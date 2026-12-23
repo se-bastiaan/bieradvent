@@ -327,5 +327,29 @@ describe('useReviewsStore', () => {
       reviewsStore.removeUserReviews(mockReviews[0].user);
       expect(reviewsStore.reviewsByBeer['beer_01']).toEqual([mockReviews[1]]);
     });
+
+    it('records error when fetchUserReviews fails and tracks allReviewsLoaded state', async () => {
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user1;
+      const reviewsStore = useReviewsStore();
+
+      expect(reviewsStore.allReviewsLoaded).toBe(false);
+      pb.collection = vi.fn().mockReturnValue({
+        getFullList: vi.fn().mockRejectedValue(new Error('User reviews offline')),
+      });
+
+      await reviewsStore.fetchUserReviews();
+      expect(reviewsStore.error).toBe('User reviews offline');
+
+      pb.collection = vi.fn().mockReturnValue({
+        getFullList: vi.fn().mockResolvedValue([mockReviews[0]]),
+      });
+      await reviewsStore.fetchAllReviews();
+      expect(reviewsStore.allReviewsLoaded).toBe(true);
+      expect(reviewsStore.error).toBeNull();
+
+      reviewsStore.reset();
+      expect(reviewsStore.allReviewsLoaded).toBe(false);
+    });
   });
 });
