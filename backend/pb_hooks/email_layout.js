@@ -34,9 +34,9 @@ function renderEmailLayout(opts) {
   const base300 = theme.base300 || "#0a0806";
   const baseContent = theme.baseContent || "#fdfbf7";
 
-  const subject = opts.subject || brandName;
-  const preheader = opts.preheader || "";
-  const logoUrl = opts.logoUrl || "https://example.com/logo.png";
+  const subject = escapeHtml(opts.subject || brand.name || "Bier Adventbox");
+  const preheader = escapeHtml(opts.preheader || "");
+  const logoUrl = escapeHtml(opts.logoUrl || "https://example.com/logo.png");
   const contentHtml = opts.contentHtml || "";
 
   return `<!DOCTYPE html>

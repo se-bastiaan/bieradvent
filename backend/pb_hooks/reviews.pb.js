@@ -11,6 +11,35 @@ routerAdd(
       return e.json(400, { message: "Ongeldig bier-ID." });
     }
 
+    let beer;
+    try {
+      beer = e.app.findRecordById("beers", beerId);
+    } catch (_) {
+      return e.json(404, { message: "Bier niet gevonden." });
+    }
+
+    const isAdmin =
+      e.auth &&
+      (e.auth.isSuperuser() || String(e.auth.getString("role") || "").toLowerCase() === "admin");
+    if (!isAdmin) {
+      const rawUnlock = String(beer.get("unlock_date") || "").trim();
+      let isUnlocked = false;
+      // Check non-empty first because new DateTime("") returns the current timestamp in PocketBase
+      if (rawUnlock) {
+        try {
+          const unlockDt = new DateTime(rawUnlock);
+          if (!unlockDt.isZero() && !unlockDt.after(new DateTime())) {
+            isUnlocked = true;
+          }
+        } catch (_) {
+          isUnlocked = false;
+        }
+      }
+      if (!isUnlocked) {
+        return e.json(404, { message: "Bier niet gevonden." });
+      }
+    }
+
     const reviews = arrayOf(new Record());
     try {
       e.app

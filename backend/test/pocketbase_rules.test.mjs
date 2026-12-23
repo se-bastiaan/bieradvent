@@ -150,6 +150,20 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
   assert.equal(pastBeerRes.status, 200);
   state.pastBeer = pastBeerRes.json;
 
+  const pastBeer2Res = await api(baseUrl, '/api/collections/beers/records', {
+    method: 'POST',
+    token: state.admin.token,
+    body: {
+      unlock_date: '2020-12-02 00:00:00.000Z',
+      name: 'Past Stout',
+      brewery: 'Test Brewery',
+      style: 'Stout',
+      abv: 9.0,
+    },
+  });
+  assert.equal(pastBeer2Res.status, 200);
+  state.pastBeer2 = pastBeer2Res.json;
+
   const futureBeerRes = await api(baseUrl, '/api/collections/beers/records', {
     method: 'POST',
     token: state.admin.token,
@@ -194,6 +208,33 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
   assert.equal(bobReviewRes.json.userName, 'Bob'); // enforceReviewerIdentity hook worked in real PB!
   state.bobReview = bobReviewRes.json;
 
+  const bobReview2Res = await api(baseUrl, '/api/collections/reviews/records', {
+    method: 'POST',
+    token: state.bob.token,
+    body: {
+      beer: state.pastBeer2.id,
+      user: state.bob.record.id,
+      userName: 'Bob',
+      score: 7.0,
+      comment: 'Second secret bob tasting note',
+    },
+  });
+  assert.equal(bobReview2Res.status, 200);
+  state.bobReview2 = bobReview2Res.json;
+
+  const adminFutureReviewRes = await api(baseUrl, '/api/collections/reviews/records', {
+    method: 'POST',
+    token: state.admin.token,
+    body: {
+      beer: state.futureBeer.id,
+      user: state.admin.record.id,
+      userName: 'Admin',
+      score: 9.0,
+      comment: 'Admin pre-tasting note',
+    },
+  });
+  assert.equal(adminFutureReviewRes.status, 200);
+
   await t.test('unauthenticated requests cannot enumerate users, reviews, or future beers', async () => {
     const usersRes = await api(baseUrl, '/api/collections/users/records');
     assert.equal(usersRes.status, 200);
@@ -207,7 +248,7 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     assert.equal(beersRes.status, 200);
     assert.deepEqual(
       beersRes.json.items.map((b) => b.id),
-      [state.pastBeer.id],
+      [state.pastBeer.id, state.pastBeer2.id],
     );
   });
 
@@ -216,7 +257,7 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     assert.equal(res.status, 200);
     assert.deepEqual(
       res.json.map((b) => b.id),
-      [state.pastBeer.id, state.futureBeer.id],
+      [state.pastBeer.id, state.pastBeer2.id, state.futureBeer.id],
     );
     assert.equal(
       res.json.some((b) => b.id === state.secretFutureBeer.id),
@@ -224,7 +265,7 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     );
   });
 
-  await t.test('users.updateRule blocks self-rename and role escalation, and enforces 120-char name max', async () => {
+  await t.test('users.updateRule blocks self-rename and role escalation, enforces 120-char name max, and restricts role select', async () => {
     const selfRename = await api(baseUrl, `/api/collections/users/records/${state.alice.record.id}`, {
       method: 'PATCH',
       token: state.alice.token,
@@ -238,9 +279,32 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
       body: { name: 'A'.repeat(121) },
     });
     assert.equal(longName.status, 400);
+
+    for (const invalidRole of ['Admin', 'superuser', '']) {
+      const badCreate = await api(baseUrl, '/api/collections/users/records', {
+        method: 'POST',
+        token: state.suToken,
+        body: {
+          email: `bad-${invalidRole || 'empty'}@test.local`,
+          name: 'Bad Role',
+          role: invalidRole,
+          password: 'UserPass123456!',
+          passwordConfirm: 'UserPass123456!',
+          verified: true,
+        },
+      });
+      assert.equal(badCreate.status, 400, `Expected 400 creating role="${invalidRole}"`);
+
+      const badPatch = await api(baseUrl, `/api/collections/users/records/${state.alice.record.id}`, {
+        method: 'PATCH',
+        token: state.admin.token,
+        body: { role: invalidRole },
+      });
+      assert.equal(badPatch.status, 400, `Expected 400 updating role="${invalidRole}"`);
+    }
   });
 
-  await t.test('blind rating blocks reading or filtering others reviews before submitting own review', async () => {
+  await t.test('blind rating blocks reading or filtering others reviews and hides locked beer reviewers', async () => {
     const listBefore = await api(
       baseUrl,
       `/api/collections/reviews/records?filter=${encodeURIComponent(`beer="${state.pastBeer.id}" && score>=0`)}`,
@@ -262,9 +326,20 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     assert.equal(reviewersPreview.json[0].userName, 'Bob');
     assert.equal(reviewersPreview.json[0].score, undefined);
     assert.equal(reviewersPreview.json[0].comment, undefined);
+
+    const lockedPreviewAlice = await api(baseUrl, `/api/custom/beer-reviewers/${state.futureBeer.id}`, {
+      token: state.alice.token,
+    });
+    assert.equal(lockedPreviewAlice.status, 404);
+
+    const lockedPreviewAdmin = await api(baseUrl, `/api/custom/beer-reviewers/${state.futureBeer.id}`, {
+      token: state.admin.token,
+    });
+    assert.equal(lockedPreviewAdmin.status, 200);
+    assert.equal(lockedPreviewAdmin.json.length, 1);
   });
 
-  await t.test('pre-unlock review is blocked, own review unlocks community, and self-delete is blocked', async () => {
+  await t.test('pre-unlock review is blocked, own review unlocks only that beer, and self-delete is blocked', async () => {
     const futureReview = await api(baseUrl, '/api/collections/reviews/records', {
       method: 'POST',
       token: state.alice.token,
@@ -293,7 +368,7 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     });
     assert.equal(duplicate.status, 400);
 
-    // Community reviews now unlocked for Alice
+    // Community reviews now unlocked for Alice on pastBeer ONLY
     const listAfter = await api(
       baseUrl,
       `/api/collections/reviews/records?filter=${encodeURIComponent(`beer="${state.pastBeer.id}"`)}`,
@@ -301,6 +376,21 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
     );
     assert.equal(listAfter.status, 200);
     assert.equal(listAfter.json.items.length, 2);
+
+    const listOtherBeer = await api(
+      baseUrl,
+      `/api/collections/reviews/records?filter=${encodeURIComponent(`beer="${state.pastBeer2.id}"`)}`,
+      { token: state.alice.token },
+    );
+    assert.equal(listOtherBeer.status, 200);
+    assert.equal(listOtherBeer.json.items.length, 0);
+
+    const viewOtherBeerReview = await api(
+      baseUrl,
+      `/api/collections/reviews/records/${state.bobReview2.id}`,
+      { token: state.alice.token },
+    );
+    assert.equal(viewOtherBeerReview.status, 404);
 
     // Alice cannot delete her own review (prevents post-peek-delete)
     const selfDelete = await api(
@@ -338,7 +428,13 @@ test('PocketBase live API rules & hooks integration', { skip: !hasBinary }, asyn
       const secretRes = await api(baseUrl, '/api/custom/secret-beers');
       assert.equal(secretRes.status, 200);
       const ids = secretRes.json.map((b) => b.id);
-      assert.deepEqual(ids, [state.pastBeer.id, novBeer.id, dec5A.id, state.futureBeer.id]);
+      assert.deepEqual(ids, [
+        state.pastBeer.id,
+        state.pastBeer2.id,
+        novBeer.id,
+        dec5A.id,
+        state.futureBeer.id,
+      ]);
     } finally {
       for (const beer of [novBeer, dec5A, dec5B]) {
         await api(baseUrl, `/api/collections/beers/records/${beer.id}`, {
@@ -371,7 +467,7 @@ test('1790704000_add_beer_secret_flag backfills beers outside Dec 1-24', { skip:
 
   // Apply all migrations prior to 1790704000_add_beer_secret_flag.js
   for (const file of fs.readdirSync(MIGRATIONS_DIR)) {
-    if (file !== SECRET_MIGRATION) {
+    if (file < SECRET_MIGRATION) {
       fs.copyFileSync(path.join(MIGRATIONS_DIR, file), path.join(tmpMigDir, file));
     }
   }
@@ -470,4 +566,139 @@ test('1790704000_add_beer_secret_flag backfills beers outside Dec 1-24', { skip:
     secretBeersRes.json.map((b) => b.id),
     [dec24Beer.id],
   );
+});
+
+test('1790705000_restrict_user_role_select normalizes existing roles and enforces select options', { skip: !hasBinary }, async (t) => {
+  const ROLE_MIGRATION = '1790705000_restrict_user_role_select.js';
+  const tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-role-data-'));
+  const tmpMigDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-role-mig-'));
+  let proc = null;
+
+  const stopProc = () => {
+    if (proc && !proc.killed) {
+      proc.kill('SIGTERM');
+      proc = null;
+    }
+  };
+
+  t.after(() => {
+    stopProc();
+    fs.rmSync(tmpDataDir, { recursive: true, force: true });
+    fs.rmSync(tmpMigDir, { recursive: true, force: true });
+  });
+
+  for (const file of fs.readdirSync(MIGRATIONS_DIR)) {
+    if (file < ROLE_MIGRATION) {
+      fs.copyFileSync(path.join(MIGRATIONS_DIR, file), path.join(tmpMigDir, file));
+    }
+  }
+
+  const preMigrate = spawnSync(
+    PB_BIN,
+    ['migrate', 'up', `--dir=${tmpDataDir}`, `--migrationsDir=${tmpMigDir}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(preMigrate.status, 0, `pre migrate up failed: ${preMigrate.stderr}`);
+
+  const upsert = spawnSync(
+    PB_BIN,
+    ['superuser', 'upsert', 'super@test.local', 'SuperPass123456!', `--dir=${tmpDataDir}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(upsert.status, 0, `superuser upsert failed: ${upsert.stderr}`);
+
+  const startServer = async () => {
+    const port = await getFreePort();
+    const child = spawn(
+      PB_BIN,
+      [
+        'serve',
+        `--http=127.0.0.1:${port}`,
+        `--dir=${tmpDataDir}`,
+        `--migrationsDir=${tmpMigDir}`,
+      ],
+      { stdio: 'pipe' },
+    );
+    proc = child;
+    const url = `http://127.0.0.1:${port}`;
+    await waitForHealth(url);
+    return { child, url };
+  };
+
+  const waitForExit = (child) =>
+    new Promise((resolve) => {
+      if (child.exitCode !== null) return resolve();
+      child.once('exit', () => resolve());
+      child.kill('SIGTERM');
+    });
+
+  const first = await startServer();
+  const suAuth = await api(first.url, '/api/collections/_superusers/auth-with-password', {
+    method: 'POST',
+    body: { identity: 'super@test.local', password: 'SuperPass123456!' },
+  });
+  assert.equal(suAuth.status, 200);
+  const suToken = suAuth.json.token;
+
+  const seedUser = async (email, role) => {
+    const res = await api(first.url, '/api/collections/users/records', {
+      method: 'POST',
+      token: suToken,
+      body: {
+        email,
+        name: email.split('@')[0],
+        role,
+        password: 'UserPass123456!',
+        passwordConfirm: 'UserPass123456!',
+        verified: true,
+      },
+    });
+    assert.equal(res.status, 200, `Failed to seed ${email}: ${JSON.stringify(res.json)}`);
+    return res.json;
+  };
+
+  const capAdmin = await seedUser('capadmin@test.local', 'Admin');
+  const normalUser = await seedUser('normal@test.local', 'user');
+  const emptyRoleUser = await seedUser('empty@test.local', '');
+
+  await waitForExit(first.child);
+  proc = null;
+
+  fs.copyFileSync(path.join(MIGRATIONS_DIR, ROLE_MIGRATION), path.join(tmpMigDir, ROLE_MIGRATION));
+  const roleMigrate = spawnSync(
+    PB_BIN,
+    ['migrate', 'up', `--dir=${tmpDataDir}`, `--migrationsDir=${tmpMigDir}`],
+    { encoding: 'utf8' },
+  );
+  assert.equal(roleMigrate.status, 0, `role migrate up failed: ${roleMigrate.stderr}`);
+
+  const second = await startServer();
+  const suAuth2 = await api(second.url, '/api/collections/_superusers/auth-with-password', {
+    method: 'POST',
+    body: { identity: 'super@test.local', password: 'SuperPass123456!' },
+  });
+  assert.equal(suAuth2.status, 200);
+
+  const allUsers = await api(second.url, '/api/collections/users/records', {
+    token: suAuth2.json.token,
+  });
+  assert.equal(allUsers.status, 200);
+  const byId = Object.fromEntries(allUsers.json.items.map((u) => [u.id, u]));
+  assert.equal(byId[capAdmin.id].role, 'admin');
+  assert.equal(byId[normalUser.id].role, 'user');
+  assert.equal(byId[emptyRoleUser.id].role, 'user');
+
+  const invalidCreate = await api(second.url, '/api/collections/users/records', {
+    method: 'POST',
+    token: suAuth2.json.token,
+    body: {
+      email: 'bad@test.local',
+      name: 'Bad',
+      role: 'Admin',
+      password: 'UserPass123456!',
+      passwordConfirm: 'UserPass123456!',
+      verified: true,
+    },
+  });
+  assert.equal(invalidCreate.status, 400);
 });

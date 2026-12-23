@@ -55,6 +55,9 @@ class MockDateTime {
   isZero() {
     return this._zero;
   }
+  after(other) {
+    return Boolean(this._date && other && other._date && this._date.getTime() > other._date.getTime());
+  }
   time() {
     const d = this._date || new Date(Date.UTC(0, 11, 31));
     return {
@@ -285,54 +288,87 @@ test('reviews.pb.js exposes authenticated score-free beer-reviewers route and bl
   assert.equal(routes[0].routePath, '/api/custom/beer-reviewers/{beerId}');
   assert.deepEqual(routes[0].middlewares, [requireAuthMiddleware]);
 
-  // Verify route returns only score-free preview fields
-  let responseStatus = 0;
-  let responseBody = null;
-  routes[0].handler({
-    request: { pathValue: () => 'beer_01' },
-    app: {
-      recordQuery: () => ({
-        select: () => ({
-          andWhere: () => ({
-            orderBy: () => ({
-              all: (arr) => {
-                arr.push(
-                  new sandbox.Record({
-                    id: 'rev_1',
-                    user: 'u1',
-                    userName: 'Emma',
-                    userAvatar: 'emma.png',
-                    score: 9.5,
-                    comment: 'Secret!',
-                  }),
-                );
-              },
-            }),
-          }),
-        }),
-      }),
-      logger: () => ({ error: () => {} }),
-    },
-    json: (status, body) => {
-      responseStatus = status;
-      responseBody = body;
-    },
-  });
-
-  assert.equal(responseStatus, 200);
-  assert.deepEqual(JSON.parse(JSON.stringify(responseBody)), [
-    { id: 'rev_1', user: 'u1', userName: 'Emma' },
-  ]);
-
-  // Verify non-admin cannot spoof userName on create or update
-  const reviewRecord = new sandbox.Record({
-    userName: 'Spoofed Admin',
-  });
   const regularAuth = {
     isSuperuser: () => false,
     email: () => 'tom@example.com',
     getString: (k) => (k === 'role' ? 'user' : k === 'name' ? 'Tom' : ''),
   };
+  const adminAuth = {
+    isSuperuser: () => false,
+    email: () => 'admin@example.com',
+    getString: (k) => (k === 'role' ? 'admin' : k === 'name' ? 'Admin' : ''),
+  };
+  const beersById = {
+    beer_01: new sandbox.Record({ id: 'beer_01', unlock_date: '2020-12-01 00:00:00.000Z' }),
+    beer_future: new sandbox.Record({ id: 'beer_future', unlock_date: '2099-12-24 00:00:00.000Z' }),
+    beer_empty: new sandbox.Record({ id: 'beer_empty', unlock_date: '' }),
+  };
+
+  // Verify route returns only score-free preview fields for an unlocked beer
+  let responseStatus = 0;
+  let responseBody = null;
+  const invokeReviewers = (beerId, auth) => {
+    responseStatus = 0;
+    responseBody = null;
+    routes[0].handler({
+      auth,
+      request: { pathValue: () => beerId },
+      app: {
+        findRecordById: (col, id) => {
+          if (col === 'beers' && beersById[id]) return beersById[id];
+          throw new Error('sql: no rows in result set');
+        },
+        recordQuery: () => ({
+          select: () => ({
+            andWhere: () => ({
+              orderBy: () => ({
+                all: (arr) => {
+                  arr.push(
+                    new sandbox.Record({
+                      id: 'rev_1',
+                      user: 'u1',
+                      userName: 'Emma',
+                      userAvatar: 'emma.png',
+                      score: 9.5,
+                      comment: 'Secret!',
+                    }),
+                  );
+                },
+              }),
+            }),
+          }),
+        }),
+        logger: () => ({ error: () => {} }),
+      },
+      json: (status, body) => {
+        responseStatus = status;
+        responseBody = body;
+      },
+    });
+  };
+
+  invokeReviewers('beer_01', regularAuth);
+  assert.equal(responseStatus, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(responseBody)), [
+    { id: 'rev_1', user: 'u1', userName: 'Emma' },
+  ]);
+
+  // Verify locked, empty-date, and missing beers return 404 to non-admins
+  invokeReviewers('beer_future', regularAuth);
+  assert.equal(responseStatus, 404);
+  invokeReviewers('beer_empty', regularAuth);
+  assert.equal(responseStatus, 404);
+  invokeReviewers('beer_missing', regularAuth);
+  assert.equal(responseStatus, 404);
+
+  // Admins may preview reviewers of future beers
+  invokeReviewers('beer_future', adminAuth);
+  assert.equal(responseStatus, 200);
+
+  // Verify non-admin cannot spoof userName on create or update
+  const reviewRecord = new sandbox.Record({
+    userName: 'Spoofed Admin',
+  });
 
   createHooks[0].handler({ auth: regularAuth, record: reviewRecord, next: () => null });
   assert.equal(reviewRecord.get('userName'), 'Tom');
@@ -612,4 +648,55 @@ test('welcome and OTP emails render in English when brand.json sets locale to en
   assert.match(otpMessage.html, /<html lang="en">/);
   assert.match(otpMessage.html, /valid for 10 minutes/);
   assert.match(otpMessage.text, /Your login code is: 123456/);
+});
+
+test('welcome and OTP emails HTML-escape subject, preheader, logo URL, and login URL', () => {
+  const env = { BRAND: 'special-brand' };
+  const overrides = {
+    'brand-assets/special-brand/brand.json': { name: 'Hop & Malt <Craft>' },
+  };
+  const { createHooks } = loadHook('account_created.pb.js', env, overrides);
+  const sentMessages = [];
+
+  createHooks[0].handler({
+    next: () => null,
+    record: {
+      email: () => 'alex@example.com',
+      getString: () => 'Alex',
+    },
+    app: {
+      settings: () => ({
+        meta: {
+          appURL: 'https://advent.example.com/?a=1&b="2"',
+          senderAddress: 'noreply@example.com',
+          senderName: 'Hop & Malt',
+        },
+      }),
+      newMailClient: () => ({
+        send: (msg) => sentMessages.push(msg),
+      }),
+      logger: () => ({ error: () => {} }),
+    },
+  });
+
+  assert.equal(sentMessages.length, 1);
+  assert.match(sentMessages[0].html, /<title>Welkom bij Hop &amp; Malt &lt;Craft&gt; Adventbox/);
+  assert.match(sentMessages[0].html, /Je bent uitgenodigd voor Hop &amp; Malt &lt;Craft&gt; Adventbox/);
+  assert.match(sentMessages[0].html, /href="https:\/\/advent\.example\.com\/\?a=1&amp;b=&quot;2&quot;\/inloggen"/);
+  assert.match(sentMessages[0].html, /src="https:\/\/advent\.example\.com\/\?a=1&amp;b=&quot;2&quot;\/logo\.png"/);
+  assert.doesNotMatch(sentMessages[0].html, /<Craft>/);
+  assert.match(sentMessages[0].text, /https:\/\/advent\.example\.com\/\?a=1&b="2"\/inloggen/);
+
+  const { otpHooks } = loadHook('auth_emails.pb.js', env, overrides);
+  const otpMessage = { subject: '', html: '', text: '' };
+  otpHooks[0].handler({
+    message: otpMessage,
+    meta: { password: '123456' },
+    record: { collection: () => ({ otp: { duration: 600 } }) },
+    app: { settings: () => ({ meta: { appURL: 'https://advent.example.com/?x=1&y=2' } }) },
+    next: () => null,
+  });
+
+  assert.match(otpMessage.html, /<title>Je inlogcode voor Hop &amp; Malt &lt;Craft&gt; Adventbox<\/title>/);
+  assert.match(otpMessage.html, /src="https:\/\/advent\.example\.com\/\?x=1&amp;y=2\/logo\.png"/);
 });

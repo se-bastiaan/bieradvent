@@ -23,6 +23,7 @@ onRecordCreateRequest((e) => {
   const rawAppUrl = e.app.settings().meta.appURL || "https://example.com";
   const appUrl = rawAppUrl.replace(/\/+$/, "");
   const loginUrl = `${appUrl}/inloggen`;
+  const escapedLoginUrl = escapeHtml(loginUrl);
   const logoUrl = resolveLogoUrl(rawAppUrl);
   const primary = brand.theme.primary;
   const secondary = brand.theme.secondary;
@@ -40,14 +41,14 @@ onRecordCreateRequest((e) => {
     <table role="presentation" border="0" cellspacing="0" cellpadding="0" align="center" style="margin: 28px auto;">
       <tr>
         <td align="center" style="border-radius: 12px; background: linear-gradient(135deg, ${primary} 0%, ${secondary} 100%); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);">
-          <a href="${loginUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 800; color: #120e08; text-decoration: none; border-radius: 12px; letter-spacing: 0.3px;">
+          <a href="${escapedLoginUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 800; color: #120e08; text-decoration: none; border-radius: 12px; letter-spacing: 0.3px;">
             ${msg.cta}
           </a>
         </td>
       </tr>
     </table>
     <p style="margin: 28px 0 0 0; font-size: 13px; line-height: 1.5; color: #a89f91; text-align: center;">
-      ${msg.directLogin} <a href="${loginUrl}" style="color: ${primary}; text-decoration: underline;">${loginUrl}</a>
+      ${msg.directLogin} <a href="${escapedLoginUrl}" style="color: ${primary}; text-decoration: underline;">${escapedLoginUrl}</a>
     </p>
   `;
 
