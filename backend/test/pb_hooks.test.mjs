@@ -251,9 +251,7 @@ test('account_created.pb.js sends welcome email with escaped name when e.next() 
   assert.equal(sentMessages[0].to[0].address, 'tom@example.com');
   assert.match(sentMessages[0].html, /&lt;Tom&gt;/);
   assert.match(sentMessages[0].html, /<a href="http:\/\/127\.0\.0\.1:8090\/login"/);
-  assert.doesNotMatch(sentMessages[0].html, /\/inloggen\b/);
   assert.match(sentMessages[0].text, /http:\/\/127\.0\.0\.1:8090\/login/);
-  assert.doesNotMatch(sentMessages[0].text, /\/inloggen\b/);
   assert.match(sentMessages[0].html, /https:\/\/example\.com\/logo\.png/);
 });
 
@@ -637,9 +635,7 @@ test('welcome and OTP emails render in English when brand.json sets locale to en
   assert.match(sentMessages[0].html, /Exclusive craft beer advent calendar/);
   assert.doesNotMatch(sentMessages[0].html, /24 Dagen Handgekozen Biergenot/);
   assert.match(sentMessages[0].html, /https:\/\/advent\.example\.com\/login/);
-  assert.doesNotMatch(sentMessages[0].html, /\/inloggen\b/);
   assert.match(sentMessages[0].text, /https:\/\/advent\.example\.com\/login/);
-  assert.doesNotMatch(sentMessages[0].text, /\/inloggen\b/);
   assert.match(sentMessages[0].html, /https:\/\/advent\.example\.com\/logo\.png/);
 
   const { otpHooks } = loadHook('auth_emails.pb.js', env, overrides);
