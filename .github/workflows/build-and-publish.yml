@@ -80,7 +80,8 @@ jobs:
         run: pnpm --dir backend test
 
   build-and-push:
-    name: Build & Push Image
+    # PR runs build only (push/login/deploy are gated below), so say so in the job name.
+    name: ${{ github.event_name == 'pull_request' && 'Build Image' || 'Build & Push Image' }}
     needs: [frontend, backend]
     runs-on: ubuntu-latest
     # GitHub's GITHUB_TOKEN is read-only by default; pushing to GHCR needs packages:write.
