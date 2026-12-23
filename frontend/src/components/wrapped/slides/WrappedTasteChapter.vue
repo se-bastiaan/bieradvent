@@ -49,7 +49,7 @@
       <!-- #1 Spotlight Hero -->
       <router-link
         v-if="stats.topFive[0]"
-        :to="`/bier/${stats.topFive[0].beer.id}`"
+        :to="`/beer/${stats.topFive[0].beer.id}`"
         class="foil-shimmer relative overflow-hidden block bg-gradient-to-br from-amber-500/25 via-base-200/90 to-base-200/90 hover:from-amber-500/30 rounded-2xl p-3.5 sm:p-4 border border-amber-400/50 hover:border-amber-400 shadow-xl transition-all"
       >
         <div class="flex items-center gap-3.5">
@@ -98,7 +98,7 @@
       <router-link
         v-for="item in stats.topFive.slice(1)"
         :key="item.beer.id"
-        :to="`/bier/${item.beer.id}`"
+        :to="`/beer/${item.beer.id}`"
         class="bg-base-200/75 hover:bg-base-200 rounded-2xl p-2.5 sm:p-3 border border-base-content/10 hover:border-amber-500/40 flex items-center justify-between gap-3 transition-colors"
       >
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -153,7 +153,7 @@
     </div>
 
     <router-link
-      :to="`/bier/${stats.lowestRated.beer.id}`"
+      :to="`/beer/${stats.lowestRated.beer.id}`"
       class="block group space-y-4 py-2 story-step-2"
     >
       <div class="relative inline-block mx-auto">
@@ -188,7 +188,9 @@
           v-if="stats.lowestRated.communityScore > 0"
           class="badge badge-neutral badge-lg border border-base-content/15 text-stone-200 font-bold"
         >
-          {{ t('wrapped.taste.groupScore', { score: formatScore(stats.lowestRated.communityScore) }) }}
+          {{
+            t('wrapped.taste.groupScore', { score: formatScore(stats.lowestRated.communityScore) })
+          }}
         </span>
       </div>
     </router-link>
@@ -401,7 +403,9 @@
       class="bg-base-200/75 rounded-2xl p-4 border border-base-content/10 space-y-3 text-left story-step-3"
     >
       <div class="flex items-center justify-between text-xs">
-        <span class="text-base-content/60 font-semibold">{{ t('wrapped.taste.styleProfile') }}</span>
+        <span class="text-base-content/60 font-semibold">{{
+          t('wrapped.taste.styleProfile')
+        }}</span>
         <span class="badge badge-warning badge-sm font-black text-neutral-950">
           {{ formatBeerAgeVibe(stats.beerAge.dominantVibe) }}
         </span>

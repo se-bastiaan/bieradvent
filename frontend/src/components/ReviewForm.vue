@@ -37,7 +37,7 @@
           </div>
         </div>
         <router-link
-          :to="{ path: '/inloggen', query: { redirect: route.fullPath } }"
+          :to="{ path: '/login', query: { redirect: route.fullPath } }"
           class="btn btn-primary btn-sm text-neutral-950 font-black rounded-xl px-6"
         >
           {{ t('nav.login') }}

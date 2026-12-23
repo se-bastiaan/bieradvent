@@ -14,7 +14,7 @@
       <div class="flex items-center gap-2">
         <router-link
           v-if="prevBeerId !== null"
-          :to="`/bier/${prevBeerId}`"
+          :to="`/beer/${prevBeerId}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           :title="t('beer.prevDay')"
           :aria-label="t('beer.prevDay')"
@@ -30,7 +30,7 @@
 
         <router-link
           v-if="nextBeerId !== null"
-          :to="`/bier/${nextBeerId}`"
+          :to="`/beer/${nextBeerId}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           :title="t('beer.nextDay')"
           :aria-label="t('beer.nextDay')"
@@ -129,7 +129,7 @@
           </span>
         </div>
         <router-link
-          :to="`/admin/bier/${beer.id}`"
+          :to="`/admin/beer/${beer.id}`"
           class="btn btn-xs btn-warning text-neutral-950 font-bold rounded-lg flex-shrink-0"
         >
           {{ t('beer.editInAdmin') }}
@@ -143,7 +143,7 @@
           <router-link
             v-for="b in dayBeers"
             :key="b.id"
-            :to="`/bier/${b.id}`"
+            :to="`/beer/${b.id}`"
             class="btn btn-sm rounded-xl font-bold transition-all"
             :class="
               b.id === beer?.id

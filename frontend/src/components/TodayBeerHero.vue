@@ -131,7 +131,7 @@
 
             <!-- Big Action Button (Optimized for Mobile Tapping) -->
             <router-link
-              :to="`/bier/${todayBeer.id}`"
+              :to="`/beer/${todayBeer.id}`"
               class="btn btn-primary btn-md sm:btn-lg rounded-2xl font-black text-neutral-950 shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform text-sm sm:text-base py-3 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             >
               {{ t('todayHero.viewTodayBeer') }}

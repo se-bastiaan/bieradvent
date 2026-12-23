@@ -58,9 +58,9 @@ sequenceDiagram
     SPA->>PB: POST /api/collections/users/records
     PB->>PB: Saves user (createRule: admin only)
     PB->>Mail: account_created.pb.js sends welcome email
-    Mail-->>Taster: Welcome email with /inloggen link
+    Mail-->>Taster: Welcome email with /login link
 
-    Taster->>SPA: Opens /inloggen and enters email
+    Taster->>SPA: Opens /login and enters email
     SPA->>PB: POST /api/collections/users/request-otp
     PB->>Mail: auth_emails.pb.js sends 6-digit OTP code
     Mail-->>Taster: OTP code (valid 10 min)
@@ -90,7 +90,7 @@ sequenceDiagram
     PB-->>SPA: December dates for closed doors only (no beer metadata)
 
     Note over Taster,PB: 2. Viewing an unlocked beer (not yet reviewed)
-    Taster->>SPA: Opens /bier/:day
+    Taster->>SPA: Opens /beer/:day
     SPA->>PB: GET /api/custom/beer-reviewers/{beerId}
     PB-->>SPA: Reviewer names only (no scores or notes)
     SPA->>PB: GET /api/collections/reviews/records?filter=beer=...

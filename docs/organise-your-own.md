@@ -64,8 +64,8 @@ Enter each beer directly into the app's `/admin` panel (see [Step 3](#3-enter-th
 
 Don't forget to enter every beer into the app on the right day before participants start opening doors!
 
-1. Sign in at `/inloggen` with your admin email address (using the 6-digit OTP code sent to your inbox).
-2. Open `/admin`, select the **Beer Management** tab, and click **Add new beer** (`/admin/bier/nieuw`).
+1. Sign in at `/login` with your admin email address (using the 6-digit OTP code sent to your inbox).
+2. Open `/admin`, select the **Beer Management** tab, and click **Add new beer** (`/admin/beer/new`).
 3. **Match `unlock_date` to the bottle number:** The door number on the calendar is taken from the calendar day of `unlock_date` (for example, `2026-12-05` becomes Door **5**). Each door unlocks automatically at **00:00 in your configured timezone** (defaults to `Europe/Amsterdam`, configurable via `timezone` in `brand.json`).
 4. Double-check every entry as you wrap and sticker each bottle so the physical wrapped bottle matches the right day in the app.
 
@@ -110,7 +110,7 @@ Hand-deliver or ship the numbered packages well before Day 1 (for example, in la
 
 What happens next:
 
-- Each invited participant automatically receives a branded **welcome email** containing a direct link to `/inloggen`. Because this is just a regular login link (not a one-time invite token), don't worry if the link doesn't work immediately: participants can always open the URL you share with them and sign in with their invited email address.
+- Each invited participant automatically receives a branded **welcome email** containing a direct link to `/login`. Because this is just a regular login link (not a one-time invite token), don't worry if the link doesn't work immediately: participants can always open the URL you share with them and sign in with their invited email address.
 - **Invite-only access:** Public signup is disabled, so only invited email addresses can sign in.
 - **Passwordless login:** Participants sign in with a one-time **6-digit email OTP code** (valid for 10 minutes; sessions stay signed in for 30 days).
 

@@ -105,7 +105,7 @@
 
     <router-link
       v-if="stats.beerBuddy.sharedFavoriteBeer"
-      :to="`/bier/${stats.beerBuddy.sharedFavoriteBeer.beer.id}`"
+      :to="`/beer/${stats.beerBuddy.sharedFavoriteBeer.beer.id}`"
       class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-amber-500/25 hover:border-amber-500/50 flex items-center gap-3 text-left transition-colors story-step-3"
     >
       <WrappedBeerThumb :beer="stats.beerBuddy.sharedFavoriteBeer.beer" size="sm" />
@@ -146,7 +146,7 @@
     </div>
 
     <router-link
-      :to="`/bier/${stats.mostDivisive.beer.id}`"
+      :to="`/beer/${stats.mostDivisive.beer.id}`"
       class="block group space-y-3 story-step-2"
     >
       <WrappedBeerThumb
@@ -257,7 +257,7 @@
     </div>
 
     <router-link
-      :to="`/bier/${stats.communityLeastFavorite.beer.id}`"
+      :to="`/beer/${stats.communityLeastFavorite.beer.id}`"
       class="block group space-y-4 py-1 story-step-2"
     >
       <WrappedBeerThumb
@@ -317,7 +317,7 @@
     </div>
 
     <router-link
-      :to="`/bier/${stats.communityFavorite.beer.id}`"
+      :to="`/beer/${stats.communityFavorite.beer.id}`"
       class="block group space-y-4 py-2 story-step-2"
     >
       <div class="relative inline-block mx-auto">

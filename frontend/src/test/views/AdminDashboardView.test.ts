@@ -27,9 +27,9 @@ describe('AdminDashboardView.vue', () => {
     return mount(AdminDashboardView);
   }
 
-  it('renders the "Nieuw bier toevoegen" button linking to /admin/bier/nieuw', () => {
+  it('renders the "Nieuw bier toevoegen" button linking to /admin/beer/new', () => {
     const wrapper = mountView();
-    const addLink = wrapper.find('a[href="/admin/bier/nieuw"]');
+    const addLink = wrapper.find('a[href="/admin/beer/new"]');
     expect(addLink.exists()).toBe(true);
     expect(addLink.text()).toContain('Nieuw bier toevoegen');
   });

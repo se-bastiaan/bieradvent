@@ -6,7 +6,7 @@ import { mockBeers } from '../mocks/testData';
 
 const pushMock = vi.fn();
 let mockRouteName = 'admin-beer-create';
-let mockParams = { id: 'nieuw' };
+let mockParams = { id: 'new' };
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
@@ -18,7 +18,7 @@ describe('AdminBeerEditView.vue', () => {
     vi.restoreAllMocks();
     pushMock.mockClear();
     mockRouteName = 'admin-beer-create';
-    mockParams = { id: 'nieuw' };
+    mockParams = { id: 'new' };
   });
 
   function mountView() {

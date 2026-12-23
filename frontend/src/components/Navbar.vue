@@ -138,7 +138,7 @@
       <!-- If not logged in: DaisyUI Inloggen Button -->
       <template v-else>
         <router-link
-          to="/inloggen"
+          to="/login"
           class="btn btn-primary btn-sm rounded-xl font-black text-neutral-950 shadow-md"
         >
           <UserCircleIcon class="w-4 h-4" />

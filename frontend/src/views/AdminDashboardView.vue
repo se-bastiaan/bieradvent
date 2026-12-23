@@ -103,7 +103,7 @@
             </p>
           </div>
           <router-link
-            to="/admin/bier/nieuw"
+            to="/admin/beer/new"
             class="btn btn-sm btn-primary rounded-xl font-black text-neutral-950 shadow-md"
           >
             <PlusIcon class="w-4 h-4 mr-1" />
@@ -188,14 +188,14 @@
                 <td class="text-right px-4">
                   <div class="join">
                     <router-link
-                      :to="`/bier/${beer.id}`"
+                      :to="`/beer/${beer.id}`"
                       class="btn btn-xs join-item btn-accent text-black"
                       :title="t('admin.table.viewDetail')"
                     >
                       <EyeIcon class="w-3.5 h-3.5" />
                     </router-link>
                     <router-link
-                      :to="`/admin/bier/${beer.id}`"
+                      :to="`/admin/beer/${beer.id}`"
                       class="btn btn-xs join-item btn-primary"
                       :title="t('admin.table.edit')"
                     >

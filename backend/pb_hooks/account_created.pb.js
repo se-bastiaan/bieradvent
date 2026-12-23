@@ -22,7 +22,7 @@ onRecordCreateRequest((e) => {
 
   const rawAppUrl = e.app.settings().meta.appURL || "https://example.com";
   const appUrl = rawAppUrl.replace(/\/+$/, "");
-  const loginUrl = `${appUrl}/inloggen`;
+  const loginUrl = `${appUrl}/login`;
   const escapedLoginUrl = escapeHtml(loginUrl);
   const logoUrl = resolveLogoUrl(rawAppUrl);
   const primary = brand.theme.primary;

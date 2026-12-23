@@ -13,21 +13,17 @@ const router = createRouter({
       component: () => import('@/views/HomeView.vue'),
     },
     {
-      path: '/bier/:day',
+      path: '/beer/:day',
       name: 'beer-detail',
       component: () => import('@/views/BeerDetailView.vue'),
       props: true,
       meta: { titleKey: 'routes.beerDetail' },
     },
     {
-      path: '/inloggen',
+      path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
       meta: { titleKey: 'routes.login' },
-    },
-    {
-      path: '/registreren',
-      redirect: '/inloggen',
     },
     {
       path: '/admin',
@@ -36,13 +32,13 @@ const router = createRouter({
       meta: { requiresAdmin: true, titleKey: 'routes.adminDashboard' },
     },
     {
-      path: '/admin/bier/nieuw',
+      path: '/admin/beer/new',
       name: 'admin-beer-create',
       component: () => import('@/views/AdminBeerEditView.vue'),
       meta: { requiresAdmin: true, titleKey: 'routes.adminBeerCreate' },
     },
     {
-      path: '/admin/bier/:id',
+      path: '/admin/beer/:id',
       name: 'admin-beer-edit',
       component: () => import('@/views/AdminBeerEditView.vue'),
       meta: { requiresAdmin: true, titleKey: 'routes.adminBeerEdit' },

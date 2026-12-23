@@ -71,7 +71,7 @@ describe('LoginView.vue', () => {
   });
 
   it('redirects to redirect query param if present', async () => {
-    mockQuery = { redirect: '/bier/beer_05' };
+    mockQuery = { redirect: '/beer/beer_05' };
     const authStore = useAuthStore();
     vi.spyOn(authStore, 'sendOTP').mockResolvedValue('otp-12345');
     vi.spyOn(authStore, 'verifyOTP').mockResolvedValue(true);
@@ -84,7 +84,7 @@ describe('LoginView.vue', () => {
     await codeInput.setValue('87654321');
     await codeInput.trigger('input');
 
-    expect(pushMock).toHaveBeenCalledWith('/bier/beer_05');
+    expect(pushMock).toHaveBeenCalledWith('/beer/beer_05');
   });
 
   it('returns to email input when clicking "Ander e-mailadres"', async () => {

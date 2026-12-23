@@ -7,7 +7,7 @@ import { authService } from '@/services/auth';
 import { mockUsers, mockReviews } from '../mocks/testData';
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ fullPath: '/bier/beer_01' }),
+  useRoute: () => ({ fullPath: '/beer/beer_01' }),
 }));
 
 vi.mock('@/services/motion', () => ({
@@ -43,7 +43,8 @@ describe('ReviewForm.vue', () => {
 
     expect(wrapper.text()).toContain('Log in om te beoordelen');
     const link = wrapper.find('a');
-    expect(link.attributes('data-to')).toContain('/bier/beer_01');
+    expect(link.attributes('data-to')).toContain('"/login"');
+    expect(link.attributes('data-to')).toContain('/beer/beer_01');
   });
 
   it('toggles aroma tags with aria-pressed and submits a first review', async () => {

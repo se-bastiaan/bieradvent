@@ -142,7 +142,7 @@ Log in to the PocketBase Admin UI at `https://<your-domain>/_/` and go to **Sett
 
 - Set **Application URL** to your exact public URL (e.g. `https://advent.yourdomain.com`, without a trailing `/`).
 
-> **Why this matters:** The backend hooks (`account_created.pb.js` and `email_layout.js`) use `Application URL` to generate the `/inloggen` login button and logo URL in welcome and OTP emails. Without it, emails fall back to `https://example.com`.
+> **Why this matters:** The backend hooks (`account_created.pb.js` and `email_layout.js`) use `Application URL` to generate the `/login` login button and logo URL in welcome and OTP emails. Without it, emails fall back to `https://example.com`.
 
 ### 4. Configure SMTP for emails
 
@@ -163,7 +163,7 @@ There is an intentional distinction between two roles:
 Create your first app admin:
 1. In PocketBase (`/_/`), open the **`users`** collection and click **New record**.
 2. Fill in `name` and `email`, set `role` to **`admin`**, and mark `verified` as checked.
-3. Save, then sign in at `https://<your-domain>/inloggen` using your email and the OTP code sent to your inbox.
+3. Save, then sign in at `https://<your-domain>/login` using your email and the OTP code sent to your inbox.
 
 ### 6. Add beers & invite participants
 
@@ -226,7 +226,7 @@ curl -fsS http://127.0.0.1:7090/api/health
 
 | Issue | Cause | Fix |
 | :--- | :--- | :--- |
-| Emails contain links to `https://example.com/inloggen` | `Application URL` is not configured in PocketBase | Set your public `https://...` domain under `/_/` → **Settings → Application → Application URL** |
+| Emails contain links to `https://example.com/login` | `Application URL` is not configured in PocketBase | Set your public `https://...` domain under `/_/` → **Settings → Application → Application URL** |
 | Participants do not receive OTP or welcome emails | SMTP is not configured or rejected by the mail server | Verify **Settings → Mail settings**, send a test email, and check `docker compose logs adventbox` |
 | White-label name or colors did not update after editing `.env` | Branding is baked in at `docker build` time, not runtime | Rebuild the container with `docker compose -f compose.local.yaml up -d --build` |
 | `permission denied` when bind-mounting `/pb/pb_data` | The container runs as the `nonroot` user | Prefer the named volume `pocketbase_data`, or grant write permissions to the `nonroot` UID/GID on the host directory |

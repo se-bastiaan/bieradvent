@@ -95,7 +95,7 @@ Open [http://localhost:5173/](http://localhost:5173/) in your browser. In develo
 Participants intentionally do **not** have passwords (`passwordAuth` is disabled via migration). Signing in uses a one-time **6-digit OTP code** sent by email (valid for 10 minutes; authenticated sessions last 30 days).
 
 Testing locally without an external mail server:
-1. Open `http://localhost:5173/inloggen` and enter e.g. `bierista@example.com` or `proever@example.com`.
+1. Open `http://localhost:5173/login` and enter e.g. `bierista@example.com` or `proever@example.com`.
 2. In `--dev` mode, outgoing email activity and verification details appear in PocketBase's **terminal output (`stdout`)** (and in the PocketBase Logs under `/_/`).
 3. To inspect the full HTML layout of welcome and OTP emails locally, run a local SMTP catcher such as [Mailpit](https://mailpit.axllent.org/) and configure it under **PocketBase Admin (`/_/`) → Settings → Mail settings**.
 
@@ -104,8 +104,8 @@ Testing locally without an external mail server:
 | Route | Description | Access |
 | :--- | :--- | :--- |
 | `/` | Home page with Beer of the Day & advent calendar | Public (login required to review) |
-| `/inloggen` | Passwordless login with 6-digit OTP code | Public |
-| `/bier/:day` | Detail page for an unlocked beer + blind-review form | Public (others' reviews unlock after your own) |
+| `/login` | Passwordless login with 6-digit OTP code | Public |
+| `/beer/:day` | Detail page for an unlocked beer + blind-review form | Public (others' reviews unlock after your own) |
 | `/wrapped` | Personal year-in-review story + shareable PNG poster | Authenticated tasters |
 | `/admin` | Admin panel for managing beers and inviting participants | Users with `role = admin` |
 | `/_/` (port `8090`) | PocketBase Superuser UI (database, SMTP, backups, logs) | PocketBase Superuser |

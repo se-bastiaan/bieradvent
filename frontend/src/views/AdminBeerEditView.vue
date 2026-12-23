@@ -13,7 +13,7 @@
       <div class="flex items-center gap-2">
         <router-link
           v-if="!isCreate && beerId"
-          :to="`/bier/${beerId}`"
+          :to="`/beer/${beerId}`"
           class="btn btn-sm btn-outline border-warning/40 text-warning hover:bg-warning hover:text-neutral-950 font-bold rounded-xl"
           target="_blank"
         >
@@ -353,7 +353,7 @@ const beersStore = useBeersStore();
 
 const beerId = computed(() => String(route.params.id || ''));
 const isCreate = computed(
-  () => route.name === 'admin-beer-create' || beerId.value === 'nieuw' || !beerId.value,
+  () => route.name === 'admin-beer-create' || beerId.value === 'new' || !beerId.value,
 );
 
 const selectedImagePreview = ref<string | null>(null);

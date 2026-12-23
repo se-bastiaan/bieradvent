@@ -14,15 +14,17 @@ describe('Vue Router Guards & Titles', () => {
     await router.isReady();
   });
 
-  it('redirects unauthenticated visitors from /wrapped to /inloggen with redirect query', async () => {
+  it('redirects unauthenticated visitors from /wrapped to /login with redirect query', async () => {
     await router.push('/wrapped');
     expect(router.currentRoute.value.name).toBe('login');
+    expect(router.currentRoute.value.path).toBe('/login');
     expect(router.currentRoute.value.query.redirect).toBe('/wrapped');
   });
 
-  it('redirects unauthenticated visitors from /admin to /inloggen', async () => {
+  it('redirects unauthenticated visitors from /admin to /login', async () => {
     await router.push('/admin');
     expect(router.currentRoute.value.name).toBe('login');
+    expect(router.currentRoute.value.path).toBe('/login');
     expect(router.currentRoute.value.query.redirect).toBe('/admin');
   });
 
@@ -56,22 +58,25 @@ describe('Vue Router Guards & Titles', () => {
     expect(document.title).toContain('Advent Wrapped');
   });
 
-  it('guards /admin/bier/* routes, allows /bier/:day, and redirects /registreren to /inloggen', async () => {
-    await router.push('/bier/5');
+  it('guards /admin/beer/* routes, allows /beer/:day, and redirects legacy Dutch URLs to home', async () => {
+    await router.push('/beer/5');
     expect(router.currentRoute.value.name).toBe('beer-detail');
     expect(router.currentRoute.value.params.day).toBe('5');
 
-    await router.push('/registreren');
-    expect(router.currentRoute.value.name).toBe('login');
+    for (const legacyPath of ['/inloggen', '/registreren', '/bier/5']) {
+      await router.push(legacyPath);
+      expect(router.currentRoute.value.name).toBe('home');
+      expect(router.currentRoute.value.path).toBe('/');
+    }
 
     const authStore = useAuthStore();
     authStore.user = mockUsers.user1;
     vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
-    await router.push('/admin/bier/nieuw');
+    await router.push('/admin/beer/new');
     expect(router.currentRoute.value.name).toBe('home');
 
     authStore.user = mockUsers.admin;
-    await router.push('/admin/bier/beer_01');
+    await router.push('/admin/beer/beer_01');
     expect(router.currentRoute.value.name).toBe('admin-beer-edit');
     expect(router.currentRoute.value.params.id).toBe('beer_01');
   });

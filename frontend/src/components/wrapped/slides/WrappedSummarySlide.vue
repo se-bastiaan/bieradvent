@@ -82,7 +82,7 @@
       <div class="space-y-3 text-xs sm:text-sm font-bold text-base-content/90">
         <router-link
           v-if="stats.topFive[0]"
-          :to="`/bier/${stats.topFive[0].beer.id}`"
+          :to="`/beer/${stats.topFive[0].beer.id}`"
           class="bg-base-200/85 hover:bg-base-200 rounded-2xl p-3 border border-amber-500/30 flex items-center gap-3 transition-colors"
         >
           <WrappedBeerThumb :beer="stats.topFive[0].beer" size="sm" />

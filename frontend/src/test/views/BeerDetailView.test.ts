@@ -263,7 +263,7 @@ describe('BeerDetailView.vue', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(twelveWrapper.text()).toContain('5 / 12');
     expect(twelveWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe(
-      '/bier/beer_06',
+      '/beer/beer_06',
     );
 
     const lastTwelveWrapper = mountView({ day: '12' }, mockBeers.slice(0, 12));
@@ -280,16 +280,16 @@ describe('BeerDetailView.vue', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(day24Wrapper.text()).toContain('24 / 25');
     expect(day24Wrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe(
-      '/bier/beer_25',
+      '/beer/beer_25',
     );
 
-    // Non-contiguous calendar (Dec 13–24): Dec 13 is 1 / 12 with next /bier/beer_14 and no prev link
+    // Non-contiguous calendar (Dec 13–24): Dec 13 is 1 / 12 with next /beer/beer_14 and no prev link
     const lateWrapper = mountView({ day: '13' }, mockBeers.slice(12, 24));
     await new Promise((r) => setTimeout(r, 0));
     expect(lateWrapper.text()).toContain('1 / 12');
     expect(lateWrapper.find('a[aria-label="Vorige dag"]').exists()).toBe(false);
     expect(lateWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe(
-      '/bier/beer_14',
+      '/beer/beer_14',
     );
 
     // Cross-month calendar (Nov 30 + Dec 1–12): unmatched day 15 shows Dag 15 and hides both arrows
@@ -327,7 +327,7 @@ describe('BeerDetailView.vue', () => {
     await new Promise((r) => setTimeout(r, 0));
 
     expect(wrapper.text()).toContain('1 / 2');
-    expect(wrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/jan_01');
+    expect(wrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/beer/jan_01');
     expect(wrapper.text()).not.toContain('January First Beer');
   });
 

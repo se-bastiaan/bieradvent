@@ -82,7 +82,7 @@
       <router-link
         v-for="(beer, idx) in peakDayBeers"
         :key="beer.id"
-        :to="`/bier/${beer.id}`"
+        :to="`/beer/${beer.id}`"
         class="transition-transform hover:scale-110 hover:z-20"
         :style="{
           transform: `rotate(${(idx - (peakDayBeers.length - 1) / 2) * 5}deg)`,
@@ -148,7 +148,7 @@
 
     <div class="space-y-3 story-step-3">
       <router-link
-        :to="`/bier/${stats.earliestBeer.beer.id}`"
+        :to="`/beer/${stats.earliestBeer.beer.id}`"
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3 border border-amber-500/25 hover:border-amber-500/50 flex items-center gap-3 text-left transition-colors"
       >
         <WrappedBeerThumb :beer="stats.earliestBeer.beer" size="sm" />
@@ -220,7 +220,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 story-step-3">
       <router-link
         v-if="stats.punctuality.fastest"
-        :to="`/bier/${stats.punctuality.fastest.beer.id}`"
+        :to="`/beer/${stats.punctuality.fastest.beer.id}`"
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
         <span class="text-[10px] font-black uppercase text-emerald-400 block">
@@ -241,7 +241,7 @@
 
       <router-link
         v-if="stats.punctuality.slowest"
-        :to="`/bier/${stats.punctuality.slowest.beer.id}`"
+        :to="`/beer/${stats.punctuality.slowest.beer.id}`"
         class="bg-base-200/80 hover:bg-base-200 rounded-2xl p-3.5 border border-base-content/10 hover:border-amber-500/40 text-xs block transition-colors"
       >
         <span class="text-[10px] font-black uppercase text-amber-400 block">

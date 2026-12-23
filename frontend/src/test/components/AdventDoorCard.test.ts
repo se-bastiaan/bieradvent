@@ -94,7 +94,7 @@ describe('AdventDoorCard.vue', () => {
     expect(wrapper.text()).toContain('Vandaag!');
   });
 
-  it('navigates to /bier/:id on click when beer is present', async () => {
+  it('navigates to /beer/:id on click when beer is present', async () => {
     const wrapper = mount(AdventDoorCard, {
       props: {
         day: 3,
@@ -103,10 +103,10 @@ describe('AdventDoorCard.vue', () => {
     });
 
     await wrapper.trigger('click');
-    expect(pushMock).toHaveBeenCalledWith('/bier/beer_03');
+    expect(pushMock).toHaveBeenCalledWith('/beer/beer_03');
   });
 
-  it('navigates to /bier/:day on click when beer has no id', async () => {
+  it('navigates to /beer/:day on click when beer has no id', async () => {
     const wrapper = mount(AdventDoorCard, {
       props: {
         day: 3,
@@ -115,7 +115,7 @@ describe('AdventDoorCard.vue', () => {
     });
 
     await wrapper.trigger('click');
-    expect(pushMock).toHaveBeenCalledWith('/bier/3');
+    expect(pushMock).toHaveBeenCalledWith('/beer/3');
   });
 
   it('displays Admin Preview badge on locked door card when user is admin', () => {

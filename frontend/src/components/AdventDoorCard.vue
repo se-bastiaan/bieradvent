@@ -206,6 +206,6 @@ function handleClick() {
   if (props.beer?.id && isUnlocked.value) {
     markDoorOpened(props.beer.id);
   }
-  router.push(`/bier/${props.beer?.id || props.day}`);
+  router.push(`/beer/${props.beer?.id || props.day}`);
 }
 </script>
