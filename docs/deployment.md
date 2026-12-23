@@ -108,7 +108,7 @@ The footer displays an **AGPL-3.0** license modal and direct source code link co
 SOURCE_URL="https://git.example.com/you/bieradvent"
 ```
 
-The Gitea Actions workflow automatically sets `SOURCE_URL` to the repository being built unless overridden by `vars.SOURCE_URL`.
+The CI workflow (`.github/workflows/build-and-publish.yml`, run by both Gitea Actions and GitHub Actions) automatically sets `SOURCE_URL` to the repository being built unless overridden by `vars.SOURCE_URL`. It pushes the image to the Gitea instance's container registry, or to `ghcr.io` when run on GitHub.
 
 ### 3. Build and start
 

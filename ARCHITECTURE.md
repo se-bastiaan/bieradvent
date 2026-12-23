@@ -66,8 +66,8 @@ A single `BRAND` environment variable (default: `default`) selects a folder unde
 
 ```text
 bieradvent/
-├── .gitea/workflows/
-│   └── build-and-publish.yml       # Gitea Actions CI, Docker build/push & deploy webhook
+├── .github/workflows/              # Shared by GitHub Actions and Gitea Actions (fallback; keep .gitea/workflows/ absent)
+│   └── build-and-publish.yml       # CI, Docker build/push (Gitea registry or ghcr.io) & deploy webhook
 ├── Dockerfile                      # Multi-stage build (Vite + PocketBase)
 ├── compose.yaml                    # Production with prebuilt image
 ├── compose.local.yaml              # Local build with white-label build args
