@@ -142,7 +142,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useBeersStore } from '@/stores/beers';
 import { CalendarIcon, LockClosedIcon } from '@heroicons/vue/24/outline';
@@ -191,7 +191,7 @@ const formattedStartDate = computed(() =>
 );
 
 function getRemainingDuration(): Temporal.Duration | null {
-  const now = nowZonedDateTime();
+  const now = beersStore.isSimulationActive ? beersStore.effectiveDate : nowZonedDateTime();
   const target = adventTarget.value;
   if (Temporal.ZonedDateTime.compare(now, target) >= 0) {
     return null;
@@ -204,6 +204,10 @@ function pad(n: number): string {
 }
 
 const remaining = ref(getRemainingDuration());
+
+watch([adventTarget, () => beersStore.effectiveDate, () => beersStore.isSimulationActive], () => {
+  remaining.value = getRemainingDuration();
+});
 
 const countdownUnits = computed(() => {
   const d = remaining.value;

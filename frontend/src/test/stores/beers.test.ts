@@ -382,4 +382,49 @@ describe('useBeersStore', () => {
       expect(reviewsStore.userReviewsByBeer['beer_01']).toBeUndefined();
     });
   });
+
+  describe('getBeersByDateKey & midnight rollover retry', () => {
+    it('separates beers with the same day number in different months', () => {
+      const store = useBeersStore();
+      const dec1 = { ...mockBeers[0], id: 'dec_1', unlock_date: '2026-12-01T00:00:00.000Z' };
+      const jan1 = { ...mockBeers[0], id: 'jan_1', unlock_date: '2027-01-01T00:00:00.000Z' };
+      store.beers = [dec1, jan1];
+
+      expect(store.getBeersByDateKey('2026-12-01').map((b) => b.id)).toEqual(['dec_1']);
+      expect(store.getBeersByDateKey('2027-01-01').map((b) => b.id)).toEqual(['jan_1']);
+      expect(store.getBeersByDateKey('')).toEqual([]);
+    });
+
+    it('retries fetchBeers with backoff after midnight if an unlocked stub lacks name', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(new Date('2026-11-30T22:59:59.500Z')); // 0.5s before Dec 1 CET
+        const { createPinia, setActivePinia } = await import('pinia');
+        setActivePinia(createPinia());
+
+        const store = useBeersStore();
+        store.resetSimulation();
+        store.beers = [{ id: 'beer_01', unlock_date: '2026-12-01T00:00:00.000Z' } as never];
+
+        const getFullListSpy = vi
+          .fn()
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce([mockBeers[0]]);
+        pb.collection = vi.fn().mockReturnValue({ getFullList: getFullListSpy });
+        pb.send = vi
+          .fn()
+          .mockResolvedValue([{ id: 'beer_01', unlock_date: '2026-12-01T00:00:00.000Z' }]);
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(getFullListSpy).toHaveBeenCalledTimes(1);
+        expect(store.beers[0].name).toBeUndefined();
+
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(getFullListSpy).toHaveBeenCalledTimes(2);
+        expect(store.beers[0].name).toBe(mockBeers[0].name);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });

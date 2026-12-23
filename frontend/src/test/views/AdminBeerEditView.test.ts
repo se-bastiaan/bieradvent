@@ -238,4 +238,45 @@ describe('AdminBeerEditView.vue', () => {
       }),
     );
   });
+
+  it('hides ImageFocusPicker when editing a beer without an uploaded image', async () => {
+    mockRouteName = 'admin-beer-edit';
+    mockParams = { id: 'beer_01' };
+
+    const beersStore = useBeersStore();
+    beersStore.beers = [{ ...mockBeers[0], image: '' }];
+    vi.spyOn(beersStore, 'fetchBeers').mockResolvedValue();
+    vi.spyOn(beersStore, 'getBeerById').mockResolvedValue({ ...mockBeers[0], image: '' });
+
+    const withoutImage = mount(AdminBeerEditView, {
+      global: {
+        stubs: {
+          WysiwygEditor: { props: ['modelValue'], template: '<div class="wysiwyg-stub" />' },
+          ImageFocusPicker: { template: '<div class="focus-picker-stub" />' },
+        },
+      },
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(withoutImage.find('.focus-picker-stub').exists()).toBe(false);
+
+    const beerWithImage = {
+      ...mockBeers[0],
+      collectionId: 'pbc_2021087443',
+      collectionName: 'beers',
+      image: 'photo.jpg',
+    };
+    beersStore.beers = [beerWithImage];
+    vi.spyOn(beersStore, 'getBeerById').mockResolvedValue(beerWithImage);
+
+    const withImage = mount(AdminBeerEditView, {
+      global: {
+        stubs: {
+          WysiwygEditor: { props: ['modelValue'], template: '<div class="wysiwyg-stub" />' },
+          ImageFocusPicker: { template: '<div class="focus-picker-stub" />' },
+        },
+      },
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(withImage.find('.focus-picker-stub').exists()).toBe(true);
+  });
 });

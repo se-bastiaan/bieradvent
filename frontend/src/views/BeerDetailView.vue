@@ -13,8 +13,8 @@
       <!-- Day Switcher -->
       <div class="flex items-center gap-2">
         <router-link
-          v-if="prevDay !== null"
-          :to="`/bier/${prevDay}`"
+          v-if="prevBeerId !== null"
+          :to="`/bier/${prevBeerId}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           :title="t('beer.prevDay')"
           :aria-label="t('beer.prevDay')"
@@ -29,8 +29,8 @@
         </span>
 
         <router-link
-          v-if="nextDay !== null"
-          :to="`/bier/${nextDay}`"
+          v-if="nextBeerId !== null"
+          :to="`/bier/${nextBeerId}`"
           class="btn btn-sm btn-circle btn-ghost border border-amber-500/30 text-stone-200 hover:text-warning"
           :title="t('beer.nextDay')"
           :aria-label="t('beer.nextDay')"
@@ -353,7 +353,7 @@ import {
   EyeIcon,
 } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
-import { formatDate, getBeerDayNumber } from '@/services/dates';
+import { formatDate, getBeerDateKey, getBeerDayNumber } from '@/services/dates';
 import { brandConfig } from '@/services/brand';
 
 const props = defineProps<{
@@ -384,44 +384,66 @@ const currentDayNumber = computed(() => {
   return 1;
 });
 
-const availableDays = computed(() => {
-  const seen = new Set<number>();
-  const days: number[] = [];
+const availableDates = computed(() => {
+  const seen = new Set<string>();
+  const dates: Array<{ dateKey: string; firstBeerId: string; day: number }> = [];
   for (const b of beersStore.beers) {
     if (!b.unlock_date) continue;
-    const d = getBeerDayNumber(b.unlock_date);
-    if (!seen.has(d)) {
-      seen.add(d);
-      days.push(d);
+    const dateKey = getBeerDateKey(b.unlock_date);
+    if (dateKey && !seen.has(dateKey)) {
+      seen.add(dateKey);
+      dates.push({
+        dateKey,
+        firstBeerId: b.id,
+        day: getBeerDayNumber(b.unlock_date),
+      });
     }
   }
-  return days;
+  return dates;
 });
 
-const currentDayIndex = computed(() => availableDays.value.indexOf(currentDayNumber.value));
+const currentDateKey = computed(() => {
+  if (beer.value?.unlock_date) {
+    return getBeerDateKey(beer.value.unlock_date);
+  }
+  const raw = String(props.day || route.params.day || '1');
+  const stub = beersStore.beers.find((b) => b.id === raw);
+  if (stub?.unlock_date) {
+    return getBeerDateKey(stub.unlock_date);
+  }
+  if (/^\d+$/.test(raw)) {
+    const parsedDay = parseInt(raw, 10);
+    return availableDates.value.find((d) => d.day === parsedDay)?.dateKey ?? '';
+  }
+  return '';
+});
 
-const prevDay = computed<number | null>(() =>
-  currentDayIndex.value > 0 ? availableDays.value[currentDayIndex.value - 1] : null,
+const currentDayIndex = computed(() =>
+  availableDates.value.findIndex((d) => d.dateKey === currentDateKey.value),
 );
 
-const nextDay = computed<number | null>(() =>
-  currentDayIndex.value >= 0 && currentDayIndex.value < availableDays.value.length - 1
-    ? availableDays.value[currentDayIndex.value + 1]
+const prevBeerId = computed<string | null>(() =>
+  currentDayIndex.value > 0 ? availableDates.value[currentDayIndex.value - 1].firstBeerId : null,
+);
+
+const nextBeerId = computed<string | null>(() =>
+  currentDayIndex.value >= 0 && currentDayIndex.value < availableDates.value.length - 1
+    ? availableDates.value[currentDayIndex.value + 1].firstBeerId
     : null,
 );
 
 const daySwitcherLabel = computed(() => {
   if (currentDayIndex.value >= 0) {
-    return `${currentDayIndex.value + 1} / ${availableDays.value.length}`;
+    return `${currentDayIndex.value + 1} / ${availableDates.value.length}`;
   }
   return t('beer.dayBadge', { day: currentDayNumber.value });
 });
 
 const dayBeers = computed(() => {
-  if (!beer.value) return [];
+  if (!beer.value || !currentDateKey.value) return [];
   return beersStore
-    .getBeersByDay(currentDayNumber.value)
-    .filter((b) => beersStore.isBeerUnlocked(b) || authStore.isAdmin);
+    .getBeersByDateKey(currentDateKey.value)
+    .filter((b) => beersStore.isBeerRevealed(b) || authStore.isAdmin);
 });
 
 const EMPTY_EDGE_PARAGRAPH_START = /^(?:\s*<p>(?:\s|&nbsp;|\u00a0|<br\s*\/?>)*<\/p>\s*)+/i;
@@ -540,6 +562,12 @@ watch(
     loadBeerData();
   },
 );
+
+watch([() => beersStore.effectiveDate.toPlainDate().toString(), () => beersStore.beers], () => {
+  if (!beer.value && !loading.value) {
+    void loadBeerData();
+  }
+});
 
 async function retryBeerReviews() {
   if (!beer.value || !authStore.isAuthenticated) return;

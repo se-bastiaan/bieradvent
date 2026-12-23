@@ -39,9 +39,7 @@
     <template v-else>
       <TitleBanner v-if="hasAdventStarted" :year="wrappedYear" />
       <WrappedHero v-if="isWrappedReady" />
-      <TodayBeerHero
-        v-if="(!hasFinalDayPassed && hasAdventStarted) || beersStore.isSimulationActive"
-      />
+      <TodayBeerHero v-if="!hasFinalDayPassed && hasAdventStarted" />
       <AdventGrid v-if="hasAdventStarted" />
       <AdventCountdown v-else />
     </template>

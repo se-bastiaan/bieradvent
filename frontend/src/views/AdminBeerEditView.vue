@@ -368,7 +368,7 @@ const imagePreview = computed(() => {
   if (isCreate.value) return undefined;
 
   const beer = beersStore.beers.find((b) => b.id === beerId.value);
-  return beer ? getBeerImageUrl(beer, '0x600') : undefined;
+  return beer?.image ? getBeerImageUrl(beer, '0x600') : undefined;
 });
 
 const loading = ref<boolean>(true);

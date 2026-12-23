@@ -76,4 +76,13 @@ describe('HomeView.vue', () => {
       vi.useRealTimers();
     }
   });
+
+  it('hides TodayBeerHero when simulated date is after the final day', () => {
+    const beersStore = useBeersStore();
+    beersStore.beers = mockBeers.map((b) => ({ ...b }));
+    beersStore.setSimulatedDate('2026-12-25');
+
+    const wrapper = mountHome();
+    expect(wrapper.find('.today-hero-stub').exists()).toBe(false);
+  });
 });

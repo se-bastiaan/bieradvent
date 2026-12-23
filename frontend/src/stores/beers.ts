@@ -16,6 +16,8 @@ import {
 
 let inFlightFetchBeers: Promise<void> | null = null;
 let midnightTimer: ReturnType<typeof setTimeout> | null = null;
+let midnightRetryTimer: ReturnType<typeof setTimeout> | null = null;
+const MIDNIGHT_RETRY_DELAYS_MS = [2000, 5000, 10000];
 
 export const useBeersStore = defineStore('beers', () => {
   const beers = ref<Beer[]>([]);
@@ -29,11 +31,35 @@ export const useBeersStore = defineStore('beers', () => {
   const forceWrapped = ref<boolean>(false);
   const nowTick = ref<number>(0);
 
+  function clearMidnightRetry() {
+    if (midnightRetryTimer) {
+      clearTimeout(midnightRetryTimer);
+      midnightRetryTimer = null;
+    }
+  }
+
+  function scheduleMidnightRetry(attempt = 0) {
+    clearMidnightRetry();
+    if (attempt >= MIDNIGHT_RETRY_DELAYS_MS.length || isSimulationActive.value) {
+      return;
+    }
+    midnightRetryTimer = setTimeout(() => {
+      midnightRetryTimer = null;
+      if (isSimulationActive.value) return;
+      void fetchBeers().then(() => {
+        if (beers.value.some((b) => isBeerUnlocked(b) && !b.name)) {
+          scheduleMidnightRetry(attempt + 1);
+        }
+      });
+    }, MIDNIGHT_RETRY_DELAYS_MS[attempt]);
+  }
+
   function scheduleMidnightRollover() {
     if (midnightTimer) {
       clearTimeout(midnightTimer);
       midnightTimer = null;
     }
+    clearMidnightRetry();
     const now = nowZonedDateTime();
     const nextMidnight = now.toPlainDate().add({ days: 1 }).toZonedDateTime(APP_TIMEZONE);
     const msUntilMidnight = Math.max(
@@ -43,7 +69,12 @@ export const useBeersStore = defineStore('beers', () => {
     midnightTimer = setTimeout(() => {
       nowTick.value += 1;
       if (!isSimulationActive.value) {
-        void fetchBeers();
+        void fetchBeers().then(() => {
+          // Retry briefly if device clock ran ahead of server at midnight
+          if (beers.value.some((b) => isBeerUnlocked(b) && !b.name)) {
+            scheduleMidnightRetry(0);
+          }
+        });
       }
       scheduleMidnightRollover();
     }, msUntilMidnight);
@@ -141,6 +172,11 @@ export const useBeersStore = defineStore('beers', () => {
     return inFlightFetchBeers;
   }
 
+  function getBeersByDateKey(dateKey: string): Beer[] {
+    if (!dateKey) return [];
+    return beers.value.filter((b) => getBeerDateKey(b.unlock_date) === dateKey);
+  }
+
   function getBeersByDay(day: number): Beer[] {
     return beers.value.filter((b) => {
       if (!b.unlock_date) return false;
@@ -206,6 +242,7 @@ export const useBeersStore = defineStore('beers', () => {
 
   function resetSimulation(): void {
     isSimulationActive.value = false;
+    clearMidnightRetry();
   }
 
   function setForceWrapped(val: boolean) {
@@ -231,6 +268,7 @@ export const useBeersStore = defineStore('beers', () => {
     fetchBeers,
     getBeerByDay,
     getBeersByDay,
+    getBeersByDateKey,
     getBeerById,
     createBeer,
     updateBeer,

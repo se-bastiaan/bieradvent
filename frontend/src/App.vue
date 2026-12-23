@@ -49,17 +49,19 @@ const DateSimulatorBar = defineAsyncComponent(() => import('@/components/DateSim
 const showDateSimulator = computed(() => import.meta.env.DEV || authStore.isAdmin);
 
 onMounted(async () => {
-  // Proactively refresh auth token in background to extend 30-day session
-  const refreshed = await authStore.refreshAuth();
-  const tasks: Promise<unknown>[] = [];
-  if (beersStore.beers.length === 0 || refreshed) {
+  // Start token refresh in parallel with initial reads; auth changes re-sync via pb.authStore.onChange
+  const beforeAuthKey = authStore.user ? `${authStore.user.id}:${authStore.user.role}` : '';
+  const tasks: Promise<unknown>[] = [authStore.refreshAuth()];
+  if (beersStore.beers.length === 0) {
     tasks.push(beersStore.fetchBeers());
   }
   if (authStore.isAuthenticated) {
     tasks.push(reviewsStore.fetchUserReviews());
   }
-  if (tasks.length > 0) {
-    await Promise.all(tasks);
+  await Promise.all(tasks);
+  const afterAuthKey = authStore.user ? `${authStore.user.id}:${authStore.user.role}` : '';
+  if (afterAuthKey !== beforeAuthKey) {
+    await beersStore.fetchBeers();
   }
 });
 </script>

@@ -262,14 +262,16 @@ describe('BeerDetailView.vue', () => {
     const twelveWrapper = mountView({ day: '5' }, mockBeers.slice(0, 12));
     await new Promise((r) => setTimeout(r, 0));
     expect(twelveWrapper.text()).toContain('5 / 12');
-    expect(twelveWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/6');
+    expect(twelveWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe(
+      '/bier/beer_06',
+    );
 
     const lastTwelveWrapper = mountView({ day: '12' }, mockBeers.slice(0, 12));
     await new Promise((r) => setTimeout(r, 0));
     expect(lastTwelveWrapper.text()).toContain('12 / 12');
     expect(lastTwelveWrapper.find('a[aria-label="Volgende dag"]').exists()).toBe(false);
 
-    // 25-day calendar: day 24 links forward to day 25
+    // 25-day calendar: day 24 links forward to beer_25
     const twentyFiveBeers = [
       ...mockBeers,
       { ...mockBeers[23], id: 'beer_25', name: 'Bonus Kerstbier', unlock_date: '2026-12-25' },
@@ -277,14 +279,18 @@ describe('BeerDetailView.vue', () => {
     const day24Wrapper = mountView({ day: '24' }, twentyFiveBeers);
     await new Promise((r) => setTimeout(r, 0));
     expect(day24Wrapper.text()).toContain('24 / 25');
-    expect(day24Wrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/25');
+    expect(day24Wrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe(
+      '/bier/beer_25',
+    );
 
-    // Non-contiguous calendar (Dec 13–24): Dec 13 is 1 / 12 with next /bier/14 and no prev link
+    // Non-contiguous calendar (Dec 13–24): Dec 13 is 1 / 12 with next /bier/beer_14 and no prev link
     const lateWrapper = mountView({ day: '13' }, mockBeers.slice(12, 24));
     await new Promise((r) => setTimeout(r, 0));
     expect(lateWrapper.text()).toContain('1 / 12');
     expect(lateWrapper.find('a[aria-label="Vorige dag"]').exists()).toBe(false);
-    expect(lateWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/14');
+    expect(lateWrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe(
+      '/bier/beer_14',
+    );
 
     // Cross-month calendar (Nov 30 + Dec 1–12): unmatched day 15 shows Dag 15 and hides both arrows
     const crossMonthBeers = [
@@ -296,5 +302,48 @@ describe('BeerDetailView.vue', () => {
     expect(unmatchedWrapper.text()).toContain('Dag 15');
     expect(unmatchedWrapper.find('a[aria-label="Vorige dag"]').exists()).toBe(false);
     expect(unmatchedWrapper.find('a[aria-label="Volgende dag"]').exists()).toBe(false);
+  });
+
+  it('keeps beers on the same day number in different months separate in navigation and tabs', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2027-01-05');
+    const authStore = useAuthStore();
+    authStore.user = null;
+
+    const dec1 = {
+      ...mockBeers[0],
+      id: 'dec_01',
+      name: 'December First Beer',
+      unlock_date: '2026-12-01',
+    };
+    const jan1 = {
+      ...mockBeers[1],
+      id: 'jan_01',
+      name: 'January First Beer',
+      unlock_date: '2027-01-01',
+    };
+
+    const wrapper = mountView({ day: 'dec_01' }, [dec1, jan1]);
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(wrapper.text()).toContain('1 / 2');
+    expect(wrapper.find('a[aria-label="Volgende dag"]').attributes('href')).toBe('/bier/jan_01');
+    expect(wrapper.text()).not.toContain('January First Beer');
+  });
+
+  it('automatically unlocks a locked beer view when effectiveDate advances', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-01');
+    const authStore = useAuthStore();
+    authStore.user = null;
+
+    const wrapper = mountView({ day: '5' });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(wrapper.text()).toContain('Dag 5 is vergrendeld');
+
+    beersStore.setSimulatedDate('2026-12-05');
+    await wrapper.vm.$nextTick();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(wrapper.text()).toContain(mockBeers[4].name);
   });
 });

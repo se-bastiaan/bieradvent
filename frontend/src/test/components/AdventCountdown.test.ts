@@ -52,4 +52,15 @@ describe('AdventCountdown.vue', () => {
     expect(wrapper.text()).toContain('Het eerste deurtje opent op 13 december.');
     expect(wrapper.text()).not.toContain('opent op 1 december.');
   });
+
+  it('uses beersStore.effectiveDate when simulation is active', async () => {
+    const beersStore = useBeersStore();
+    beersStore.beers = mockBeers.slice(0, 12);
+    beersStore.setSimulatedDate('2026-11-01');
+
+    const wrapper = mount(AdventCountdown);
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.find('[role="timer"]').text()).toContain('30');
+  });
 });
