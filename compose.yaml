@@ -1,6 +1,6 @@
 services:
   adventbox:
-    image: ${IMAGE_NAME:-git.wolkk.nl/sebastiaan/bieradvent}:${IMAGE_TAG:-latest}
+    image: ${IMAGE_NAME:-ghcr.io/sebastiaan/bieradvent}:${IMAGE_TAG:-latest}
     pull_policy: always
     ports:
       - "${PORT:-7090}:8090"

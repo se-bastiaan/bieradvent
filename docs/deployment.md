@@ -49,7 +49,7 @@ By default, the container is exposed on host port **`7090`** (mapped to containe
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `IMAGE_NAME` | `git.wolkk.nl/sebastiaan/bieradvent` | Container image name |
+| `IMAGE_NAME` | `ghcr.io/sebastiaan/bieradvent` | Container image name |
 | `IMAGE_TAG` | `latest` | Image tag (e.g. `latest` or a pinned release) |
 | `PORT` | `7090` | Host port forwarded to container port `8090` |
 
@@ -63,18 +63,87 @@ docker compose pull && docker compose up -d
 
 ---
 
-## Option 2: Custom White-Label Build (`compose.local.yaml`)
+## Option 2: Custom White-Label via Fork & GitHub Actions (Recommended for Custom Brands)
 
-Want to host the app with your own brand name, tagline, and color palette? Because branding and theming are baked in at **build time** (into the compiled CSS, HTML, JavaScript, and the PocketBase container `ENV` for emails), build your own image using [`compose.local.yaml`](../compose.local.yaml).
+Want to host the app with your own brand name, tagline, locale, timezone, and color palette? Because branding and theming are baked in at **build time** (into the compiled CSS, HTML, JavaScript, and the PocketBase container `ENV` for emails), the recommended approach is to **fork this repository and let GitHub Actions build and publish your custom image** to GitHub Container Registry (`ghcr.io`).
 
-### 1. Create your brand folder & configuration
+That way your server only needs to pull the finished image with [`compose.yaml`](../compose.yaml) — no Node.js/Vite build tools or extra build-time RAM required on your host, and upgrades stay a single `docker compose pull && docker compose up -d`.
 
-Create a new folder under `brand-assets/<your-brand>/` containing a `brand.json` and your custom artwork, then set `BRAND=<your-brand>` in `.env`:
+> The workflow (`.github/workflows/test-build-deploy.yml`) also works out of the box on **Gitea Actions**, where it publishes to your Gitea instance's container registry instead of `ghcr.io`.
+
+### 1. Fork the repository & add your brand folder
+
+1. Fork this repository on GitHub (if GitHub disables workflows on new forks, open the **Actions** tab in your fork and click **Enable workflows**).
+2. Create a new folder under `brand-assets/<your-brand>/` containing your `brand.json` and custom artwork (see [`brand.json` Reference](#brandjson-reference) below), then commit and push it to `main`.
+
+### 2. Configure Actions variables (and optional secrets)
+
+In your fork on GitHub, go to **Settings → Secrets and variables → Actions**:
+
+- **Variables** (tab):
+  - `BRAND` = `<your-brand>` — selects `brand-assets/<your-brand>/` during the Docker build (defaults to `default` when unset).
+  - `SOURCE_URL` *(optional)* — automatically set by the workflow to your fork's repository URL (`https://github.com/<your-username>/<your-repo>`) for AGPL-3.0 compliance; only override if you host your source elsewhere.
+- **Secrets** (tab, optional):
+  - `DEPLOY_WEBHOOK_URL` — webhook URL to trigger an automatic redeploy (e.g. Coolify, Dokploy, Portainer) after each successful push.
+  - `DEPLOY_TOKEN` — optional bearer token sent in the `Authorization: Bearer <token>` header when calling `DEPLOY_WEBHOOK_URL`.
+
+No registry token is needed on GitHub: the workflow declares `packages: write` and authenticates to `ghcr.io` automatically using `GITHUB_TOKEN`. *(On Gitea, you can optionally set `vars.REGISTRY_USER` and `secrets.REGISTRY_TOKEN` if needed.)*
+
+### 3. Run the workflow & check package visibility
+
+The **Test, Build & Deploy** workflow runs automatically on every push to `main` (and `v*` tags), or you can trigger it manually under **Actions → Test, Build & Deploy → Run workflow**.
+
+Once it succeeds, your branded image is published at:
+
+```text
+ghcr.io/<your-username>/<your-repo>:latest
+```
+
+*(Repository owner and name are automatically lowercased; the workflow builds `linux/amd64` images.)*
+
+New `ghcr.io` packages are **private by default**. Choose one:
+- **Make the package public** under your repository's **Packages → Package settings → Change visibility** (recommended if your brand assets are public), **or**
+- **Keep it private** and log in on your server with a GitHub Personal Access Token (`read:packages` scope):
+  ```bash
+  echo "<github-pat>" | docker login ghcr.io -u <your-username> --password-stdin
+  ```
+
+### 4. Deploy your forked image with `compose.yaml`
+
+Create a `.env` file alongside [`compose.yaml`](../compose.yaml) pointing `IMAGE_NAME` at your fork's image:
 
 ```bash
-cp .env.example .env
-# Set BRAND=my-brand in .env
+IMAGE_NAME=ghcr.io/<your-username>/<your-repo>
+IMAGE_TAG=latest
+PORT=7090
 ```
+
+Then start the container:
+
+```bash
+docker compose up -d
+```
+
+---
+
+## Option 3: Local White-Label Build (`compose.local.yaml`)
+
+Prefer to build the image directly on your server or local machine without a fork or CI — or deploying on a non-`linux/amd64` architecture (such as ARM / Raspberry Pi)? Use [`compose.local.yaml`](../compose.local.yaml):
+
+1. Create your brand folder under `brand-assets/<your-brand>/` (see [`brand.json` Reference](#brandjson-reference) below).
+2. Copy `.env.example` to `.env` and set `BRAND=<your-brand>` (and `SOURCE_URL` if you publish a modified fork):
+   ```bash
+   cp .env.example .env
+   # Set BRAND=my-brand in .env
+   ```
+3. Build and start the container:
+   ```bash
+   docker compose -f compose.local.yaml up -d --build
+   ```
+
+---
+
+## Configuring Your Brand
 
 ### `brand.json` Reference
 
@@ -100,21 +169,15 @@ Every field in `brand-assets/<your-brand>/brand.json` is optional — omitted fi
 > - **Your own brand (`BRAND=<your-brand>`):** Place replacement files in `brand-assets/<your-brand>/` (e.g. `logo.svg`, `logo.png` for emails, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and optionally `mascot/{standing,toast,tasting,chilling,thumbs-up,advent-box}.svg`). If you only provide a single `logo.svg` (or `logo.png`), it automatically replaces all mascot slots without needing 6 separate illustrations!
 > - **Egel Bier (`BRAND=egelbier`):** Uses `brand-assets/egelbier/` (note: those hedgehog assets are **All Rights Reserved** — see [`brand-assets/egelbier/LICENSE`](../brand-assets/egelbier/LICENSE)).
 
-### 2. Build-time source code URL (AGPL-3.0)
+### Build-time source code URL (AGPL-3.0)
 
-The footer displays an **AGPL-3.0** license modal and direct source code link configured at build time via `SOURCE_URL` (`http://` or `https://`). It defaults to `https://git.wolkk.nl/sebastiaan/bieradvent` when unset; if you publish a modified fork, set `SOURCE_URL` in `.env` (or as a CI variable) so users can access your Corresponding Source:
-
-```bash
-SOURCE_URL="https://git.example.com/you/bieradvent"
-```
-
-The Test, Build & Deploy workflow (`.github/workflows/test-build-deploy.yml`, run by both Gitea Actions and GitHub Actions) automatically sets `SOURCE_URL` to the repository being built unless overridden by `vars.SOURCE_URL`. It pushes the image to the Gitea instance's container registry, or to `ghcr.io` when run on GitHub.
-
-### 3. Build and start
+The footer displays an **AGPL-3.0** license modal and direct source code link configured at build time via `SOURCE_URL` (`http://` or `https://`). It defaults to `https://git.wolkk.nl/sebastiaan/bieradvent` when unset; if you build locally from a modified fork, set `SOURCE_URL` in `.env` so users can access your Corresponding Source:
 
 ```bash
-docker compose -f compose.local.yaml up -d --build
+SOURCE_URL="https://github.com/<your-username>/<your-repo>"
 ```
+
+When building via GitHub Actions or Gitea Actions (`.github/workflows/test-build-deploy.yml`), `SOURCE_URL` is set automatically to the repository being built unless overridden by `vars.SOURCE_URL`.
 
 ---
 
@@ -210,8 +273,8 @@ docker compose start adventbox
 
 1. Back up `pocketbase_data` first.
 2. Pull the new image or rebuild locally:
-   - Prebuilt: `docker compose pull && docker compose up -d`
-   - White-label build: `git pull && docker compose -f compose.local.yaml up -d --build`
+   - Prebuilt or forked `ghcr.io` image: sync/push your fork (if applicable), wait for GitHub Actions to finish, then run `docker compose pull && docker compose up -d`
+   - Local white-label build: `git pull && docker compose -f compose.local.yaml up -d --build`
 3. PocketBase automatically runs any new migrations on startup.
 4. Verify container health and logs:
 
@@ -228,5 +291,6 @@ curl -fsS http://127.0.0.1:7090/api/health
 | :--- | :--- | :--- |
 | Emails contain links to `https://example.com/login` | `Application URL` is not configured in PocketBase | Set your public `https://...` domain under `/_/` → **Settings → Application → Application URL** |
 | Participants do not receive OTP or welcome emails | SMTP is not configured or rejected by the mail server | Verify **Settings → Mail settings**, send a test email, and check `docker compose logs adventbox` |
-| White-label name or colors did not update after editing `.env` | Branding is baked in at `docker build` time, not runtime | Rebuild the container with `docker compose -f compose.local.yaml up -d --build` |
+| White-label name or colors did not update after changing `BRAND` or `brand.json` | Branding is baked in at image build time, not runtime | For a fork: verify the `BRAND` repository variable, re-run the **Test, Build & Deploy** workflow, and run `docker compose pull && docker compose up -d`. For local builds: run `docker compose -f compose.local.yaml up -d --build` |
+| `denied` when pulling `ghcr.io/<user>/<repo>` | New GHCR packages are private by default | Make the package public in GitHub Package settings, or run `docker login ghcr.io` on the server with a PAT that has `read:packages` |
 | `permission denied` when bind-mounting `/pb/pb_data` | The container runs as the `nonroot` user | Prefer the named volume `pocketbase_data`, or grant write permissions to the `nonroot` UID/GID on the host directory |

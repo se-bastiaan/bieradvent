@@ -53,7 +53,10 @@ The Docker image runs a single process: PocketBase serves both the REST API and 
 # Prebuilt image (recommended for production)
 docker compose up -d
 
-# Or custom white-label build with your own brand name & colors
+# Custom white-label via your own fork + GitHub Actions (recommended for custom brands)
+IMAGE_NAME=ghcr.io/<your-username>/<your-repo> docker compose up -d
+
+# Or build a custom white-label image locally
 cp .env.example .env
 docker compose -f compose.local.yaml up -d --build
 ```
