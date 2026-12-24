@@ -91,6 +91,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { useWrappedAvailability } from '@/composables/useWrappedAvailability';
 import { calculateWrappedStats, buildWrappedShareText } from '@/services/wrapped';
 import { triggerConfetti as fireConfetti } from '@/services/motion';
 import { getBrandSlug } from '@/services/brand';
@@ -138,22 +139,13 @@ function handleSlideChange(slideId: string) {
   });
 }
 
-const unlockedCount = computed(
-  () => beersStore.beers.filter((b) => beersStore.isBeerUnlocked(b)).length,
-);
-
-const reviewedCount = computed(
-  () => beersStore.beers.filter((b) => reviewsStore.hasUserReviewed(b.id)).length,
-);
+const { unlockedCount, reviewedCount, hasCompletedAllReviews } = useWrappedAvailability();
 
 const isLocked = computed(() => {
   // Unlocked via dev simulator override, admin preview, or secret 5-tap on the mascot
   if (beersStore.forceWrapped || authStore.isAdmin || secretUnlocked.value) return false;
-  if (beersStore.beers.length === 0) return true;
   // Fair-play gate: all Advent doors must be unlocked and reviewed by the user
-  return (
-    unlockedCount.value < beersStore.beers.length || reviewedCount.value < beersStore.beers.length
-  );
+  return !hasCompletedAllReviews.value;
 });
 
 const wrappedStats = computed(() => {

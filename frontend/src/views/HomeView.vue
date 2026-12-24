@@ -52,7 +52,8 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
-import { getWrappedYear, parseToPlainDate } from '@/services/dates';
+import { parseToPlainDate } from '@/services/dates';
+import { useWrappedAvailability } from '@/composables/useWrappedAvailability';
 import TodayBeerHero from '@/components/TodayBeerHero.vue';
 import AdventGrid from '@/components/AdventGrid.vue';
 import WrappedHero from '@/components/WrappedHero.vue';
@@ -63,19 +64,10 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
-
-const wrappedYear = computed(() => getWrappedYear(beersStore.beers));
-
-const unlockedCount = computed(
-  () => beersStore.beers.filter((b) => beersStore.isBeerRevealed(b)).length,
-);
+const { wrappedYear, unlockedCount, isWrappedReady } = useWrappedAvailability();
 
 const hasAdventStarted = computed(() => {
   return unlockedCount.value > 0;
-});
-
-const isAdventFinished = computed(() => {
-  return beersStore.beers.length > 0 && beersStore.beers.every((b) => beersStore.isBeerRevealed(b));
 });
 
 const hasFinalDayPassed = computed(() => {
@@ -85,15 +77,6 @@ const hasFinalDayPassed = computed(() => {
     const target = parseToPlainDate(b.unlock_date);
     return target !== null && Temporal.PlainDate.compare(currPlainDate, target) > 0;
   });
-});
-
-const isWrappedReady = computed(() => {
-  if (beersStore.forceWrapped) return true;
-  return (
-    beersStore.beers.length > 0 &&
-    isAdventFinished.value &&
-    beersStore.beers.every((beer) => reviewsStore.hasUserReviewed(beer.id))
-  );
 });
 
 async function retryLoad() {

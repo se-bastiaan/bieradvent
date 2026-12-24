@@ -302,6 +302,7 @@
               key="unlocked"
               class="space-y-8"
             >
+              <WrappedHero v-if="wrappedJustUnlocked" />
               <CommunityScoreCard :stats="beerStats" />
               <ReviewList :reviews="beerReviews" :current-user-id="authStore.user?.id" />
             </div>
@@ -333,6 +334,7 @@ import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { useAuthStore } from '@/stores/auth';
+import { useWrappedAvailability } from '@/composables/useWrappedAvailability';
 import type { Beer } from '@/types';
 import { getBeerImageUrl } from '@/services/pocketbase';
 import { getBeerImageStyle } from '@/services/imageFocus';
@@ -343,6 +345,7 @@ import BlindReviewPrompt from '@/components/BlindReviewPrompt.vue';
 import ReviewForm from '@/components/ReviewForm.vue';
 import CommunityScoreCard from '@/components/CommunityScoreCard.vue';
 import ReviewList from '@/components/ReviewList.vue';
+import WrappedHero from '@/components/WrappedHero.vue';
 import {
   ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
@@ -365,9 +368,11 @@ const route = useRoute();
 const beersStore = useBeersStore();
 const reviewsStore = useReviewsStore();
 const authStore = useAuthStore();
+const { hasCompletedAllReviews } = useWrappedAvailability();
 
 const loading = ref<boolean>(true);
 const beer = ref<Beer | null>(null);
+const wrappedJustUnlocked = ref<boolean>(false);
 
 const currentDayNumber = computed(() => {
   if (beer.value?.unlock_date) {
@@ -492,6 +497,7 @@ let loadRequestToken = 0;
 async function loadBeerData() {
   const token = ++loadRequestToken;
   loading.value = true;
+  wrappedJustUnlocked.value = false;
   try {
     if (beersStore.beers.length === 0) {
       await beersStore.fetchBeers();
@@ -580,6 +586,9 @@ async function retryBeerReviews() {
 
 async function handleReviewSubmitted(payload?: { isFirstReview?: boolean }) {
   if (beer.value && payload?.isFirstReview) {
+    if (hasCompletedAllReviews.value) {
+      wrappedJustUnlocked.value = true;
+    }
     await reviewsStore.fetchReviewsForBeer(beer.value.id);
     await nextTick();
     const anchor = document.getElementById('community-score-anchor');

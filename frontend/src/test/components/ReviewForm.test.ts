@@ -2,9 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import ReviewForm from '@/components/ReviewForm.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { useToast } from '@/composables/useToast';
 import { authService } from '@/services/auth';
-import { mockUsers, mockReviews } from '../mocks/testData';
+import { mockBeers, mockUsers, mockReviews } from '../mocks/testData';
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({ fullPath: '/beer/beer_01' }),
@@ -29,6 +31,8 @@ const mountOptions = {
 describe('ReviewForm.vue', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    const { toasts, dismissToast } = useToast();
+    toasts.value.forEach((item) => dismissToast(item.id));
   });
 
   it('shows login callout preserving fullPath redirect when unauthenticated', () => {
@@ -109,5 +113,50 @@ describe('ReviewForm.vue', () => {
     await flushPromises();
 
     expect(wrapper.emitted('submitted')?.[0]).toEqual([{ isFirstReview: false }]);
+  });
+
+  it('shows the Wrapped unlocked toast when the final beer review completes the advent', async () => {
+    const authStore = useAuthStore();
+    authStore.user = mockUsers.user1;
+    vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+
+    const beersStore = useBeersStore();
+    beersStore.beers = mockBeers.map((b) => ({ ...b }));
+    beersStore.setSimulatedDate('2026-12-24');
+
+    const reviewsStore = useReviewsStore();
+    for (const b of beersStore.beers.slice(0, 23)) {
+      reviewsStore.userReviewsByBeer[b.id] = {
+        id: `r_${b.id}`,
+        beer: b.id,
+        user: mockUsers.user1.id,
+        userName: mockUsers.user1.name,
+        score: 8,
+        created: '2026-12-24T10:00:00Z',
+        updated: '2026-12-24T10:00:00Z',
+      };
+    }
+    vi.spyOn(reviewsStore, 'submitReview').mockImplementation(async () => {
+      const saved = {
+        ...mockReviews[0],
+        id: 'r_beer_24',
+        beer: 'beer_24',
+        user: mockUsers.user1.id,
+      };
+      reviewsStore.userReviewsByBeer['beer_24'] = saved;
+      return { success: true, review: saved };
+    });
+
+    const wrapper = mount(ReviewForm, {
+      ...mountOptions,
+      props: { beerId: 'beer_24', beerDay: 24 },
+    });
+
+    await wrapper.find('form').trigger('submit.prevent');
+    await flushPromises();
+
+    const { toasts } = useToast();
+    expect(toasts.value.some((t) => t.message.includes('Advent Wrapped staat klaar'))).toBe(true);
+    expect(wrapper.emitted('submitted')?.[0]).toEqual([{ isFirstReview: true }]);
   });
 });

@@ -225,6 +225,7 @@
     "submitButton": "Submit review",
     "updatedToast": "Review updated!",
     "savedToast": "Review saved — group score unlocked!",
+    "wrappedUnlockedToast": "All beers rated! Your Advent Wrapped is ready!",
     "submitErrorFallback": "An error occurred while submitting.",
     "listTitle": "Tasting notes ({count})",
     "edited": "(edited)",

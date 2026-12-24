@@ -225,6 +225,7 @@
     "submitButton": "Beoordeling versturen",
     "updatedToast": "Beoordeling bijgewerkt!",
     "savedToast": "Beoordeling opgeslagen — groepsscore ontgrendeld!",
+    "wrappedUnlockedToast": "Alle bieren beoordeeld! Jouw Advent Wrapped staat klaar!",
     "submitErrorFallback": "Er is een fout opgetreden bij het indienen.",
     "listTitle": "Proefnotities ({count})",
     "edited": "(bewerkt)",

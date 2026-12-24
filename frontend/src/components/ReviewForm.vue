@@ -128,6 +128,7 @@ import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useReviewsStore } from '@/stores/reviews';
 import { useToast } from '@/composables/useToast';
+import { useWrappedAvailability } from '@/composables/useWrappedAvailability';
 import { triggerConfetti } from '@/services/motion';
 import RatingSelector from './RatingSelector.vue';
 import { PencilSquareIcon, UserCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
@@ -146,6 +147,7 @@ const route = useRoute();
 const authStore = useAuthStore();
 const reviewsStore = useReviewsStore();
 const { showToast } = useToast();
+const { hasCompletedAllReviews } = useWrappedAvailability();
 
 const TAG_KEYS = [
   'citrus',
@@ -231,13 +233,18 @@ async function handleSubmit() {
   });
 
   if (res.success) {
+    const justUnlockedWrapped = !wasEditing && hasCompletedAllReviews.value;
     void triggerConfetti({
-      particleCount: 80,
-      spread: 70,
+      particleCount: justUnlockedWrapped ? 120 : 80,
+      spread: justUnlockedWrapped ? 90 : 70,
       origin: { y: 0.6 },
       colors: ['#f59e0b', '#d97706', '#10b981', '#ffffff'],
     });
-    showToast(wasEditing ? t('reviews.updatedToast') : t('reviews.savedToast'), 'success');
+    if (justUnlockedWrapped) {
+      showToast(t('reviews.wrappedUnlockedToast'), 'success', 6000);
+    } else {
+      showToast(wasEditing ? t('reviews.updatedToast') : t('reviews.savedToast'), 'success');
+    }
     emit('submitted', { isFirstReview: !wasEditing });
   } else {
     errorMessage.value = res.error || t('reviews.submitErrorFallback');

@@ -41,6 +41,8 @@ describe('BeerDetailView.vue', () => {
             template: '<div class="blind-prompt-stub" />',
           },
           ReviewForm: {
+            name: 'ReviewForm',
+            emits: ['submitted'],
             template: '<div class="review-form-stub" />',
           },
           CommunityScoreCard: {
@@ -48,6 +50,9 @@ describe('BeerDetailView.vue', () => {
           },
           ReviewList: {
             template: '<div class="review-list-stub" />',
+          },
+          WrappedHero: {
+            template: '<div class="wrapped-hero-stub" />',
           },
         },
       },
@@ -345,5 +350,61 @@ describe('BeerDetailView.vue', () => {
     await wrapper.vm.$nextTick();
     await new Promise((r) => setTimeout(r, 0));
     expect(wrapper.text()).toContain(mockBeers[4].name);
+  });
+
+  it('shows WrappedHero only right after submitting the final review, not when merely visiting a beer', async () => {
+    const beersStore = useBeersStore();
+    beersStore.setSimulatedDate('2026-12-24');
+
+    const authStore = useAuthStore();
+    authStore.user = {
+      id: 'u1',
+      name: 'Jan',
+      email: 'jan@example.com',
+      role: 'user',
+    } as never;
+    vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+
+    const reviewsStore = useReviewsStore();
+    for (const b of mockBeers.slice(0, 23)) {
+      reviewsStore.userReviewsByBeer[b.id] = {
+        id: `r_${b.id}`,
+        beer: b.id,
+        user: 'u1',
+        userName: 'Jan',
+        score: 8,
+        created: '2026-12-24T10:00:00Z',
+        updated: '2026-12-24T10:00:00Z',
+      };
+    }
+
+    const wrapper = mountView({ day: '24' });
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Before rating beer 24, WrappedHero is hidden
+    expect(wrapper.find('.wrapped-hero-stub').exists()).toBe(false);
+
+    // Rate the final beer and emit submitted({ isFirstReview: true })
+    reviewsStore.userReviewsByBeer['beer_24'] = {
+      id: 'r_beer_24',
+      beer: 'beer_24',
+      user: 'u1',
+      userName: 'Jan',
+      score: 9,
+      created: '2026-12-24T12:00:00Z',
+      updated: '2026-12-24T12:00:00Z',
+    };
+    wrapper.findComponent({ name: 'ReviewForm' }).vm.$emit('submitted', { isFirstReview: true });
+    await wrapper.vm.$nextTick();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const anchor = wrapper.find('#community-score-anchor');
+    expect(anchor.find('.wrapped-hero-stub').exists()).toBe(true);
+    expect(anchor.find('.score-card-stub').exists()).toBe(true);
+
+    // Visiting a beer when already completed does NOT show WrappedHero
+    const revisited = mountView({ day: '5' });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(revisited.find('.wrapped-hero-stub').exists()).toBe(false);
   });
 });
