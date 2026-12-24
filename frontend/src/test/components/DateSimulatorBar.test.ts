@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import DateSimulatorBar from '@/components/DateSimulatorBar.vue';
 import { useBeersStore } from '@/stores/beers';
+import { brandConfig } from '@/services/brand';
 import { mockBeers } from '../mocks/testData';
 
 const routeMock = { path: '/' };
@@ -75,6 +76,24 @@ describe('DateSimulatorBar.vue', () => {
 
     await forceBtn!.trigger('click');
     expect(beersStore.forceWrapped).toBe(true);
+  });
+
+  it('hides Forceer Wrapped and disables store toggles when wrapped is disabled in brandConfig', () => {
+    brandConfig.wrapped = false;
+    try {
+      const beersStore = useBeersStore();
+      const wrapper = mountComponent();
+
+      const forceBtn = wrapper.findAll('button').find((b) => b.text().includes('Forceer Wrapped'));
+      expect(forceBtn).toBeUndefined();
+
+      beersStore.setForceWrapped(true);
+      expect(beersStore.forceWrapped).toBe(false);
+      beersStore.toggleForceWrapped();
+      expect(beersStore.forceWrapped).toBe(false);
+    } finally {
+      brandConfig.wrapped = true;
+    }
   });
 
   it('shows unlocked doors relative to the known beer count', async () => {

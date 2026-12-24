@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { pb } from '@/services/pocketbase';
 import { useReviewsStore } from '@/stores/reviews';
 import { t } from '@/i18n';
+import { brandConfig } from '@/services/brand';
 import type { Beer } from '@/types';
 import {
   APP_TIMEZONE,
@@ -246,12 +247,12 @@ export const useBeersStore = defineStore('beers', () => {
   }
 
   function setForceWrapped(val: boolean) {
-    if (!import.meta.env.DEV) return;
+    if (!import.meta.env.DEV || !brandConfig.wrapped) return;
     forceWrapped.value = val;
   }
 
   function toggleForceWrapped() {
-    if (!import.meta.env.DEV) return;
+    if (!import.meta.env.DEV || !brandConfig.wrapped) return;
     forceWrapped.value = !forceWrapped.value;
   }
 

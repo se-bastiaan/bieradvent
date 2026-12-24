@@ -156,6 +156,7 @@ Every field in `brand-assets/<your-brand>/brand.json` is optional — omitted fi
 | `bannerSubtitle` | *(optional)* | Override copy for the home banner and HTML meta/OG descriptions (falls back to localized `banner.subtitle`) |
 | `locale` | `nl` | Build-time UI (`vue-i18n`) and email language (`nl` or `en`) |
 | `timezone` | `Europe/Amsterdam` | Build-time IANA timezone used for door unlock dates, countdowns, Wrapped stats, and emails (e.g. `America/New_York`, `Asia/Tokyo`) |
+| `wrapped` | `true` | Enable or disable the personal Wrapped feature (`true` or `false`) |
 | `theme.primary` | `#f59e0b` | Primary accent color (`#RRGGBB`); automatically derives the full `amber-*` utility scale |
 | `theme.secondary` | `#d97706` | Secondary accent color (`#RRGGBB`) |
 | `theme.accent` | `#10b981` | Accent color for status badges (`#RRGGBB`) |

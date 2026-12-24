@@ -129,6 +129,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useReviewsStore } from '@/stores/reviews';
 import { useToast } from '@/composables/useToast';
 import { useWrappedAvailability } from '@/composables/useWrappedAvailability';
+import { brandConfig } from '@/services/brand';
 import { triggerConfetti } from '@/services/motion';
 import RatingSelector from './RatingSelector.vue';
 import { PencilSquareIcon, UserCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
@@ -233,7 +234,7 @@ async function handleSubmit() {
   });
 
   if (res.success) {
-    const justUnlockedWrapped = !wasEditing && hasCompletedAllReviews.value;
+    const justUnlockedWrapped = brandConfig.wrapped && !wasEditing && hasCompletedAllReviews.value;
     void triggerConfetti({
       particleCount: justUnlockedWrapped ? 120 : 80,
       spread: justUnlockedWrapped ? 90 : 70,

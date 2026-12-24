@@ -2,6 +2,7 @@ import { computed } from 'vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
 import { getWrappedYear } from '@/services/dates';
+import { brandConfig } from '@/services/brand';
 
 export function useWrappedAvailability() {
   const beersStore = useBeersStore();
@@ -26,7 +27,9 @@ export function useWrappedAvailability() {
     () => isAdventFinished.value && reviewedCount.value === totalBeers.value,
   );
 
-  const isWrappedReady = computed(() => beersStore.forceWrapped || hasCompletedAllReviews.value);
+  const isWrappedReady = computed(
+    () => brandConfig.wrapped && (beersStore.forceWrapped || hasCompletedAllReviews.value),
+  );
 
   return {
     wrappedYear,

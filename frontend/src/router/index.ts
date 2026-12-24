@@ -63,6 +63,9 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
+  if (to.name === 'wrapped' && !brandConfig.wrapped) {
+    return { name: 'home' };
+  }
   const authStore = useAuthStore();
   if (to.meta.requiresAdmin) {
     if (!authStore.isAuthenticated) {

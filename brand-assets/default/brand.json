@@ -3,6 +3,7 @@
   "tagline": "24 Dagen Handgekozen Biergenot",
   "locale": "nl",
   "timezone": "Europe/Amsterdam",
+  "wrapped": true,
   "theme": {
     "primary": "#eab308",
     "secondary": "#ca8a04",

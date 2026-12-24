@@ -586,7 +586,7 @@ async function retryBeerReviews() {
 
 async function handleReviewSubmitted(payload?: { isFirstReview?: boolean }) {
   if (beer.value && payload?.isFirstReview) {
-    if (hasCompletedAllReviews.value) {
+    if (brandConfig.wrapped && hasCompletedAllReviews.value) {
       wrappedJustUnlocked.value = true;
     }
     await reviewsStore.fetchReviewsForBeer(beer.value.id);

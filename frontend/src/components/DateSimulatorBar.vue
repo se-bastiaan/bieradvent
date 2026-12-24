@@ -65,7 +65,7 @@
         @change="handleDateChange"
       />
 
-      <template v-if="isDev">
+      <template v-if="isDev && brandConfig.wrapped">
         <div class="divider divider-horizontal mx-0 hidden sm:flex"></div>
 
         <div class="flex items-center gap-1.5">
@@ -109,6 +109,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useBeersStore } from '@/stores/beers';
 import { getWrappedYear } from '@/services/dates';
+import { brandConfig } from '@/services/brand';
 import { getIntlLocale } from '@/i18n';
 import { AdjustmentsHorizontalIcon, SparklesIcon } from '@heroicons/vue/24/outline';
 

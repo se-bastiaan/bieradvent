@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import router from '@/router';
 import { useAuthStore } from '@/stores/auth';
 import { authService } from '@/services/auth';
+import { brandConfig } from '@/services/brand';
 import { mockUsers } from '../mocks/testData';
 
 describe('Vue Router Guards & Titles', () => {
@@ -56,6 +57,23 @@ describe('Vue Router Guards & Titles', () => {
     expect(router.currentRoute.value.name).toBe('wrapped');
     expect(router.currentRoute.value.params.slide).toBe('top-5');
     expect(document.title).toContain('Advent Wrapped');
+  });
+
+  it('redirects /wrapped routes to home when wrapped is disabled in brandConfig', async () => {
+    brandConfig.wrapped = false;
+    try {
+      await router.push('/wrapped');
+      expect(router.currentRoute.value.name).toBe('home');
+
+      const authStore = useAuthStore();
+      authStore.user = mockUsers.user1;
+      vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+
+      await router.push('/wrapped/summary');
+      expect(router.currentRoute.value.name).toBe('home');
+    } finally {
+      brandConfig.wrapped = true;
+    }
   });
 
   it('guards /admin/beer/* routes, allows /beer/:day, and redirects legacy Dutch URLs to home', async () => {

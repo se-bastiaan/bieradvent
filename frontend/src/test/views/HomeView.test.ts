@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import HomeView from '@/views/HomeView.vue';
 import { useBeersStore } from '@/stores/beers';
 import { useReviewsStore } from '@/stores/reviews';
+import { brandConfig } from '@/services/brand';
 import { mockBeers } from '../mocks/testData';
 
 describe('HomeView.vue', () => {
@@ -84,5 +85,31 @@ describe('HomeView.vue', () => {
 
     const wrapper = mountHome();
     expect(wrapper.find('.today-hero-stub').exists()).toBe(false);
+  });
+
+  it('hides WrappedHero when wrapped is disabled in brandConfig even after all reviews are completed', () => {
+    brandConfig.wrapped = false;
+    try {
+      const beersStore = useBeersStore();
+      const reviewsStore = useReviewsStore();
+      beersStore.beers = mockBeers.map((b) => ({ ...b }));
+      beersStore.setSimulatedDate('2026-12-24');
+      for (const b of beersStore.beers) {
+        reviewsStore.userReviewsByBeer[b.id] = {
+          id: `r_${b.id}`,
+          beer: b.id,
+          user: 'u1',
+          userName: 'Jan',
+          score: 8,
+          created: '2026-12-24T10:00:00Z',
+          updated: '2026-12-24T10:00:00Z',
+        };
+      }
+
+      const wrapper = mountHome();
+      expect(wrapper.find('.wrapped-hero-stub').exists()).toBe(false);
+    } finally {
+      brandConfig.wrapped = true;
+    }
   });
 });

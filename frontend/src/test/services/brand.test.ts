@@ -118,6 +118,13 @@ describe('brand config (build-time)', () => {
     expect(resolveBrandConfig({}).bannerSubtitle).toBeUndefined();
   });
 
+  it('resolves wrapped boolean from brand.json and defaults to true when omitted or invalid', () => {
+    expect(resolveBrandConfig({}).wrapped).toBe(true);
+    expect(resolveBrandConfig({ wrapped: true }).wrapped).toBe(true);
+    expect(resolveBrandConfig({ wrapped: false }).wrapped).toBe(false);
+    expect(resolveBrandConfig({ wrapped: 'false' as unknown as boolean }).wrapped).toBe(true);
+  });
+
   it('transforms HTML title, meta description, and OG tags using branding and locale', () => {
     const baseHtml = `<!doctype html>
 <html lang="nl" data-theme="egelbier">

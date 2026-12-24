@@ -22,6 +22,7 @@ export interface BrandJsonConfig {
   bannerSubtitle?: string;
   locale?: string;
   timezone?: string;
+  wrapped?: boolean;
   theme?: Partial<BrandTheme>;
 }
 
@@ -39,6 +40,7 @@ export interface BrandConfig {
   bannerSubtitle?: string;
   locale: BrandLocale;
   timezone: string;
+  wrapped: boolean;
   theme: BrandTheme;
   assets: BrandAssetsConfig;
 }
@@ -58,6 +60,7 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
   tagline: DEFAULT_TAGLINE_BY_LOCALE.nl,
   locale: 'nl',
   timezone: 'Europe/Amsterdam',
+  wrapped: true,
   theme: {
     primary: '#f59e0b',
     secondary: '#d97706',
@@ -82,6 +85,10 @@ function pickString(val: unknown, fallback: string): string {
 
 function pickOptionalString(val: unknown): string | undefined {
   return typeof val === 'string' && val.trim().length > 0 ? val.trim() : undefined;
+}
+
+function pickBoolean(val: unknown, fallback: boolean): boolean {
+  return typeof val === 'boolean' ? val : fallback;
 }
 
 export function resolveBrandId(val: unknown): string {
@@ -133,6 +140,7 @@ export function resolveBrandConfig(
     bannerSubtitle: pickOptionalString(brandJson.bannerSubtitle),
     locale,
     timezone: resolveBrandTimezone(brandJson.timezone),
+    wrapped: pickBoolean(brandJson.wrapped, DEFAULT_BRAND_CONFIG.wrapped),
     theme: {
       primary: pickHex(themeJson.primary, DEFAULT_BRAND_CONFIG.theme.primary),
       secondary: pickHex(themeJson.secondary, DEFAULT_BRAND_CONFIG.theme.secondary),
