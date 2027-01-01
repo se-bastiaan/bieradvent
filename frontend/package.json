@@ -35,7 +35,7 @@
     "canvas-confetti": "^1.9.4",
     "dompurify": "^3.5.1",
     "pinia": "^4.1.0",
-    "pocketbase": "^0.29.0",
+    "pocketbase": "^0.30.0",
     "temporal-polyfill": "^1.0.9",
     "vue": "^3.5.47",
     "vue-i18n": "^11.5.2",
